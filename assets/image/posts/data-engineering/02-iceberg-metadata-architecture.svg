@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-label="Apache Iceberg v2/v3 메타데이터 계층 및 스캔 프루닝">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8b949e"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb923c"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Apache Iceberg v2/v3 메타데이터 계층 및 스캔 프루닝</text>
+  <text x="32" y="56" fill="#8b949e" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">REST Catalog 원자적 포인터 → 스냅샷 트리 → 데이터 파일 및 v3 삭제 벡터(Puffin)</text>
+  <rect x="32" y="82" width="390" height="66" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
+  <rect x="32" y="82" width="4" height="66" rx="2" fill="#fb923c"/>
+  <text x="227.0" y="110.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">쿼리·스트리밍 엔진</text>
+  <text x="227.0" y="128.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Spark · Flink · Trino · DuckDB · Snowflake · BigQuery</text>
+  <rect x="538" y="82" width="390" height="66" rx="8" fill="#161b22" stroke="#38bdf8" stroke-width="1.4"/>
+  <rect x="538" y="82" width="4" height="66" rx="2" fill="#38bdf8"/>
+  <text x="733.0" y="110.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Iceberg REST Catalog (Atomic Pointer)</text>
+  <text x="733.0" y="128.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Apache Polaris · Unity Catalog · Glue · Nessie · Lakekeeper</text>
+  <line x1="422" y1="115" x2="534" y2="115" stroke="#fb923c" stroke-width="1.6" marker-end="url(#arrow-orange)"/>
+  <rect x="430.1" y="93" width="99.8" height="16" rx="4" fill="#0d1117"/>
+  <text x="480" y="105" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">1. REST API</text>
+  <rect x="538" y="188" width="390" height="62" rx="8" fill="#161b22" stroke="#38bdf8" stroke-width="1.4"/>
+  <rect x="538" y="188" width="4" height="62" rx="2" fill="#38bdf8"/>
+  <text x="733.0" y="214.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Metadata JSON (vN.metadata.json)</text>
+  <text x="733.0" y="232.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">스키마 · 파티션 스펙 이력 · 스냅샷 목록 · 테이블 속성</text>
+  <line x1="733" y1="148" x2="733" y2="184" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <rect x="737.8" y="159" width="154.4" height="16" rx="4" fill="#0d1117"/>
+  <text x="815" y="171" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">2. Current Pointer</text>
+  <rect x="32" y="188" width="390" height="62" rx="8" fill="#161b22" stroke="#34d399" stroke-width="1.4"/>
+  <rect x="32" y="188" width="4" height="62" rx="2" fill="#34d399"/>
+  <text x="227.0" y="214.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Manifest List (snap-*.avro)</text>
+  <text x="227.0" y="232.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">스냅샷별 매니페스트 목록 · 파티션 하한/상한 1차 프루닝</text>
+  <line x1="538" y1="219" x2="426" y2="219" stroke="#34d399" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="430.1" y="197" width="99.8" height="16" rx="4" fill="#0d1117"/>
+  <text x="480" y="209" text-anchor="middle" fill="#34d399" font-size="11" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">3. Snapshot</text>
+  <rect x="32" y="294" width="390" height="64" rx="8" fill="#161b22" stroke="#34d399" stroke-width="1.4"/>
+  <rect x="32" y="294" width="4" height="64" rx="2" fill="#34d399"/>
+  <text x="227.0" y="321.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Manifest File - Data (m0.avro)</text>
+  <text x="227.0" y="339.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">데이터 파일 경로 · 컬럼별 Min/Max · Null 카운트 프루닝</text>
+  <rect x="538" y="294" width="390" height="64" rx="8" fill="#161b22" stroke="#a78bfa" stroke-width="1.4"/>
+  <rect x="538" y="294" width="4" height="64" rx="2" fill="#a78bfa"/>
+  <text x="733.0" y="321.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Manifest File - Deletes (m1.avro)</text>
+  <text x="733.0" y="339.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">삭제 파일 범위 메타데이터 · 삭제 대상 스코프 프루닝</text>
+  <line x1="227" y1="250" x2="227" y2="290" stroke="#34d399" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="65.0" y="263" width="170.0" height="16" rx="4" fill="#0d1117"/>
+  <text x="150" y="275" text-anchor="middle" fill="#34d399" font-size="11" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">4. Partition Pruning</text>
+  <path d="M 340 250 L 340 272 L 733 272 L 733 290" fill="none" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#arrow-purple)"/>
+  <rect x="443.3" y="254" width="193.4" height="16" rx="4" fill="#0d1117"/>
+  <text x="540" y="266" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">4. Delete Scope Pruning</text>
+  <rect x="32" y="412" width="290" height="76" rx="8" fill="#161b22" stroke="#34d399" stroke-width="1.4"/>
+  <rect x="32" y="412" width="4" height="76" rx="2" fill="#34d399"/>
+  <text x="177.0" y="436.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Data Files (Parquet / ORC)</text>
+  <text x="177.0" y="454.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">실제 컬럼형 데이터 저장</text>
+  <text x="177.0" y="472.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">컬럼 통계 기반 2차 프루닝</text>
+  <rect x="344" y="412" width="272" height="76" rx="8" fill="#161b22" stroke="#8b949e" stroke-width="1.4"/>
+  <rect x="344" y="412" width="4" height="76" rx="2" fill="#8b949e"/>
+  <text x="480.0" y="436.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">v2 Delete Files</text>
+  <text x="480.0" y="454.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Positional / Equality Delete</text>
+  <text x="480.0" y="472.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">읽기 시 Sort-Merge 병합</text>
+  <rect x="638" y="412" width="290" height="76" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
+  <rect x="638" y="412" width="4" height="76" rx="2" fill="#fb923c"/>
+  <text x="783.0" y="436.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Puffin Files (v3 Deletion Vectors)</text>
+  <text x="783.0" y="454.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Roaring Bitmap 삭제 벡터 · NDV 통계</text>
+  <text x="783.0" y="472.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">파일 로컬 O(1) 비트맵 조회</text>
+  <line x1="177" y1="358" x2="177" y2="408" stroke="#34d399" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="184.0" y="376" width="92.0" height="16" rx="4" fill="#0d1117"/>
+  <text x="230" y="388" text-anchor="middle" fill="#34d399" font-size="11" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">5. Min/Max</text>
+  <path d="M 640 358 L 640 384 L 480 384 L 480 408" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="501.2" y="366" width="107.6" height="16" rx="4" fill="#0d1117"/>
+  <text x="555" y="378" text-anchor="middle" fill="#8b949e" font-size="11" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">5a. v2 Merge</text>
+  <path d="M 783 358 L 783 408" fill="none" stroke="#fb923c" stroke-width="1.6" marker-end="url(#arrow-orange)"/>
+  <rect x="774.8" y="376" width="154.4" height="16" rx="4" fill="#0d1117"/>
+  <text x="852" y="388" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">5b. v3 O(1) Lookup</text>
+</svg>

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 446" width="960" height="446" role="img" aria-label="DuckDB·Polars·Apache Arrow 기반 End-to-End 경량 데이터 스택">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8b949e"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb923c"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa"/>
+    </marker>
+  </defs>
+  <rect width="960" height="446" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">DuckDB·Polars·Apache Arrow 기반 End-to-End 경량 데이터 스택</text>
+  <text x="32" y="56" fill="#8b949e" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">상시 클러스터 없이 단일 노드 고성능 엔진과 오브젝트 스토리지로 구성하는 경량 아키텍처</text>
+  <rect x="28" y="92" width="178" height="86" rx="8" fill="#161b22" stroke="#8b949e" stroke-width="1.4"/>
+  <rect x="28" y="92" width="4" height="86" rx="2" fill="#8b949e"/>
+  <text x="117.0" y="112.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">데이터 소스</text>
+  <text x="117.0" y="130.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">SaaS REST API</text>
+  <text x="117.0" y="148.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">운영 DB (Postgres)</text>
+  <text x="117.0" y="166.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">이벤트 로그</text>
+  <rect x="238" y="92" width="162" height="86" rx="8" fill="#161b22" stroke="#38bdf8" stroke-width="1.4"/>
+  <rect x="238" y="92" width="4" height="86" rx="2" fill="#38bdf8"/>
+  <text x="319.0" y="121.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">dlt 경량 수집</text>
+  <text x="319.0" y="139.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Python 내장 수집</text>
+  <text x="319.0" y="157.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">스키마 진화 · 증분</text>
+  <line x1="206" y1="135" x2="234" y2="135" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <rect x="432" y="76" width="230" height="204" rx="10" fill="#11161f" stroke="#34d399" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="446" y="98" fill="#34d399" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">스토리지 및 카탈로그</text>
+  <rect x="448" y="108" width="198" height="66" rx="8" fill="#161b22" stroke="#34d399" stroke-width="1.4"/>
+  <rect x="448" y="108" width="4" height="66" rx="2" fill="#34d399"/>
+  <text x="547.0" y="136.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">S3 / GCS / R2</text>
+  <text x="547.0" y="154.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">표준 Parquet 파일 저장</text>
+  <rect x="448" y="196" width="198" height="68" rx="8" fill="#161b22" stroke="#34d399" stroke-width="1.4"/>
+  <rect x="448" y="196" width="4" height="68" rx="2" fill="#34d399"/>
+  <text x="547.0" y="216.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">DuckLake / Iceberg</text>
+  <text x="547.0" y="234.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Postgres SQL 카탈로그</text>
+  <text x="547.0" y="252.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">또는 Iceberg REST</text>
+  <line x1="547" y1="174" x2="547" y2="192" stroke="#34d399" stroke-width="1.6" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+  <line x1="400" y1="135" x2="444" y2="135" stroke="#34d399" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="694" y="76" width="238" height="204" rx="10" fill="#11161f" stroke="#fb923c" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="708" y="98" fill="#fb923c" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">변환 (Arrow Zero-Copy)</text>
+  <rect x="710" y="108" width="206" height="62" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
+  <rect x="710" y="108" width="4" height="62" rx="2" fill="#fb923c"/>
+  <text x="813.0" y="134.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Polars (Lazy / Streaming)</text>
+  <text x="813.0" y="152.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Rust 멀티코어 전처리</text>
+  <rect x="710" y="202" width="206" height="64" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
+  <rect x="710" y="202" width="4" height="64" rx="2" fill="#fb923c"/>
+  <text x="813.0" y="229.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">DuckDB + dbt-duckdb</text>
+  <text x="813.0" y="247.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">SQL 마트 · 품질 테스트</text>
+  <line x1="813" y1="170" x2="813" y2="198" stroke="#fb923c" stroke-width="1.6" marker-start="url(#arrow-orange)" marker-end="url(#arrow-orange)"/>
+  <rect x="747.5" y="176" width="131.0" height="16" rx="4" fill="#0d1117"/>
+  <text x="813" y="188" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Arrow Zero-Copy</text>
+  <line x1="646" y1="139" x2="706" y2="139" stroke="#fb923c" stroke-width="1.6" marker-end="url(#arrow-orange)"/>
+  <path d="M 646 155 L 676 155 L 676 234 L 706 234" fill="none" stroke="#fb923c" stroke-width="1.6" marker-end="url(#arrow-orange)"/>
+  <rect x="28" y="328" width="430" height="84" rx="8" fill="#161b22" stroke="#a78bfa" stroke-width="1.4"/>
+  <rect x="28" y="328" width="4" height="84" rx="2" fill="#a78bfa"/>
+  <text x="243.0" y="356.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">오케스트레이션 (자산 중심 · 경량 실행)</text>
+  <text x="243.0" y="374.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Dagster (Software-Defined Assets: dlt + dbt 리니지)</text>
+  <text x="243.0" y="392.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">초기 소규모 환경: GitHub Actions / Cloud Run Job</text>
+  <path d="M 319 328 L 319 182" fill="none" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-purple)"/>
+  <rect x="252.0" y="244" width="56" height="16" rx="4" fill="#0d1117"/>
+  <text x="280" y="256" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">수집 제어</text>
+  <path d="M 420 328 L 420 302 L 682 302 L 682 250 L 706 250" fill="none" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-purple)"/>
+  <rect x="507.9" y="294" width="84.2" height="16" rx="4" fill="#0d1117"/>
+  <text x="550" y="306" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">변환·테스트 제어</text>
+  <rect x="502" y="328" width="430" height="84" rx="8" fill="#161b22" stroke="#38bdf8" stroke-width="1.4"/>
+  <rect x="502" y="328" width="4" height="84" rx="2" fill="#38bdf8"/>
+  <text x="717.0" y="356.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">서빙 및 소비 레이어</text>
+  <text x="717.0" y="374.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">MotherDuck (하이브리드 클라우드) · Evidence · Superset</text>
+  <text x="717.0" y="392.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">FastAPI 임베디드 분석 API · pg_duckdb 연동</text>
+  <line x1="813" y1="266" x2="813" y2="324" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <rect x="834.0" y="288" width="56" height="16" rx="4" fill="#0d1117"/>
+  <text x="862" y="300" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">마트 서빙</text>
+</svg>

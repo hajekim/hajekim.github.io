@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 450" width="960" height="450" role="img" aria-label="참조 아키텍처 B: 초저지연 실시간 분석 및 스트리밍 레이크하우스">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8b949e"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb923c"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa"/>
+    </marker>
+  </defs>
+  <rect width="960" height="450" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">참조 아키텍처 B: 초저지연 실시간 분석 및 스트리밍 레이크하우스</text>
+  <text x="32" y="56" fill="#8b949e" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Debezium CDC · Kafka/Redpanda · Apache Flink → Hot(실시간 OLAP) + Cold(Apache Iceberg) 이중 서빙</text>
+  <rect x="24" y="78" width="220" height="224" rx="10" fill="#11161f" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="38" y="100" fill="#38bdf8" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">1. 운영 소스 및 CDC</text>
+  <rect x="38" y="110" width="192" height="74" rx="8" fill="#161b22" stroke="#38bdf8" stroke-width="1.4"/>
+  <rect x="38" y="110" width="4" height="74" rx="2" fill="#38bdf8"/>
+  <text x="134.0" y="133.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">운영 RDBMS + Debezium</text>
+  <text x="134.0" y="151.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">WAL / Binlog 비침습 캡처</text>
+  <text x="134.0" y="169.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">트랜잭션 순서 보존</text>
+  <rect x="38" y="204" width="192" height="78" rx="8" fill="#161b22" stroke="#38bdf8" stroke-width="1.4"/>
+  <rect x="38" y="204" width="4" height="78" rx="2" fill="#38bdf8"/>
+  <text x="134.0" y="229.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">앱 · IoT · 결제 스트림</text>
+  <text x="134.0" y="247.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">고빈도 이벤트 실시간 발행</text>
+  <text x="134.0" y="265.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">클릭스트림 · 이상 징후</text>
+  <rect x="270" y="78" width="186" height="224" rx="10" fill="#11161f" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="284" y="100" fill="#a78bfa" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">2. 이벤트 백본</text>
+  <rect x="284" y="132" width="158" height="116" rx="8" fill="#161b22" stroke="#a78bfa" stroke-width="1.4"/>
+  <rect x="284" y="132" width="4" height="116" rx="2" fill="#a78bfa"/>
+  <text x="363.0" y="167.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Kafka / Redpanda</text>
+  <text x="363.0" y="185.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">파티션 순서 보장</text>
+  <text x="363.0" y="203.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">내구성 버퍼</text>
+  <text x="363.0" y="221.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Tiered Storage</text>
+  <line x1="230" y1="147" x2="280" y2="172" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <line x1="230" y1="243" x2="280" y2="212" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <rect x="482" y="78" width="198" height="224" rx="10" fill="#11161f" stroke="#fb923c" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="496" y="100" fill="#fb923c" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">3. 상태 스트림 처리</text>
+  <rect x="496" y="120" width="170" height="142" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
+  <rect x="496" y="120" width="4" height="142" rx="2" fill="#fb923c"/>
+  <text x="581.0" y="159.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Apache Flink 2.x</text>
+  <text x="581.0" y="177.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">윈도우 집계 · CEP</text>
+  <text x="581.0" y="195.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">스트림-테이블 조인</text>
+  <text x="581.0" y="213.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">워터마크 · RocksDB</text>
+  <text x="581.0" y="231.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Exactly-Once (2PC)</text>
+  <line x1="442" y1="190" x2="492" y2="190" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#arrow-purple)"/>
+  <rect x="706" y="78" width="230" height="224" rx="10" fill="#11161f" stroke="#34d399" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="720" y="100" fill="#34d399" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">4. 이중 서빙 경로</text>
+  <rect x="720" y="108" width="202" height="78" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
+  <rect x="720" y="108" width="4" height="78" rx="2" fill="#fb923c"/>
+  <text x="821.0" y="133.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Hot 경로: 실시간 OLAP</text>
+  <text x="821.0" y="151.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">ClickHouse / Pinot / StarRocks</text>
+  <text x="821.0" y="169.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">p95 200ms 이하 대시보드·경보</text>
+  <rect x="720" y="204" width="202" height="78" rx="8" fill="#161b22" stroke="#34d399" stroke-width="1.4"/>
+  <rect x="720" y="204" width="4" height="78" rx="2" fill="#34d399"/>
+  <text x="821.0" y="229.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Cold 경로: 레이크하우스</text>
+  <text x="821.0" y="247.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Apache Iceberg + 정기 컴팩션</text>
+  <text x="821.0" y="265.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">1-5분 가시화 · 이력·ML 피처</text>
+  <line x1="666" y1="165" x2="716" y2="147" stroke="#fb923c" stroke-width="1.6" marker-end="url(#arrow-orange)"/>
+  <line x1="666" y1="215" x2="716" y2="243" stroke="#34d399" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="24" y="330" width="912" height="96" rx="10" fill="#11161f" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="38" y="352" fill="#fbbf24" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">5. 데이터 계약 · 관측성 · 크로스 도메인 에이전트 트리거</text>
+  <rect x="42" y="358" width="276" height="54" rx="8" fill="#161b22" stroke="#fbbf24" stroke-width="1.4"/>
+  <rect x="42" y="358" width="4" height="54" rx="2" fill="#fbbf24"/>
+  <text x="180.0" y="380.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Schema Registry (데이터 계약)</text>
+  <text x="180.0" y="398.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Avro/Protobuf 호환성 검증 · DLQ 격리</text>
+  <rect x="342" y="358" width="276" height="54" rx="8" fill="#161b22" stroke="#a78bfa" stroke-width="1.4"/>
+  <rect x="342" y="358" width="4" height="54" rx="2" fill="#a78bfa"/>
+  <text x="480.0" y="380.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">OpenLineage (FLIP-314 리니지)</text>
+  <text x="480.0" y="398.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">토픽-잡-테이블 컬럼 영향도 · 랙 모니터링</text>
+  <rect x="642" y="358" width="276" height="54" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
+  <rect x="642" y="358" width="4" height="54" rx="2" fill="#fb923c"/>
+  <text x="780.0" y="380.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">이벤트 기반 AI 에이전트 트리거</text>
+  <text x="780.0" y="398.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">CEP 이상 탐지 → MCP 조회 → 운영 조치</text>
+  <path d="M 180 358 L 180 316 L 363 316 L 363 252" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <path d="M 480 358 L 480 316 L 581 316 L 581 266" fill="none" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-purple)"/>
+  <path d="M 620 262 L 620 316 L 780 316 L 780 354" fill="none" stroke="#fb923c" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-orange)"/>
+</svg>
