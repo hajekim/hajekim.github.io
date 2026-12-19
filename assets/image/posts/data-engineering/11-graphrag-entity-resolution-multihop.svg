@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 490" width="960" height="490" role="img" aria-label="엔티티 통합(Entity Resolution) 전후 대조 및 멀티홉 GraphRAG 탐색">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8b949e"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb923c"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa"/>
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+  <rect width="960" height="490" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">엔티티 통합(Entity Resolution) 전후 대조 및 멀티홉 GraphRAG 탐색</text>
+  <text x="32" y="56" fill="#8b949e" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">상단: 중복 노드로 단절된 그래프와 3단계 ER 병합  |  하단: 정규화 노드 기반 5-Hop 공급망·위약금 연쇄 탐색</text>
+  <rect x="28" y="76" width="904" height="174" rx="10" fill="#11161f" stroke="#fb7185" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="42" y="98" fill="#fb7185" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">1. 적재 시점 (Ingestion): 파편화 노드 단절 문제 → 3단계 엔티티 통합(ER) 병합</text>
+  <rect x="48" y="108" width="178" height="42" rx="8" fill="#161b22" stroke="#fb7185" stroke-width="1.4"/>
+  <rect x="48" y="108" width="4" height="42" rx="2" fill="#fb7185"/>
+  <text x="137.0" y="124.0" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">"Acme Corp"</text>
+  <text x="137.0" y="142.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">문서 청크 A</text>
+  <rect x="48" y="156" width="178" height="42" rx="8" fill="#161b22" stroke="#fb7185" stroke-width="1.4"/>
+  <rect x="48" y="156" width="4" height="42" rx="2" fill="#fb7185"/>
+  <text x="137.0" y="172.0" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">"Acme Semicon Ltd."</text>
+  <text x="137.0" y="190.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">문서 청크 B</text>
+  <rect x="48" y="204" width="178" height="36" rx="8" fill="#161b22" stroke="#38bdf8" stroke-width="1.4"/>
+  <rect x="48" y="204" width="4" height="36" rx="2" fill="#38bdf8"/>
+  <text x="137.0" y="226.0" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">"SUP-0042" (ERP)</text>
+  <rect x="282" y="114" width="134" height="118" rx="8" fill="#161b22" stroke="#38bdf8" stroke-width="1.4"/>
+  <rect x="282" y="114" width="4" height="118" rx="2" fill="#38bdf8"/>
+  <text x="349.0" y="150.0" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">1단계: 키 매칭</text>
+  <text x="349.0" y="168.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">사업자번호</text>
+  <text x="349.0" y="186.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">DUNS · MDM</text>
+  <text x="349.0" y="204.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">결정론적 병합</text>
+  <rect x="434" y="114" width="146" height="118" rx="8" fill="#161b22" stroke="#a78bfa" stroke-width="1.4"/>
+  <rect x="434" y="114" width="4" height="118" rx="2" fill="#a78bfa"/>
+  <text x="507.0" y="150.0" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">2단계: 임베딩 유사도</text>
+  <text x="507.0" y="168.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">이름·주소 벡터</text>
+  <text x="507.0" y="186.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">코사인 유사도</text>
+  <text x="507.0" y="204.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">SIMILAR_TO 생성</text>
+  <rect x="598" y="114" width="142" height="118" rx="8" fill="#161b22" stroke="#34d399" stroke-width="1.4"/>
+  <rect x="598" y="114" width="4" height="118" rx="2" fill="#34d399"/>
+  <text x="669.0" y="150.0" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">3단계: WCC 클러스터</text>
+  <text x="669.0" y="168.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">약연결 요소</text>
+  <text x="669.0" y="186.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">동일 실체 판별</text>
+  <text x="669.0" y="204.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">정규화 병합</text>
+  <rect x="774" y="132" width="138" height="82" rx="8" fill="#1c232d" stroke="#34d399" stroke-width="1.4"/>
+  <rect x="774" y="132" width="4" height="82" rx="2" fill="#34d399"/>
+  <text x="843.0" y="150.0" text-anchor="middle" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">정규화 노드</text>
+  <text x="843.0" y="168.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">canonical_id:</text>
+  <text x="843.0" y="186.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">SUP-0042</text>
+  <text x="843.0" y="204.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">(단일 실체)</text>
+  <line x1="226" y1="173" x2="278" y2="173" stroke="#fb7185" stroke-width="1.6" marker-end="url(#arrow-rose)"/>
+  <rect x="220.0" y="150" width="64" height="17" rx="4" fill="#0d1117"/>
+  <text x="252" y="162" text-anchor="middle" fill="#fb7185" font-size="11" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">단절 해소</text>
+  <line x1="416" y1="173" x2="430" y2="173" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <line x1="580" y1="173" x2="594" y2="173" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#arrow-purple)"/>
+  <line x1="740" y1="173" x2="770" y2="173" stroke="#34d399" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="28" y="278" width="904" height="186" rx="10" fill="#11161f" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="42" y="300" fill="#a78bfa" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">2. 질의 시점 (Query): 통합 지식 그래프 위 5-Hop 연쇄 영향도 탐색 (Cypher GraphRAG)</text>
+  <rect x="46" y="330" width="126" height="76" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
+  <rect x="46" y="330" width="4" height="76" rx="2" fill="#fb923c"/>
+  <text x="109.0" y="354.0" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Supplier</text>
+  <text x="109.0" y="372.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">SUP-0042</text>
+  <text x="109.0" y="390.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">(지연 협력사)</text>
+  <rect x="206" y="330" width="126" height="76" rx="8" fill="#161b22" stroke="#38bdf8" stroke-width="1.4"/>
+  <rect x="206" y="330" width="4" height="76" rx="2" fill="#38bdf8"/>
+  <text x="269.0" y="354.0" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Component</text>
+  <text x="269.0" y="372.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">핵심 부품</text>
+  <text x="269.0" y="390.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">(1..3 hop)</text>
+  <rect x="366" y="330" width="120" height="76" rx="8" fill="#161b22" stroke="#38bdf8" stroke-width="1.4"/>
+  <rect x="366" y="330" width="4" height="76" rx="2" fill="#38bdf8"/>
+  <text x="426.0" y="354.0" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">SKU</text>
+  <text x="426.0" y="372.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">완제품 SKU</text>
+  <text x="426.0" y="390.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">BOM 연결</text>
+  <rect x="520" y="330" width="130" height="76" rx="8" fill="#161b22" stroke="#a78bfa" stroke-width="1.4"/>
+  <rect x="520" y="330" width="4" height="76" rx="2" fill="#a78bfa"/>
+  <text x="585.0" y="354.0" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">CustomerOrder</text>
+  <text x="585.0" y="372.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">미납 주문</text>
+  <text x="585.0" y="390.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">14일 내 납기</text>
+  <rect x="684" y="330" width="108" height="76" rx="8" fill="#161b22" stroke="#a78bfa" stroke-width="1.4"/>
+  <rect x="684" y="330" width="4" height="76" rx="2" fill="#a78bfa"/>
+  <text x="738.0" y="354.0" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Contract</text>
+  <text x="738.0" y="372.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">고객 계약서</text>
+  <text x="738.0" y="390.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">(비정형)</text>
+  <rect x="820" y="330" width="96" height="76" rx="8" fill="#161b22" stroke="#fb7185" stroke-width="1.4"/>
+  <rect x="820" y="330" width="4" height="76" rx="2" fill="#fb7185"/>
+  <text x="868.0" y="354.0" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Clause</text>
+  <text x="868.0" y="372.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">지연 위약금</text>
+  <text x="868.0" y="390.0" text-anchor="middle" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">조항 추출</text>
+  <line x1="172" y1="368" x2="202" y2="368" stroke="#fb923c" stroke-width="1.6" marker-end="url(#arrow-orange)"/>
+  <rect x="148.6" y="308" width="76.8" height="17" rx="4" fill="#0d1117"/>
+  <text x="187" y="320" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">SUPPLIES</text>
+  <line x1="332" y1="368" x2="362" y2="368" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <rect x="315.0" y="308" width="64" height="17" rx="4" fill="#0d1117"/>
+  <text x="347" y="320" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">IN_BOM</text>
+  <line x1="486" y1="368" x2="516" y2="368" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#arrow-purple)"/>
+  <rect x="462.6" y="308" width="76.8" height="17" rx="4" fill="#0d1117"/>
+  <text x="501" y="320" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">CONTAINS</text>
+  <line x1="650" y1="368" x2="680" y2="368" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#arrow-purple)"/>
+  <rect x="626.6" y="308" width="76.8" height="17" rx="4" fill="#0d1117"/>
+  <text x="665" y="320" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">GOVERNED</text>
+  <line x1="792" y1="368" x2="816" y2="368" stroke="#fb7185" stroke-width="1.6" marker-end="url(#arrow-rose)"/>
+  <rect x="772.0" y="308" width="64" height="17" rx="4" fill="#0d1117"/>
+  <text x="804" y="320" text-anchor="middle" fill="#fb7185" font-size="11" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">CLAUSE</text>
+  <path d="M 843 214 L 843 264 L 109 264 L 109 326" fill="none" stroke="#34d399" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="354.2" y="256" width="251.6" height="17" rx="4" fill="#0d1117"/>
+  <text x="480" y="268" text-anchor="middle" fill="#34d399" font-size="11" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">정규화 엔티티로 정형(ERP)·비정형(계약서) 경로 연결</text>
+  <text x="480" y="440" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">결과: 영향 SKU 목록 · 미납 주문 건수 · 위험 매출 합계(revenue_at_risk_usd) · 계약서 위약금 조항을 단일 GraphRAG 질의로 반환</text>
+</svg>

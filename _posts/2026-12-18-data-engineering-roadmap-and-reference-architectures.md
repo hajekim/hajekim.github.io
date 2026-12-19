@@ -87,6 +87,8 @@ AI 코딩 어시스턴트가 SQL, PySpark, 기본 DAG 보일러플레이트를 �
 
 2025-2026년 엔터프라이즈 아키텍처에서는 AI 에이전트와 실시간 분석이 **이벤트 기반으로 결합**합니다. Apache Flink의 CEP 엔진이 "1분 내 3개국 결제 시도"나 "결제 API 오류율 5% 초과"를 탐지하면 에이전트 트리거 토픽으로 발행하고, Flink Agents 패턴이나 이벤트 워커가 에이전트를 기동합니다. 에이전트는 Hot OLAP의 실시간 상태를 읽기 전용 **MCP 서버**로 조회하고, GraphRAG·시맨틱 레이어로 근거를 확인한 뒤 승인된 운영 액션을 실행합니다.
 
+![크로스 도메인 융합: 실시간 이상 탐지 기반 AI 에이전트 트리거](/assets/image/posts/data-engineering/08-cross-domain-agent-trigger.svg)
+
 | 아키텍처 영역 | 관리형 클라우드 (Managed Cloud) | 오픈소스 자체 호스팅 (OSS Self-Hosted) | 선택 기준 |
 | :--- | :--- | :--- | :--- |
 | **CDC·이벤트 백본** | Confluent Cloud, AWS MSK, GCP Pub/Sub | Debezium + Kafka(KRaft) / Redpanda on K8s | 운영 인력 3명 이하·중소 트래픽은 관리형 유리, 데이터 주권·이그레스 절감 시 자체 호스팅 |

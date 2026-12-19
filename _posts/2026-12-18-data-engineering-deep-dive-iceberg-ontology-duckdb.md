@@ -59,6 +59,8 @@ OpenAPI 기반 표준 프로토콜(`rest-catalog-open-api.yaml`) 덕분에 엔�
 
 컴퓨팅 워커에 S3/GCS 버킷 전체의 장기 IAM 키를 부여하면 거버넌스를 우회할 수 있습니다. **Credential Vending**은 엔진이 카탈로그에 인증(`X-Iceberg-Access-Delegation: vended-credentials`)하면 카탈로그가 해당 테이블 프리픽스에만 유효한 단기 STS 토큰(15-60분)을 발급하는 방식입니다. 다만 행 수준 보안(RLS)과 컬럼 마스킹은 파일 단위 자격 증명으로 강제할 수 없으므로, 서버 측 스캔 플랜(Horizon Scan Plan API 등), 물리 파생 테이블 분리, 또는 Parquet 컬럼 암호화로 보완해야 합니다.
 
+![Credential Vending 4단계 인증 시퀀스 및 RLS 보안 경계](/assets/image/posts/data-engineering/09-iceberg-credential-vending-rls.svg)
+
 운영 단계에서는 소형 파일 누적과 낙관적 동시성 제어(OCC) 충돌을 막기 위해 아래 순서로 유지보수를 자동화합니다.
 
 ```sql
@@ -101,6 +103,10 @@ CALL polaris.system.rewrite_manifests('analytics.orders');
 1. **시맨틱 레이어 (Semantic Layer)**: LLM의 역할을 "자연어 의도를 지표·차원 요청으로 해석하는 단계"로 제한하고, 실제 SQL 생성은 규칙 기반 컴파일러에 위임합니다. dbt MetricFlow(Apache 2.0), Cube, LookML, Snowflake Semantic Views, Databricks Unity Catalog Metric Views가 대표적이며, 최근에는 플랫폼 간 지표 정의를 교환하는 개방형 표준 **Open Semantic Interchange**(OSI) 및 **Apache Ossie**(incubating)로 연결되고 있습니다.
 2. **지식 그래프와 GraphRAG**: 정형 엔티티(공급사·부품·주문)와 비정형 문서(계약서 위약금 조항, 장애 티켓)를 하나의 그래프 구조로 통합합니다. 규제 산업의 형식 논리 추론에는 **RDF/OWL**, 저지연 멀티홉 탐색과 Text-to-Cypher 에이전트에는 **LPG**(Neo4j, Amazon Neptune)가 널리 쓰입니다. 구축 시 가장 중요한 관문은 중복 노드를 막는 3단계 **엔티티 통합**(결정론적 키 매칭 → 임베딩 유사도 후보 생성 → WCC 그래프 클러스터링 병합)입니다.
 3. **운영 온톨로지 (Operational Ontology)**: Palantir Foundry/AIP Ontology가 제시한 **Semantic 계층**(Object·Property·Link·Interface) + **Kinetic 계층**(Action Type·Function·Write-Back·동적 보안) 구조가 핵심입니다. Microsoft Fabric IQ 등 레이크하우스 플랫폼으로 확산 중이며, AI 에이전트가 임의 SQL이나 비정형 API 대신 사전 검증된 Action Type만 도구로 호출하고 금액 임계치 초과 건은 담당자 승인 큐(HITL)로 라우팅하도록 통제합니다.
+
+![엔티티 통합(Entity Resolution) 전후 대조 및 멀티홉 GraphRAG 탐색](/assets/image/posts/data-engineering/11-graphrag-entity-resolution-multihop.svg)
+
+![운영 온톨로지 Semantic + Kinetic 폐루프 실행 흐름](/assets/image/posts/data-engineering/10-ontology-semantic-kinetic-loop.svg)
 
 #### MetricFlow 시맨틱 모델 선언 예시
 
@@ -185,6 +191,8 @@ metrics:
 * **Apache Arrow 제로 카피 (Zero-Copy)**: DuckDB와 Polars가 모두 Arrow C Data Interface(`__arrow_c_stream__`)를 지원하므로, 메모리 복사 없이 포인터만 넘겨 두 엔진을 밀리초 단위로 연결합니다.
 * **DuckDB (1.4-2.0 LTS) & DuckLake**: 벡터화 실행과 디스크 스필(Out-of-Core)로 RAM보다 큰 Parquet·Iceberg 파일을 처리합니다. 특히 2026년 정식 출시된 **DuckLake**는 데이터는 S3/GCS Parquet에 두되, 카탈로그(스키마·스냅샷·파일 매핑)를 표준 SQL DB(PostgreSQL 등)에 저장해 Iceberg의 다단계 매니페스트 탐색과 소규모 파일 경합을 크게 단순화했습니다. 여기에 하이브리드 클라우드 **MotherDuck**과 Postgres 내장 분석 확장 **`pg_duckdb`**가 생태계를 완성합니다.
 * **Polars (2.0 스트리밍 엔진)**: Rust 기반 멀티코어 실행과 Lazy 옵티마이저를 제공하며, 모슬 기반 병렬 처리(Morsel-Driven Parallelism) 스트리밍 엔진으로 RAM을 초과하는 데이터도 `.sink_parquet()`으로 바로 출력합니다.
+
+![메타데이터 조회 경로 비교: Apache Iceberg vs DuckLake](/assets/image/posts/data-engineering/12-ducklake-vs-iceberg-metadata.svg)
 
 | 비교 항목 | Pandas (2.x) | Polars (2.0 기준) | DuckDB (1.4-2.0 기준) | Apache Spark |
 | :--- | :--- | :--- | :--- | :--- |
