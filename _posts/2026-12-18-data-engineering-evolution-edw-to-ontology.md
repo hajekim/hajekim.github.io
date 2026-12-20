@@ -30,7 +30,7 @@ tags: ["Data Engineering", Lakehouse, Iceberg, Ontology, "Semantic Layer", DuckD
 * **단일 노드 고성능 엔진의 복귀**: 분산 클러스터(Hadoop·Spark)의 운영 부담에 대한 반작용으로, Apache Arrow 기반의 DuckDB·Polars·DataFusion·ClickHouse가 중규모 이하 워크로드와 로컬 개발 흐름을 재편했습니다.
 * **실시간 스트리밍과 운영-분석 통합**: 배치 중심 구조에서 CDC(Debezium)와 Apache Flink 기반 스트리밍이 기본값으로 자리 잡았고, Zero-ETL·HTAP·Lakebase/Unistore가 OLTP와 OLAP의 경계를 줄이고 있습니다.
 * **신뢰·거버넌스 인프라의 코드화**: 데이터 메시(Data Mesh) 조직 모델이 실용화되면서 데이터 계약(Data Contracts), OpenLineage 기반 관측성, 자산 중심 오케스트레이션(Dagster)이 필수 인프라로 결합했습니다.
-* **멀티모달 포맷과 컨텍스트 3층 구조**: AI 에이전트가 주요 데이터 소비자가 되면서 비정형·벡터용 포맷(Lance 등)이 등장했고, 온톨로지는 시맨틱 레이어·지식 그래프와 역할을 나누며 운영 실행 계층으로 구체화했습니다.
+* **멀티모달 포맷과 컨텍스트 3층 구조**: AI 에이전트가 주요 데이터 소비자가 되면서 비정형·벡터용 포맷(Lance 등)이 등장했고, 온톨로지는 시맨틱 레이어·지식 그래프와 역할을 나누며 운영 실행 계층으로 구체화되었습니다.
 
 ![데이터 엔지니어링 6세대 진화 흐름](/assets/image/posts/data-engineering/01-evolution-6-eras.svg)
 
@@ -54,7 +54,7 @@ tags: ["Data Engineering", Lakehouse, Iceberg, Ontology, "Semantic Layer", DuckD
 * **데이터 흐름**: `로그·NoSQL·RDBMS → 수집(Sqoop/Flume/Kafka) → HDFS(데이터 레이크, Schema-on-Read) → 분산 처리(MapReduce/Hive/Pig) → 서빙(HBase/RDBMS)`
 * **핵심 기술**: Apache Hadoop(HDFS, YARN, MapReduce), Hive, Pig, HBase, Oozie, ZooKeeper, MongoDB, Cassandra, Redis, 초기 Apache Kafka·Storm
 * **아키텍처 패턴**: 배치 계층과 실시간 계층을 병행하는 람다(Lambda) 아키텍처, 스트림 하나로 통합하는 카파(Kappa) 아키텍처가 논의되었습니다.
-* **구조적 한계**: 클러스터 운영과 JVM 튜닝 부담이 매우 크고, HDFS 위에서 ACID 트랜잭션과 행 단위 갱신·삭제가 어려웠습니다. 거버넌스 없이 원천 파일만 쌓이면서 '데이터 늪(Data Swamp)' 문제가 빈번히 발생했습니다.
+* **구조적 한계**: 클러스터 운영과 JVM 튜닝 부담이 크고, HDFS 위에서 ACID 트랜잭션과 행 단위 갱신·삭제가 어려웠습니다. 거버넌스 없이 원천 파일만 쌓이면서 '데이터 늪(Data Swamp)' 문제가 빈번히 발생했습니다.
 
 ### 2.3 3세대: 클라우드 DW와 모던 데이터 스택(MDS) 시대 (2010년대 후반-2020년대 초)
 
