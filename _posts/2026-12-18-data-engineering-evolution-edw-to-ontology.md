@@ -6,7 +6,7 @@ categories: data
 tags: ["Data Engineering", Lakehouse, Iceberg, Ontology, "Semantic Layer", DuckDB, "AI Agent", Architecture]
 ---
 
-데이터 엔지니어링 생태계는 몇 년마다 주류 도구와 아키텍처 이름이 바뀝니다. 과거 온프레미스 RDBMS와 하둡 클러스터를 관리하던 시절에서 클라우드 데이터 웨어하우스, 데이터 레이크하우스, 오픈 테이블 포맷을 거쳐 2026년 현재는 AI 에이전트와 온톨로지가 핵심 화두로 떠올랐습니다.
+데이터 엔지니어링 생태계는 몇 년마다 주류 도구와 아키텍처 이름이 바뀌어 왔습니다. 과거 온프레미스 RDBMS와 하둡 클러스터를 관리하던 시절에서 클라우드 데이터 웨어하우스, 데이터 레이크하우스, 오픈 테이블 포맷을 거쳐 2026년 현재는 AI 에이전트와 온톨로지가 핵심 화두로 떠올랐습니다.
 
 도구 단위로만 쫓아가면 전체 맥락을 놓치기 쉽습니다. 과거부터 현재까지의 흐름을 6개 세대로 나누어 아키텍처, 데이터 모델링, 기술 스택, 그리고 엔지니어 역량이 어떻게 변해 왔는지 정리했습니다.
 
@@ -40,7 +40,7 @@ tags: ["Data Engineering", Lakehouse, Iceberg, Ontology, "Semantic Layer", DuckD
 
 ### 2.1 1세대: 온프레미스 EDW·RDBMS 시대 (1980-2000년대)
 
-기업 내부의 ERP·CRM 등 정형 트랜잭션 데이터를 모아 경영진 리포팅과 정형 BI를 지원하는 시기입니다.
+기업 내부의 ERP·CRM 등 정형 트랜잭션 데이터를 모아 경영진 리포팅과 정형 BI를 지원하던 시기였습니다.
 
 * **데이터 흐름**: `Source(RDBMS/ERP) → ETL → ODS/Staging → Enterprise Data Warehouse(EDW) → Data Mart → BI`
 * **핵심 기술**: Oracle, IBM DB2, Teradata, MS SQL Server, Informatica, IBM DataStage, SSIS
@@ -79,12 +79,12 @@ tags: ["Data Engineering", Lakehouse, Iceberg, Ontology, "Semantic Layer", DuckD
 과도한 분산 인프라와 파편화된 SaaS 스택을 정리하고, **단순성·실시간성·신뢰 경계**를 강화하는 흐름이 뚜렷해졌습니다.
 
 * **단일 노드 고성능 엔진(Scale-up 복귀)**: 대다수 기업의 분석 데이터는 수백 GB에서 수 TB 수준이며, 최신 단일 노드의 대용량 메모리와 멀티코어로 충분히 처리할 수 있습니다. **Apache Arrow** 인메모리 포맷을 기반으로 한 **DuckDB**, **Polars**, **Apache DataFusion**, 그리고 초고속 이벤트 집계 엔진 **ClickHouse**가 확산하며 무거운 분산 클러스터 의존도를 낮추었습니다.
-* **실시간 스트리밍과 운영-분석 통합**: 야간 배치 대신 **CDC**(Debezium)와 **Kafka/Redpanda**, 상태 기반 스트림 처리기 **Apache Flink**를 연결해 실시간으로 레이크하우스와 피처 스토어를 갱신하는 패턴이 보편화했습니다. 나아가 **Zero-ETL**, **HTAP**, **Unistore/Lakebase**처럼 OLTP와 OLAP 사이의 복사 파이프라인 자체를 없애거나 단일 플랫폼으로 통합하려는 시도가 확대하고 있습니다.
+* **실시간 스트리밍과 운영-분석 통합**: 야간 배치 대신 **CDC**(Debezium)와 **Kafka/Redpanda**, 상태 기반 스트림 처리기 **Apache Flink**를 연결해 실시간으로 레이크하우스와 피처 스토어를 갱신하는 패턴이 보편화했습니다. 나아가 **Zero-ETL**, **HTAP**, **Unistore/Lakebase**처럼 OLTP와 OLAP 사이의 복사 파이프라인 자체를 없애거나 단일 플랫폼으로 통합하려는 시도가 늘어나고 있습니다.
 * **자산 중심 오케스트레이션과 Shift-Left 거버넌스**: 작업(Task) 실행 순서만 관리하던 기존 방식에서 벗어나, 생성되는 데이터 자산(테이블, 모델, 피처)을 중심으로 의존성을 관리하는 **Dagster**와 멀티 환경·이벤트 기반 기능을 강화한 **Airflow 3**가 자리 잡았습니다. 이와 함께 **OpenLineage** 표준으로 파이프라인 전역의 계보(Lineage)를 수집하고, 생산자-소비자 간 스키마·신선도 SLA를 CI/CD 단계에서 강제하는 **데이터 계약**(Data Contracts)이 실무에 적용되고 있습니다.
 
 ### 2.6 6세대: AI 네이티브, 멀티모달, 컨텍스트·온톨로지 시대 (2025-2026년 현재)
 
-생성형 AI와 자율 AI 에이전트가 기업 업무에 투입되면서 데이터 시스템의 주 소비자가 사람에서 **사람 + 자율 AI 에이전트**로 확장했습니다.
+생성형 AI와 자율 AI 에이전트가 기업 업무에 투입되면서 데이터 시스템의 주 소비자가 사람에서 **사람 + 자율 AI 에이전트**로 넓어졌습니다.
 
 * **멀티모달 레이크하우스와 차세대 포맷**: 정형 집계 스캔에 최적화된 Parquet은 이미지·영상 프레임·오디오·고차원 벡터 임베딩의 랜덤 접근(Point Lookup)에 약합니다. 이를 보완하기 위해 벡터·전문 검색 인덱스와 제로카피 스키마 진화를 내장한 **Lance**, 압축과 연산 효율을 높인 컬럼 포맷 **Vortex**, 복잡한 파일 매니페스트 대신 표준 SQL DB를 메타데이터 카탈로그로 사용해 구조를 단순화한 **DuckLake** 등이 주목받고 있습니다.
 * **파이프라인에서 컨텍스트 엔지니어링으로**: AI 에이전트는 암묵적 조직 지식이 없기 때문에 원천 테이블만 열어 주면 지표를 잘못 계산하거나 잘못된 업무 결정을 내립니다. 따라서 데이터 엔지니어링의 무게중심이 단순 적재(Plumbing)에서 기계 판독 가능한 메타데이터·지표 정의·엔티티 관계·실행 권한을 설계하는 **컨텍스트 엔지니어링**(Context Engineering)으로 이동했습니다.
@@ -100,7 +100,7 @@ tags: ["Data Engineering", Lakehouse, Iceberg, Ontology, "Semantic Layer", DuckD
 | **핵심 목적** | 비즈니스 지표·차원 계산의 단일 진실 공급원(SSOT) 확보 | 복잡한 엔티티 간 다중 홉(Multi-hop) 관계 탐색과 추론 | 기업 운영 상태의 디지털 트윈 모델링 및 폐쇄 루프 실행 |
 | **핵심 구조** | 논리 테이블, 차원, 지표 수식(SQL/YAML 기반) | 노드(엔티티), 엣지(관계), 시맨틱 트리플(RDF/OWL, Property Graph) | 시맨틱(Object·Property·Link) + 키네틱(Action Type·Function·권한) |
 | **읽기·쓰기 특성** | 읽기 전용(결정론적 SQL 컴파일) | 주로 읽기·탐색 중심(그래프 순회·GraphRAG) | 읽기 + 쓰기(운영 시스템 Write-back 및 워크플로우 실행) |
-| **대표 도구·표준** | dbt MetricFlow, Cube, LookML, Snowflake Semantic Views | Neo4j, Amazon Neptune, RDF/OWL, SPARQL | Palantir Foundry/AIP Ontology, Microsoft Fabric IQ |
+| **대표 도구·표준** | dbt MetricFlow, Cube, LookML, Snowflake Semantic Views | Neo4j, Amazon Neptune, RDF/OWL, SPARQL | Palantir Foundry/AIP Ontology, Microsoft Fabric IQ (Preview) |
 | **AI 에이전트 관점 역할** | 수치 환각을 막는 **결정론적 계산기** | 비정형·다중 시스템 맥락을 잇는 **관계 지도** | 권한 가드레일 안에서 업무를 수행하는 **실행 운영체제** |
 
 ---

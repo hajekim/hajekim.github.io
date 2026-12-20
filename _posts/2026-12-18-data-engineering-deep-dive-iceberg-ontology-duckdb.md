@@ -189,7 +189,7 @@ Jordan Tigani가 2023년 "Big Data is Dead"에서 분석한 클라우드 데이�
 ### 3.1 Apache Arrow 제로 카피와 DuckDB·Polars·DuckLake 생태계
 
 * **Apache Arrow 제로 카피 (Zero-Copy)**: DuckDB와 Polars가 모두 Arrow C Data Interface(`__arrow_c_stream__`)를 지원하므로, 메모리 복사 없이 포인터만 넘겨 두 엔진을 밀리초 단위로 연결합니다.
-* **DuckDB (1.4-2.0 LTS) & DuckLake**: 벡터화 실행과 디스크 스필(Out-of-Core)로 RAM보다 큰 Parquet·Iceberg 파일을 처리합니다. 특히 2026년 정식 출시된 **DuckLake**는 데이터는 S3/GCS Parquet에 두되, 카탈로그(스키마·스냅샷·파일 매핑)를 표준 SQL DB(PostgreSQL 등)에 저장해 Iceberg의 다단계 매니페스트 탐색과 소규모 파일 경합을 크게 단순화했습니다. 여기에 하이브리드 클라우드 **MotherDuck**과 Postgres 내장 분석 확장 **`pg_duckdb`**가 생태계를 완성합니다.
+* **DuckDB (1.4-2.0 LTS) & DuckLake**: 벡터화 실행과 디스크 스필(Out-of-Core)로 RAM보다 큰 Parquet·Iceberg 파일을 처리합니다. 특히 2026년 정식 출시된 **DuckLake**는 데이터는 S3/GCS Parquet에 두되, 카탈로그(스키마·스냅샷·파일 매핑)를 표준 SQL DB(PostgreSQL 등)에 저장해 Iceberg의 다단계 매니페스트 탐색과 소규모 파일 경합을 크게 단순화했습니다. 여기에 하이브리드 클라우드 **MotherDuck**과 Postgres 내장 분석 확장 **`pg_duckdb`**가 더해져 클라우드·운영 DB 연계까지 폭이 넓어졌습니다.
 * **Polars (2.0 스트리밍 엔진)**: Rust 기반 멀티코어 실행과 Lazy 옵티마이저를 제공하며, 모슬 기반 병렬 처리(Morsel-Driven Parallelism) 스트리밍 엔진으로 RAM을 초과하는 데이터도 `.sink_parquet()`으로 바로 출력합니다.
 
 ![메타데이터 조회 경로 비교: Apache Iceberg vs DuckLake](/assets/image/posts/data-engineering/12-ducklake-vs-iceberg-metadata.svg)
@@ -245,7 +245,7 @@ con.close()
 
 ### 3.3 사이징 임계치와 스케일아웃 전환 가이드
 
-경량 스택을 오브젝트 스토리지(Parquet/Iceberg) + `dbt` SQL + Dagster 구조로 잡아 두면, 아래 임계치를 넘을 때 `dbt` 어댑터만 교체해 병목 워크로드만 점진적으로 분산 엔진으로 분리할 수 있습니다.
+경량 스택을 오브젝트 스토리지(Parquet/Iceberg) + `dbt` SQL + Dagster 구조로 잡아 두면, 아래 임계치를 넘을 때 `dbt` 어댑터만 교체해 병목 워크로드부터 점진적으로 분산 엔진으로 분리할 수 있습니다.
 
 | 판단 지표 | 경량 스택 적합 구간 (DuckDB / Polars) | 하이브리드 구간 (MotherDuck / DuckLake) | 분산·전용 엔진 전환 구간 (Spark / Trino / ClickHouse / DW) |
 | :--- | :--- | :--- | :--- |

@@ -76,10 +76,10 @@ AI 코딩 어시스턴트가 SQL, PySpark, 기본 DAG 보일러플레이트를 �
 
 ### 3.1 핵심 SLO와 운영 장애 대응
 
-* **프로덕션 SLO**: 엔드투엔드 신선도 p95 1-3초(p99 5초 이하), Hot OLAP 쿼리 p95 200ms 이하(p99 500ms 이하), Cold Iceberg 가시화 1-5분 이내, 종단 간 정확히 한 번(Exactly-Once) 시맨틱, 장애 시 RTO 3분 이내.
-* **백프레셔 연쇄 전파**: 비정렬 체크포인트(Unaligned Checkpoints) 활성화, Hot 싱크 비동기 I/O 및 배치 플러시 튜닝, Kafka 컨슈머 랙 기반 오토스케일링(KEDA/Flink Autoscaler) 적용.
-* **RocksDB 상태 폭주 및 워터마크 정체**: 모든 Keyed State에 명시적 TTL 설정, 유휴 파티션에 `withIdleness()` 적용, 허용 지연(Allowed Lateness) 초과 레코드는 사이드 아웃풋으로 DLQ 격리.
-* **Hot OLAP 선택 기준**: 대규모 로그 고속 스캔·압축은 **ClickHouse**, 초당 수천 QPS 사용자 대면 조회·네이티브 업서트는 **Apache Pinot**, 다중 테이블 조인과 외부 Iceberg 통합 조회가 중요하면 **StarRocks**가 유리합니다.
+* **프로덕션 SLO (권장 목표 기준)**: 엔드투엔드 신선도 p95 1-3초(p99 5초 이하), Hot OLAP 쿼리 p95 200ms 이하(p99 500ms 이하), Cold Iceberg 가시화 1-5분 이내, 종단 간 정확히 한 번(Exactly-Once) 시맨틱, 장애 시 RTO 3분 이내
+* **백프레셔 연쇄 전파**: 비정렬 체크포인트(Unaligned Checkpoints) 활성화, Hot 싱크 비동기 I/O 및 배치 플러시 튜닝, Kafka 컨슈머 랙 기반 오토스케일링(KEDA/Flink Autoscaler) 적용
+* **RocksDB 상태 폭주 및 워터마크 정체**: 모든 Keyed State에 명시적 TTL 설정, 유휴 파티션에 `withIdleness()` 적용, 허용 지연(Allowed Lateness) 초과 레코드는 사이드 아웃풋으로 DLQ 격리
+* **Hot OLAP 선택 기준**: 대규모 로그 고속 스캔·압축은 **ClickHouse**, 초당 수천 QPS 사용자 대면 조회·네이티브 업서트는 **Apache Pinot**, 다중 테이블 조인과 외부 Iceberg 통합 조회가 중요하면 **StarRocks** 선택 유리
 
 ---
 
