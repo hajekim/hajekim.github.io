@@ -102,11 +102,9 @@ CALL polaris.system.rewrite_manifests('analytics.orders');
 
 1. **시맨틱 레이어 (Semantic Layer)**: LLM의 역할을 "자연어 의도를 지표·차원 요청으로 해석하는 단계"로 제한하고, 실제 SQL 생성은 규칙 기반 컴파일러에 위임합니다. dbt MetricFlow(Apache 2.0), Cube, LookML, Snowflake Semantic Views, Databricks Unity Catalog Metric Views가 대표적이며, 최근에는 플랫폼 간 지표 정의를 교환하는 개방형 표준 **Open Semantic Interchange**(OSI) 및 **Apache Ossie**(incubating)로 연결되고 있습니다.
 2. **지식 그래프와 GraphRAG**: 정형 엔티티(공급사·부품·주문)와 비정형 문서(계약서 위약금 조항, 장애 티켓)를 하나의 그래프 구조로 통합합니다. 규제 산업의 형식 논리 추론에는 **RDF/OWL**, 저지연 멀티홉 탐색과 Text-to-Cypher 에이전트에는 **LPG**(Neo4j, Amazon Neptune)가 널리 쓰입니다. 구축 시 가장 중요한 관문은 중복 노드를 막는 3단계 **엔티티 통합**(결정론적 키 매칭 → 임베딩 유사도 후보 생성 → WCC 그래프 클러스터링 병합)입니다.
-3. **운영 온톨로지 (Operational Ontology)**: Palantir Foundry/AIP Ontology가 제시한 **Semantic 계층**(Object·Property·Link·Interface) + **Kinetic 계층**(Action Type·Function·Write-Back·동적 보안) 구조가 핵심입니다. Microsoft Fabric IQ 등 레이크하우스 플랫폼으로 확산 중이며, AI 에이전트가 임의 SQL이나 비정형 API 대신 사전 검증된 Action Type만 도구로 호출하고 금액 임계치 초과 건은 담당자 승인 큐(HITL)로 라우팅하도록 통제합니다.
+3. **운영 온톨로지 (Operational Ontology)**: Palantir Foundry/AIP Ontology가 제시한 **Semantic 계층**(Object·Property·Link·Interface) + **Kinetic 계층**(Action Type·Function·Write-Back·동적 보안) 구조가 핵심입니다. Microsoft Fabric IQ(Preview) 등 레이크하우스 플랫폼으로 확산 중이며, AI 에이전트가 임의 SQL이나 비정형 API 대신 사전 검증된 Action Type만 도구로 호출하고 금액 임계치 초과 건은 담당자 승인 큐(HITL)로 라우팅하도록 통제합니다.
 
 ![엔티티 통합(Entity Resolution) 전후 대조 및 멀티홉 GraphRAG 탐색](/assets/image/posts/data-engineering/11-graphrag-entity-resolution-multihop.svg)
-
-![운영 온톨로지 Semantic + Kinetic 폐루프 실행 흐름](/assets/image/posts/data-engineering/10-ontology-semantic-kinetic-loop.svg)
 
 #### MetricFlow 시맨틱 모델 선언 예시
 
@@ -142,6 +140,8 @@ metrics:
 ```
 
 #### 운영 온톨로지 Action Type 정의 예시 (재고 재배치 Write-Back)
+
+![운영 온톨로지 Semantic + Kinetic 폐루프 실행 흐름](/assets/image/posts/data-engineering/10-ontology-semantic-kinetic-loop.svg)
 
 ```json
 {
@@ -184,7 +184,7 @@ metrics:
 
 ## 3. DuckDB·Polars·Apache Arrow 기반 경량 데이터 스택
 
-클라우드 데이터 웨어하우스 텔레메트리를 보면 전체 기업 데이터베이스의 95% 이상은 총 용량이 1 TB 미만이고, 분석 쿼리의 95% 이상은 10 GB 미만의 활성 데이터셋만 스캔합니다. 반면 최신 단일 노드는 수십-192 vCPU, 수백 GB-수 TB RAM, 초당 수 GB NVMe 대역폭을 제공합니다. 단일 노드로 충분한 워크로드에 분산 클러스터를 쓰면 네트워크 셔플, JVM 콜드 스타트, 파티션 스큐 튜닝 비용만 불어납니다.
+Jordan Tigani가 2023년 "Big Data is Dead"에서 분석한 클라우드 데이터 웨어하우스(BigQuery·Redshift) 텔레메트리에 따르면, 전체 기업 데이터베이스의 95% 이상은 총 용량이 1 TB 미만이고 분석 쿼리의 95% 이상은 10 GB 미만의 활성 데이터셋만 스캔합니다. 반면 최신 단일 노드는 수십-192 vCPU, 수백 GB-수 TB RAM, 초당 수 GB NVMe 대역폭을 제공합니다. 단일 노드로 충분한 워크로드에 분산 클러스터를 쓰면 네트워크 셔플, JVM 콜드 스타트, 파티션 스큐 튜닝 비용만 불어납니다.
 
 ### 3.1 Apache Arrow 제로 카피와 DuckDB·Polars·DuckLake 생태계
 
@@ -205,7 +205,7 @@ metrics:
 
 ![DuckDB·Polars·Apache Arrow 기반 End-to-End 경량 데이터 스택](/assets/image/posts/data-engineering/04-duckdb-polars-lean-stack.svg)
 
-아래 코드는 `pip install polars duckdb` 환경에서 Polars Lazy 전처리와 DuckDB SQL 윈도우 집계를 Arrow 제로 카피로 연결하는 패턴입니다.
+아래 코드는 `pip install polars duckdb` 환경에서 Polars Lazy 전처리와 DuckDB SQL 윈도우 집계를 Arrow 제로 카피로 연결하는 패턴입니다(`s3://analytics-lake/...`는 예시 경로이며, 로컬 테스트 시 로컬 Parquet 경로로 교체해 실행합니다).
 
 ```python
 import duckdb
