@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-label="OKF v0.3 로컬 CI 검증, okf_manifest.json 생성 및 Cloud Storage 배포 흐름">
+  <defs>
+    <marker id="ar-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#58a6ff"/>
+    </marker>
+    <marker id="ar-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3fb950"/>
+    </marker>
+    <marker id="ar-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb923c"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="960" height="470" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">OKF v0.3 로컬 CI 검증, okf_manifest.json 생성 및 Cloud Storage 배포 흐름</text>
+  <text x="32" y="56" fill="#8b949e" font-size="12.2" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">무과금 로컬 validate_okf.py 게이트 → 정적 매니페스트 자동 생성(런타임 N+1 캐싱) → 승격 기준 통과 후 GCS 업로드</text>
+
+  <!-- Stage 1 -->
+  <rect x="32" y="82" width="206" height="232" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.4"/>
+  <rect x="32" y="82" width="206" height="4" rx="2" fill="#58a6ff"/>
+  <text x="46" y="106" fill="#58a6ff" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">STAGE 1 · CURATE (LOCAL)</text>
+  <text x="46" y="128" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">OKF 번들 큐레이션</text>
+  <line x1="46" y1="140" x2="224" y2="140" stroke="#30363d" stroke-width="1"/>
+  <text x="46" y="162" fill="#e6edf3" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• Git 관리 15개 Markdown</text>
+  <text x="46" y="184" fill="#e6edf3" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 큐레이션 손실 방지 항목:</text>
+  <text x="54" y="203" fill="#8b949e" font-size="10.3" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">- 소문자 enum 전체 목록</text>
+  <text x="54" y="221" fill="#8b949e" font-size="10.3" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">- 8/15 장애 4,535,000원</text>
+  <text x="54" y="239" fill="#8b949e" font-size="10.3" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">- 승인 주체 재무총괄 명시</text>
+  <text x="54" y="257" fill="#8b949e" font-size="10.3" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">- Non-additive 합산 금지</text>
+  <text x="46" y="298" fill="#58a6ff" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">비용: 0 KRW (로컬 Git)</text>
+
+  <!-- Arrow 1->2 -->
+  <line x1="238" y1="198" x2="262" y2="198" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#ar-b)"/>
+
+  <!-- Stage 2 -->
+  <rect x="266" y="82" width="212" height="232" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.4"/>
+  <rect x="266" y="82" width="212" height="4" rx="2" fill="#3fb950"/>
+  <text x="280" y="106" fill="#3fb950" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">STAGE 2 · CI GATE</text>
+  <text x="280" y="128" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">validate_okf.py 검증</text>
+  <line x1="280" y1="140" x2="464" y2="140" stroke="#30363d" stroke-width="1"/>
+  <text x="280" y="162" fill="#e6edf3" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 루트 okf_version "0.3"</text>
+  <text x="280" y="182" fill="#e6edf3" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• superseded_by 실존 확인</text>
+  <text x="280" y="202" fill="#e6edf3" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• stale_after · 각주 짝 검사</text>
+  <text x="280" y="222" fill="#e6edf3" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• log.md 최신순 정렬 검증</text>
+  <rect x="278" y="236" width="188" height="44" rx="4" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="286" y="254" fill="#3fb950" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">기본: 프로덕션 안전 모드</text>
+  <text x="286" y="271" fill="#fb923c" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">--require-all-tiers (데모)</text>
+  <text x="280" y="298" fill="#3fb950" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">pytest 불변식 테스트 통과</text>
+
+  <!-- Arrow 2->3 -->
+  <line x1="478" y1="198" x2="502" y2="198" stroke="#3fb950" stroke-width="1.8" marker-end="url(#ar-g)"/>
+
+  <!-- Stage 3 -->
+  <rect x="506" y="82" width="206" height="232" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
+  <rect x="506" y="82" width="206" height="4" rx="2" fill="#fb923c"/>
+  <text x="520" y="106" fill="#fb923c" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">STAGE 3 · STATIC INDEX</text>
+  <text x="520" y="128" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">okf_manifest.json 생성</text>
+  <line x1="520" y1="140" x2="698" y2="140" stroke="#30363d" stroke-width="1"/>
+  <text x="520" y="162" fill="#e6edf3" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• CI 통과 시 자동 직렬화</text>
+  <text x="520" y="182" fill="#e6edf3" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 문서별 사전 계산 필드:</text>
+  <text x="528" y="201" fill="#8b949e" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">- trust_tier (3단계)</text>
+  <text x="528" y="219" fill="#8b949e" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">- status / superseded_by</text>
+  <text x="528" y="237" fill="#8b949e" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">- is_stale (stale_after)</text>
+  <text x="528" y="255" fill="#8b949e" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">- lob_scope · tags · uris</text>
+  <text x="520" y="298" fill="#fb923c" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">출력: 개념 10건 정적 JSON</text>
+
+  <!-- Arrow 3->4 -->
+  <line x1="712" y1="198" x2="736" y2="198" stroke="#fb923c" stroke-width="1.8" marker-end="url(#ar-o)"/>
+
+  <!-- Stage 4 -->
+  <rect x="740" y="82" width="188" height="232" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.4"/>
+  <rect x="740" y="82" width="188" height="4" rx="2" fill="#58a6ff"/>
+  <text x="754" y="106" fill="#58a6ff" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">STAGE 4 · GCS &amp; AGENT</text>
+  <text x="754" y="128" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Cloud Storage 배포</text>
+  <line x1="754" y1="140" x2="914" y2="140" stroke="#30363d" stroke-width="1"/>
+  <text x="754" y="162" fill="#e6edf3" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• deploy_gcp.py 실행</text>
+  <text x="754" y="182" fill="#e6edf3" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• &lt;PROJECT_ID&gt; 치환</text>
+  <text x="754" y="202" fill="#8b949e" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">gs://&lt;BUCKET&gt;/</text>
+  <text x="754" y="217" fill="#8b949e" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">  guoglestore-demo/</text>
+  <text x="754" y="241" fill="#3fb950" font-size="10.6" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 21개 객체 업로드</text>
+  <text x="754" y="259" fill="#8b949e" font-size="10.3" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">(docs 5 + okf 15 + idx 1)</text>
+  <text x="754" y="298" fill="#58a6ff" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">에이전트 런타임 1회 로드</text>
+
+  <!-- Bottom Comparison Strip -->
+  <rect x="32" y="334" width="896" height="114" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text x="50" y="360" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">에이전트 런타임 연계 효과: 정적 okf_manifest.json 캐싱으로 N+1 GCS 다운로드 제거</text>
+
+  <rect x="50" y="374" width="414" height="58" rx="6" fill="#0d1117" stroke="#f85149" stroke-width="1"/>
+  <text x="64" y="394" fill="#f85149" font-size="11" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">기존 단순 스캔: 질의마다 N+1 GCS 객체 다운로드</text>
+  <text x="64" y="415" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">문서 목록 조회(1) + 15개 파일 전체 다운로드·YAML 파싱 반복 → 지연·비용 누적</text>
+
+  <rect x="496" y="374" width="414" height="58" rx="6" fill="#0d1117" stroke="#3fb950" stroke-width="1"/>
+  <text x="510" y="394" fill="#3fb950" font-size="11" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">개선 구조: 콜드스타트 1회 매니페스트 로드 + 선택 조회</text>
+  <text x="510" y="415" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">okf_manifest.json 1회 캐싱 → 신뢰 등급·lob_scope 필터링 후 본문 1-2개만 조회</text>
+</svg>

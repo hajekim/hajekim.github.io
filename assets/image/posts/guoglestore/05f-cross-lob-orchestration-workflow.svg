@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 632" width="960" height="632" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif" role="img" aria-label="복합 질의 Cross-LoB A2A 호출 워크플로우와 Trace·권한 격리 시퀀스 (설계 패턴)">
+  <!-- Canvas -->
+  <rect width="960" height="632" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="32" y="34" fill="#e6edf3" font-size="16.5" font-weight="700">복합 질의(Cross-LoB) A2A 호출 워크플로우와 Trace · 권한 격리 시퀀스 (설계 패턴)</text>
+  <text x="32" y="56" fill="#8b949e" font-size="11.8">예시 질의: &quot;8월 own_app 순매출과 불량 SKU Blast Radius를 확인하고, SUP-OEM-01 정산 1,500만 원 보류 초안을 올려줘&quot;</text>
+
+  <!-- Participant Boxes -->
+  <!-- 1. User -->
+  <rect x="24" y="74" width="132" height="54" rx="7" fill="#161b22" stroke="#8b949e" stroke-width="1.3"/>
+  <text x="90" y="96" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="700">사용자 / 임직원</text>
+  <text x="90" y="114" text-anchor="middle" fill="#8b949e" font-size="10">Gemini Enterprise UI</text>
+
+  <!-- 2. Front Door / Supervisor -->
+  <rect x="180" y="74" width="190" height="54" rx="7" fill="#161b22" stroke="#bc8cff" stroke-width="1.4"/>
+  <rect x="180" y="74" width="190" height="4" rx="2" fill="#bc8cff"/>
+  <text x="275" y="97" text-anchor="middle" fill="#bc8cff" font-size="11.5" font-weight="700">Front Door / Supervisor</text>
+  <text x="275" y="115" text-anchor="middle" fill="#8b949e" font-size="9.8">Agent Card 라우팅 · 종합</text>
+
+  <!-- 3. Finance LoB A2A -->
+  <rect x="394" y="74" width="166" height="54" rx="7" fill="#161b22" stroke="#58a6ff" stroke-width="1.4"/>
+  <rect x="394" y="74" width="166" height="4" rx="2" fill="#58a6ff"/>
+  <text x="477" y="97" text-anchor="middle" fill="#58a6ff" font-size="11.5" font-weight="700">Finance LoB A2A</text>
+  <text x="477" y="115" text-anchor="middle" fill="#8b949e" font-size="9.8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">bigquery.readonly</text>
+
+  <!-- 4. Ops LoB A2A -->
+  <rect x="584" y="74" width="166" height="54" rx="7" fill="#161b22" stroke="#3fb950" stroke-width="1.4"/>
+  <rect x="584" y="74" width="166" height="4" rx="2" fill="#3fb950"/>
+  <text x="667" y="97" text-anchor="middle" fill="#3fb950" font-size="11.5" font-weight="700">Ops LoB A2A</text>
+  <text x="667" y="115" text-anchor="middle" fill="#8b949e" font-size="9.8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">spanner.data · HITL</text>
+
+  <!-- 5. Approver / Executor -->
+  <rect x="774" y="74" width="162" height="54" rx="7" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
+  <rect x="774" y="74" width="162" height="4" rx="2" fill="#fb923c"/>
+  <text x="855" y="97" text-anchor="middle" fill="#fb923c" font-size="11.5" font-weight="700">승인자 / Executor</text>
+  <text x="855" y="115" text-anchor="middle" fill="#8b949e" font-size="9.8">md-lead RBAC · 비-LLM</text>
+
+  <!-- Vertical Lifelines -->
+  <line x1="90" y1="128" x2="90" y2="574" stroke="#30363d" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <line x1="275" y1="128" x2="275" y2="574" stroke="#30363d" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <line x1="477" y1="128" x2="477" y2="574" stroke="#30363d" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <line x1="667" y1="128" x2="667" y2="574" stroke="#30363d" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <line x1="855" y1="128" x2="855" y2="574" stroke="#30363d" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+  <!-- Step 1: User -> Front Door -->
+  <line x1="90" y1="164" x2="265" y2="164" stroke="#bc8cff" stroke-width="1.6"/>
+  <polygon points="274,164 264,159 264,169" fill="#bc8cff"/>
+  <text x="180" y="156" text-anchor="middle" fill="#e6edf3" font-size="10.5" font-weight="700">1. 복합 질의 요청 + trace_id 발급</text>
+
+  <!-- Step 2: Internal Routing Box on Front Door -->
+  <rect x="148" y="182" width="254" height="44" rx="6" fill="#161b22" stroke="#bc8cff" stroke-width="1.2"/>
+  <text x="275" y="200" text-anchor="middle" fill="#bc8cff" font-size="10.4" font-weight="700">2. Agent Card (description · Non-goal) 분해</text>
+  <text x="275" y="216" text-anchor="middle" fill="#8b949e" font-size="9.8">Finance(매출) → Ops(그래프·초안) 순차 계획</text>
+
+  <!-- Step 3: Front Door -> Finance LoB -->
+  <line x1="275" y1="258" x2="467" y2="258" stroke="#58a6ff" stroke-width="1.6"/>
+  <polygon points="476,258 466,253 466,263" fill="#58a6ff"/>
+  <text x="374" y="249" text-anchor="middle" fill="#58a6ff" font-size="10.4" font-weight="700">3. A2A SendMessage (retail_analytics)</text>
+  <text x="374" y="273" text-anchor="middle" fill="#8b949e" font-size="9.6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">OAuth bigquery.readonly · trace_id</text>
+
+  <!-- Step 3 Return: Finance LoB -> Front Door -->
+  <line x1="477" y1="306" x2="285" y2="306" stroke="#58a6ff" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <polygon points="276,306 286,301 286,311" fill="#58a6ff"/>
+  <text x="376" y="298" text-anchor="middle" fill="#e6edf3" font-size="10">3R. 7,809,088원 + query_id</text>
+  <text x="376" y="320" text-anchor="middle" fill="#8b949e" font-size="9.3">BigQuery · OKF (Read-Only)</text>
+
+  <!-- Step 4: Front Door -> Ops LoB -->
+  <line x1="275" y1="358" x2="657" y2="358" stroke="#3fb950" stroke-width="1.6"/>
+  <polygon points="666,358 656,353 656,363" fill="#3fb950"/>
+  <text x="572" y="349" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="700">4. A2A (Blast Radius · HITL)</text>
+  <text x="572" y="373" text-anchor="middle" fill="#8b949e" font-size="9.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">spanner.data · query_id</text>
+
+  <!-- Step 4 Return: Ops LoB -> Front Door -->
+  <line x1="667" y1="408" x2="285" y2="408" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <polygon points="276,408 286,403 286,413" fill="#3fb950"/>
+  <text x="572" y="400" text-anchor="middle" fill="#e6edf3" font-size="9.8">4R. VIP 15명 + PROP-HOLD</text>
+  <text x="572" y="422" text-anchor="middle" fill="#8b949e" font-size="9.2">PENDING_APPROVAL (5천만 상한)</text>
+
+  <!-- Step 5: Ops LoB -> Approver / Executor -->
+  <line x1="667" y1="458" x2="845" y2="458" stroke="#fb923c" stroke-width="1.6"/>
+  <polygon points="854,458 844,453 844,463" fill="#fb923c"/>
+  <text x="759" y="449" text-anchor="middle" fill="#fb923c" font-size="10.3" font-weight="700">5. LangGraph interrupt()</text>
+  <text x="759" y="473" text-anchor="middle" fill="#8b949e" font-size="9.5">md-lead / finance-controller RBAC</text>
+
+  <!-- Step 5 Return: Approver / Executor -> Ops LoB -->
+  <line x1="855" y1="506" x2="677" y2="506" stroke="#fb923c" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <polygon points="668,506 678,501 678,511" fill="#fb923c"/>
+  <text x="763" y="498" text-anchor="middle" fill="#e6edf3" font-size="10.1">5R. Command(resume=approved)</text>
+  <text x="763" y="520" text-anchor="middle" fill="#8b949e" font-size="9.4">비-LLM Executor → EXEC-PROP-HOLD</text>
+
+  <!-- Step 6: Front Door -> User -->
+  <line x1="275" y1="554" x2="100" y2="554" stroke="#bc8cff" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <polygon points="91,554 101,549 101,559" fill="#bc8cff"/>
+  <text x="184" y="546" text-anchor="middle" fill="#e6edf3" font-size="10.4" font-weight="700">6. 종합 응답 + 감사 영수증</text>
+  <text x="184" y="568" text-anchor="middle" fill="#8b949e" font-size="9.4">단일 trace_id로 전 구간 추적</text>
+
+  <!-- Footer Guardrail Note -->
+  <rect x="24" y="584" width="912" height="32" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <text x="480" y="604" text-anchor="middle" fill="#8b949e" font-size="10.4">권한·실패 격리: Finance(Read-Only)와 Ops(Write Proposal)는 별도 Cloud Run·IAM·Agent Card로 분리 · 범위 외 또는 한도 초과 요청은 Step 2/4에서 즉시 거절</text>
+</svg>

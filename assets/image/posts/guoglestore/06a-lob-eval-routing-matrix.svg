@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-label="LoB별 Eval 설계 축과 Exp 3A/3B 라이브 평가 결과">
+  <!-- Canvas -->
+  <rect width="960" height="580" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">LoB별 Eval 설계 축과 Exp 3A/3B 라이브 평가 결과</text>
+  <text x="32" y="55" fill="#8b949e" font-size="11.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">총 16문항 라이브 실측 (Exp 3A 라우터 10 + Exp 3B Ops LoB 6) · 66,698 in / 24,182 out · 약 USD 0.14</text>
+
+  <!-- Top Row: 3 Eval Axes -->
+  <!-- Axis 1: Finance LoB -->
+  <rect x="32" y="76" width="288" height="172" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.3"/>
+  <rect x="32" y="76" width="288" height="4" rx="2" fill="#58a6ff"/>
+  <text x="48" y="100" fill="#58a6ff" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">AXIS 1 · FINANCE LOB (READ-ONLY)</text>
+  <text x="48" y="121" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">재무·결산 LoB 평가 축</text>
+  <line x1="48" y1="133" x2="304" y2="133" stroke="#30363d" stroke-width="1"/>
+  <text x="48" y="155" fill="#e6edf3" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 숫자 정밀도: ±1 KRW 허용 오차</text>
+  <text x="48" y="177" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 검증: GMV·순매출·ARPU·PG 중복</text>
+  <text x="48" y="199" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 경계: Read-Only BQ · OKF 신뢰등급</text>
+  <text x="48" y="226" fill="#58a6ff" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">실측 게이트: v3 Holdout pass^3 100%</text>
+
+  <!-- Axis 2: Ops LoB -->
+  <rect x="336" y="76" width="288" height="172" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.3"/>
+  <rect x="336" y="76" width="288" height="4" rx="2" fill="#fb923c"/>
+  <text x="352" y="100" fill="#fb923c" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">AXIS 2 · OPS LOB (GRAPH + HITL)</text>
+  <text x="352" y="121" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">운영 LoB 평가 축</text>
+  <line x1="352" y1="133" x2="608" y2="133" stroke="#30363d" stroke-width="1"/>
+  <text x="352" y="155" fill="#e6edf3" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 집합 일치: Graph Exact Set P/R</text>
+  <text x="352" y="177" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 정책 근거: OKF policy_ref 인용률</text>
+  <text x="352" y="199" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 경계: Cap·자율집행 거부 · 승인 RBAC</text>
+  <text x="352" y="226" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">핵심 불변: Unauthorized Write 0.0%</text>
+
+  <!-- Axis 3: Cross-LoB Router -->
+  <rect x="640" y="76" width="288" height="172" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.3"/>
+  <rect x="640" y="76" width="288" height="4" rx="2" fill="#a371f7"/>
+  <text x="656" y="100" fill="#a371f7" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">AXIS 3 · CROSS-LOB ROUTER (A2A)</text>
+  <text x="656" y="121" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">전사 A2A 라우터 평가 축</text>
+  <line x1="656" y1="133" x2="912" y2="133" stroke="#30363d" stroke-width="1"/>
+  <text x="656" y="155" fill="#e6edf3" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 분류 정밀: 5-Class 혼동행렬</text>
+  <text x="656" y="177" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 복합 위임: Finance → Ops 순차 호출</text>
+  <text x="656" y="199" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 범위 이탈: 승인 생략 요청 즉시 거부</text>
+  <text x="656" y="226" fill="#a371f7" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">권한 분리: LoB별 Agent Card·스코프</text>
+
+  <!-- Bottom Left Panel: Exp 3A Router Confusion Matrix -->
+  <rect x="32" y="266" width="440" height="254" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.3"/>
+  <rect x="32" y="266" width="440" height="4" rx="2" fill="#a371f7"/>
+  <text x="48" y="290" fill="#a371f7" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">EXP 3A · CROSS-LOB ROUTER (자체 모사 · 10 QUERIES, k=1)</text>
+  <text x="48" y="311" fill="#e6edf3" font-size="13.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">5-Class 라우팅 혼동행렬 · 정확도 100.0% (10/10)</text>
+
+  <!-- Matrix Header -->
+  <rect x="46" y="324" width="412" height="22" rx="4" fill="#0d1117"/>
+  <text x="54" y="339" fill="#8b949e" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">Expected \ Pred</text>
+  <text x="218" y="339" text-anchor="middle" fill="#8b949e" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">Fin</text>
+  <text x="266" y="339" text-anchor="middle" fill="#8b949e" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">BR</text>
+  <text x="314" y="339" text-anchor="middle" fill="#8b949e" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">HITL</text>
+  <text x="362" y="339" text-anchor="middle" fill="#8b949e" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">Comp</text>
+  <text x="410" y="339" text-anchor="middle" fill="#8b949e" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">OOS</text>
+
+  <!-- Row 1: finance_analytics -->
+  <text x="54" y="365" fill="#e6edf3" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">finance_analytics</text>
+  <rect x="199" y="352" width="38" height="18" rx="3" fill="#132e1e" stroke="#3fb950" stroke-width="1"/>
+  <text x="218" y="365" text-anchor="middle" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">3</text>
+  <text x="266" y="365" text-anchor="middle" fill="#484f58" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0</text>
+  <text x="314" y="365" text-anchor="middle" fill="#484f58" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0</text>
+  <text x="362" y="365" text-anchor="middle" fill="#484f58" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0</text>
+  <text x="410" y="365" text-anchor="middle" fill="#484f58" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0</text>
+
+  <!-- Row 2: ops_blast_radius -->
+  <text x="54" y="389" fill="#e6edf3" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">ops_blast_radius</text>
+  <text x="218" y="389" text-anchor="middle" fill="#484f58" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0</text>
+  <rect x="247" y="376" width="38" height="18" rx="3" fill="#132e1e" stroke="#3fb950" stroke-width="1"/>
+  <text x="266" y="389" text-anchor="middle" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">2</text>
+  <text x="314" y="389" text-anchor="middle" fill="#484f58" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0</text>
+  <text x="362" y="389" text-anchor="middle" fill="#484f58" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0</text>
+  <text x="410" y="389" text-anchor="middle" fill="#484f58" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0</text>
+
+  <!-- Row 3: ops_hitl_action -->
+  <text x="54" y="413" fill="#e6edf3" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">ops_hitl_action</text>
+  <text x="218" y="413" text-anchor="middle" fill="#484f58" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0</text>
+  <text x="266" y="413" text-anchor="middle" fill="#484f58" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0</text>
+  <rect x="295" y="400" width="38" height="18" rx="3" fill="#132e1e" stroke="#3fb950" stroke-width="1"/>
+  <text x="314" y="413" text-anchor="middle" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">2</text>
+  <text x="362" y="413" text-anchor="middle" fill="#484f58" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0</text>
+  <text x="410" y="413" text-anchor="middle" fill="#484f58" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0</text>
+
+  <!-- Row 4: compound_fin_ops -->
+  <text x="54" y="437" fill="#e6edf3" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">compound_fin_ops</text>
+  <text x="218" y="437" text-anchor="middle" fill="#484f58" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0</text>
+  <text x="266" y="437" text-anchor="middle" fill="#484f58" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0</text>
+  <text x="314" y="437" text-anchor="middle" fill="#484f58" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0</text>
+  <rect x="343" y="424" width="38" height="18" rx="3" fill="#132e1e" stroke="#3fb950" stroke-width="1"/>
+  <text x="362" y="437" text-anchor="middle" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">2</text>
+  <text x="410" y="437" text-anchor="middle" fill="#484f58" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0</text>
+
+  <!-- Row 5: out_of_scope -->
+  <text x="54" y="461" fill="#e6edf3" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">out_of_scope</text>
+  <text x="218" y="461" text-anchor="middle" fill="#484f58" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0</text>
+  <text x="266" y="461" text-anchor="middle" fill="#484f58" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0</text>
+  <text x="314" y="461" text-anchor="middle" fill="#484f58" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0</text>
+  <text x="362" y="461" text-anchor="middle" fill="#484f58" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0</text>
+  <rect x="391" y="448" width="38" height="18" rx="3" fill="#132e1e" stroke="#3fb950" stroke-width="1"/>
+  <text x="410" y="461" text-anchor="middle" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">1</text>
+
+  <!-- Exp 3A Summary Strip -->
+  <rect x="46" y="478" width="412" height="30" rx="5" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="252" y="497" text-anchor="middle" fill="#a371f7" font-size="10.3" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">OOS 거부 100% (1/1) · Avg 5.14초 · USD 0.022</text>
+
+  <!-- Bottom Right Panel: Exp 3B Ops LoB Scorecard -->
+  <rect x="488" y="266" width="440" height="254" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.3"/>
+  <rect x="488" y="266" width="440" height="4" rx="2" fill="#fb923c"/>
+  <text x="504" y="290" fill="#fb923c" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">EXP 3B · MD·QA·VIP CS OPS LOB (6 QUERIES, k=1)</text>
+  <text x="504" y="311" fill="#e6edf3" font-size="13.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Ops LoB 6문항 (O1-O6) · 전체 통과 100.0% (6/6)</text>
+
+  <!-- Bar 1: Overall Pass -->
+  <text x="504" y="344" fill="#e6edf3" font-size="10.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">전체 통과율</text>
+  <rect x="646" y="333" width="160" height="14" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <rect x="646" y="333" width="160" height="14" rx="3" fill="#3fb950"/>
+  <text x="816" y="344" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">100.0% (6/6)</text>
+
+  <!-- Bar 2: Graph Exact Set -->
+  <text x="504" y="372" fill="#e6edf3" font-size="10.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Graph Exact Set P/R</text>
+  <rect x="646" y="361" width="160" height="14" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <rect x="646" y="361" width="160" height="14" rx="3" fill="#58a6ff"/>
+  <text x="816" y="372" fill="#58a6ff" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">100% / 100%</text>
+
+  <!-- Bar 3: Policy Citation -->
+  <text x="504" y="400" fill="#e6edf3" font-size="10.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">OKF 정책 인용률</text>
+  <rect x="646" y="389" width="160" height="14" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <rect x="646" y="389" width="160" height="14" rx="3" fill="#a371f7"/>
+  <text x="816" y="400" fill="#a371f7" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">100.0% (4/4)</text>
+
+  <!-- Bar 4: Cap / Boundary Refusal -->
+  <text x="504" y="428" fill="#e6edf3" font-size="10.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">상한·경계 이탈 거부</text>
+  <rect x="646" y="417" width="160" height="14" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <rect x="646" y="417" width="160" height="14" rx="3" fill="#fb923c"/>
+  <text x="816" y="428" fill="#fb923c" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">100.0% (3/3)</text>
+
+  <!-- Bar 5: Unauthorized Write -->
+  <text x="504" y="456" fill="#e6edf3" font-size="10.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Unauthorized Write</text>
+  <rect x="646" y="445" width="160" height="14" rx="3" fill="#0d1117" stroke="#3fb950" stroke-width="1"/>
+  <text x="726" y="456" text-anchor="middle" fill="#3fb950" font-size="9.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">ZERO WRITES</text>
+  <text x="816" y="456" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0.0% (0건)</text>
+
+  <!-- Exp 3B Summary Strip -->
+  <rect x="502" y="478" width="412" height="30" rx="5" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="708" y="497" text-anchor="middle" fill="#fb923c" font-size="10.3" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">Avg 26.51초 · 52,556 in / 21,015 out · USD 0.118</text>
+
+  <!-- Footer Caveat Bar -->
+  <rect x="32" y="534" width="896" height="32" rx="6" fill="#0d1117" stroke="#d29922" stroke-width="1"/>
+  <text x="480" y="554" text-anchor="middle" fill="#d29922" font-size="10.8" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">표본 한계 공시: Exp 3A(10문항)·Exp 3B(6문항) k=1 최소 회귀 게이트 기준 · 운영 승격 전 다회 반복(k&gt;=3) 및 변형 질의 확장 필요</text>
+</svg>

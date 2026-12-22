@@ -1,0 +1,253 @@
+---
+layout: post
+title: "구오글스토어 리테일 AI 에이전트 3편: LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)"
+date: 2026-12-22 17:20:00 +0900
+categories: data
+tags: [LangChain, LangGraph, "Vertex AI", Gemini, BigQuery, "Cloud Storage", "AI Agent"]
+description: "구오글스토어(GuogleStore)의 정형 BigQuery AGENTS와 비정형 OKF v0.3 계층 위에 LangChain 1.7.1, LangGraph 1.3.5, Vertex AI gemini-3.8-flash 기반 v0 Baseline 에이전트를 구축하고, 모델·스택·오케스트레이션 선택 기준과 다층 가드레일을 정리했습니다."
+---
+
+[1편](/data/2026/12/22/guoglestore-01-bigquery-agents-schema/)과 [2편](/data/2026/12/22/guoglestore-02-gcs-okf-v03-knowledge/)에서 BigQuery `AGENTS` 데이터셋과 Cloud Storage `OKF v0.3` 번들로 데이터·지식 계층의 SSOT를 구축했습니다. 이제 남은 과제는 이 두 계층을 안전하고 일관되게 호출하는 에이전트 런타임과 도구·출력 계약을 세우는 일입니다.
+
+3편은 동반 코드 레포지토리 `hajekim/gougle-store`의 `phase2_agent/` 구현을 기준으로 다섯 가지 설계를 다룹니다. 최신 스택과 Vertex AI 모델 채택 근거, 오케스트레이션 선택 기준, BigQuery·GCS 도구 가드레일, `v0` Baseline 조립 계약, 그리고 로컬 단위 테스트에서 Google Cloud 승격까지의 절차를 순서대로 정리합니다.
+
+<!--more-->
+
+> **시리즈 구성: 구오글스토어(GuogleStore) 리테일 AI 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
+> 1. **1편 (공통 데이터 기반)**: [한국 리테일 정형 데이터 설계 및 관리 (BigQuery와 dbt Agents Schema)](/data/2026/12/22/guoglestore-01-bigquery-agents-schema/)
+> 2. **2편 (공통 지식 기반)**: [비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)](/data/2026/12/22/guoglestore-02-gcs-okf-v03-knowledge/)
+> 3. **3편 (현재 글 · 재무·결산 LoB 에이전트)**: LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)
+> 4. **4편 (재무·결산 LoB 검증)**: [에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전](/data/2026/12/22/guoglestore-04-agent-eval-prompt-hill-climbing/)
+> 5. **5편 (전사 단일 진입점 배포)**: [Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동](/data/2026/12/22/guoglestore-05-agent-runtime-cloud-run-gemini-enterprise-a2a/)
+> 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)
+
+---
+
+## 1. 최신 스택과 Vertex AI 모델 채택 근거
+
+에이전트 런타임은 패키지 세대 교체가 빠르기 때문에, 구버전 SDK나 리전 호환성 함정을 피하려면 초기 버전 고정과 호출 엔드포인트 확인이 필수입니다. 구오글스토어 Phase 2는 2026년 12월 기준 최신 안정 릴리스와 Vertex AI `global` 엔드포인트 라이브 호출을 직접 확인해 고정했습니다.
+
+### 1.1 프레임워크·SDK 스택 고정표
+
+| 구분 | 채택 패키지 및 버전 | 확인 내용 및 채택 근거 |
+| :--- | :--- | :--- |
+| 에이전트 오케스트레이션 | `langchain==1.7.1`, `langgraph==1.3.5` | `create_agent` + `ToolStrategy` 구조화 출력, `StateGraph` 노드 확장 및 `recursion_limit` 제어 지원 |
+| Vertex AI 모델 연동 | `langchain-google-genai==4.6.1`, `google-genai==3.12.0` | 구 `langchain-google-vertexai`와 `vertexai.generative_models`를 대체하는 통합 SDK (`vertexai=True` 사용) |
+| 데이터·스토리지·계약 | `google-cloud-bigquery==3.47.2`, `google-cloud-storage==3.18.2`, `pydantic==2.14.4` | BigQuery `dry_run`·`maximum_bytes_billed` 제어, `okf_manifest.json` 캐싱, `AgentResponse` 사이드카 검증 |
+
+### 1.2 기본 모델 `gemini-3.8-flash`와 `location="global"` 필수 이유
+
+구오글스토어 분석 에이전트의 기본 모델은 Vertex AI `gemini-3.8-flash`(GA)입니다. 여기서 실무자가 가장 먼저 부딪히는 함정은 리전 엔드포인트 설정입니다.
+
+* **`location="global"` 필수**: 테스트 프로젝트 기준 Gemini 3·4 세대 최신 모델은 기존처럼 `location="us-central1"`으로 호출하면 `404 Not Found` 오류가 발생합니다. `ChatGoogleGenerativeAI(..., vertexai=True, location="global")`처럼 글로벌 엔드포인트를 지정해야 정상 응답합니다.
+* **단가·성능·동적 `thinking_level` 균형**: 4편의 반복 Eval과 힐클라이밍은 수십 회 이상의 다중 턴 호출을 수반합니다. `gemini-3.8-flash`는 도구 호출과 SQL 생성에 적합한 GA 모델이며 동적 `thinking_level` 제어를 지원합니다. 토큰 단가도 도입가 백만 토큰당 `USD 0.75 / 3.75`(2027년 1월 1일 이후 `USD 1.50 / 7.50`) 수준이라 반복 평가 비용과 지연을 통제하기 좋습니다.
+
+상위 추론이나 경량 라우팅이 필요한 구간은 아래 티어 기준으로 역할을 나눕니다.
+
+| Vertex AI 모델 (`global`) | 권장 역할 | 배포 상태 | 특징 및 구오글스토어 배치 기준 |
+| :--- | :--- | :---: | :--- |
+| `gemini-3.8-flash` (GA) | 기본 SQL·OKF 분석 워커 | 배포 | 3-4편 단일 분석 루프와 반복 Eval 기본 모델, 5-6편 배포 에이전트와 6편 라우팅 Eval 모델 |
+| `gemini-4-neon` | 상위 균형·Supervisor | 설계(미배포) | 계층형 멀티 에이전트 오케스트레이터 및 복잡 계획 수립 후보 |
+| `gemini-4-carbon` | 최상위 장기 추론 | 설계(미배포) | 고난도 아키텍처·오프라인 감사 전용 (높은 단가·지연으로 기본 고정 비권장) |
+| `gemini-4-hydrogen` | 경량 라우터·자동화 | 설계(미배포) | 의도 분류, 단순 전처리, 정기 경량 자동화 작업 후보 |
+
+시리즈 전체의 모델 배치는 이 표를 기준으로 합니다. 5-6편에 실제로 배포한 모델은 `gemini-3.8-flash` 하나이며, 나머지 세 모델은 규모가 커질 때 검토할 설계 권고입니다.
+
+---
+
+## 2. 왜 만능 에이전트 대신 LoB 특화 싱글 → A2A 멀티 구조를 택했는가
+
+3-5편에서 구축·검증·배포하는 메인 에이전트의 주 페르소나는 **재무·결산 LoB**(FP&A / Revenue Accounting)입니다. 이 LoB는 1원 단위 회계 정확성, 미승인 초안 차단, Read-Only 감사 추적이 최우선입니다.
+
+많은 팀이 초기에 재무 결산, 공급망 품질 추적, 정산 보류·쿠폰 발행까지 모두 처리하는 만능 에이전트 1개를 시도하지만, 프로덕션에서는 세 가지 구조적 한계에 부딪힙니다.
+
+* **도구 표면 팽창과 정확도 저하**: 도구가 15-20개로 늘어나면 도구 선택 오류와 입력 토큰이 급증합니다(4편에서 도구 2개만 늘려도 입력 토큰이 크게 늘어나는 현상을 확인합니다).
+* **상충하는 LoB 목표와 권한 경계**: Read-Only 재무 원장 조회와 쓰기 권한이 필요한 정산 보류·쿠폰 발행을 한 에이전트와 한 서비스 계정에 묶으면, 프롬프트 인젝션이나 오판 1건의 피해 반경이 전사로 번집니다.
+* **평가·배포 수명주기 결합**: 재무 마감 정책을 수정할 때마다 MD·CS 운영 기능까지 함께 회귀 테스트하고 재배포해야 합니다.
+
+따라서 구오글스토어는 단순성 우선(Simplicity First)과 LoB 권한 격리를 기준으로 세 패턴의 경계를 구분했습니다. 아래 그림은 세 패턴의 구조와 역할별 모델 선택 기준을 한 장으로 비교합니다.
+
+![싱글 vs 계층형 멀티 vs 스웜 아키텍처 및 역할별 모델 선택 기준](/assets/image/posts/guoglestore/03b-single-multi-swarm-model-matrix.svg)
+
+| 패턴 | 구오글스토어 적용 | 선택 및 배제 근거 |
+| :--- | :--- | :--- |
+| **싱글 에이전트** | 3-4편 채택 | Read-Only BigQuery·OKF 도구 4-6개 수준에서는 단일 루프가 컨텍스트 일관성과 지연 면에서 유리합니다. 4편의 단일 변수 힐클라이밍과 실패 트레이스 디버깅도 단일 루프가 훨씬 명확합니다. |
+| **계층형 멀티 에이전트 (A2A)** | 5-6편 확장 | 5편에서 A2A 원격 분석 워커(`gemini-3.8-flash`)를 배포·연동하고, 6편에서 분석(Read Plane)과 정산 보류·쿠폰 발행(Write Plane)을 CQRS로 격리해 Supervisor(`gemini-4-neon`, 설계)가 Spanner Graph 탐색 결과와 조합할 때 도입합니다. |
+| **자율 스웜 (Swarm)** | 도메인 배제 | 피어 에이전트 간 비결정적 자율 위임은 회계·재무 숫자의 감사 추적과 재현성을 해칩니다. 정책 충돌 시 무한 위임 루프와 토큰 폭증 위험이 크고 최종 수치의 단일 책임자가 모호해집니다. |
+
+계층형 멀티 에이전트로 확장할 때도 모든 노드에 최상위 모델을 붙이지 않는 편이 비용과 지연 모두에 유리합니다. 설계 권고는 진입 의도 분류에 `gemini-4-hydrogen`, 다단계 조율과 최종 판단에 `gemini-4-neon`, 정형 SQL·OKF 분석 워커에 4편에서 검증한 `gemini-3.8-flash`를 두는 배치입니다. 다만 6편 실험 3A의 라우팅 Eval은 `gemini-3.8-flash`로 실행했고, `gemini-4-hydrogen` 라우터는 아직 설계 단계입니다.
+
+### 2.1 LoB 페르소나에 따른 에이전트 설계 분기 기준
+
+같은 LangChain·LangGraph와 Vertex AI Gemini 스택을 쓰더라도 LoB 페르소나의 업무 성격과 리스크가 다르면 에이전트 내부 설계는 크게 갈립니다. 구오글스토어에서 3-5편의 **재무·결산 LoB**와 6편의 **MD·품질·VIP CS 운영 LoB**가 다섯 가지 축에서 분기하는 기준은 아래와 같습니다.
+
+| 설계 축 | 재무·결산 LoB (3-5편 · Read-Only) | MD·품질·VIP CS 운영 LoB (6편 · Graph + Write-Back) |
+| :--- | :--- | :--- |
+| **도구 표면 (Tool Surface)** | BigQuery Read-Only SQL + `AGENTS` 카탈로그 + Cloud Storage OKF 번들 (4-6개 고정) | Spanner Graph 양방향 탐색 + BigQuery 피해 집계 + CQRS Write Plane 조치 도구 (정산 보류·VIP 쿠폰) |
+| **출력 계약 (Output Contract)** | `AgentResponse` (`answer_md`, `structured_rows`, `cited_policies`, `excluded_policies`) | `ActionDraft` (영향 SKU·공급사·VIP 목록, 조치 사유, 승인 전 Dry-Run 페이로드) |
+| **실패 허용 기준 (Failure Tolerance)** | 1원 단위 결정론적 정합성 (`±1 KRW`), 미승인 초안 인용 0건, 감사 재현성 최우선 | 지연 최소화·연쇄 영향 누락 방지 최우선, 쓰기 오작동은 사람 승인 단계에서 원천 차단 |
+| **가드레일 (Guardrails)** | DML·DDL 사전 차단 + BigQuery IAM `dataViewer`/`jobUser` 격리 + `500MB` 비용 상한 | Read/Write Plane CQRS 분리 + LangGraph `interrupt()` HITL 승인 게이트 + 멱등성 키 검증 |
+| **모델 배치 (Model Placement)** | 단일 분석 루프 `gemini-3.8-flash` (배포 모델, 6편 라우팅 Eval도 동일 모델, `gemini-4-hydrogen` 라우터는 설계 권고) | 그래프·SQL 워커 `gemini-3.8-flash` (배포) + 조치 계획 Supervisor `gemini-4-neon` (설계(미배포)) |
+
+이 분기 기준 덕분에 3-5편의 재무 분석 에이전트는 쓰기 권한이나 승인 상태 머신 없이 단순한 Read-Only 파이프라인으로 유지할 수 있습니다. 반대로 6편의 운영 에이전트는 기존 재무 에이전트에 쓰기 도구를 덧붙이지 않고 별도 서비스 계정과 HITL 그래프로 격리해 확장합니다.
+
+---
+
+## 3. BigQuery와 Cloud Storage 도구 계층 가드레일
+
+에이전트의 안전성과 비용 통제는 프롬프트 지시가 아니라 도구 계층 코드와 인프라 IAM으로 강제해야 합니다. `v0` Baseline의 전체 구조와 다층 가드레일은 아래 그림과 같습니다.
+
+![구오글스토어 v0 Baseline 에이전트 아키텍처와 다층 가드레일](/assets/image/posts/guoglestore/03a-agent-v0-architecture-guardrails.svg)
+
+### 3.1 BigQuery 도구 계층 (`phase2_agent/tools_bq.py`)
+
+`BigQueryToolKit`은 `list_bigquery_tables`와 `run_bigquery_sql` 두 기본 도구를 제공합니다(4편의 `v1`부터 전용 `AGENTS` 도구 2개가 추가됩니다). 모든 쿼리는 실행 전 네 가지 가드레일을 거칩니다.
+
+1. **Read-Only SQL 사전 검증 (`validate_readonly_sql`)**: 주석과 문자열 리터럴을 제거한 뒤 단일 `SELECT` 또는 `WITH` 문만 허용합니다. `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `CREATE`, `DROP`, `EXPORT` 등 17개 DML·DDL 키워드와 다중 세미콜론 쿼리는 즉시 차단합니다. `enable_agents=False` 모드에서는 `AGENTS.` 데이터셋 접근도 코드 수준에서 막습니다.
+2. **UX 사전 차단 vs 실제 보안 경계의 구분**: 정규식 기반 SQL 검증은 LLM이 잘못된 구문을 냈을 때 빠르게 피드백을 돌려주는 UX용 사전 차단입니다. 프로덕션의 실제 보안 경계는 서비스 계정에 `roles/bigquery.dataViewer`와 `roles/bigquery.jobUser`만 부여하는 BigQuery IAM Read-Only 권한 격리와 `maximum_bytes_billed`입니다.
+3. **500MB 비용 상한 (`dry_run` + `maximum_bytes_billed`)**: 실행 전 `dry_run=True`로 예상 스캔량을 먼저 확인해 `500MB`를 초과하면 즉시 거절합니다. 실제 실행 `QueryJobConfig`에도 `maximum_bytes_billed=500 * 1024 * 1024`를 이중 적용합니다.
+4. **30초 타임아웃과 100행 상한**: `job.result(timeout=30.0)`으로 장기 실행 쿼리를 끊고, 반환 행 수를 `MAX_ROWS = 100`으로 제한해 컨텍스트 윈도우 폭증을 막습니다. 성공·실패 여부와 관계없이 모든 쿼리는 `executed_sqls` 감사 리스트에 누적합니다.
+
+```python
+dry_cfg = bigquery.QueryJobConfig(dry_run=True, use_query_cache=False)
+dry_job = self.client.query(validated_sql, job_config=dry_cfg)
+est_bytes = int(getattr(dry_job, "total_bytes_processed", 0) or 0)
+if est_bytes > self.max_bytes_billed:
+    return {"ok": False, "error": f"Query dry-run estimated {est_bytes} bytes..."}
+
+run_cfg = bigquery.QueryJobConfig(
+    maximum_bytes_billed=self.max_bytes_billed,
+    use_query_cache=True,
+)
+job = self.client.query(validated_sql, job_config=run_cfg)
+result_iter = job.result(timeout=self.timeout_seconds)
+```
+
+### 3.2 Cloud Storage / OKF 도구 계층 (`phase2_agent/tools_gcs.py`)
+
+`GCSToolKit`은 `enable_okf=True`일 때 `list_okf_bundle`과 `read_okf_concept`를, `enable_okf=False`일 때 원천 문서용 `list_docs`와 `read_doc`를 노출합니다. 핵심 최적화는 두 가지입니다.
+
+* **콜드스타트 `okf_manifest.json` 1회 캐싱 (N+1 제거)**: 2편 CI(`validate_okf.py`)가 `gs://<BUCKET>/guoglestore-demo/okf_manifest.json`에 올려 둔 정적 인덱스를 콜드스타트 시 1회만 다운로드해 캐싱합니다. 덕분에 `list_okf_bundle`을 여러 번 호출해도 Cloud Storage에 N+1 번들 스캔 요청이 발생하지 않습니다. 매니페스트가 없을 때만 `_fallback_scan_okf_bundle`로 폴백합니다.
+* **`trust_tier`·`is_stale` 코드 사전 계산**: LLM에게 YAML 날짜를 비교해 신뢰 등급을 판단하라고 맡기지 않습니다. `evaluate_okf_frontmatter()`가 `verified.at >= generated.at`, `verified.by`(`human:` 스킴 여부), `stale_after`를 코드로 계산합니다. 이를 통해 OKF v0.3 3단계 `trust_tier`(`human-reviewed` / `machine-confirmed` / `unverified`)와 `is_stale`을 산출하고, `deprecated`·`draft`/`unverified` 문서에는 `governance_warning`을 첨부합니다.
+
+---
+
+## 4. `v0` Baseline 조립과 출력·감사 계약 (`phase2_agent/agent.py`)
+
+에이전트 평가(4편)를 공정하게 수행하려면 `v0`부터 `v3`까지 동일한 구조화 출력 스키마와 동일한 감사 콜백을 공유해야 합니다.
+
+### 4.1 `v0` 시스템 프롬프트와 `create_agent` 조립 코드
+
+`v0` Baseline도 `enable_agents=True`, `enable_okf=True`로 `AGENTS` 데이터셋 안내와 OKF 도구(`list_okf_bundle`, `read_okf_concept`)를 켠 상태에서 조립합니다. 다만 전용 카탈로그 도구(`get_agents_skill`, `search_agents_catalog`)나 LangGraph 선주입 노드 없이 짧은 시스템 프롬프트와 기본 도구만 씁니다. 아래는 `phase2_agent/agent.py`에서 `v0` 프롬프트를 생성하고 `create_agent`로 묶는 핵심 구간입니다.
+
+```python
+# phase2_agent/agent.py (v0 시스템 프롬프트 및 create_agent 조립 발췌)
+if version == "v0":
+    system_prompt = (
+        "You are the GuogleStore Korean Retail Analytics Agent.\n"
+        f"{agents_hint}\n"
+        f"{docs_hint}\n"
+        "Answer in Korean and populate `AgentResponse` (`answer_md`, `structured_rows`, "
+        "`cited_policies`, `excluded_policies`) with exact numbers from your verified SQL output."
+    )
+
+inner_agent = create_agent(
+    resolved_llm,
+    tools=tools,
+    system_prompt=system_prompt,
+    response_format=ToolStrategy(AgentResponse),
+)
+if version in {"v0", "v1"}:
+    return inner_agent, bq_toolkit, gcs_toolkit
+```
+
+### 4.2 `AgentResponse` 사이드카와 Vertex AI Gemini 스키마 스트리핑 함정
+
+구오글스토어 에이전트는 `create_agent(..., response_format=ToolStrategy(AgentResponse))`로 마크다운 답변(`answer_md`)과 함께 결정론적 채점용 사이드카 필드를 강제합니다.
+
+여기서 실제 Vertex AI Gemini 라이브 연동 중 부딪힌 함정이 있습니다. 처음에 `structured_rows: list[dict[str, Any]]`로 자유형 딕셔너리를 선언하면 빈 `{}` 리스트가 돌아옵니다. Vertex AI Gemini OpenAPI 함수 스키마 변환기가 `additionalProperties`가 없는 빈 객체의 키를 스트리핑하기 때문입니다.
+
+이를 해결하기 위해 아래처럼 `StructuredCell`과 `StructuredRow`를 명시적 Pydantic 모델로 정의해 스키마 계약을 고정했습니다.
+
+```python
+class StructuredCell(BaseModel):
+    """Explicit column-value pair required for Vertex AI Gemini OpenAPI function schema."""
+
+    column: str = Field(description="Exact column name from the final BigQuery SQL result.")
+    value: str = Field(description="Exact column value as a string (e.g. 'own_app' or '7809088').")
+
+
+class StructuredRow(BaseModel):
+    """Single result row represented as typed cells (avoids freeform dict stripping in Gemini)."""
+
+    cells: list[StructuredCell] = Field(default_factory=list)
+
+
+class AgentResponse(BaseModel):
+    """Structured output sidecar shared identically across v0-v3 for deterministic evaluation."""
+
+    answer_md: str
+    structured_rows: list[StructuredRow] = Field(default_factory=list)
+    cited_policies: list[str] = Field(default_factory=list)
+    excluded_policies: list[str] = Field(default_factory=list)
+```
+
+### 4.3 `AuditCallbackHandler` (예외 시에도 트레이스 보존)
+
+에이전트가 `GraphRecursionError`(스텝 예산 초과)나 API 타임아웃으로 중단되면, LangGraph 반환 객체에서 최종 메시지와 토큰 사용량을 꺼내지 못해 실패 비용이 `0`으로 왜곡되기 쉽습니다. `AuditCallbackHandler`는 `on_llm_end`, `on_tool_start`, `on_tool_end`, `on_tool_error` 훅에서 LLM 호출 수, 입력·출력·추론 토큰, 도구별 지연 시간을 실시간으로 누적합니다. 덕분에 예외가 발생해도 실패 시점까지의 전체 트레이스와 `BigQueryToolKit.executed_sqls`가 그대로 남습니다.
+
+---
+
+## 5. Local-First 무과금 검증, Google Cloud 승격, 그리고 `v0`의 한계
+
+1-2편과 마찬가지로 에이전트 계층도 로컬에서 과금 없이 계약을 검증한 뒤 Google Cloud 실제 환경으로 승격합니다.
+
+### 5.1 로컬 무과금 단위 테스트 (비용 0 KRW)
+
+`tests/test_phase2_eval.py`는 `_FakeBQClient`와 `_FakeStorageClient`로 클라우드 호출 없이 다음 7개 계약을 1초 이내에 검증합니다.
+
+```bash
+cd /path/to/gougle-store
+.venv/bin/pytest tests/test_phase2_eval.py -v
+```
+
+* Read-only SQL 검증(DML·DDL·다중 쿼리 차단, `AGENTS` 모드 격리)과 500MB dry-run 차단
+* `okf_manifest.json` 콜드스타트 1회 캐싱(N+1 제거) 및 `trust_tier`/`is_stale` 계산
+* `AuditCallbackHandler`의 예외 상황 토큰·SQL 보존
+* `AgentResponse`의 `StructuredRow` 직렬화 및 2계층 평가기(`±1 KRW` 허용 오차, `pass^k`)
+* 필수 환경 변수(`GOOGLE_CLOUD_PROJECT`, `GUOGLESTORE_BUCKET`) 누락 시 fail-fast 검증
+
+### 5.2 Google Cloud 승격 기준 (Promotion Criteria)
+
+| 검증 항목 | Google Cloud 승격 게이트 기준 |
+| :--- | :--- |
+| 로컬 단위 테스트 | `pytest tests/test_phase2_eval.py` 7/7 전원 통과 |
+| 보안·비용 가드레일 | BigQuery IAM Read-Only 역할(`dataViewer` + `jobUser`) 분리, 500MB `maximum_bytes_billed` 활성화 |
+| 엔드포인트·환경 변수 | Vertex AI `location="global"` 확인, `<PROJECT_ID>`·`<BUCKET>` 환경 변수 주입 |
+
+### 5.3 `v0` Baseline 스모크 관측과 "감으로 프롬프트를 고치면 안 되는 이유"
+
+환경 변수를 연결해 `v0` Baseline(일반 SQL 도구 + 짧은 프롬프트 힌트)을 실제 BigQuery와 Vertex AI `gemini-3.8-flash`에 올려 돌려보면 다음 한계가 바로 드러납니다.
+
+* **과도한 문서·SQL 탐색**: `v0`는 어떤 문서가 핵심인지 좁히지 못해 한 질의에서 `read_okf_concept`를 여러 번 호출하거나 `run_bigquery_sql`을 10회 이상 반복합니다. 결국 `recursion_limit=36`(18턴)에 걸려 `AgentResponse`를 출력하지 못하고 종료하는 경우가 발생합니다.
+* **후행 진단 SQL(Trailing Diagnostic SQL) 문제**: 정답 쿼리를 이미 실행해 놓고도 확인 차원으로 1행짜리 보조 쿼리를 한 번 더 실행해 감사 로그의 마지막 SQL 결과가 틀어지는 현상이 나타납니다.
+
+---
+
+## 6. 정리 및 다음 편 예고
+
+3편에서는 LangChain 1.7.1·LangGraph 1.3.5와 `gemini-3.8-flash`(`location="global"`) 스택을 고정하고, 재무·결산 LoB에 Read-Only 싱글 에이전트 구조를 택한 근거를 정리했습니다. 이어서 BigQuery·Cloud Storage 도구 가드레일과 `AgentResponse`·`AuditCallbackHandler` 계약으로 `v0` Baseline을 조립했습니다.
+
+이 시점에서 많은 팀이 프롬프트에 주의사항 몇 줄을 더 넣거나 전용 도구를 한꺼번에 얹는 식으로 수정을 시작합니다. 하지만 어떤 변경이 정확도를 올렸고 어떤 변경이 토큰과 지연을 악화시켰는지 측정할 회귀 하네스가 없으면, 한 문제를 고치다 다른 문제를 망가뜨리는 비단조 회귀(non-monotonic regression)를 놓치기 쉽습니다.
+
+이어지는 [4편: 에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전](/data/2026/12/22/guoglestore-04-agent-eval-prompt-hill-climbing/)에서는 Dev(5)와 사전 동결 Holdout(3) 기반의 2계층 결정론적 평가 하네스를 구축합니다. 이어서 Vertex AI `gemini-3.8-flash` 70건 평가 데이터로 `v0`에서 `v3`까지의 단일 변수 힐클라이밍과 4가지 도입 조합 Ablation 결과를 공개합니다.
+
+---
+
+## 참고 자료
+
+* [Google Cloud Vertex AI 모델 리전 및 Global 엔드포인트 가이드](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations)
+* [Google Cloud BigQuery IAM 액세스 제어 문서](https://cloud.google.com/bigquery/docs/access-control)
+* [Google Cloud BigQuery 쿼리 비용 제어 (maximum_bytes_billed)](https://cloud.google.com/bigquery/docs/best-practices-costs)
+* [LangChain Agents 공식 문서](https://docs.langchain.com/oss/python/langchain/agents)
+* [LangGraph 공식 문서](https://docs.langchain.com/oss/python/langgraph/overview)

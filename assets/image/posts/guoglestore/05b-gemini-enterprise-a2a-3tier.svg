@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 592" width="960" height="592" role="img" aria-label="A2A (v0.3.0 + v1.0) 표준 인터페이스 기반 3계층 클라이언트 확장과 멀티 LoB Agent Card 분리">
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#58a6ff"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#bc8cff"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb923c"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="960" height="592" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="32" y="34" fill="#e6edf3" font-size="16.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">A2A (v0.3.0 + v1.0) 표준 인터페이스 기반 3계층 클라이언트 확장과 역할별 Gemini 모델 배치</text>
+  <text x="32" y="56" fill="#8b949e" font-size="11.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Gemini Enterprise(v0.3.0) + 표준 클라이언트(v1.0) 이중 호환 · 프로덕션은 LoB별 별도 Agent Card·Non-goal 라우팅·권한 분리</text>
+
+  <!-- Tier 1: Enterprise Platform -->
+  <rect x="32" y="74" width="288" height="148" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.4"/>
+  <rect x="32" y="74" width="288" height="4" rx="2" fill="#58a6ff"/>
+  <text x="48" y="98" fill="#58a6ff" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">TIER 1 · ENTERPRISE PORTAL</text>
+  <text x="48" y="119" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Gemini Enterprise 전사 포털</text>
+  <text x="48" y="142" fill="#8b949e" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 복수 A2A Card · Non-goal 라우팅</text>
+  <text x="48" y="162" fill="#8b949e" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• OAuth 2.0 3LO · AUTH_REQUIRED</text>
+  <text x="48" y="182" fill="#8b949e" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• Cross-LoB 복합 질의 오케스트레이션</text>
+  <text x="48" y="206" fill="#58a6ff" font-size="10.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">대상: 전사 임직원 · 재무 · 경영진</text>
+
+  <!-- Tier 2: Team Multi-Agent -->
+  <rect x="336" y="74" width="288" height="148" rx="8" fill="#161b22" stroke="#bc8cff" stroke-width="1.4"/>
+  <rect x="336" y="74" width="288" height="4" rx="2" fill="#bc8cff"/>
+  <text x="352" y="98" fill="#bc8cff" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">TIER 2 · TEAM ORCHESTRATOR</text>
+  <text x="352" y="119" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">팀 Supervisor 멀티 에이전트</text>
+  <text x="352" y="142" fill="#8b949e" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• LangGraph / ADK 계층형 위임</text>
+  <text x="352" y="162" fill="#8b949e" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• Finance + Ops 원격 A2A 조합</text>
+  <text x="352" y="182" fill="#8b949e" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• HITL 승인 통제 (Slack 연동은 설계)</text>
+  <text x="352" y="206" fill="#bc8cff" font-size="10.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">대상: MD · 정산 · CS 운영 자동화</text>
+
+  <!-- Tier 3: Personal Copilot -->
+  <rect x="640" y="74" width="288" height="148" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
+  <rect x="640" y="74" width="288" height="4" rx="2" fill="#fb923c"/>
+  <text x="656" y="98" fill="#fb923c" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">TIER 3 · PERSONAL COPILOT</text>
+  <text x="656" y="119" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">개인 CLI / IDE 에이전트</text>
+  <text x="656" y="142" fill="#8b949e" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• A2A Client 직접 호출</text>
+  <text x="656" y="162" fill="#8b949e" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 또는 MCP-to-A2A 브리지 연동</text>
+  <text x="656" y="182" fill="#8b949e" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• SQL · 노트북 작성 중 즉시 확인</text>
+  <text x="656" y="206" fill="#fb923c" font-size="10.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">대상: 데이터 엔지니어 · 분석가</text>
+
+  <!-- Arrows from 3 Tiers to A2A Gateway -->
+  <line x1="176" y1="224" x2="176" y2="254" stroke="#58a6ff" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <line x1="480" y1="224" x2="480" y2="254" stroke="#bc8cff" stroke-width="1.6" marker-end="url(#arrow-purple)"/>
+  <line x1="784" y1="224" x2="784" y2="254" stroke="#fb923c" stroke-width="1.6" marker-end="url(#arrow-orange)"/>
+
+  <!-- Middle Panel: A2A v0.3.0 + v1.0 Gateway & Multi-LoB Agent Cards -->
+  <rect x="32" y="258" width="896" height="154" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <rect x="32" y="258" width="4" height="154" rx="2" fill="#3fb950"/>
+  <text x="50" y="280" fill="#3fb950" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">STANDARD INTERFACE · A2A v0.3.0 + v1.0 (a2a-sdk==1.4.1 · Cloud Run &lt;CLOUD_RUN_URL&gt;)</text>
+  <text x="50" y="301" fill="#e6edf3" font-size="12.4" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">프로덕션 LoB별 Agent Card 분리 배포 (description · examples · Non-goal 조항 = 라우팅 계약)</text>
+
+  <!-- Protocol Badges -->
+  <rect x="50" y="313" width="276" height="22" rx="4" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="188" y="328" text-anchor="middle" fill="#58a6ff" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">GET /.well-known/agent-card.json</text>
+
+  <rect x="338" y="313" width="284" height="22" rx="4" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="480" y="328" text-anchor="middle" fill="#bc8cff" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">POST / (JSONRPC: SendMessage)</text>
+
+  <rect x="634" y="313" width="276" height="22" rx="4" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="772" y="328" text-anchor="middle" fill="#fb923c" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">POST /message:send (HTTP+JSON)</text>
+
+  <!-- Separated Production LoB Agent Cards -->
+  <rect x="50" y="344" width="424" height="56" rx="6" fill="#0d1117" stroke="#58a6ff" stroke-width="1.1"/>
+  <text x="64" y="362" fill="#58a6ff" font-size="10.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">finance_agent_card.json</text>
+  <text x="234" y="362" fill="#8b949e" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">· OAuth: bigquery.readonly</text>
+  <text x="64" y="379" fill="#e6edf3" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Skill: retail_analytics (BigQuery AGENTS + OKF 재무 정책)</text>
+  <text x="64" y="394" fill="#8b949e" font-size="10.2" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Non-goal: 공급망 그래프 탐색 · 운영 Write-back 제외</text>
+
+  <rect x="486" y="344" width="424" height="56" rx="6" fill="#0d1117" stroke="#3fb950" stroke-width="1.1"/>
+  <text x="500" y="362" fill="#3fb950" font-size="10.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">ops_agent_card.json</text>
+  <text x="642" y="362" fill="#8b949e" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">· OAuth: spanner.data</text>
+  <text x="500" y="379" fill="#e6edf3" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Skills: supply_blast_radius · hitl_action_proposal (CQRS)</text>
+  <text x="500" y="394" fill="#8b949e" font-size="10.2" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Non-goal: 월 결산 집계 · HITL 미승인 자율 실행 제외</text>
+
+  <!-- Bottom Section: Role-Based Gemini Model Routing -->
+  <text x="32" y="440" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">멀티 에이전트 역할별 Gemini 모델 배치 기준 (스웜 배제 / 계층형 채택)</text>
+
+  <!-- Model Card 1: Hydrogen -->
+  <rect x="32" y="454" width="214" height="118" rx="7" fill="#161b22" stroke="#58a6ff" stroke-width="1.2"/>
+  <rect x="32" y="454" width="214" height="4" rx="2" fill="#58a6ff"/>
+  <text x="46" y="477" fill="#58a6ff" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">ROUTER · CI</text>
+  <text x="46" y="498" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">gemini-4-hydrogen</text>
+  <rect x="176" y="465" width="60" height="16" rx="8" fill="#21262d" stroke="#8b949e" stroke-width="0.9"/>
+  <text x="206" y="476" text-anchor="middle" fill="#8b949e" font-size="9" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">설계(미배포)</text>
+  <text x="46" y="520" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 경량 의도 분류 · 라우팅</text>
+  <text x="46" y="539" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• CI 정적 점검 · 저지연</text>
+  <text x="46" y="559" fill="#58a6ff" font-size="10.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">최저 단가 · 즉각 응답</text>
+
+  <!-- Model Card 2: 3.8 Flash -->
+  <rect x="259" y="454" width="214" height="118" rx="7" fill="#161b22" stroke="#3fb950" stroke-width="1.2"/>
+  <rect x="259" y="454" width="214" height="4" rx="2" fill="#3fb950"/>
+  <text x="273" y="477" fill="#3fb950" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">LoB WORKER (GA)</text>
+  <text x="273" y="498" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">gemini-3.8-flash</text>
+  <rect x="403" y="465" width="60" height="16" rx="8" fill="#1b3a24" stroke="#3fb950" stroke-width="0.9"/>
+  <text x="433" y="476" text-anchor="middle" fill="#3fb950" font-size="9" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">배포·실측</text>
+  <text x="273" y="520" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• guoglestore-finance-a2a</text>
+  <text x="273" y="539" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• guoglestore-ops-a2a</text>
+  <text x="273" y="559" fill="#3fb950" font-size="10.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">합리적 단가 · 주력 워커</text>
+
+  <!-- Model Card 3: Neon -->
+  <rect x="486" y="454" width="214" height="118" rx="7" fill="#161b22" stroke="#bc8cff" stroke-width="1.2"/>
+  <rect x="486" y="454" width="214" height="4" rx="2" fill="#bc8cff"/>
+  <text x="500" y="477" fill="#bc8cff" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">SUPERVISOR · PLANNER</text>
+  <text x="500" y="498" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">gemini-4-neon</text>
+  <rect x="630" y="465" width="60" height="16" rx="8" fill="#21262d" stroke="#8b949e" stroke-width="0.9"/>
+  <text x="660" y="476" text-anchor="middle" fill="#8b949e" font-size="9" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">설계(미배포)</text>
+  <text x="500" y="520" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 팀 Supervisor 오케스트레이션</text>
+  <text x="500" y="539" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 다단계 종합 추론 · 계획</text>
+  <text x="500" y="559" fill="#bc8cff" font-size="10.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">품질 · 지연 균형 티어</text>
+
+  <!-- Model Card 4: Carbon -->
+  <rect x="713" y="454" width="215" height="118" rx="7" fill="#161b22" stroke="#f85149" stroke-width="1.2"/>
+  <rect x="713" y="454" width="215" height="4" rx="2" fill="#f85149"/>
+  <text x="727" y="477" fill="#f85149" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">FRONTIER · OFF-SLA</text>
+  <text x="727" y="498" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">gemini-4-carbon</text>
+  <rect x="858" y="465" width="60" height="16" rx="8" fill="#21262d" stroke="#8b949e" stroke-width="0.9"/>
+  <text x="888" y="476" text-anchor="middle" fill="#8b949e" font-size="9" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">설계(미배포)</text>
+  <text x="727" y="520" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 장기 프론티어 심층 추론</text>
+  <text x="727" y="539" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 일상 리테일 SLA에는 과잉</text>
+  <text x="727" y="559" fill="#f85149" font-size="10.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">배치 · 특수 연구용 제한</text>
+</svg>
