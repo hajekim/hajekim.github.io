@@ -20,6 +20,7 @@ description: "구오글스토어(GuogleStore)의 정형 BigQuery AGENTS와 비�
 > 4. **4편 (재무·결산 LoB 검증)**: [에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전](/data/2026/12/22/guoglestore-04-agent-eval-prompt-hill-climbing/)
 > 5. **5편 (전사 단일 진입점 배포)**: [Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동](/data/2026/12/22/guoglestore-05-agent-runtime-cloud-run-gemini-enterprise-a2a/)
 > 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)
+> 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/data/2026/12/22/guoglestore-07-reference-architecture-google-cloud/)
 
 ---
 
@@ -234,7 +235,7 @@ cd /path/to/gougle-store
 
 ---
 
-## 6. 정리 및 다음 편 예고
+## 6. 요약 및 다음 글
 
 3편에서는 LangChain 1.7.1·LangGraph 1.3.5와 `gemini-3.8-flash`(`location="global"`) 스택을 고정하고, 재무·결산 LoB에 Read-Only 싱글 에이전트 구조를 택한 근거를 정리했습니다. 이어서 BigQuery·Cloud Storage 도구 가드레일과 `AgentResponse`·`AuditCallbackHandler` 계약으로 `v0` Baseline을 조립했습니다.
 

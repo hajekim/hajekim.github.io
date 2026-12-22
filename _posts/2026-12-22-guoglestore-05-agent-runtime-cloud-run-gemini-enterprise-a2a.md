@@ -20,6 +20,7 @@ description: "구오글스토어(GuogleStore) 재무·결산 LoB(gemini-3.8-flas
 > 4. **4편 (재무·결산 LoB 검증)**: [에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전](/data/2026/12/22/guoglestore-04-agent-eval-prompt-hill-climbing/)
 > 5. **5편 (현재 글 · 전사 단일 진입점 배포)**: Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동
 > 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)
+> 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/data/2026/12/22/guoglestore-07-reference-architecture-google-cloud/)
 
 ---
 
@@ -333,6 +334,8 @@ def build_agent_payload(
 
 [A2A(Agent2Agent) Protocol](https://a2a-protocol.org/latest/)로 LoB별 특화 에이전트를 노출하면, 도구와 권한을 LoB 경계로 나눈 채 **Gemini Enterprise를 전사 단일 진입점**(Front Door)으로 삼아 세 가지 소비 계층을 동시에 지원할 수 있습니다. 구오글스토어는 `a2a_server.py`의 `LOB_PROFILE=finance|ops` 분기를 통해 재무·결산 LoB(`guoglestore-finance-a2a`)와 운영 LoB(`guoglestore-ops-a2a`)를 별도 Cloud Run 서비스와 별도 Agent Card로 분리 배포했습니다.
 
+아래 그림은 LoB별 A2A Agent Card를 통해 3계층 클라이언트와 역할별 Gemini 모델을 연결하는 구성입니다.
+
 ![LoB별 A2A Agent Card 기반 3계층 클라이언트 확장과 역할별 Gemini 모델 배치](/assets/image/posts/guoglestore/05b-gemini-enterprise-a2a-3tier.svg)
 
 1. **기업형 플랫폼 (Gemini Enterprise)**: 전사 임직원 포털에 `A2A (Custom)`으로 등록해 경영진·재무·MD가 자연어로 매출과 장애 영향을 조회합니다.
@@ -387,13 +390,13 @@ Gemini Enterprise는 에이전트 내부 코드나 시스템 프롬프트에 접
 
 ---
 
-## 5. 정리 및 다음 편 예고
+## 5. 요약 및 다음 글
 
 5편에서는 재무·결산 LoB(`v3`, `gemini-3.8-flash`)와 운영 LoB(`gemini-4-neon` + 라이브 Spanner Graph) 에이전트를 LoB별 커스텀 서비스 계정(`guoglestore-finance-sa`, `guoglestore-ops-sa`)으로 Cloud Run(`guoglestore-finance-a2a`, `guoglestore-ops-a2a`)과 Vertex AI Agent Engine(`guoglestore-a2a-agent-engine`, 운영 `guoglestore-ops-a2a-engine`은 호환성 확인 후 정리, ADK 미사용)에 검증·배포했습니다. Gemini Enterprise에는 `GuogleStore Finance Agent`와 `GuogleStore Ops Agent`를 등록해 라이브 호출까지 확인했습니다.
 
 A2A 경로에서는 LangChain/LangGraph 에이전트를 ADK로 다시 감쌀 필요가 없습니다. 다만 Agent Engine은 `a2a-sdk<1.0`, `google-genai<3.0` 제약 때문에 배포 환경을 분리해야 합니다.
 
-마지막 [6편: 온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)에서는 함께 배포한 `GuogleStore Ops Agent`(`guoglestore-ops-a2a`) 내부의 가변 깊이 공급망 연쇄 영향도 탐색(`supply_blast_radius`), 사람 승인 기반 실행 계층(`hitl_action_proposal`), 라이브 Gemini Enterprise 호출 결과, 그리고 LoB별 Eval 검증을 다루며 시리즈를 마무리합니다.
+다음 [6편: 온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)에서는 함께 배포한 `GuogleStore Ops Agent`(`guoglestore-ops-a2a`) 내부의 가변 깊이 공급망 연쇄 영향도 탐색(`supply_blast_radius`), 사람 승인 기반 실행 계층(`hitl_action_proposal`), 라이브 Gemini Enterprise 호출 결과, 그리고 LoB별 Eval 검증을 다룹니다.
 
 ---
 

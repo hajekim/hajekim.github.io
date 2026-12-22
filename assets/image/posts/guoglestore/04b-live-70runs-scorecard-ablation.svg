@@ -3,14 +3,14 @@
   <rect width="960" height="560" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
 
   <!-- Header -->
-  <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Vertex AI 70건 평가 결과: Holdout 일반화(k=3) 및 4모드 Ablation 비교</text>
-  <text x="32" y="55" fill="#8b949e" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">실험 1 Dev(20) + Holdout(18) + 실험 2 Ablation(32, combined 8건 재사용 · 라이브 62회)</text>
+  <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">Vertex AI 70건 평가 결과: Holdout 일반화(k=3) 및 4모드 Ablation 비교</text>
+  <text x="32" y="55" fill="#8b949e" font-size="12" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">실험 1 Dev(20) + Holdout(18) + 실험 2 Ablation(32, combined 8건 재사용 · 라이브 62회)</text>
 
   <!-- Left Panel: Holdout Generalization -->
   <rect x="32" y="76" width="436" height="260" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.3"/>
   <rect x="32" y="76" width="436" height="4" rx="2" fill="#58a6ff"/>
   <text x="48" y="100" fill="#58a6ff" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">EXPERIMENT 1B · HOLDOUT(3) GENERALIZATION (k=3)</text>
-  <text x="48" y="121" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">v0 vs v3 비선형 미공개 질의 18건 테스트</text>
+  <text x="48" y="121" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">v0 vs v3 비선형 미공개 질의 18건 테스트</text>
 
   <!-- Bar: pass@1 -->
   <text x="48" y="148" fill="#8b949e" font-size="10.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">pass@1 (단일 평균)</text>
@@ -38,14 +38,14 @@
 
   <!-- Holdout Callout -->
   <rect x="46" y="274" width="408" height="48" rx="6" fill="#0d1117" stroke="#3fb950" stroke-width="1"/>
-  <text x="58" y="293" fill="#3fb950" font-size="10.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">v3 문항별: H1 3/3 · H2 3/3 · H3 3/3 (v0는 H1 2/3, H2·H3 0/3)</text>
-  <text x="58" y="311" fill="#8b949e" font-size="10.2" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">OKF v0.3 하위 인덱스 정리로 복합 H2도 36스텝 예산 내 안정 완료</text>
+  <text x="58" y="293" fill="#3fb950" font-size="10.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">v3 문항별: H1 3/3 · H2 3/3 · H3 3/3 (v0는 H1 2/3, H2·H3 0/3)</text>
+  <text x="58" y="311" fill="#8b949e" font-size="10.2" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">OKF v0.3 하위 인덱스 정리로 복합 H2도 36스텝 예산 내 안정 완료</text>
 
   <!-- Right Panel: 4-Mode Ablation -->
   <rect x="492" y="76" width="436" height="260" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.3"/>
   <rect x="492" y="76" width="436" height="4" rx="2" fill="#fb923c"/>
   <text x="508" y="100" fill="#fb923c" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">EXPERIMENT 2 · 4-MODE ABLATION (FROZEN v3, 8 QUERIES, k=1)</text>
-  <text x="508" y="121" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">8테이블 축소 구성 4모드 모두 100% · 비용/스캔 비교</text>
+  <text x="508" y="121" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">8테이블 축소 구성 4모드 모두 100% · 비용/스캔 비교</text>
 
   <!-- Mode 1: before_raw -->
   <text x="508" y="152" fill="#e6edf3" font-size="10.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">before_raw</text>
@@ -73,49 +73,49 @@
 
   <!-- Honest Ablation Insight -->
   <rect x="506" y="274" width="408" height="48" rx="6" fill="#0d1117" stroke="#d29922" stroke-width="1"/>
-  <text x="518" y="293" fill="#d29922" font-size="10.3" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">트레이드오프: before_raw 최저 토큰(50k) vs combined 최저 스캔(93.8MB)</text>
-  <text x="518" y="311" fill="#8b949e" font-size="10.1" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">k=1(1문항=12.5%p) · v3 combined 튜닝 편향 유의 · 62회 총액 약 USD 5.96</text>
+  <text x="518" y="293" fill="#d29922" font-size="10.3" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">트레이드오프: before_raw 최저 토큰(50k) vs combined 최저 스캔(93.8MB)</text>
+  <text x="518" y="311" fill="#8b949e" font-size="10.1" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">k=1(1문항=12.5%p) · v3 combined 튜닝 편향 유의 · 62회 총액 약 USD 5.96</text>
 
   <!-- Bottom Section: 4-Mode Adoption Decision Matrix -->
-  <text x="32" y="366" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">4가지 도입 조합 판단 매트릭스 (가설 · 이번 8테이블 실험 범위 밖 아키텍처 기준)</text>
+  <text x="32" y="366" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">4가지 도입 조합 판단 매트릭스 (가설 · 이번 8테이블 실험 범위 밖 아키텍처 기준)</text>
 
   <!-- Decision 1 -->
   <rect x="32" y="380" width="214" height="158" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.2"/>
   <rect x="32" y="380" width="214" height="4" rx="2" fill="#58a6ff"/>
   <text x="46" y="403" fill="#58a6ff" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">OPTION 1 · BEFORE_RAW</text>
-  <text x="46" y="423" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">미도입 (원천+문서 직접)</text>
-  <text x="46" y="445" fill="#8b949e" font-size="10.4" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 테이블 20개 미만</text>
-  <text x="46" y="463" fill="#8b949e" font-size="10.4" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 정책 문서 5건 이내·변경 드묾</text>
-  <text x="46" y="481" fill="#8b949e" font-size="10.4" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 최저 지연(77.4s)·토큰(50k)</text>
-  <text x="46" y="516" fill="#58a6ff" font-size="10.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">초기 PoC·단순 마트 팀에 적합</text>
+  <text x="46" y="423" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">미도입 (원천+문서 직접)</text>
+  <text x="46" y="445" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 테이블 20개 미만</text>
+  <text x="46" y="463" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 정책 문서 5건 이내·변경 드묾</text>
+  <text x="46" y="481" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 최저 지연(77.4s)·토큰(50k)</text>
+  <text x="46" y="516" fill="#58a6ff" font-size="10.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">초기 PoC·단순 마트 팀에 적합</text>
 
   <!-- Decision 2 -->
   <rect x="259" y="380" width="214" height="158" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.2"/>
   <rect x="259" y="380" width="214" height="4" rx="2" fill="#a371f7"/>
   <text x="273" y="403" fill="#a371f7" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">OPTION 2 · AGENTS_ONLY</text>
-  <text x="273" y="423" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Agents Schema 단독</text>
-  <text x="273" y="445" fill="#8b949e" font-size="10.4" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 테이블 50+·계보 복잡</text>
-  <text x="273" y="463" fill="#8b949e" font-size="10.4" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• BQ 스캔 절감 (95.0MB)</text>
-  <text x="273" y="481" fill="#8b949e" font-size="10.4" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 탐색 호출 상한 제어 필요</text>
-  <text x="273" y="516" fill="#a371f7" font-size="10.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">비정형 정책 충돌 시 거버넌스 부족</text>
+  <text x="273" y="423" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">Agents Schema 단독</text>
+  <text x="273" y="445" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 테이블 50+·계보 복잡</text>
+  <text x="273" y="463" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• BQ 스캔 절감 (95.0MB)</text>
+  <text x="273" y="481" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 탐색 호출 상한 제어 필요</text>
+  <text x="273" y="516" fill="#a371f7" font-size="10.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">비정형 정책 충돌 시 거버넌스 부족</text>
 
   <!-- Decision 3 -->
   <rect x="486" y="380" width="214" height="158" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.2"/>
   <rect x="486" y="380" width="214" height="4" rx="2" fill="#3fb950"/>
   <text x="500" y="403" fill="#3fb950" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">OPTION 3 · OKF_ONLY</text>
-  <text x="500" y="423" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">OKF v0.3 단독 (100%)</text>
-  <text x="500" y="445" fill="#8b949e" font-size="10.4" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 테이블 10-30개·정책 혼재</text>
-  <text x="500" y="463" fill="#8b949e" font-size="10.4" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• trust_tier 코드 사전 판별</text>
-  <text x="500" y="481" fill="#8b949e" font-size="10.4" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 1차 SQL 100% · 지연 77.9s</text>
-  <text x="500" y="516" fill="#3fb950" font-size="10.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">거버넌스 우선 1단계 도입 권장</text>
+  <text x="500" y="423" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">OKF v0.3 단독 (100%)</text>
+  <text x="500" y="445" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 테이블 10-30개·정책 혼재</text>
+  <text x="500" y="463" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• trust_tier 코드 사전 판별</text>
+  <text x="500" y="481" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 1차 SQL 100% · 지연 77.9s</text>
+  <text x="500" y="516" fill="#3fb950" font-size="10.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">거버넌스 우선 1단계 도입 권장</text>
 
   <!-- Decision 4 -->
   <rect x="713" y="380" width="215" height="158" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.2"/>
   <rect x="713" y="380" width="215" height="4" rx="2" fill="#fb923c"/>
   <text x="727" y="403" fill="#fb923c" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">OPTION 4 · COMBINED</text>
-  <text x="727" y="423" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">동시 적용 (엔터프라이즈)</text>
-  <text x="727" y="445" fill="#8b949e" font-size="10.4" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 50-200+ 테이블·감사</text>
-  <text x="727" y="463" fill="#8b949e" font-size="10.4" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 정형/비정형 SSOT 완전 분리</text>
-  <text x="727" y="481" fill="#8b949e" font-size="10.4" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 최저 BQ 스캔(93.8MB) + 추적</text>
-  <text x="727" y="516" fill="#fb923c" font-size="10.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">토큰·스텝 여유와 병행 운용</text>
+  <text x="727" y="423" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">동시 적용 (엔터프라이즈)</text>
+  <text x="727" y="445" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 50-200+ 테이블·감사</text>
+  <text x="727" y="463" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 정형/비정형 SSOT 완전 분리</text>
+  <text x="727" y="481" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 최저 BQ 스캔(93.8MB) + 추적</text>
+  <text x="727" y="516" fill="#fb923c" font-size="10.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">토큰·스텝 여유와 병행 운용</text>
 </svg>

@@ -9,7 +9,7 @@ description: "한국 온·오프라인 리테일 시나리오 구오글스토어
 
 기업 데이터 웨어하우스 위에 AI 분석 에이전트를 올릴 때 가장 먼저 부딪히는 벽은 LLM 성능이 아니라 **정형 데이터와 메타데이터의 설계 상태**입니다. 원천 테이블에 결제 웹훅 중복이 섞여 있거나, 부가가치세와 쿠폰 차감 규칙이 SQL 바깥의 구두 관행으로만 남아 있으면 어떤 최신 모델을 붙여도 매출 숫자가 틀어집니다.
 
-이번 6편 시리즈에서는 한국 온·오프라인 통합 리테일 커머스 **구오글스토어**(GuogleStore)를 가상 시나리오로 삼습니다. 정형·비정형 데이터 설계부터 LangChain + LangGraph 에이전트 개발, 평가(Eval)와 프롬프트 힐클라이밍, Cloud Run·Gemini Enterprise A2A 배포 및 온톨로지·그래프DB·CQRS HITL 확장까지 한 흐름으로 다룹니다.
+이번 7편 시리즈에서는 한국 온·오프라인 통합 리테일 커머스 **구오글스토어**(GuogleStore)를 가상 시나리오로 삼습니다. 정형·비정형 데이터 설계부터 LangChain + LangGraph 에이전트 개발, 평가(Eval)와 프롬프트 힐클라이밍, Cloud Run·Gemini Enterprise A2A 배포, 온톨로지·그래프DB·CQRS HITL 확장, 참조 아키텍처 총정리까지 한 흐름으로 다룹니다.
 
 1편에서는 동반 코드 레포지토리 `hajekim/gougle-store`의 `phase1_data/` 구현을 기준으로 **BigQuery 원천·마트 스키마**와 **한국 리테일 회계·정합성 계약**을 설계합니다. 이어서 **dbt Agents Schema**(`AGENTS` 5개 테이블) 구성과 로컬 무과금 검증에서 Google Cloud 배포까지의 흐름을 정리합니다.
 
@@ -22,6 +22,7 @@ description: "한국 온·오프라인 리테일 시나리오 구오글스토어
 > 4. **4편 (재무·결산 LoB 검증)**: [에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전](/data/2026/12/22/guoglestore-04-agent-eval-prompt-hill-climbing/)
 > 5. **5편 (전사 단일 진입점 배포)**: [Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동](/data/2026/12/22/guoglestore-05-agent-runtime-cloud-run-gemini-enterprise-a2a/)
 > 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)
+> 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/data/2026/12/22/guoglestore-07-reference-architecture-google-cloud/)
 
 ---
 
@@ -52,10 +53,12 @@ description: "한국 온·오프라인 리테일 시나리오 구오글스토어
 
 ### 1.3 정형(`AGENTS`) vs 비정형(`OKF v0.3`) SSOT 경계
 
-정형 스키마 메타데이터와 비정형 정책 문서를 한쪽에 몰아넣거나 양쪽에 복제하면 곧바로 드리프트가 발생합니다. 구오글스토어 아키텍처는 단일 진실 원천(SSOT) 원칙에 따라 두 계층의 책임을 엄격히 분리합니다. 아래 그림은 두 계층의 책임 경계와 교차 참조 방향을 보여 줍니다.
+정형 스키마 메타데이터와 비정형 정책 문서를 한쪽에 몰아넣거나 양쪽에 복제하면 곧바로 드리프트가 발생합니다. 구오글스토어 아키텍처는 단일 진실 원천(SSOT) 원칙에 따라 두 계층의 책임을 엄격히 분리합니다.
 
 * **BigQuery `AGENTS` 데이터셋 (정형 계층 SSOT)**: 물리 테이블·컬럼 스키마, 테이블 그레인(grain), 기본키·외래키, 모델 간 DAG 계보, 저카디널리티 enum 목록, 그리고 SQL 위생 규칙(중복 제거·마트 우선 조회)을 담당합니다. 정책 개정 이력이나 장애 상세 서술은 넣지 않습니다.
 * **Cloud Storage `OKF v0.3` 번들 (비정형 계층 SSOT)**: 2026 현행 정책, 2025 폐기 정책(`superseded_by`), 8월 장애 사후보고서, 미승인 Q4 초안의 생명주기와 3단계 신뢰 등급을 담당합니다. 컬럼 전체 목록을 복제하지 않고 `bigquery://<PROJECT_ID>/...` URI로 물리 테이블만 교차 참조합니다.
+
+아래 그림은 두 계층의 책임 경계와 교차 참조 방향을 보여 줍니다.
 
 ![구오글스토어 이중 컨텍스트 아키텍처와 SSOT 책임 경계](/assets/image/posts/guoglestore/01a-guoglestore-data-architecture.svg)
 
@@ -294,7 +297,7 @@ export GUOGLESTORE_BUCKET=<BUCKET>
 
 ---
 
-## 6. 정리 및 다음 편 예고
+## 6. 요약 및 다음 글
 
 정형 데이터 계층에서 `raw`와 `mart`의 회계 계약을 명확히 세우고, `dbt-labs/agents_schema`로 스키마·그레인·계보·enum·SQL 스킬을 표준화했습니다. 정형 데이터 계층의 물리 구조와 집계 위생 규칙을 BigQuery `AGENTS` 데이터셋으로 고정했습니다.
 

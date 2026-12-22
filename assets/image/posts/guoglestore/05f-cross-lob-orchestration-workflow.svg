@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 632" width="960" height="632" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif" role="img" aria-label="복합 질의 Cross-LoB A2A 호출 워크플로우와 Trace·권한 격리 시퀀스 (설계 패턴)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 632" width="960" height="632" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif" role="img" aria-label="복합 질의 Cross-LoB A2A 호출 워크플로우와 Trace·권한 격리 시퀀스 (설계 패턴)">
   <!-- Canvas -->
   <rect width="960" height="632" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
 

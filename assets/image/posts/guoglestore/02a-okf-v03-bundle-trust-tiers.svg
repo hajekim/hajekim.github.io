@@ -9,22 +9,22 @@
   <rect width="960" height="520" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
 
   <!-- Header -->
-  <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">OKF v0.3 번들 디렉터리 구조와 3단계 신뢰 등급·생명주기 판별</text>
-  <text x="32" y="56" fill="#8b949e" font-size="12.2" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Cloud Storage (okf_bundle/) 10개 개념 문서 + 5개 내비게이션(총 15개)</text>
+  <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">OKF v0.3 번들 디렉터리 구조와 3단계 신뢰 등급·생명주기 판별</text>
+  <text x="32" y="56" fill="#8b949e" font-size="12.2" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">Cloud Storage (okf_bundle/) 10개 개념 문서 + 5개 내비게이션(총 15개)</text>
 
   <!-- Left Panel: Directory Tree -->
   <rect x="32" y="76" width="388" height="416" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.4"/>
   <rect x="32" y="76" width="4" height="416" rx="2" fill="#58a6ff"/>
   <text x="50" y="100" fill="#58a6ff" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">OKF v0.3 BUNDLE (10 DOCS + 5 NAV)</text>
-  <text x="50" y="122" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">역할별 디렉터리와 교차 참조</text>
+  <text x="50" y="122" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">역할별 디렉터리와 교차 참조</text>
 
   <line x1="50" y1="134" x2="404" y2="134" stroke="#30363d" stroke-width="1"/>
 
   <text x="52" y="152" fill="#e6edf3" font-size="11.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">okf_bundle/</text>
   <text x="52" y="170" fill="#3fb950" font-size="10.8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">├── index.md</text>
-  <text x="202" y="170" fill="#8b949e" font-size="10.3" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">okf_version "0.3" 유일 선언</text>
+  <text x="202" y="170" fill="#8b949e" font-size="10.3" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">okf_version "0.3" 유일 선언</text>
   <text x="52" y="188" fill="#3fb950" font-size="10.8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">├── log.md</text>
-  <text x="202" y="188" fill="#8b949e" font-size="10.3" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">최신순 로그 (프런트매터 없음)</text>
+  <text x="202" y="188" fill="#8b949e" font-size="10.3" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">최신순 로그 (프런트매터 없음)</text>
 
   <text x="52" y="210" fill="#58a6ff" font-size="10.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">├── metrics/ (3)</text>
   <text x="52" y="227" fill="#e6edf3" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">│   ├── index.md · gmv.md</text>
@@ -44,7 +44,7 @@
 
   <rect x="48" y="436" width="356" height="44" rx="5" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
   <text x="60" y="454" fill="#58a6ff" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">bigquery://project/dataset/table</text>
-  <text x="60" y="471" fill="#8b949e" font-size="10.3" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">컬럼 목록 복제 없이 BigQuery 물리 테이블만 URI 교차 참조</text>
+  <text x="60" y="471" fill="#8b949e" font-size="10.3" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">컬럼 목록 복제 없이 BigQuery 물리 테이블만 URI 교차 참조</text>
 
   <!-- Connector Arrow -->
   <line x1="420" y1="284" x2="454" y2="284" stroke="#fb923c" stroke-width="1.8" marker-end="url(#arr-orange)"/>
@@ -54,26 +54,26 @@
   <rect x="458" y="76" width="470" height="128" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.4"/>
   <rect x="458" y="76" width="4" height="128" rx="2" fill="#3fb950"/>
   <text x="476" y="100" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">TIER 1 · human-reviewed (6개 개념 문서)</text>
-  <text x="476" y="121" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">사람 검토 완료: 재무·운영 정책·장애·지표 정의</text>
+  <text x="476" y="121" fill="#e6edf3" font-size="13" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">사람 검토 완료: 재무·운영 정책·장애·지표 정의</text>
   <text x="476" y="143" fill="#8b949e" font-size="10.6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">verified.at &gt;= generated.at AND verified.by = "human:*"</text>
-  <text x="476" y="164" fill="#e6edf3" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 재무 4건(2026 정책·장애·지표) + Ops 2건(정산보류·VIP쿠폰)</text>
-  <text x="476" y="185" fill="#3fb950" font-size="10.8" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">에이전트 처리: lob_scope 필터링 후 공식 정책 기준으로 채택</text>
+  <text x="476" y="164" fill="#e6edf3" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 재무 4건(2026 정책·장애·지표) + Ops 2건(정산보류·VIP쿠폰)</text>
+  <text x="476" y="185" fill="#3fb950" font-size="10.8" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">에이전트 처리: lob_scope 필터링 후 공식 정책 기준으로 채택</text>
 
   <!-- Tier 2: machine-confirmed -->
   <rect x="458" y="220" width="470" height="128" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
   <rect x="458" y="220" width="4" height="128" rx="2" fill="#fb923c"/>
   <text x="476" y="244" fill="#fb923c" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">TIER 2 · machine-confirmed (3개 개념 문서)</text>
-  <text x="476" y="265" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">자동·팀 검증 완료 (status: deprecated는 별도 축)</text>
+  <text x="476" y="265" fill="#e6edf3" font-size="13" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">자동·팀 검증 완료 (status: deprecated는 별도 축)</text>
   <text x="476" y="287" fill="#8b949e" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">verified.at &gt;= generated.at AND by = "process:*" | "team:*"</text>
-  <text x="476" y="308" fill="#e6edf3" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• tables/* 2개(dbt-ci) + revenue-recognition-2025(deprecated)</text>
-  <text x="476" y="329" fill="#fb923c" font-size="10.8" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">에이전트 처리: stable 채택, deprecated는 superseded_by 배제</text>
+  <text x="476" y="308" fill="#e6edf3" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• tables/* 2개(dbt-ci) + revenue-recognition-2025(deprecated)</text>
+  <text x="476" y="329" fill="#fb923c" font-size="10.8" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">에이전트 처리: stable 채택, deprecated는 superseded_by 배제</text>
 
   <!-- Tier 3: unverified -->
   <rect x="458" y="364" width="470" height="128" rx="8" fill="#161b22" stroke="#f85149" stroke-width="1.4"/>
   <rect x="458" y="364" width="4" height="128" rx="2" fill="#f85149"/>
   <text x="476" y="388" fill="#f85149" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">TIER 3 · unverified (1개 개념 문서)</text>
-  <text x="476" y="409" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">미승인 기획 메모·검증 만료 문서 자동 격리</text>
+  <text x="476" y="409" fill="#e6edf3" font-size="13" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">미승인 기획 메모·검증 만료 문서 자동 격리</text>
   <text x="476" y="431" fill="#8b949e" font-size="10.6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">verified.at &lt; generated.at OR verified 누락 (status: draft)</text>
-  <text x="476" y="452" fill="#e6edf3" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• q4-2026-promo-draft-memo.md (gen 09-18 &gt; ver 09-10)</text>
-  <text x="476" y="473" fill="#f85149" font-size="10.8" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">에이전트 처리: 공식 집계 배제 + unverified 배제 사유 보고</text>
+  <text x="476" y="452" fill="#e6edf3" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• q4-2026-promo-draft-memo.md (gen 09-18 &gt; ver 09-10)</text>
+  <text x="476" y="473" fill="#f85149" font-size="10.8" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">에이전트 처리: 공식 집계 배제 + unverified 배제 사유 보고</text>
 </svg>

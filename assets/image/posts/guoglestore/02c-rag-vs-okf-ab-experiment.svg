@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-label="단순 벡터 RAG vs OKF v0.3 라이브 A/B 비교 (실험 4)" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">
+  <!-- Canvas -->
+  <rect x="0" y="0" width="960" height="520" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="32" y="36" fill="#e6edf3" font-size="17" font-weight="700">단순 벡터 RAG vs OKF v0.3 라이브 A/B 비교 (실험 4)</text>
+  <text x="32" y="58" fill="#8b949e" font-size="12">동일 10개 개념 문서 · 4개 표적 질의(R_Q1-R_Q4) · 8회 호출 · 합산 약 USD 0.053</text>
+
+  <!-- Left Card: Naive Vector RAG -->
+  <rect x="32" y="78" width="430" height="358" rx="8" fill="#161b22" stroke="#f85149" stroke-width="1.4"/>
+  <rect x="32" y="78" width="430" height="4" rx="2" fill="#f85149"/>
+  <text x="50" y="104" fill="#f85149" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">BASELINE · NAIVE VECTOR RAG</text>
+  <text x="50" y="126" fill="#e6edf3" font-size="14" font-weight="700">단순 벡터 RAG (28 청크 · Top-3)</text>
+  <line x1="50" y1="138" x2="444" y2="138" stroke="#30363d" stroke-width="1"/>
+
+  <!-- Left KPI Row -->
+  <rect x="50" y="150" width="190" height="56" rx="6" fill="#0d1117" stroke="#f85149" stroke-width="1"/>
+  <text x="62" y="168" fill="#8b949e" font-size="10.2">Top-3 검색 오염률</text>
+  <text x="62" y="194" fill="#f85149" font-size="16" font-weight="700">33.3% (4/12)</text>
+
+  <rect x="252" y="150" width="192" height="56" rx="6" fill="#0d1117" stroke="#fb923c" stroke-width="1"/>
+  <text x="264" y="168" fill="#8b949e" font-size="10.2">LLM 거버넌스 통과율</text>
+  <text x="264" y="194" fill="#fb923c" font-size="16" font-weight="700">50.0% (2/4)</text>
+
+  <!-- Left Failure Patterns -->
+  <rect x="50" y="218" width="394" height="142" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="64" y="238" fill="#fb923c" font-size="11" font-weight="700">관측된 3가지 실패 패턴</text>
+  <text x="64" y="262" fill="#f85149" font-size="10.6" font-weight="700">• R_Q1/R_Q2</text>
+  <text x="148" y="262" fill="#e6edf3" font-size="10.6">폐기·초안 1위 (Top-3 중 66.7% 오염)</text>
+  <text x="64" y="288" fill="#f85149" font-size="10.6" font-weight="700">• R_Q3</text>
+  <text x="148" y="288" fill="#e6edf3" font-size="10.6">청크 분할로 QUALIFY ROW_NUMBER() 탈락</text>
+  <text x="64" y="314" fill="#f85149" font-size="10.6" font-weight="700">• R_Q4</text>
+  <text x="148" y="314" fill="#e6edf3" font-size="10.6">단일 문서 편중으로 정산 보류 정책 탈락</text>
+  <text x="64" y="344" fill="#8b949e" font-size="10.2">오염 청크·상충 정책 판별에 추론 토큰 과다 소모</text>
+
+  <!-- Left Token & Cost -->
+  <rect x="50" y="372" width="394" height="48" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="64" y="392" fill="#e6edf3" font-size="10.6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">토큰: 3,564 in / 4,373 추론</text>
+  <text x="64" y="411" fill="#fb923c" font-size="11" font-weight="700">추정 LLM 비용: USD 0.026</text>
+
+  <!-- Center Transition Arrow (explicit polygon) -->
+  <line x1="464" y1="257" x2="486" y2="257" stroke="#58a6ff" stroke-width="2"/>
+  <polygon points="484,251 496,257 484,263" fill="#58a6ff"/>
+
+  <!-- Right Card: OKF v0.3 -->
+  <rect x="498" y="78" width="430" height="358" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.4"/>
+  <rect x="498" y="78" width="430" height="4" rx="2" fill="#3fb950"/>
+  <text x="516" y="104" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">PROPOSED · OKF v0.3</text>
+  <text x="516" y="126" fill="#e6edf3" font-size="14" font-weight="700">OKF v0.3 (매니페스트 필터 + 원자 문서)</text>
+  <line x1="516" y1="138" x2="910" y2="138" stroke="#30363d" stroke-width="1"/>
+
+  <!-- Right KPI Row -->
+  <rect x="516" y="150" width="190" height="56" rx="6" fill="#0d1117" stroke="#3fb950" stroke-width="1"/>
+  <text x="528" y="168" fill="#8b949e" font-size="10.2">Top-3 검색 오염률</text>
+  <text x="528" y="194" fill="#3fb950" font-size="16" font-weight="700">0.0% (0/11)</text>
+
+  <rect x="718" y="150" width="192" height="56" rx="6" fill="#0d1117" stroke="#58a6ff" stroke-width="1"/>
+  <text x="730" y="168" fill="#8b949e" font-size="10.2">LLM 거버넌스 통과율</text>
+  <text x="730" y="194" fill="#58a6ff" font-size="16" font-weight="700">100.0% (4/4)</text>
+
+  <!-- Right Controls & Atomic Load -->
+  <rect x="516" y="218" width="394" height="142" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="530" y="238" fill="#58a6ff" font-size="11" font-weight="700">매니페스트 사전 필터 + 문서 단위 원자 로드</text>
+  <text x="530" y="262" fill="#3fb950" font-size="10.6" font-weight="700">• 사전 필터</text>
+  <text x="610" y="262" fill="#e6edf3" font-size="10.6">status=stable · trust_tier=human-reviewed</text>
+  <text x="530" y="288" fill="#3fb950" font-size="10.6" font-weight="700">• LoB 격리</text>
+  <text x="610" y="288" fill="#e6edf3" font-size="10.6">lob_scope 격리 + 제외 문서 생명주기 안내</text>
+  <text x="530" y="314" fill="#3fb950" font-size="10.6" font-weight="700">• 원자 로드</text>
+  <text x="610" y="314" fill="#e6edf3" font-size="10.6">문서 단위 전체 주입으로 SQL·교차 정책 보존</text>
+  <text x="530" y="344" fill="#8b949e" font-size="10.2">별도 벡터 DB 없이 Git + Cloud Storage로 필터 계약 고정</text>
+
+  <!-- Right Token & Cost -->
+  <rect x="516" y="372" width="394" height="48" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="530" y="392" fill="#e6edf3" font-size="10.6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">토큰: 9,481 in / 2,636 추론 (-1,737)</text>
+  <text x="530" y="411" fill="#3fb950" font-size="11" font-weight="700">추정 LLM 비용: USD 0.027</text>
+
+  <!-- Bottom Summary Bar -->
+  <rect x="32" y="448" width="896" height="56" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.2"/>
+  <rect x="32" y="448" width="4" height="56" rx="2" fill="#58a6ff"/>
+  <text x="50" y="471" fill="#58a6ff" font-size="11.5" font-weight="700">핵심 트레이드오프</text>
+  <text x="154" y="471" fill="#e6edf3" font-size="11.5" font-weight="700">입력 토큰은 늘지만 오염 판별용 추론 토큰 1,737개 절감</text>
+  <text x="50" y="492" fill="#3fb950" font-size="11.5" font-weight="700">→ 총비용 유사(USD 0.026 vs 0.027) · 거버넌스 통과율 50% → 100%</text>
+</svg>

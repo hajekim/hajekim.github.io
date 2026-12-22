@@ -20,6 +20,7 @@ description: "구오글스토어(GuogleStore) 5편의 재무·운영 2개 LoB A2
 > 4. **4편 (재무·결산 LoB 검증)**: [에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전](/data/2026/12/22/guoglestore-04-agent-eval-prompt-hill-climbing/)
 > 5. **5편 (전사 단일 진입점 배포)**: [Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동](/data/2026/12/22/guoglestore-05-agent-runtime-cloud-run-gemini-enterprise-a2a/)
 > 6. **6편 (현재 글 · MD·품질·VIP CS 운영 LoB 확장)**: 온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행
+> 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/data/2026/12/22/guoglestore-07-reference-architecture-google-cloud/)
 
 ---
 
@@ -227,6 +228,8 @@ ORDER BY open_vip_order_count DESC, sibling_supplier_id ASC;
 
 분석 에이전트가 공급망 Blast Radius를 찾아냈다고 해서 LLM이 곧바로 정산 보류 API나 쿠폰 발급 API를 호출하게 두면 안 됩니다. 구오글스토어는 CQRS(Command Query Responsibility Segregation) 원칙에 따라 Read Plane과 Write Plane을 코드와 권한 계층에서 분리합니다.
 
+아래 그림은 Spanner Graph 양방향 탐색 결과에서 CQRS Write Plane과 HITL 승인 게이트로 이어지는 실행 경계입니다.
+
 ![Spanner Graph 양방향 Blast Radius 탐색과 CQRS HITL 실행 경계](/assets/image/posts/guoglestore/06c-spanner-graph-blast-radius-cqrs.svg)
 
 ### 3.1 Read Plane 보존과 Write Plane(`action_subgraph.py`)의 권한 격리
@@ -385,9 +388,9 @@ CI 단계에서는 매 커밋마다 라이브 LLM이나 Spanner 인스턴스를 
 
 ---
 
-## 6. 정리 및 시리즈 마무리
+## 6. 요약 및 다음 글
 
-6편에 걸쳐 한국 온·오프라인 리테일 가상 기업 구오글스토어(GuogleStore)를 중심으로 엔터프라이즈 AI 에이전트 아키텍처의 전 주기를 코드와 테스트로 검증했습니다.
+1편부터 6편까지 한국 온·오프라인 리테일 가상 기업 구오글스토어(GuogleStore)를 중심으로 엔터프라이즈 AI 에이전트 아키텍처의 전 주기를 코드와 테스트로 검증했습니다.
 
 1. **1편(정형 데이터)**: BigQuery 원천·마트의 한국 부가가치세법·사내 회계 계약과 `dbt-labs/agents_schema`(`AGENTS` 5개 테이블)로 물리 스키마 SSOT를 세웠습니다.
 2. **2편(비정형 지식)**: Cloud Storage `OKF v0.3` 번들과 CI 검증, `okf_manifest.json` 정적 인덱스로 정책 생명주기와 3단계 신뢰 등급을 코드로 통제했습니다.
@@ -396,6 +399,8 @@ CI 단계에서는 매 커밋마다 라이브 LLM이나 Spanner 인스턴스를 
 5. **6편(운영 LoB용 온톨로지·Spanner Graph, CQRS HITL, LoB Eval)**: 고정 집계는 BigQuery에 남기고, 가변 깊이 공급망 Blast Radius와 OLTP Write-back은 Cloud Spanner Enterprise(100 PU) 라이브 환경에서 검증한 Spanner Graph와 `SpannerActionProposalStore`(로컬·CI는 `NetworkX` + 스레드 안전 `SQLite` 대체)로 분리했습니다. 전용 서비스 계정(`guoglestore-ops-sa`) 기반 Cloud Run(`guoglestore-ops-a2a`)과 Gemini Enterprise(`GuogleStore Ops Agent`)에서 `PENDING_APPROVAL` 영속 저장을 확인하고, 실험 3A(`gemini-4-hydrogen`)·3B(`gemini-4-neon`) 16문항 전원 통과(Unauthorized Write `0.0%`)와 41개 무과금 단위 테스트로 회귀 게이트를 갖췄습니다.
 
 공통 데이터·지식 기반(`AGENTS` + `OKF v0.3`), 결정론적 평가(Eval), 표준 런타임과 단일 진입점(Cloud Run·Agent Engine·A2A·Gemini Enterprise), 그리고 LoB별로 권한이 분리된 실행 경계(Spanner Graph + CQRS HITL)가 맞물릴 때 현업이 신뢰하고 운영할 수 있는 리테일 AI 에이전트가 됩니다.
+
+다음 [7편: 범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/data/2026/12/22/guoglestore-07-reference-architecture-google-cloud/)에서는 1-6편 구성을 벤더 중립 참조 아키텍처와 Google Cloud 9개 서비스 매핑, 시스템 인스트럭션·코드·IAM 책임 경계, 조직 규모별 도입 로드맵으로 총정리합니다.
 
 ---
 

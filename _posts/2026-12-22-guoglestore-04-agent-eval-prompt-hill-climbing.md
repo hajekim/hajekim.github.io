@@ -20,6 +20,7 @@ description: "구오글스토어(GuogleStore) v0-v3 에이전트를 Dev(5)와 �
 > 4. **4편 (현재 글 · 재무·결산 LoB 검증)**: 에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전
 > 5. **5편 (전사 단일 진입점 배포)**: [Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동](/data/2026/12/22/guoglestore-05-agent-runtime-cloud-run-gemini-enterprise-a2a/)
 > 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)
+> 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/data/2026/12/22/guoglestore-07-reference-architecture-google-cloud/)
 
 ---
 
@@ -287,7 +288,7 @@ excluded_policies[1]: "policies/q4-2026-promo-draft-memo.md: 미승인 초안(st
 
 ---
 
-## 5. 정리 및 다음 편 예고
+## 5. 요약 및 다음 글
 
 4편에서는 2계층 결정론적 평가 하네스와 70건 평가 데이터(라이브 호출 62회)를 통해 `v2`(`40%`) 비단조 회귀의 원인을 확인했고, 실패 트레이스 기반 교정(`v3`)으로 Dev `100%`와 Holdout `pass^3` `100.0%`를 달성했습니다. 4모드 Ablation에서는 모든 모드가 `100.0%` 정확도에 도달했지만, `before_raw`의 최저 토큰·지연과 `combined`의 BQ 스캔량 절감 및 거버넌스 분리 사이의 트레이드오프가 뚜렷했습니다.
 

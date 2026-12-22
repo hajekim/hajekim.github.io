@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1720 824" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">
+<defs>
+<pattern id="bg-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.1" fill="#CBD5E1" opacity="0.6"/></pattern>
+<filter id="shadow-sm" x="-4%" y="-4%" width="108%" height="112%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0F172A" flood-opacity="0.06"/></filter>
+<filter id="shadow-md" x="-4%" y="-4%" width="108%" height="114%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.08"/></filter>
+<symbol id="icon-mat-groups-3c4043" viewBox="0 -960 960 960" data-sha256="0dddaf64cf9f01c5"><path d="M0-240v-63q0-43 44-70t116-27q13 0 25 .5t23 2.5q-14 21-21 44t-7 48v65H0Zm240 0v-65q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v65H240Zm540 0v-65q0-26-6.5-49T754-397q11-2 22.5-2.5t23.5-.5q72 0 116 26.5t44 70.5v63H780Zm-455-80h311q-10-20-55.5-35T480-370q-55 0-100.5 15T325-320ZM160-440q-33 0-56.5-23.5T80-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T160-440Zm640 0q-33 0-56.5-23.5T720-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T800-440Zm-320-40q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm0-80q17 0 28.5-11.5T520-600q0-17-11.5-28.5T480-640q-17 0-28.5 11.5T440-600q0 17 11.5 28.5T480-560Zm1 240Zm-1-280Z" fill="#3c4043" /></symbol>
+<symbol id="icon-mat-groups-202124" viewBox="0 -960 960 960" data-sha256="d09e2d5e34321a19"><path d="M0-240v-63q0-43 44-70t116-27q13 0 25 .5t23 2.5q-14 21-21 44t-7 48v65H0Zm240 0v-65q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v65H240Zm540 0v-65q0-26-6.5-49T754-397q11-2 22.5-2.5t23.5-.5q72 0 116 26.5t44 70.5v63H780Zm-455-80h311q-10-20-55.5-35T480-370q-55 0-100.5 15T325-320ZM160-440q-33 0-56.5-23.5T80-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T160-440Zm640 0q-33 0-56.5-23.5T720-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T800-440Zm-320-40q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm0-80q17 0 28.5-11.5T520-600q0-17-11.5-28.5T480-640q-17 0-28.5 11.5T440-600q0 17 11.5 28.5T480-560Zm1 240Zm-1-280Z" fill="#202124" /></symbol>
+<symbol id="icon-mat-hub-7627bb" viewBox="0 -960 960 960" data-sha256="c47a508e9bff5a51"><path d="M155-75q-35-35-35-85t35-85q35-35 85-35 14 0 26 3t23 8l57-71q-28-31-39-70t-5-78l-81-27q-17 25-43 40t-58 15q-50 0-85-35T0-580q0-50 35-85t85-35q50 0 85 35t35 85v8l81 28q20-36 53.5-61t75.5-32v-87q-39-11-64.5-42.5T360-840q0-50 35-85t85-35q50 0 85 35t35 85q0 42-26 73.5T510-724v87q42 7 75.5 32t53.5 61l81-28v-8q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35q-32 0-58.5-15T739-515l-81 27q6 39-5 77.5T614-340l57 70q11-5 23-7.5t26-2.5q50 0 85 35t35 85q0 50-35 85t-85 35q-50 0-85-35t-35-85q0-20 6.5-38.5T624-232l-57-71q-41 23-87.5 23T392-303l-56 71q11 15 17.5 33.5T360-160q0 50-35 85t-85 35q-50 0-85-35Zm-35-465q17 0 28.5-11.5T160-580q0-17-11.5-28.5T120-620q-17 0-28.5 11.5T80-580q0 17 11.5 28.5T120-540Zm148.5 408.5Q280-143 280-160t-11.5-28.5Q257-200 240-200t-28.5 11.5Q200-177 200-160t11.5 28.5Q223-120 240-120t28.5-11.5Zm240-680Q520-823 520-840t-11.5-28.5Q497-880 480-880t-28.5 11.5Q440-857 440-840t11.5 28.5Q463-800 480-800t28.5-11.5ZM480-360q42 0 71-29t29-71q0-42-29-71t-71-29q-42 0-71 29t-29 71q0 42 29 71t71 29Zm268.5 228.5Q760-143 760-160t-11.5-28.5Q737-200 720-200t-28.5 11.5Q680-177 680-160t11.5 28.5Q703-120 720-120t28.5-11.5Zm120-420Q880-563 880-580t-11.5-28.5Q857-620 840-620t-28.5 11.5Q800-597 800-580t11.5 28.5Q823-540 840-540t28.5-11.5ZM480-840ZM120-580Zm360 120Zm360-120ZM240-160Zm480 0Z" fill="#7627bb" /></symbol>
+<symbol id="icon-mat-shield-1967d2" viewBox="0 -960 960 960" data-sha256="489e9b9274f256b4"><path d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Zm0-84q104-33 172-132t68-220v-189l-240-90-240 90v189q0 121 68 220t172 132Zm0-316Z" fill="#1967d2" /></symbol>
+<symbol id="icon-mat-analytics-1967d2" viewBox="0 -960 960 960" data-sha256="d155ce5d4b0f2a31"><path d="M280-280h80v-200h-80v200Zm320 0h80v-400h-80v400Zm-160 0h80v-120h-80v120Zm0-200h80v-80h-80v80ZM200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm0-560v560-560Z" fill="#1967d2" /></symbol>
+<symbol id="icon-mat-settings-b06000" viewBox="0 -960 960 960" data-sha256="6e01a75d530f6499"><path d="m370-80-16-128q-13-5-24.5-12T307-235l-119 50L78-375l103-78q-1-7-1-13.5v-27q0-6.5 1-13.5L78-585l110-190 119 50q11-8 23-15t24-12l16-128h220l16 128q13 5 24.5 12t22.5 15l119-50 110 190-103 78q1 7 1 13.5v27q0 6.5-2 13.5l103 78-110 190-118-50q-11 8-23 15t-24 12L590-80H370Zm70-80h79l14-106q31-8 57.5-23.5T639-327l99 41 39-68-86-65q5-14 7-29.5t2-31.5q0-16-2-31.5t-7-29.5l86-65-39-68-99 42q-22-23-48.5-38.5T533-694l-13-106h-79l-14 106q-31 8-57.5 23.5T321-633l-99-41-39 68 86 64q-5 15-7 30t-2 32q0 16 2 31t7 30l-86 65 39 68 99-42q22 23 48.5 38.5T427-266l13 106Zm42-180q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Zm-2-140Z" fill="#b06000" /></symbol>
+<symbol id="icon-mat-dns-7627bb" viewBox="0 -960 960 960" data-sha256="6a9066c68ac642ad"><path d="M300-720q-25 0-42.5 17.5T240-660q0 25 17.5 42.5T300-600q25 0 42.5-17.5T360-660q0-25-17.5-42.5T300-720Zm0 400q-25 0-42.5 17.5T240-260q0 25 17.5 42.5T300-200q25 0 42.5-17.5T360-260q0-25-17.5-42.5T300-320ZM160-840h640q17 0 28.5 11.5T840-800v280q0 17-11.5 28.5T800-480H160q-17 0-28.5-11.5T120-520v-280q0-17 11.5-28.5T160-840Zm40 80v200h560v-200H200Zm-40 320h640q17 0 28.5 11.5T840-400v280q0 17-11.5 28.5T800-80H160q-17 0-28.5-11.5T120-120v-280q0-17 11.5-28.5T160-440Zm40 80v200h560v-200H200Zm0-400v200-200Zm0 400v200-200Z" fill="#7627bb" /></symbol>
+<symbol id="icon-mat-database-137333" viewBox="0 -960 960 960" data-sha256="044f454181ea8970"><path d="M480-120q-151 0-255.5-46.5T120-280v-400q0-66 105.5-113T480-840q149 0 254.5 47T840-680v400q0 67-104.5 113.5T480-120Zm0-479q89 0 179-25.5T760-679q-11-29-100.5-55T480-760q-91 0-178.5 25.5T200-679q14 30 101.5 55T480-599Zm0 199q42 0 81-4t74.5-11.5q35.5-7.5 67-18.5t57.5-25v-120q-26 14-57.5 25t-67 18.5Q600-528 561-524t-81 4q-42 0-82-4t-75.5-11.5Q287-543 256-554t-56-25v120q25 14 56 25t66.5 18.5Q358-408 398-404t82 4Zm0 200q46 0 93.5-7t87.5-18.5q40-11.5 67-26t32-29.5v-98q-26 14-57.5 25t-67 18.5Q600-328 561-324t-81 4q-42 0-82-4t-75.5-11.5Q287-343 256-354t-56-25v99q5 15 31.5 29t66.5 25.5q40 11.5 88 18.5t94 7Z" fill="#137333" /></symbol>
+<symbol id="icon-mat-folder-202124" viewBox="0 -960 960 960" data-sha256="36cd546385a42446"><path d="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h240l80 80h320q33 0 56.5 23.5T880-640v400q0 33-23.5 56.5T800-160H160Zm0-80h640v-400H447l-80-80H160v480Zm0 0v-480 480Z" fill="#202124" /></symbol>
+<symbol id="icon-mat-policy-c5221f" viewBox="0 -960 960 960" data-sha256="b3ca3f2d0d8f26df"><path d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 85-29 163.5T688-214L560-342q-18 11-38.5 16.5T480-320q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 22-5.5 42.5T618-398l60 60q20-41 31-86t11-92v-189l-240-90-240 90v189q0 121 68 220t172 132q26-8 49.5-20.5T576-214l56 56q-33 27-71.5 47T480-80Zm56.5-343.5Q560-447 560-480t-23.5-56.5Q513-560 480-560t-56.5 23.5Q400-513 400-480t23.5 56.5Q447-400 480-400t56.5-23.5ZM488-477Z" fill="#c5221f" /></symbol>
+<symbol id="icon-mat-schema-202124" viewBox="0 -960 960 960" data-sha256="6be1fff5fa01d6f5"><path d="M160-40v-240h100v-80H160v-240h100v-80H160v-240h280v240H340v80h100v80h120v-80h280v240H560v-80H440v80H340v80h100v240H160Zm80-80h120v-80H240v80Zm0-320h120v-80H240v80Zm400 0h120v-80H640v80ZM240-760h120v-80H240v80Zm60-40Zm0 320Zm400 0ZM300-160Z" fill="#202124" /></symbol>
+<symbol id="icon-mat-description-b06000" viewBox="0 -960 960 960" data-sha256="8527556ac0c41f7e"><path d="M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520ZM240-800v200-200 640-640Z" fill="#b06000" /></symbol>
+<symbol id="icon-mat-check_circle-c5221f" viewBox="0 -960 960 960" data-sha256="fa194230021a82a3"><path d="m424-296 282-282-56-56-226 226-114-114-56 56 170 170Zm56 216q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z" fill="#c5221f" /></symbol>
+<symbol id="icon-mat-shield-00695c" viewBox="0 -960 960 960" data-sha256="323bb8bf017a5b13"><path d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Zm0-84q104-33 172-132t68-220v-189l-240-90-240 90v189q0 121 68 220t172 132Zm0-316Z" fill="#00695c" /></symbol>
+<symbol id="icon-mat-check_circle-202124" viewBox="0 -960 960 960" data-sha256="f2dc00553e97fdda"><path d="m424-296 282-282-56-56-226 226-114-114-56 56 170 170Zm56 216q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z" fill="#202124" /></symbol>
+<symbol id="icon-mat-analytics-202124" viewBox="0 -960 960 960" data-sha256="9c09c633796596f0"><path d="M280-280h80v-200h-80v200Zm320 0h80v-400h-80v400Zm-160 0h80v-120h-80v120Zm0-200h80v-80h-80v80ZM200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm0-560v560-560Z" fill="#202124" /></symbol>
+<symbol id="icon-mat-policy-202124" viewBox="0 -960 960 960" data-sha256="ee24e9d44a02de4d"><path d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 85-29 163.5T688-214L560-342q-18 11-38.5 16.5T480-320q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 22-5.5 42.5T618-398l60 60q20-41 31-86t11-92v-189l-240-90-240 90v189q0 121 68 220t172 132q26-8 49.5-20.5T576-214l56 56q-33 27-71.5 47T480-80Zm56.5-343.5Q560-447 560-480t-23.5-56.5Q513-560 480-560t-56.5 23.5Q400-513 400-480t23.5 56.5Q447-400 480-400t56.5-23.5ZM488-477Z" fill="#202124" /></symbol>
+<symbol id="icon-mat-lock-202124" viewBox="0 -960 960 960" data-sha256="1d86bb2659795e39"><path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm0-80h480v-400H240v400Zm296.5-143.5Q560-327 560-360t-23.5-56.5Q513-440 480-440t-56.5 23.5Q400-393 400-360t23.5 56.5Q447-280 480-280t56.5-23.5ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80ZM240-160v-400 400Z" fill="#202124" /></symbol>
+</defs>
+<rect width="1720" height="824" fill="#F8FAFC"/>
+<rect width="1720" height="824" fill="url(#bg-grid)"/>
+<rect x="20" y="20" width="294" height="586" rx="12" fill="#F1F3F4" stroke="#9AA0A6" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_1"/>
+<path d="M 20 32 Q 20 20 32 20 L 302 20 Q 314 20 314 32 L 314 54 L 20 54 Z" fill="#E8EAED"/>
+<use href="#icon-mat-groups-3c4043" x="34" y="26" width="22" height="22"/>
+<text x="64" y="42.1" font-size="13.5" font-weight="700" fill="#3C4043" data-owner="zone_1">1. 전사 진입점 · 소비 계층</text>
+<rect x="36" y="72" width="262" height="232" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_2"/>
+<path d="M 36 82 Q 36 72 46 72 L 288 72 Q 298 72 298 82 L 298 106 L 36 106 Z" fill="#F8F9FA"/>
+<use href="#icon-mat-groups-202124" x="50" y="78" width="22" height="22"/>
+<text x="80" y="94.1" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_2">전사 AI 소비 채널</text>
+<text x="50" y="122" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_2">Portal · Supervisor · CLI · IDE</text>
+<text x="50" y="140" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_2">• Enterprise AI Portal: 전사 단일 대화창</text>
+<text x="50" y="159" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_2">• Team Supervisor: 부서 멀티 에이전트 조합</text>
+<text x="50" y="178" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_2">• Developer CLI · IDE: 개발 · 자동화 연동</text>
+<text x="50" y="197" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_2">• SSO 인증 · 세션 · 감사 로그 통합 관리</text>
+<rect x="36" y="356" width="262" height="232" rx="10" fill="#F3E8FD" stroke="#9334E6" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_3"/>
+<path d="M 36 366 Q 36 356 46 356 L 288 356 Q 298 356 298 366 L 298 390 L 36 390 Z" fill="#E9D2FD"/>
+<use href="#icon-mat-hub-7627bb" x="50" y="362" width="22" height="22"/>
+<text x="80" y="378.1" font-size="13.5" font-weight="700" fill="#7627BB" data-owner="card_3">Standard Agent Protocol</text>
+<text x="50" y="406" font-size="11.5" font-weight="600" fill="#3C1E5E" data-owner="card_3">A2A · LoB Agent Cards</text>
+<text x="50" y="424" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_3">• 표준 A2A 프로토콜로 런타임 결합 해제</text>
+<text x="50" y="443" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_3">• LoB Agent Cards: 능력 · 입출력 스키마 선언</text>
+<text x="50" y="462" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_3">• Non-goal 라우팅으로 관할 외 질의 차단</text>
+<text x="50" y="481" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_3">• 단일 규격으로 벤더 · 프레임워크 교체</text>
+<rect x="364" y="20" width="424" height="586" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_5"/>
+<path d="M 364 32 Q 364 20 376 20 L 776 20 Q 788 20 788 32 L 788 54 L 364 54 Z" fill="#D2E3FC"/>
+<use href="#icon-mat-shield-1967d2" x="378" y="26" width="22" height="22"/>
+<text x="408" y="42.1" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="zone_5">2. LoB 특화 에이전트 런타임 · 권한 격리</text>
+<rect x="382" y="72" width="388" height="158" rx="10" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_6"/>
+<path d="M 382 82 Q 382 72 392 72 L 760 72 Q 770 72 770 82 L 770 106 L 382 106 Z" fill="#E8F0FE"/>
+<use href="#icon-mat-analytics-1967d2" x="396" y="78" width="22" height="22"/>
+<text x="426" y="94.1" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="card_6">Read-Only Analytics LoB Agent</text>
+<text x="396" y="122" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_6">Dedicated Read-Only SA · SQL · Policy Guardrails</text>
+<text x="396" y="140" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_6">• 읽기 전용 SA로 쓰기 경로 원천 차단</text>
+<text x="396" y="159" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_6">• 쿼리 비용 상한 · DDL/DML 거부 가드레일</text>
+<text x="396" y="178" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_6">• 정형 집계 지표와 비정형 규정 근거 결합</text>
+<rect x="382" y="248" width="388" height="158" rx="10" fill="#FFFBF0" stroke="#F9AB00" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_7"/>
+<path d="M 382 258 Q 382 248 392 248 L 760 248 Q 770 248 770 258 L 770 282 L 382 282 Z" fill="#FEEFC3"/>
+<use href="#icon-mat-settings-b06000" x="396" y="254" width="22" height="22"/>
+<text x="426" y="270.1" font-size="13.5" font-weight="700" fill="#B06000" data-owner="card_7">Operational Graph + Write-Back Agent</text>
+<text x="396" y="298" font-size="11.5" font-weight="600" fill="#202124" data-owner="card_7">Dedicated Write-Proposal SA · Policy Cap Validation</text>
+<text x="396" y="316" font-size="11" font-weight="400" fill="#202124" data-owner="card_7">• 쓰기 제안 전용 SA로 권한 경계 분리</text>
+<text x="396" y="335" font-size="11" font-weight="400" fill="#202124" data-owner="card_7">• 다중 홉 영향도 탐색 · 정책 상한 사전 검증</text>
+<text x="396" y="354" font-size="11" font-weight="400" fill="#202124" data-owner="card_7">• 원장 직접 쓰기 금지 · 승인 초안만 생성</text>
+<rect x="382" y="434" width="388" height="154" rx="10" fill="#F3E8FD" stroke="#9334E6" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_8"/>
+<path d="M 382 444 Q 382 434 392 434 L 760 434 Q 770 434 770 444 L 770 468 L 382 468 Z" fill="#E9D2FD"/>
+<use href="#icon-mat-dns-7627bb" x="396" y="440" width="22" height="22"/>
+<text x="426" y="456.1" font-size="13.5" font-weight="700" fill="#7627BB" data-owner="card_8">Multi-Tier LLM Router · Worker · Planner</text>
+<text x="396" y="484" font-size="11.5" font-weight="600" fill="#3C1E5E" data-owner="card_8">경량 라우터 · 분석 워커 · 운영 플래너</text>
+<text x="396" y="502" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_8">• 경량 라우터: 의도 분류 · 관할 판별 · 저지연</text>
+<text x="396" y="521" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_8">• 분석 워커: SQL 생성 · 문서 요약 · 비용 최적</text>
+<text x="396" y="540" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_8">• 운영 플래너: 복합 추론 · 영향도 · 초안 작성</text>
+<rect x="844" y="20" width="856" height="282" rx="12" fill="#E6F4EA" stroke="#34A853" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_9"/>
+<path d="M 844 32 Q 844 20 856 20 L 1688 20 Q 1700 20 1700 32 L 1700 54 L 844 54 Z" fill="#CEEAD6"/>
+<use href="#icon-mat-database-137333" x="858" y="26" width="22" height="22"/>
+<text x="888" y="42.1" font-size="13.5" font-weight="700" fill="#137333" data-owner="zone_9">3. 전사 공통 데이터 · 지식 SSOT</text>
+<rect x="862" y="72" width="404" height="212" rx="10" fill="#F3FBF5" stroke="#34A853" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_10"/>
+<path d="M 862 82 Q 862 72 872 72 L 1256 72 Q 1266 72 1266 82 L 1266 106 L 862 106 Z" fill="#CEEAD6"/>
+<use href="#icon-mat-database-137333" x="876" y="78" width="22" height="22"/>
+<text x="906" y="94.1" font-size="13.5" font-weight="700" fill="#137333" data-owner="card_10">Analytical Data Warehouse</text>
+<text x="876" y="122" font-size="11.5" font-weight="600" fill="#202124" data-owner="card_10">Raw + Mart · Structured Metadata Catalog</text>
+<text x="876" y="140" font-size="11" font-weight="400" fill="#202124" data-owner="card_10">• 원천 불변 영역(Raw) + 표준 집계 마트(Mart)</text>
+<text x="876" y="159" font-size="11" font-weight="400" fill="#202124" data-owner="card_10">• Structured Metadata Catalog 내장 운영</text>
+<text x="876" y="178" font-size="11" font-weight="400" fill="#202124" data-owner="card_10">• Schema · Grain · Lineage · 지표 정의 명시</text>
+<text x="876" y="197" font-size="11" font-weight="400" fill="#202124" data-owner="card_10">• 에이전트 SQL 정확도와 재현성 동시 확보</text>
+<rect x="1282" y="72" width="400" height="212" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_11"/>
+<path d="M 1282 82 Q 1282 72 1292 72 L 1672 72 Q 1682 72 1682 82 L 1682 106 L 1282 106 Z" fill="#F8F9FA"/>
+<use href="#icon-mat-folder-202124" x="1296" y="78" width="22" height="22"/>
+<text x="1326" y="94.1" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_11">Governed Unstructured Knowledge Store</text>
+<text x="1296" y="122" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_11">Lifecycle · Trust Tiers · LoB Scope · Static Manifest</text>
+<text x="1296" y="140" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_11">• 정책 · SOP · 계약서 비정형 지식 중앙 관리</text>
+<text x="1296" y="159" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_11">• 문서 수명주기(Lifecycle) · 만료 문서 배제</text>
+<text x="1296" y="178" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_11">• 신뢰 등급(Trust Tiers) · LoB Scope 접근 격리</text>
+<text x="1296" y="197" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_11">• Static Manifest 기반 결정적 문서 인덱싱</text>
+<rect x="844" y="322" width="856" height="284" rx="12" fill="#FCE8E6" stroke="#D93025" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_12"/>
+<path d="M 844 334 Q 844 322 856 322 L 1688 322 Q 1700 322 1700 334 L 1700 356 L 844 356 Z" fill="#FAD2CF"/>
+<use href="#icon-mat-policy-c5221f" x="858" y="328" width="22" height="22"/>
+<text x="888" y="344.1" font-size="13.5" font-weight="700" fill="#C5221F" data-owner="zone_12">4. 운영 그래프 · CQRS HITL 실행 경계</text>
+<rect x="862" y="374" width="246" height="214" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_13"/>
+<path d="M 862 384 Q 862 374 872 374 L 1098 374 Q 1108 374 1108 384 L 1108 408 L 862 408 Z" fill="#F8F9FA"/>
+<use href="#icon-mat-schema-202124" x="876" y="380" width="22" height="22"/>
+<text x="906" y="396.1" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_13">Operational Property Graph</text>
+<text x="876" y="424" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_13">Multi-Hop Blast Radius</text>
+<text x="876" y="442" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_13">• 주문 · 물류 · 계정 관계 그래프</text>
+<text x="876" y="461" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_13">• 다중 홉 영향 반경 실시간 탐색</text>
+<text x="876" y="480" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_13">• 변경 전 연쇄 리스크 정량화</text>
+<rect x="1140" y="374" width="258" height="214" rx="10" fill="#FFFBF0" stroke="#F9AB00" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_14"/>
+<path d="M 1140 384 Q 1140 374 1150 374 L 1388 374 Q 1398 374 1398 384 L 1398 408 L 1140 408 Z" fill="#FEEFC3"/>
+<use href="#icon-mat-description-b06000" x="1154" y="380" width="22" height="22"/>
+<text x="1184" y="396.1" font-size="13.5" font-weight="700" fill="#B06000" data-owner="card_14">CQRS Write Plane</text>
+<text x="1154" y="424" font-size="11.5" font-weight="600" fill="#202124" data-owner="card_14">Draft · Idempotency · Policy</text>
+<text x="1154" y="442" font-size="11" font-weight="400" fill="#202124" data-owner="card_14">• PENDING_APPROVAL 초안 적재</text>
+<text x="1154" y="461" font-size="11" font-weight="400" fill="#202124" data-owner="card_14">• idempotency_key 중복 실행 방지</text>
+<text x="1154" y="480" font-size="11" font-weight="400" fill="#202124" data-owner="card_14">• policy_ref 근거 정책 버전 고정</text>
+<rect x="1430" y="374" width="252" height="214" rx="10" fill="#FFF5F5" stroke="#EA4335" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_15"/>
+<path d="M 1430 384 Q 1430 374 1440 374 L 1672 374 Q 1682 374 1682 384 L 1682 408 L 1430 408 Z" fill="#FAD2CF"/>
+<use href="#icon-mat-check_circle-c5221f" x="1444" y="380" width="22" height="22"/>
+<text x="1474" y="396.1" font-size="13.5" font-weight="700" fill="#C5221F" data-owner="card_15">HITL Gate · Executor</text>
+<text x="1444" y="424" font-size="11.5" font-weight="600" fill="#202124" data-owner="card_15">Approver RBAC · Non-LLM</text>
+<text x="1444" y="442" font-size="11" font-weight="400" fill="#202124" data-owner="card_15">• Approver RBAC 승인 게이트</text>
+<text x="1444" y="461" font-size="11" font-weight="400" fill="#202124" data-owner="card_15">• 승인 후 Non-LLM 결정적 실행</text>
+<text x="1444" y="480" font-size="11" font-weight="400" fill="#202124" data-owner="card_15">• LLM의 원장 직접 변경 차단</text>
+<rect x="20" y="624" width="1680" height="128" rx="12" fill="#E0F2F1" stroke="#00897B" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_16"/>
+<path d="M 20 636 Q 20 624 32 624 L 1688 624 Q 1700 624 1700 636 L 1700 658 L 20 658 Z" fill="#B2DFDB"/>
+<use href="#icon-mat-shield-00695c" x="34" y="630" width="22" height="22"/>
+<text x="64" y="646.1" font-size="13.5" font-weight="700" fill="#00695C" data-owner="zone_16">5. 평가 · 거버넌스 게이트 (배포 전 · 운영 중 지속 검증)</text>
+<rect x="38" y="670" width="396" height="68" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" data-box="card" data-box-id="card_17"/>
+<use href="#icon-mat-check_circle-202124" x="52" y="683" width="28" height="28"/>
+<text x="90" y="696" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_17">Offline Zero-Billing CI</text>
+<text x="90" y="713" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_17">실시간 API 과금 없는 결정적 회귀 테스트 · 스키마 · 가드레일 검증</text>
+<rect x="452" y="670" width="396" height="68" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" data-box="card" data-box-id="card_18"/>
+<use href="#icon-mat-analytics-202124" x="466" y="683" width="28" height="28"/>
+<text x="504" y="696" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_18">Frozen Holdout Eval (pass^k)</text>
+<text x="504" y="713" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_18">고정 평가셋 반복 실행 · 모델 · 프롬프트 승격 정량 기준</text>
+<rect x="866" y="670" width="396" height="68" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" data-box="card" data-box-id="card_19"/>
+<use href="#icon-mat-policy-202124" x="880" y="683" width="28" height="28"/>
+<text x="918" y="696" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_19">LoB-Specific Eval Axes</text>
+<text x="918" y="713" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_19">도메인별 수치 정확도 · 관할 외 거부율 · 정책 상한 준수 평가</text>
+<rect x="1280" y="670" width="402" height="68" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" data-box="card" data-box-id="card_20"/>
+<use href="#icon-mat-lock-202124" x="1294" y="683" width="28" height="28"/>
+<text x="1332" y="696" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_20">Prompt vs Code · IAM Boundary</text>
+<text x="1332" y="713" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_20">프롬프트 권고와 코드 · IAM 강제 경계 명확 분리</text>
+<rect x="20" y="768" width="1680" height="38" rx="8" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.2" data-box="legend" data-box-id="legend_28"/>
+<text x="36" y="791" font-size="11.5" font-weight="700" fill="#3C4043" data-owner="legend_28">범례</text>
+<line x1="76.5" y1="787" x2="102.5" y2="787" stroke="#1A73E8" stroke-width="2"/>
+<polygon points="108.5,787 101.5,783.5 101.5,790.5" fill="#1A73E8"/>
+<text x="114.5" y="791" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_28">실선: A2A 요청 · 조회</text>
+<line x1="247.2" y1="787" x2="273.2" y2="787" stroke="#1E8E3E" stroke-width="2"/>
+<polygon points="279.2,787 272.2,783.5 272.2,790.5" fill="#1E8E3E"/>
+<text x="285.2" y="791" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_28">초록: SSOT 읽기 전용</text>
+<line x1="416.5" y1="787" x2="442.5" y2="787" stroke="#D93025" stroke-width="2"/>
+<polygon points="448.5,787 441.5,783.5 441.5,790.5" fill="#D93025"/>
+<text x="454.5" y="791" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_28">빨강: 운영 그래프 · CQRS 승인</text>
+<line x1="632.5" y1="787" x2="658.5" y2="787" stroke="#9334E6" stroke-width="2" stroke-dasharray="5 3"/>
+<polygon points="664.5,787 657.5,783.5 657.5,790.5" fill="#9334E6"/>
+<text x="670.5" y="791" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_28">점선: 멀티 티어 LLM 추론</text>
+<rect x="819.6" y="780" width="16" height="14" rx="3" fill="#E0F2F1" stroke="#00897B" stroke-width="1.4"/>
+<text x="841.6" y="791" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_28">평가 · 거버넌스 게이트</text>
+<rect x="1398.7" y="774" width="291.3" height="26" rx="8" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="pill_29"/>
+<text x="1544.4" y="790.8" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="pill_29">벤더 중립 5계층 엔터프라이즈 에이전트 참조 아키텍처</text>
+<line x1="167" y1="304" x2="167" y2="349" fill="none" stroke="#9334E6" stroke-width="2" data-role="arrow" data-arrow-id="arrow_4"/>
+<polygon points="167,356 162.5,346.5 171.5,346.5" fill="#9334E6"/>
+<rect x="135.4" y="319" width="63.1" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_4_label"/>
+<text x="167" y="333.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_4_label">A2A 요청</text>
+<path d="M 298 430.2 L 336 430.2 L 336 151 L 375 151" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_21"/>
+<polygon points="382,151 372.5,155.5 372.5,146.5" fill="#1A73E8"/>
+<rect x="299.3" y="249" width="73.4" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_21_label"/>
+<text x="336" y="263.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_21_label">A2A 라우팅</text>
+<path d="M 298 499.8 L 346 499.8 L 346 327 L 375 327" fill="none" stroke="#E37400" stroke-width="2" data-role="arrow" data-arrow-id="arrow_22"/>
+<polygon points="382,327 372.5,331.5 372.5,322.5" fill="#E37400"/>
+<line x1="770" y1="151" x2="855" y2="151" fill="none" stroke="#1E8E3E" stroke-width="2" data-role="arrow" data-arrow-id="arrow_23"/>
+<polygon points="862,151 852.5,155.5 852.5,146.5" fill="#1E8E3E"/>
+<rect x="784.5" y="140" width="62.9" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_23_label"/>
+<text x="816" y="154.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_23_label">읽기 조회</text>
+<path d="M 770 334.9 L 816 334.9 L 816 442.5 L 855 442.5" fill="none" stroke="#D93025" stroke-width="2" data-role="arrow" data-arrow-id="arrow_24"/>
+<polygon points="862,442.5 852.5,447 852.5,438" fill="#D93025"/>
+<rect x="774.5" y="379" width="83.1" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_24_label"/>
+<text x="816" y="393.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_24_label">영향도 · 초안</text>
+<line x1="576" y1="406" x2="576" y2="427" fill="none" stroke="#9334E6" stroke-width="2" stroke-dasharray="6 4" data-role="arrow" data-arrow-id="arrow_25"/>
+<polygon points="576,434 571.5,424.5 580.5,424.5" fill="#9334E6"/>
+<line x1="1108" y1="481" x2="1133" y2="481" fill="none" stroke="#E37400" stroke-width="2" data-role="arrow" data-arrow-id="arrow_26"/>
+<polygon points="1140,481 1130.5,485.5 1130.5,476.5" fill="#E37400"/>
+<line x1="1398" y1="481" x2="1423" y2="481" fill="none" stroke="#D93025" stroke-width="2" data-role="arrow" data-arrow-id="arrow_27"/>
+<polygon points="1430,481 1420.5,485.5 1420.5,476.5" fill="#D93025"/>
+</svg>

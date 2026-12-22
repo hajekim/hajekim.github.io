@@ -22,6 +22,7 @@ description: "구오글스토어(GuogleStore)의 회계 정책, 장애 사후보
 > 4. **4편 (재무·결산 LoB 검증)**: [에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전](/data/2026/12/22/guoglestore-04-agent-eval-prompt-hill-climbing/)
 > 5. **5편 (전사 단일 진입점 배포)**: [Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동](/data/2026/12/22/guoglestore-05-agent-runtime-cloud-run-gemini-enterprise-a2a/)
 > 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)
+> 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/data/2026/12/22/guoglestore-07-reference-architecture-google-cloud/)
 
 ---
 
@@ -235,7 +236,7 @@ Cloud Storage에 올라간 OKF 문서를 에이전트가 매 질의마다 직접
 - **부가가치세법 제29조 제5항 (공급가액 산출)**: 자사 부담 쿠폰(`item_company_coupon_krw`)은 매출에누리이므로 VAT 포함가에서 선차감한 뒤 `1.1`로 나누어 공급가액을 산출합니다. 플랫폼 부담 쿠폰(`item_platform_coupon_krw`)은 차감하지 않습니다.
 - **구오글스토어 사내 회계 정책 (K-IFRS 1115 가정, 인식 시점)**: 결제 완료(`paid`)가 아닌 구매확정(`confirmed`) 시점에 수익을 인식하고, 환불 완료(`completed`) 시점에 반품완료월에서 차감합니다.
 ...
-7. **월 순매출 합산**: 주문월 인식 매출 CTE와 반품완료월 차감 CTE를 `(revenue_month, channel_id, category_l1)`로 각각 집계 후 **`UNION ALL` + `GROUP BY`**로 합산합니다[^1].
+7. **월 순매출 합산**: 주문월 인식 매출 CTE와 반품완료월 차감 CTE를 `(revenue_month, channel_id, category_l1)`로 각각 집계 후 **`UNION ALL` + `GROUP BY` 조합**으로 합산합니다[^1].
 
 [^1]: `completed_date` 기준 반품완료월 차감은 2026년 재무총괄(Finance Controller) 확정 회계 원칙이며, 구 2025년 주문월 소급 차감 방식은 폐기되었습니다.
 ```
@@ -260,6 +261,10 @@ Cloud Storage에 올라간 OKF 문서를 에이전트가 매 질의마다 직접
 | **추정 LLM 비용 (`USD 0.75 / USD 3.75`)** | `USD 0.026` | `USD 0.027` |
 
 OKF v0.3는 구조화된 개념 문서를 통째로 컨텍스트에 주입하므로 입력 토큰이 `3,564`개에서 `9,481`개로 늘었습니다. 반면 단순 벡터 RAG는 오염된 청크와 상충하는 정책을 판별하느라 추론 토큰을 `4,373`개 소모한 데 비해, OKF v0.3는 `2,636`개로 `1,737`개 줄었습니다. 출력 단가가 입력의 5배라 추론 토큰 절감분이 입력 증가분을 상쇄해, 두 방식의 총비용은 `USD 0.026` 대 `USD 0.027`로 비슷합니다.
+
+아래 그림은 두 방식의 검색 오염률, 실패 패턴, 토큰·비용 트레이드오프를 나란히 비교한 결과입니다.
+
+![단순 벡터 RAG vs OKF v0.3 라이브 A/B 비교 (실험 4)](/assets/image/posts/guoglestore/02c-rag-vs-okf-ab-experiment.svg)
 
 ### 5.2 검색 오염과 청킹 실패 패턴 분석
 
@@ -311,7 +316,7 @@ gs://<BUCKET>/guoglestore-demo/
 
 ---
 
-## 7. 정리 및 다음 편 예고
+## 7. 요약 및 다음 글
 
 1편의 BigQuery `AGENTS` 카탈로그와 2편의 Cloud Storage `OKF v0.3` 번들 + `okf_manifest.json`으로 구오글스토어의 이중 컨텍스트 기반이 완성되었습니다. 정형 스키마는 SQL 카탈로그로, 비정형 정책과 장애 이력은 생명주기와 신뢰 등급이 검증된 문서 번들로 분리되어 서로 드리프트 없이 교차 참조합니다.
 

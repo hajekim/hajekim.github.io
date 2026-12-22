@@ -15,34 +15,34 @@
   <rect width="960" height="500" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
 
   <!-- Header -->
-  <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">한국 부가가치세법 기반 GMV vs 순매출 산출 및 UNION ALL 귀속 흐름</text>
-  <text x="32" y="56" fill="#8b949e" font-size="12.2" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">PG 중복 제거(팬아웃 차단) → KST 주문월 인식 매출 CTE + 반품완료월 차감 CTE → UNION ALL + GROUP BY 마트 합산</text>
+  <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">한국 부가가치세법 기반 GMV vs 순매출 산출 및 UNION ALL 귀속 흐름</text>
+  <text x="32" y="56" fill="#8b949e" font-size="12.2" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">PG 중복 제거(팬아웃 차단) → KST 주문월 인식 매출 CTE + 반품완료월 차감 CTE → UNION ALL + GROUP BY 마트 합산</text>
 
   <!-- Column 1: Step 1 Deduplication -->
   <rect x="32" y="80" width="248" height="390" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.4"/>
   <rect x="32" y="80" width="248" height="4" rx="2" fill="#58a6ff"/>
   <text x="48" y="106" fill="#58a6ff" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">STEP 1 · DEDUPE &amp; FILTER</text>
-  <text x="48" y="128" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">팬아웃 방지 &amp; QA 제외</text>
+  <text x="48" y="128" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">팬아웃 방지 &amp; QA 제외</text>
 
   <rect x="48" y="144" width="216" height="72" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
   <text x="60" y="164" fill="#e6edf3" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">raw_orders (921행)</text>
   <text x="60" y="183" fill="#8b949e" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">QUALIFY ROW_NUMBER() = 1</text>
-  <text x="60" y="201" fill="#3fb950" font-size="10.8" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">→ deduped_orders (897행)</text>
+  <text x="60" y="201" fill="#3fb950" font-size="10.8" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">→ deduped_orders (897행)</text>
 
   <rect x="48" y="230" width="216" height="68" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
   <text x="60" y="250" fill="#e6edf3" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">raw_order_items (1,376)</text>
-  <text x="60" y="269" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 헤더-아이템 안분 100% 일치</text>
-  <text x="60" y="287" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 부분취소 item_status 반영</text>
+  <text x="60" y="269" fill="#8b949e" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 헤더-아이템 안분 100% 일치</text>
+  <text x="60" y="287" fill="#8b949e" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 부분취소 item_status 반영</text>
 
   <rect x="48" y="312" width="216" height="64" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
   <text x="60" y="332" fill="#e6edf3" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">raw_customers (188행)</text>
   <text x="60" y="351" fill="#8b949e" font-size="10.8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">is_internal_test = FALSE</text>
-  <text x="60" y="368" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">사내 QA 8개 계정 전량 제외</text>
+  <text x="60" y="368" fill="#8b949e" font-size="10.5" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">사내 QA 8개 계정 전량 제외</text>
 
   <rect x="48" y="390" width="216" height="64" rx="6" fill="#0d1117" stroke="#f85149" stroke-width="1"/>
   <text x="60" y="410" fill="#f85149" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">raw_returns_claims (105)</text>
   <text x="60" y="429" fill="#8b949e" font-size="10.8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">refund_status = 'completed'</text>
-  <text x="60" y="446" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">completed_date 월 기준 귀속</text>
+  <text x="60" y="446" fill="#8b949e" font-size="10.5" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">completed_date 월 기준 귀속</text>
 
   <!-- Arrows Step 1 -> Step 2 -->
   <line x1="280" y1="184" x2="314" y2="184" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#arr-blue)"/>
@@ -52,28 +52,28 @@
   <rect x="318" y="80" width="322" height="214" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.4"/>
   <rect x="318" y="80" width="322" height="4" rx="2" fill="#3fb950"/>
   <text x="334" y="104" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">STEP 2A · ORDER-MONTH CTE (KST)</text>
-  <text x="334" y="125" fill="#e6edf3" font-size="13.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">주문월 GMV 및 인식 공급가액 집계</text>
+  <text x="334" y="125" fill="#e6edf3" font-size="13.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">주문월 GMV 및 인식 공급가액 집계</text>
 
   <text x="334" y="148" fill="#58a6ff" font-size="9.6" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">DATE_TRUNC(DATE(ordered_at, 'Asia/Seoul'), MONTH)</text>
-  <text x="334" y="170" fill="#e6edf3" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• GMV(VAT 포함): paid/confirmed &amp; != canceled</text>
+  <text x="334" y="170" fill="#e6edf3" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• GMV(VAT 포함): paid/confirmed &amp; != canceled</text>
   <text x="344" y="187" fill="#8b949e" font-size="10.4" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">SUM(item_gross_krw)</text>
-  <text x="334" y="209" fill="#e6edf3" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 공급가액(부가세법 제29조 제5항·구매확정 기준):</text>
+  <text x="334" y="209" fill="#e6edf3" font-size="10.5" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 공급가액(부가세법 제29조 제5항·구매확정 기준):</text>
   <text x="344" y="226" fill="#3fb950" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">ROUND((item_gross - company_coupon) / 1.1)</text>
-  <text x="334" y="248" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 플랫폼 쿠폰(naver_smartstore): 보전액 → 미차감</text>
-  <text x="334" y="268" fill="#fb923c" font-size="10.1" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• distinct_customers: COUNT(DISTINCT) (Non-additive)</text>
-  <text x="334" y="284" fill="#8b949e" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">UTC-KST 월 경계 주문 10건 정확 귀속</text>
+  <text x="334" y="248" fill="#8b949e" font-size="10.5" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 플랫폼 쿠폰(naver_smartstore): 보전액 → 미차감</text>
+  <text x="334" y="268" fill="#fb923c" font-size="10.1" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• distinct_customers: COUNT(DISTINCT) (Non-additive)</text>
+  <text x="334" y="284" fill="#8b949e" font-size="10" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">UTC-KST 월 경계 주문 10건 정확 귀속</text>
 
   <!-- Column 2 Bottom: Refund-Month CTE -->
   <rect x="318" y="308" width="322" height="162" rx="8" fill="#161b22" stroke="#f85149" stroke-width="1.4"/>
   <rect x="318" y="308" width="322" height="4" rx="2" fill="#f85149"/>
   <text x="334" y="332" fill="#f85149" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">STEP 2B · REFUND-MONTH CTE</text>
-  <text x="334" y="353" fill="#e6edf3" font-size="13.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">반품완료월 차감 공급가액 집계</text>
+  <text x="334" y="353" fill="#e6edf3" font-size="13.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">반품완료월 차감 공급가액 집계</text>
 
   <text x="334" y="376" fill="#58a6ff" font-size="10.6" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">DATE_TRUNC(r.completed_date, MONTH)</text>
-  <text x="334" y="398" fill="#e6edf3" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 차감 공급가액 (pending·rejected 제외):</text>
+  <text x="334" y="398" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 차감 공급가액 (pending·rejected 제외):</text>
   <text x="344" y="415" fill="#f85149" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">ROUND(refund_amount_krw / 1.1)</text>
-  <text x="334" y="437" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 교차월 반품 시 원 주문월이 아닌 완료월 차감</text>
-  <text x="334" y="456" fill="#fb923c" font-size="10.6" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• distinct_customers: NULL 처리 (중복 계상 차단)</text>
+  <text x="334" y="437" fill="#8b949e" font-size="10.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 교차월 반품 시 원 주문월이 아닌 완료월 차감</text>
+  <text x="334" y="456" fill="#fb923c" font-size="10.6" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• distinct_customers: NULL 처리 (중복 계상 차단)</text>
 
   <!-- Arrows Step 2 -> Step 3 -->
   <line x1="640" y1="190" x2="676" y2="236" stroke="#3fb950" stroke-width="1.8" marker-end="url(#arr-green)"/>
@@ -83,24 +83,24 @@
   <rect x="680" y="80" width="248" height="390" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
   <rect x="680" y="80" width="248" height="4" rx="2" fill="#fb923c"/>
   <text x="696" y="106" fill="#fb923c" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">STEP 3 · UNION ALL MART</text>
-  <text x="696" y="128" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">월별 순매출 공식 마트</text>
+  <text x="696" y="128" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">월별 순매출 공식 마트</text>
 
   <rect x="696" y="144" width="216" height="86" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
   <text x="708" y="164" fill="#fb923c" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">UNION ALL + GROUP BY</text>
   <text x="708" y="183" fill="#e6edf3" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">(revenue_month,</text>
   <text x="708" y="198" fill="#e6edf3" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"> channel_id, category_l1)</text>
-  <text x="708" y="218" fill="#8b949e" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">순매출 = 인식 공급 - 반품 공급</text>
+  <text x="708" y="218" fill="#8b949e" font-size="10.5" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">순매출 = 인식 공급 - 반품 공급</text>
 
   <rect x="696" y="244" width="216" height="106" rx="6" fill="#0d1117" stroke="#3fb950" stroke-width="1"/>
   <text x="708" y="264" fill="#3fb950" font-size="10.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">2026-08 BIGQUERY 검증</text>
-  <text x="708" y="284" fill="#e6edf3" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• GMV: 28,283,000원</text>
-  <text x="708" y="303" fill="#e6edf3" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 순매출: 19,351,815원</text>
-  <text x="708" y="322" fill="#e6edf3" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 반품차감: 3,379,094원</text>
-  <text x="708" y="341" fill="#3fb950" font-size="10.8" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 전월 9개월 오차: 0 KRW</text>
+  <text x="708" y="284" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• GMV: 28,283,000원</text>
+  <text x="708" y="303" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 순매출: 19,351,815원</text>
+  <text x="708" y="322" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 반품차감: 3,379,094원</text>
+  <text x="708" y="341" fill="#3fb950" font-size="10.8" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 전월 9개월 오차: 0 KRW</text>
 
   <rect x="696" y="364" width="216" height="90" rx="6" fill="#0d1117" stroke="#fb923c" stroke-width="1"/>
   <text x="708" y="384" fill="#fb923c" font-size="10.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">NON-ADDITIVE GUARD</text>
-  <text x="708" y="403" fill="#e6edf3" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">SUM(distinct_customers)</text>
-  <text x="708" y="421" fill="#f85149" font-size="10.8" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">단순 합산 금지</text>
-  <text x="708" y="441" fill="#8b949e" font-size="10.3" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">전사 순고객은 원천 재집계</text>
+  <text x="708" y="403" fill="#e6edf3" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">SUM(distinct_customers)</text>
+  <text x="708" y="421" fill="#f85149" font-size="10.8" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">단순 합산 금지</text>
+  <text x="708" y="441" fill="#8b949e" font-size="10.3" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">전사 순고객은 원천 재집계</text>
 </svg>

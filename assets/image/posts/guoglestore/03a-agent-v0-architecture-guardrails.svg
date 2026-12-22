@@ -15,14 +15,14 @@
   <rect width="960" height="540" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
 
   <!-- Header -->
-  <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">구오글스토어 v0 Baseline 에이전트 아키텍처와 다층 가드레일</text>
-  <text x="32" y="55" fill="#8b949e" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">LangChain + LangGraph + Vertex AI 기반 도구 계층 및 출력·감사 계약</text>
+  <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">구오글스토어 v0 Baseline 에이전트 아키텍처와 다층 가드레일</text>
+  <text x="32" y="55" fill="#8b949e" font-size="12" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">LangChain + LangGraph + Vertex AI 기반 도구 계층 및 출력·감사 계약</text>
 
   <!-- Column 1: Agent Loop -->
   <rect x="32" y="76" width="248" height="278" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.4"/>
   <rect x="32" y="76" width="248" height="4" rx="2" fill="#58a6ff"/>
   <text x="48" y="100" fill="#58a6ff" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">1. AGENT CORE (agent.py)</text>
-  <text x="48" y="121" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">create_agent + Vertex AI</text>
+  <text x="48" y="121" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">create_agent + Vertex AI</text>
   <line x1="48" y1="133" x2="264" y2="133" stroke="#30363d" stroke-width="1"/>
 
   <rect x="46" y="146" width="220" height="84" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
@@ -32,10 +32,10 @@
   <text x="58" y="219" fill="#fb923c" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">location=env(VERTEX_LOCATION)</text>
 
   <rect x="46" y="242" width="220" height="96" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="58" y="262" fill="#e6edf3" font-size="11" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">v0 실행 제어 파라미터</text>
-  <text x="58" y="282" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• recursion_limit = 36</text>
-  <text x="58" y="300" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• timeout = 90.0s</text>
-  <text x="58" y="318" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• v0: 일반 SQL + 프롬프트 힌트</text>
+  <text x="58" y="262" fill="#e6edf3" font-size="11" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">v0 실행 제어 파라미터</text>
+  <text x="58" y="282" fill="#8b949e" font-size="10.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• recursion_limit = 36</text>
+  <text x="58" y="300" fill="#8b949e" font-size="10.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• timeout = 90.0s</text>
+  <text x="58" y="318" fill="#8b949e" font-size="10.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• v0: 일반 SQL + 프롬프트 힌트</text>
 
   <!-- Arrow 1 -> 2 -->
   <line x1="282" y1="158" x2="314" y2="158" stroke="#58a6ff" stroke-width="1.6" marker-end="url(#arr-blue)"/>
@@ -45,19 +45,19 @@
   <rect x="318" y="76" width="324" height="134" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.4"/>
   <rect x="318" y="76" width="4" height="134" rx="2" fill="#58a6ff"/>
   <text x="334" y="99" fill="#58a6ff" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">2A. BIGQUERY TOOL LAYER (tools_bq.py)</text>
-  <text x="334" y="119" fill="#e6edf3" font-size="12.8" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">list_bigquery_tables · run_bigquery_sql</text>
-  <text x="334" y="141" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 단일 SELECT/WITH 검증 (DML·DDL·다중 쿼리 차단)</text>
-  <text x="334" y="160" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• dry-run 사전 추정 + maximum_bytes_billed 500MB</text>
-  <text x="334" y="179" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 30초 타임아웃 · 100행 상한 · executed_sqls 감사</text>
+  <text x="334" y="119" fill="#e6edf3" font-size="12.8" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">list_bigquery_tables · run_bigquery_sql</text>
+  <text x="334" y="141" fill="#8b949e" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 단일 SELECT/WITH 검증 (DML·DDL·다중 쿼리 차단)</text>
+  <text x="334" y="160" fill="#8b949e" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• dry-run 사전 추정 + maximum_bytes_billed 500MB</text>
+  <text x="334" y="179" fill="#8b949e" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 30초 타임아웃 · 100행 상한 · executed_sqls 감사</text>
   <text x="334" y="198" fill="#58a6ff" font-size="10.3" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">BigQuery: guoglestore_{raw,mart} + AGENTS</text>
 
   <rect x="318" y="220" width="324" height="134" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
   <rect x="318" y="220" width="4" height="134" rx="2" fill="#fb923c"/>
   <text x="334" y="243" fill="#fb923c" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">2B. GCS / OKF TOOL LAYER (tools_gcs.py)</text>
-  <text x="334" y="263" fill="#e6edf3" font-size="12.8" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">list_okf_bundle · read_okf_concept</text>
-  <text x="334" y="285" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 콜드스타트 okf_manifest.json 1회 캐싱 (N+1 제거)</text>
-  <text x="334" y="304" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• trust_tier · is_stale 도구 코드 사전 계산</text>
-  <text x="334" y="323" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• deprecated / unverified 자동 경고 플래그 첨부</text>
+  <text x="334" y="263" fill="#e6edf3" font-size="12.8" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">list_okf_bundle · read_okf_concept</text>
+  <text x="334" y="285" fill="#8b949e" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 콜드스타트 okf_manifest.json 1회 캐싱 (N+1 제거)</text>
+  <text x="334" y="304" fill="#8b949e" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• trust_tier · is_stale 도구 코드 사전 계산</text>
+  <text x="334" y="323" fill="#8b949e" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• deprecated / unverified 자동 경고 플래그 첨부</text>
   <text x="334" y="342" fill="#fb923c" font-size="10.3" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">Cloud Storage: guoglestore-demo/okf_bundle/</text>
 
   <!-- Arrow 2 -> 3 -->
@@ -68,48 +68,48 @@
   <rect x="680" y="76" width="248" height="146" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.4"/>
   <rect x="680" y="76" width="248" height="4" rx="2" fill="#3fb950"/>
   <text x="696" y="100" fill="#3fb950" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">3A. OUTPUT CONTRACT</text>
-  <text x="696" y="120" fill="#e6edf3" font-size="12.8" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">AgentResponse (Pydantic)</text>
+  <text x="696" y="120" fill="#e6edf3" font-size="12.8" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">AgentResponse (Pydantic)</text>
   <text x="696" y="142" fill="#8b949e" font-size="10.6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">• answer_md: str</text>
   <text x="696" y="160" fill="#8b949e" font-size="10.6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">• structured_rows: Row[]</text>
   <text x="696" y="178" fill="#8b949e" font-size="10.6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">• cited_policies: str[]</text>
   <text x="696" y="196" fill="#8b949e" font-size="10.6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">• excluded_policies: str[]</text>
-  <text x="696" y="213" fill="#3fb950" font-size="10" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">ToolStrategy 사이드카 (v0-v3 공통)</text>
+  <text x="696" y="213" fill="#3fb950" font-size="10" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">ToolStrategy 사이드카 (v0-v3 공통)</text>
 
   <rect x="680" y="232" width="248" height="122" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.4"/>
   <rect x="680" y="232" width="248" height="4" rx="2" fill="#a371f7"/>
   <text x="696" y="256" fill="#a371f7" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">3B. AUDIT CALLBACK</text>
-  <text x="696" y="276" fill="#e6edf3" font-size="12.8" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">AuditCallbackHandler</text>
-  <text x="696" y="298" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• LLM 턴·입출력·추론 토큰 누적</text>
-  <text x="696" y="317" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 툴 호출 지연·에러 전수 기록</text>
-  <text x="696" y="336" fill="#a371f7" font-size="10.3" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">예외 발생 시에도 트레이스 보존</text>
+  <text x="696" y="276" fill="#e6edf3" font-size="12.8" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">AuditCallbackHandler</text>
+  <text x="696" y="298" fill="#8b949e" font-size="10.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• LLM 턴·입출력·추론 토큰 누적</text>
+  <text x="696" y="317" fill="#8b949e" font-size="10.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 툴 호출 지연·에러 전수 기록</text>
+  <text x="696" y="336" fill="#a371f7" font-size="10.3" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">예외 발생 시에도 트레이스 보존</text>
 
   <!-- Bottom Section: Defense in Depth & Pitfalls -->
-  <text x="32" y="382" fill="#e6edf3" font-size="13.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">프로덕션 운용을 위한 3가지 핵심 설계 계약</text>
+  <text x="32" y="382" fill="#e6edf3" font-size="13.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">프로덕션 운용을 위한 3가지 핵심 설계 계약</text>
 
   <!-- Card A -->
   <rect x="32" y="396" width="288" height="122" rx="8" fill="#161b22" stroke="#f85149" stroke-width="1.2"/>
   <rect x="32" y="396" width="288" height="4" rx="2" fill="#f85149"/>
   <text x="46" y="420" fill="#f85149" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">SECURITY BOUNDARY</text>
-  <text x="46" y="440" fill="#e6edf3" font-size="12.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">정규식은 UX, 실제 보안은 IAM</text>
-  <text x="46" y="462" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• SQL 검증은 빠른 피드백용 사전 차단</text>
-  <text x="46" y="481" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 실제 경계: BigQuery IAM (dataViewer</text>
-  <text x="46" y="499" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">  + jobUser) 및 500MB 바이트 상한</text>
+  <text x="46" y="440" fill="#e6edf3" font-size="12.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">정규식은 UX, 실제 보안은 IAM</text>
+  <text x="46" y="462" fill="#8b949e" font-size="10.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• SQL 검증은 빠른 피드백용 사전 차단</text>
+  <text x="46" y="481" fill="#8b949e" font-size="10.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 실제 경계: BigQuery IAM (dataViewer</text>
+  <text x="46" y="499" fill="#8b949e" font-size="10.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">  + jobUser) 및 500MB 바이트 상한</text>
 
   <!-- Card B -->
   <rect x="336" y="396" width="288" height="122" rx="8" fill="#161b22" stroke="#d29922" stroke-width="1.2"/>
   <rect x="336" y="396" width="288" height="4" rx="2" fill="#d29922"/>
   <text x="350" y="420" fill="#d29922" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">VERTEX AI SCHEMA PITFALL</text>
-  <text x="350" y="440" fill="#e6edf3" font-size="12.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">자유형 dict 스트리핑 회피</text>
-  <text x="350" y="462" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• Gemini OpenAPI는 dict[str, Any] 제거</text>
-  <text x="350" y="481" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 해결: StructuredRow(cells=[Cell])</text>
-  <text x="350" y="499" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">  명시 타입으로 정확한 행-값 보존</text>
+  <text x="350" y="440" fill="#e6edf3" font-size="12.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">자유형 dict 스트리핑 회피</text>
+  <text x="350" y="462" fill="#8b949e" font-size="10.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• Gemini OpenAPI는 dict[str, Any] 제거</text>
+  <text x="350" y="481" fill="#8b949e" font-size="10.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 해결: StructuredRow(cells=[Cell])</text>
+  <text x="350" y="499" fill="#8b949e" font-size="10.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">  명시 타입으로 정확한 행-값 보존</text>
 
   <!-- Card C -->
   <rect x="640" y="396" width="288" height="122" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.2"/>
   <rect x="640" y="396" width="288" height="4" rx="2" fill="#3fb950"/>
   <text x="654" y="420" fill="#3fb950" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">LOCAL-FIRST PROMOTION</text>
-  <text x="654" y="440" fill="#e6edf3" font-size="12.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">무과금 단위 테스트 후 승격</text>
-  <text x="654" y="462" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• pytest tests/test_phase2_eval.py (7/7)</text>
-  <text x="654" y="481" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 가드레일·캐싱·감사 로직 0 KRW 확인</text>
-  <text x="654" y="499" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 통과 후 Vertex AI 라이브 스모크 진행</text>
+  <text x="654" y="440" fill="#e6edf3" font-size="12.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">무과금 단위 테스트 후 승격</text>
+  <text x="654" y="462" fill="#8b949e" font-size="10.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• pytest tests/test_phase2_eval.py (7/7)</text>
+  <text x="654" y="481" fill="#8b949e" font-size="10.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 가드레일·캐싱·감사 로직 0 KRW 확인</text>
+  <text x="654" y="499" fill="#8b949e" font-size="10.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 통과 후 Vertex AI 라이브 스모크 진행</text>
 </svg>
