@@ -13,8 +13,6 @@ description: "구오글스토어(GuogleStore)의 회계 정책, 장애 사후보
 
 2편에서는 동반 코드 레포지토리 `hajekim/gougle-store`의 `okf_bundle/`과 `phase1_data/validate_okf.py`를 기준으로 **OKF v0.3 번들 설계**와 **3단계 신뢰 등급·생명주기 검증**을 다룹니다. 이어서 **정적 매니페스트(`okf_manifest.json`) 자동 생성**, **큐레이션 손실 방지 원칙**, 그리고 **단순 벡터 RAG 대비 라이브 A/B 비교(실험 4) 결과**를 정리합니다.
 
-실험 번호는 시리즈 전체 기준입니다. 실험 1·2는 4편, 실험 3은 6편, 실험 4는 이 글에서 다룹니다.
-
 <!--more-->
 
 > **시리즈 구성: 구오글스토어(GuogleStore) 리테일 AI 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
@@ -130,7 +128,7 @@ tags: ["draft", "unverified", "q4_promo", "platform_coupon"]
 
 OKF v0.3 규격(§5.3)은 문서의 신뢰 등급(`trust_tier`)을 **`human-reviewed`**, **`machine-confirmed`**, **`unverified`** 3단계로 정의합니다. 여기서 `status`(`draft`, `stable`, `deprecated`)는 문서 생명주기 축이고 `trust_tier`는 검증 주체·시각 축이므로, `deprecated`는 신뢰 등급이 아니라 별도 생명주기 상태입니다.
 
-핵심 불변식은 **`verified.at >= generated.at`**입니다. 본문이 수정되어 `generated.at`이 갱신되었는데 재검증하지 않아 `verified.at`이 과거에 머물러 있으면 자동으로 `unverified`로 강등됩니다. 구오글스토어의 `phase1_data/validate_okf.py`는 10개 개념 문서의 `trust_tier`를 코드로 사전 계산합니다.
+핵심 불변식은 `verified.at >= generated.at`입니다. 본문이 수정되어 `generated.at`이 갱신되었는데 재검증하지 않아 `verified.at`이 과거에 머물러 있으면 자동으로 `unverified`로 강등됩니다. 구오글스토어의 `phase1_data/validate_okf.py`는 10개 개념 문서의 `trust_tier`를 코드로 사전 계산합니다.
 
 * **`human-reviewed`** (6개 문서): `verified.at >= generated.at`이고 `verified.by`가 `human:` 스킴(`human:finance-controller`, `human:md-ops-lead`, `human:cs-ops-lead`)인 문서입니다. 재무·결산 4개(2026 현행 정책, 8/15 장애 보고서, GMV·순매출 지표 정의)와 운영 LoB 정책 2개(`supply-recall-settlement-hold.md`, `vip-compensation-coupon.md`)가 해당합니다.
 * **`machine-confirmed`** (3개 문서): `verified.at >= generated.at`이고 `verified.by`가 비인간 스킴(`process:dbt-ci`, `team:legacy-ops`)인 문서입니다. 테이블 가이드 2개와 2025 구정책 1개가 해당하며, 구정책은 `status: "deprecated"`와 `superseded_by`로 배제합니다.
@@ -177,7 +175,7 @@ OKF v0.3 규격(§5.3)은 문서의 신뢰 등급(`trust_tier`)을 **`human-revi
 
 Cloud Storage에 올라간 OKF 문서를 에이전트가 매 질의마다 직접 나열하고 15개 파일을 전부 다운로드해 YAML을 파싱하면, 질의당 **N+1 GCS API 호출**이 발생해 지연과 네트워크 오버헤드가 누적됩니다.
 
-이 문제를 해결하기 위해 `validate_okf.py`는 CI 검증을 통과하는 즉시 정적 인덱스 파일 **`okf_manifest.json`**을 자동 생성합니다.
+이 문제를 해결하기 위해 `validate_okf.py`는 CI 검증을 통과하는 즉시 정적 인덱스 파일 `okf_manifest.json`을 자동 생성합니다.
 
 ```json
 {
@@ -273,7 +271,7 @@ OKF v0.3는 구조화된 개념 문서를 통째로 컨텍스트에 주입하므
 2. **`R_Q3` 청크 분할(Chunk Splitting)로 인한 SQL 규칙 누락**: 8월 15일 PG 웹훅 장애 질의에서는 `policies/incident-2026-08-pg-webhook.md`의 피해 규모(18건 주문, `4,535,000 KRW`) 청크가 1위로 검색되었습니다. 그러나 같은 문서 하단과 정책 문서에 담긴 `QUALIFY ROW_NUMBER()` SQL 중복 제거 규칙이 별도 청크로 찢어지면서 Top-3에서 탈락했고, LLM이 구체적인 중복 제거 SQL 규칙을 답하지 못해 검증(`cites_dedupe_rule`)에 실패했습니다.
 3. **`R_Q4` 단일 문서 편중(Single-Doc Crowding)으로 인한 교차 LoB 정책 탈락**: 공급사 정산 보류(`ops_md_qa`)와 VIP 보상 쿠폰(`ops_vip_cs`)을 함께 묻는 질의에서는 `policies/vip-compensation-coupon.md`의 청크 3개가 Top-3 슬롯을 모두 독점했습니다. 이로 인해 `policies/supply-recall-settlement-hold.md`가 컨텍스트에서 완전히 탈락하면서 `50,000,000원` 정산 보류 상한과 `md-lead`·`finance-controller` RBAC 승인 기준을 전혀 제시하지 못했습니다.
 
-물론 상용 벡터 DB에서도 문서 메타데이터 사전 필터링(`status`, `trust_tier`, `lob_scope`)과 문서 단위 중복 제거를 직접 구현하면 검색 오염과 편중을 상당 부분 완화할 수 있습니다. OKF v0.3와 `okf_manifest.json`의 가치는 바로 그 거버넌스 필터링 계약을 별도 벡터 DB 운영 부담 없이 Git과 Cloud Storage 기반의 이식 가능한 표준 포맷으로 고정한다는 점에 있습니다.
+물론 상용 벡터 DB에서도 문서 메타데이터 사전 필터링(`status`, `trust_tier`, `lob_scope`)과 문서 단위 중복 제거를 직접 구현하면 검색 오염과 편중을 상당 부분 완화할 수 있습니다. OKF v0.3와 `okf_manifest.json`은 별도 벡터 DB 없이 Git과 Cloud Storage만으로 이 거버넌스 필터링 계약을 표준 포맷에 고정합니다.
 
 ---
 
@@ -317,7 +315,7 @@ gs://<BUCKET>/guoglestore-demo/
 
 1편의 BigQuery `AGENTS` 카탈로그와 2편의 Cloud Storage `OKF v0.3` 번들 + `okf_manifest.json`으로 구오글스토어의 이중 컨텍스트 기반이 완성되었습니다. 정형 스키마는 SQL 카탈로그로, 비정형 정책과 장애 이력은 생명주기와 신뢰 등급이 검증된 문서 번들로 분리되어 서로 드리프트 없이 교차 참조합니다.
 
-이제 이 데이터와 지식을 실제로 소비할 AI 에이전트를 만들 차례입니다. 이어지는 [3편: LangChain + LangGraph 에이전트 개발 및 운용 아키텍처](/data/2026/12/22/guoglestore-03-langchain-langgraph-agent-v0/)에서는 Read-Only BigQuery 도구와 `okf_manifest.json` 캐싱 GCS 도구를 LangChain·LangGraph 런타임 위에 조립합니다. 여기에 Pydantic 구조화 출력 사이드카(`AgentResponse`)와 감사 로깅(`AuditCallbackHandler`)을 더해 첫 번째 베이스라인 에이전트를 구축하고 한계를 관측합니다.
+이어지는 [3편: LangChain + LangGraph 에이전트 개발 및 운용 아키텍처](/data/2026/12/22/guoglestore-03-langchain-langgraph-agent-v0/)에서는 이 데이터와 지식 계층을 소비하는 Read-Only BigQuery 도구와 `okf_manifest.json` 캐싱 GCS 도구를 LangChain·LangGraph 런타임 위에 조립합니다. 여기에 Pydantic 구조화 출력 사이드카(`AgentResponse`)와 감사 로깅(`AuditCallbackHandler`)을 더해 첫 번째 베이스라인 에이전트를 구축하고 한계를 관측합니다.
 
 ---
 

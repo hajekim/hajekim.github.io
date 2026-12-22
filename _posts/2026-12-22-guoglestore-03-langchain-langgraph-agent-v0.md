@@ -7,9 +7,9 @@ tags: [LangChain, LangGraph, "Vertex AI", Gemini, BigQuery, "Cloud Storage", "AI
 description: "구오글스토어(GuogleStore)의 정형 BigQuery AGENTS와 비정형 OKF v0.3 계층 위에 LangChain 1.7.1, LangGraph 1.3.5, Vertex AI gemini-3.8-flash 기반 v0 Baseline 에이전트를 구축하고, 모델·스택·오케스트레이션 선택 기준과 다층 가드레일을 정리했습니다."
 ---
 
-[1편](/data/2026/12/22/guoglestore-01-bigquery-agents-schema/)과 [2편](/data/2026/12/22/guoglestore-02-gcs-okf-v03-knowledge/)에서 BigQuery `AGENTS` 데이터셋과 Cloud Storage `OKF v0.3` 번들로 데이터·지식 계층의 SSOT를 구축했습니다. 이제 남은 과제는 이 두 계층을 안전하고 일관되게 호출하는 에이전트 런타임과 도구·출력 계약을 세우는 일입니다.
+[1편](/data/2026/12/22/guoglestore-01-bigquery-agents-schema/)과 [2편](/data/2026/12/22/guoglestore-02-gcs-okf-v03-knowledge/)에서 BigQuery `AGENTS` 데이터셋과 Cloud Storage `OKF v0.3` 번들로 데이터·지식 계층의 SSOT를 구축했습니다. 3편에서는 동반 코드 레포지토리 `hajekim/gougle-store`의 `phase2_agent/` 구현을 기준으로 두 계층을 호출하는 에이전트 런타임과 도구·출력 계약을 설계합니다.
 
-3편은 동반 코드 레포지토리 `hajekim/gougle-store`의 `phase2_agent/` 구현을 기준으로 다섯 가지 설계를 다룹니다. 최신 스택과 Vertex AI 모델 채택 근거, 오케스트레이션 선택 기준, BigQuery·GCS 도구 가드레일, `v0` Baseline 조립 계약, 그리고 로컬 단위 테스트에서 Google Cloud 승격까지의 절차를 순서대로 정리합니다.
+최신 LangChain·LangGraph 스택과 Vertex AI 모델 채택 근거, 싱글·멀티 오케스트레이션 선택 기준, BigQuery·GCS 도구 가드레일, `v0` Baseline 조립 계약, 로컬 단위 테스트에서 Google Cloud 승격까지의 검증 절차를 다룹니다.
 
 <!--more-->
 
@@ -47,9 +47,9 @@ description: "구오글스토어(GuogleStore)의 정형 BigQuery AGENTS와 비�
 | Vertex AI 모델 (`global`) | 권장 역할 | 배포 상태 | 특징 및 구오글스토어 배치 기준 |
 | :--- | :--- | :---: | :--- |
 | `gemini-3.8-flash` (GA) | 기본 SQL·OKF 분석 워커 | 배포 | 3-4편 단일 분석 루프와 반복 Eval 기본 모델, 5-6편 배포 에이전트와 6편 라우팅 Eval 모델 |
-| `gemini-4-neon` | 상위 균형·Supervisor | 설계(미배포) | 계층형 멀티 에이전트 오케스트레이터 및 복잡 계획 수립 후보 |
-| `gemini-4-carbon` | 최상위 장기 추론 | 설계(미배포) | 고난도 아키텍처·오프라인 감사 전용 (높은 단가·지연으로 기본 고정 비권장) |
-| `gemini-4-hydrogen` | 경량 라우터·자동화 | 설계(미배포) | 의도 분류, 단순 전처리, 정기 경량 자동화 작업 후보 |
+| `gemini-4-neon` | 상위 균형·Supervisor | 권고(미배포) | 계층형 멀티 에이전트 오케스트레이터 및 복잡 계획 수립 후보 |
+| `gemini-4-carbon` | 최상위 장기 추론 | 권고(미배포) | 고난도 아키텍처·오프라인 감사 전용 (높은 단가·지연으로 기본 고정 비권장) |
+| `gemini-4-hydrogen` | 경량 라우터·자동화 | 권고(미배포) | 의도 분류, 단순 전처리, 정기 경량 자동화 작업 후보 |
 
 시리즈 전체의 모델 배치는 이 표를 기준으로 합니다. 5-6편에 실제로 배포한 모델은 `gemini-3.8-flash` 하나이며, 나머지 세 모델은 규모가 커질 때 검토할 설계 권고입니다.
 
@@ -72,10 +72,10 @@ description: "구오글스토어(GuogleStore)의 정형 BigQuery AGENTS와 비�
 | 패턴 | 구오글스토어 적용 | 선택 및 배제 근거 |
 | :--- | :--- | :--- |
 | **싱글 에이전트** | 3-4편 채택 | Read-Only BigQuery·OKF 도구 4-6개 수준에서는 단일 루프가 컨텍스트 일관성과 지연 면에서 유리합니다. 4편의 단일 변수 힐클라이밍과 실패 트레이스 디버깅도 단일 루프가 훨씬 명확합니다. |
-| **계층형 멀티 에이전트 (A2A)** | 5-6편 확장 | 5편에서 A2A 원격 분석 워커(`gemini-3.8-flash`)를 배포·연동하고, 6편에서 분석(Read Plane)과 정산 보류·쿠폰 발행(Write Plane)을 CQRS로 격리해 Supervisor(`gemini-4-neon`, 설계)가 Spanner Graph 탐색 결과와 조합할 때 도입합니다. |
+| **계층형 멀티 에이전트 (A2A)** | 5-6편 확장 | 5편에서 A2A 원격 분석 워커(`gemini-3.8-flash`)를 배포·연동하고, 6편에서 분석(Read Plane)과 정산 보류·쿠폰 발행(Write Plane)을 CQRS로 격리해 Supervisor(`gemini-4-neon`)가 Spanner Graph 탐색 결과와 조합할 때 도입합니다. |
 | **자율 스웜 (Swarm)** | 도메인 배제 | 피어 에이전트 간 비결정적 자율 위임은 회계·재무 숫자의 감사 추적과 재현성을 해칩니다. 정책 충돌 시 무한 위임 루프와 토큰 폭증 위험이 크고 최종 수치의 단일 책임자가 모호해집니다. |
 
-계층형 멀티 에이전트로 확장할 때도 모든 노드에 최상위 모델을 붙이지 않는 편이 비용과 지연 모두에 유리합니다. 설계 권고는 진입 의도 분류에 `gemini-4-hydrogen`, 다단계 조율과 최종 판단에 `gemini-4-neon`, 정형 SQL·OKF 분석 워커에 4편에서 검증한 `gemini-3.8-flash`를 두는 배치입니다. 다만 6편 실험 3A의 라우팅 Eval은 `gemini-3.8-flash`로 실행했고, `gemini-4-hydrogen` 라우터는 아직 설계 단계입니다.
+계층형 멀티 에이전트로 확장할 때도 모든 노드에 최상위 모델을 붙이지 않는 편이 비용과 지연 모두에 유리합니다. 진입 의도 분류에 `gemini-4-hydrogen`, 다단계 조율과 최종 판단에 `gemini-4-neon`, 정형 SQL·OKF 분석 워커에 4편에서 검증한 `gemini-3.8-flash`를 두는 역할 분리를 기준으로 삼습니다.
 
 ### 2.1 LoB 페르소나에 따른 에이전트 설계 분기 기준
 
@@ -87,7 +87,7 @@ description: "구오글스토어(GuogleStore)의 정형 BigQuery AGENTS와 비�
 | **출력 계약 (Output Contract)** | `AgentResponse` (`answer_md`, `structured_rows`, `cited_policies`, `excluded_policies`) | `ActionDraft` (영향 SKU·공급사·VIP 목록, 조치 사유, 승인 전 Dry-Run 페이로드) |
 | **실패 허용 기준 (Failure Tolerance)** | 1원 단위 결정론적 정합성 (`±1 KRW`), 미승인 초안 인용 0건, 감사 재현성 최우선 | 지연 최소화·연쇄 영향 누락 방지 최우선, 쓰기 오작동은 사람 승인 단계에서 원천 차단 |
 | **가드레일 (Guardrails)** | DML·DDL 사전 차단 + BigQuery IAM `dataViewer`/`jobUser` 격리 + `500MB` 비용 상한 | Read/Write Plane CQRS 분리 + LangGraph `interrupt()` HITL 승인 게이트 + 멱등성 키 검증 |
-| **모델 배치 (Model Placement)** | 단일 분석 루프 `gemini-3.8-flash` (배포 모델, 6편 라우팅 Eval도 동일 모델, `gemini-4-hydrogen` 라우터는 설계 권고) | 그래프·SQL 워커 `gemini-3.8-flash` (배포) + 조치 계획 Supervisor `gemini-4-neon` (설계(미배포)) |
+| **모델 배치 (Model Placement)** | 단일 분석 루프 `gemini-3.8-flash` (경량 라우터 확장 시 `gemini-4-hydrogen`) | 그래프·SQL 워커 `gemini-3.8-flash` + 조치 계획 Supervisor `gemini-4-neon` |
 
 이 분기 기준 덕분에 3-5편의 재무 분석 에이전트는 쓰기 권한이나 승인 상태 머신 없이 단순한 Read-Only 파이프라인으로 유지할 수 있습니다. 반대로 6편의 운영 에이전트는 기존 재무 에이전트에 쓰기 도구를 덧붙이지 않고 별도 서비스 계정과 HITL 그래프로 격리해 확장합니다.
 

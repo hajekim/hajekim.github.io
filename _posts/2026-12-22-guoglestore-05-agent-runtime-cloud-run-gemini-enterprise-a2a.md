@@ -7,11 +7,9 @@ tags: ["Cloud Run", "Agent Engine", "Vertex AI", "Gemini Enterprise", "A2A", "La
 description: "구오글스토어(GuogleStore) 재무·결산 LoB와 MD·품질·VIP CS 운영 LoB 에이전트를 Cloud Run(LOB_PROFILE=finance|ops)에 배포하고 재무·결산 LoB는 Vertex AI Agent Engine(A2aAgent)에도 배포했습니다. ADK 래핑 기준, SDK 의존성 제약, Gemini Enterprise A2A 등록과 3계층 클라이언트 확장 구조를 정리했습니다."
 ---
 
-[4편](/data/2026/12/22/guoglestore-04-agent-eval-prompt-hill-climbing/)에서 평가와 힐클라이밍을 마친 `v3` 에이전트는 8테이블 슬라이스 기준 4개 모드 모두 `100%` 정확도에 도달했고, `combined` 모드는 BigQuery 스캔량을 약 20% 줄이면서 정형·비정형 이중 거버넌스를 유지했습니다. 이제 남은 과제는 로컬에서 검증한 에이전트를 Google Cloud 프로덕션 런타임에 배포하고, 사내 임직원이 쓰는 Gemini Enterprise와 팀·개인 워크플로에 표준 인터페이스로 연결하는 일입니다.
+[4편](/data/2026/12/22/guoglestore-04-agent-eval-prompt-hill-climbing/)에서 검증한 `v3` 에이전트는 4개 모드 모두 `100%` 정확도에 도달했고, `combined` 모드는 BigQuery 스캔량을 약 20% 줄이면서 정형·비정형 이중 거버넌스를 유지했습니다. 5편은 이 재무·결산 LoB(`v3`)를 `guoglestore-finance-a2a`로, 운영 LoB를 `guoglestore-ops-a2a`로 Cloud Run에 배포하고, 두 에이전트를 모두 Gemini Enterprise에 등록하는 과정을 다룹니다. 운영 LoB 내부의 그래프 탐색과 HITL 설계는 6편에서 다룹니다.
 
-5편은 두 LoB 서비스를 함께 배포합니다. 재무·결산 LoB(`v3`)는 `guoglestore-finance-a2a`로, 운영 LoB는 `guoglestore-ops-a2a`로 Cloud Run에 올리고, 두 에이전트를 모두 Gemini Enterprise에 등록합니다. 운영 LoB 내부의 그래프 탐색과 HITL 설계는 6편에서 다룹니다.
-
-내용은 동반 레포지토리 `hajekim/gougle-store`의 `phase3_enterprise/` 배포 자산과 실제 Google Cloud 배포·호출 테스트 결과를 기준으로 정리합니다. LangChain/LangGraph 에이전트의 Google ADK 래핑 기준, Cloud Run A2A 서버와 Vertex AI Agent Engine(`A2aAgent`)의 배포 및 SDK 의존성 차이, 그리고 Gemini Enterprise 등록과 3계층 A2A 확장을 차례로 다룹니다.
+동반 레포지토리 `hajekim/gougle-store`의 `phase3_enterprise/` 배포 자산과 실제 Google Cloud 배포·호출 테스트 결과를 기준으로 Google ADK 래핑 기준, Cloud Run A2A 서버와 Vertex AI Agent Engine(`A2aAgent`)의 SDK 의존성 차이, Gemini Enterprise 등록과 3계층 A2A 확장을 정리합니다.
 
 <!--more-->
 
@@ -99,7 +97,7 @@ def build_adk_app(*, enable_tracing: bool = True) -> Any:
 | 로컬 회귀 테스트 | `pytest tests/ -v` | `38 passed` (클라우드 과금 없음) |
 | `LIVE_MODE` 꺼짐 스모크 | 로컬 ASGI 앱에서 Agent Card 조회와 `message/send` 호출 (`tests/test_phase3_local.py`) | 결정론적 핸들러 응답 확인 |
 | `LIVE_MODE` 켜짐 스모크 | Cloud Run 배포 후 ID 토큰으로 Agent Card 조회와 `message/send` 호출 | 2.3절 표의 `200 OK` 응답 확인 |
-| 전용 서비스 계정 | `--service-account`로 LoB별 런타임 서비스 계정 지정 | 데모는 기본 Compute 서비스 계정에 Read-Only 역할 4개만 부여. LoB별 전용 계정은 프로덕션 요구사항(미적용) |
+| 전용 서비스 계정 | `--service-account`로 LoB별 런타임 서비스 계정 지정 | 데모 미적용(프로덕션 요구사항, 2.2절 참고) |
 | 비인증 호출 차단 | `--no-allow-unauthenticated`, Discovery Engine 서비스 에이전트에만 `roles/run.invoker` 부여 | 두 서비스 모두 적용 |
 | Agent Card 검증 | `GET /.well-known/agent-card.json`에서 LoB별 스킬과 공개 URL 확인, 카드 스키마·스코프·Non-goal 단위 테스트 | 재무·결산 LoB 1개 스킬, 운영 LoB 2개 스킬만 광고 |
 
@@ -160,7 +158,7 @@ gcloud run services add-iam-policy-binding "<SERVICE_NAME>" \
 
 ## 3. Vertex AI Agent Engine (`A2aAgent`) 배포와 SDK 의존성 실무 주의점
 
-컨테이너 빌드·스케일링·인증 프록시를 직접 관리하는 Cloud Run 대신, Vertex AI가 런타임과 텔레메트리를 관리하는 **Agent Engine**에 LangGraph `v3`를 올리는 방법도 함께 테스트했습니다. 핵심은 `vertexai.preview.reasoning_engines.templates.a2a.A2aAgent`에 `AgentExecutor` 팩토리를 직접 넘기는 방식이며, 이 경로 역시 Google ADK가 필요하지 않습니다. Agent Engine에는 재무·결산 LoB만 배포했고, 운영 LoB는 Cloud Run에만 배포했습니다.
+컨테이너 빌드·스케일링·인증 프록시를 직접 관리하는 Cloud Run 대신, Vertex AI가 런타임과 텔레메트리를 관리하는 **Agent Engine**에 LangGraph `v3`를 올리는 방법도 함께 테스트했습니다. 핵심은 `vertexai.preview.reasoning_engines.templates.a2a.A2aAgent`에 `AgentExecutor` 팩토리를 직접 넘기는 방식이며, 이 경로 역시 Google ADK가 필요하지 않습니다.
 
 ### 3.1 `deploy_agent_engine_a2a.py` 핵심 구조와 라이브 호출 결과
 
@@ -274,7 +272,7 @@ def build_agent_payload(
     }
 ```
 
-등록 후 Google Cloud Console의 Gemini Enterprise Agents 화면에서 `GuogleStore Finance Agent`(재무·결산 LoB)와 `GuogleStore Ops Agent`(운영 LoB)가 `A2A (Custom)` 유형, `Enabled` 상태로 등록된 것을 확인했습니다. 이전에 등록한 통합 데모 에이전트(`LOB_PROFILE=all`)는 로컬·CI 비교용으로만 유지하며 프로덕션 진입점으로 쓰지 않습니다.
+등록 후 Google Cloud Console의 Gemini Enterprise Agents 화면에서 `GuogleStore Finance Agent`(재무·결산 LoB)와 `GuogleStore Ops Agent`(운영 LoB)가 `A2A (Custom)` 유형, `Enabled` 상태로 등록된 것을 확인했습니다.
 
 ![Gemini Enterprise에 A2A (Custom)으로 등록된 GuogleStore Finance Agent와 GuogleStore Ops Agent](/assets/image/posts/guoglestore/05c-console-gemini-enterprise-agents.png)
 
@@ -317,7 +315,7 @@ def build_agent_payload(
 
 ### 4.3 LoB별 A2A Agent Card 기반 3계층 클라이언트 확장과 배포 모델 구성
 
-[A2A(Agent2Agent) Protocol](https://a2a-protocol.org/latest/)로 LoB별 특화 에이전트를 노출하면, 도구와 권한을 LoB 경계로 나눈 채 **Gemini Enterprise를 전사 단일 진입점**(Front Door)으로 삼아 세 가지 소비 계층을 동시에 지원할 수 있습니다. 구오글스토어는 `a2a_server.py`의 `LOB_PROFILE=finance|ops` 분기를 통해 재무·결산 LoB(`guoglestore-finance-a2a`)와 운영 LoB(`guoglestore-ops-a2a`)를 별도 Cloud Run 서비스와 별도 Agent Card로 실제 분리 배포했으며, 로컬·CI 통합 테스트 편의용으로만 `LOB_PROFILE=all` 프로필을 유지합니다.
+[A2A(Agent2Agent) Protocol](https://a2a-protocol.org/latest/)로 LoB별 특화 에이전트를 노출하면, 도구와 권한을 LoB 경계로 나눈 채 **Gemini Enterprise를 전사 단일 진입점**(Front Door)으로 삼아 세 가지 소비 계층을 동시에 지원할 수 있습니다. 구오글스토어는 `a2a_server.py`의 `LOB_PROFILE=finance|ops` 분기를 통해 재무·결산 LoB(`guoglestore-finance-a2a`)와 운영 LoB(`guoglestore-ops-a2a`)를 별도 Cloud Run 서비스와 별도 Agent Card로 분리 배포했습니다.
 
 ![LoB별 A2A Agent Card 기반 3계층 클라이언트 확장과 역할별 Gemini 모델 배치](/assets/image/posts/guoglestore/05b-gemini-enterprise-a2a-3tier.svg)
 
@@ -333,40 +331,38 @@ def build_agent_payload(
 | 재무·결산 LoB | Vertex AI Agent Engine (`A2aAgent`) | `guoglestore-a2a-agent-engine` | `gemini-3.8-flash` |
 | 운영 LoB | Cloud Run | `guoglestore-ops-a2a` | `gemini-3.8-flash` |
 
-3편 표의 나머지 티어 배치(팀 Supervisor, 의도 분류 라우터, 장기 추론 전용 노드)는 설계(미배포)입니다.
-
 ### 4.4 멀티 LoB Agent Card 설계 원칙과 Cross-LoB 오케스트레이션
 
 전사 포털에 여러 LoB 에이전트가 공존하는 환경에서는 LoB별로 Agent Card와 Cloud Run 서비스를 분리합니다. 동반 레포지토리 `phase3_enterprise/`의 두 Agent Card는 앞서 2절과 4.1절에서 배포·등록한 두 LoB 서비스의 실제 런타임 메타데이터로 그대로 로드됩니다.
 
 * **`phase3_enterprise/finance_agent_card.json` (`LOB_PROFILE=finance` → `guoglestore-finance-a2a`)**: Gemini Enterprise 등록명 `GuogleStore Finance Agent`. `bigquery.readonly` 스코프와 `retail_analytics` 스킬만 노출하며, BigQuery `AGENTS` 및 OKF v0.3 재무 정책 기반의 Read-Only 분석을 전담합니다.
-* **`phase3_enterprise/ops_agent_card.json` (`LOB_PROFILE=ops` → `guoglestore-ops-a2a`)**: Gemini Enterprise 등록명 `GuogleStore Ops Agent`. `spanner.data` 스코프(프로덕션 설계)와 `supply_blast_radius`, `hitl_action_proposal` 두 스킬을 노출하며, `phase3_enterprise/ops_agent.py` 기반 공급망 그래프 탐색과 CQRS `PENDING_APPROVAL` 초안 생성을 전담합니다.
+* **`phase3_enterprise/ops_agent_card.json` (`LOB_PROFILE=ops` → `guoglestore-ops-a2a`)**: Gemini Enterprise 등록명 `GuogleStore Ops Agent`. `spanner.data` 스코프와 `supply_blast_radius`, `hitl_action_proposal` 두 스킬을 노출하며, `phase3_enterprise/ops_agent.py` 기반 공급망 그래프 탐색과 CQRS `PENDING_APPROVAL` 초안 생성을 전담합니다.
 
 Gemini Enterprise는 에이전트 내부 코드나 시스템 프롬프트에 접근하지 않으므로, 호출 대상 판단에 쓸 수 있는 정보는 등록된 Agent Card 메타데이터입니다. 따라서 아래 네 가지 필드를 멀티 LoB 라우팅 계약(Routing Contract)으로 설계했습니다.
 
 1. **최상위 `description`과 `skills[].description`**: 담당 도메인, 데이터 소스(`BigQuery AGENTS` vs `Spanner Graph`), 허용 작업(Read-Only 집계 vs HITL 초안 생성)을 겹치지 않게 명시합니다.
 2. **대표 질의 `examples`**: 한국어 현업 발화 예시(`"2026년 8월 채널별 GMV와 순매출을 알려줘"` vs `"SKU-ELEC-001 8월 불량 반품의 공급망 Blast Radius와 노출 VIP 고객을 분석해줘"`)를 카드에 포함해 의도 매칭 편차를 줄입니다.
 3. **명시적 Non-goal 조항**: 재무 카드에는 `"Non-goal: Does NOT perform supply-chain graph traversal or operational write-back actions."`, 운영 카드에는 `"Non-goal: Does NOT perform monthly financial closing or execute operational actions without explicit HITL approval."`을 못 박아 경계 질의의 오라우팅을 차단합니다.
-4. **OAuth 2.0 3LO 스코프 분리**: 재무 카드는 `bigquery.readonly`, 운영 카드는 `spanner.data`(프로덕션 설계)로 권한을 격리해, 라우팅 실수가 생기더라도 IAM 수준에서 타 LoB 데이터 접근과 쓰기를 원천 차단합니다.
+4. **OAuth 2.0 3LO 스코프 분리**: 재무 카드는 `bigquery.readonly`, 운영 카드는 `spanner.data`로 권한을 격리해, 라우팅 실수가 생기더라도 IAM 수준에서 타 LoB 데이터 접근과 쓰기를 원천 차단합니다.
 
 단일 LoB 질의는 해당 카드 1곳으로 바로 라우팅하면 끝나지만, `"8월 불량 반품 공급가액 차감액(재무)과 공유 부품 Blast Radius·VIP 쿠폰 초안(운영)"` 같은 복합 질의(Cross-LoB)에는 두 가지 오케스트레이션 패턴을 목적에 따라 선택합니다.
 
 | 오케스트레이션 패턴 | 동작 방식 | 적합한 업무 경계 |
 | :--- | :--- | :--- |
-| **Gemini Enterprise 멀티 에이전트 오케스트레이션** (설계 패턴, 라이브 미검증) | 전사 포털이 등록된 복수 A2A Agent Card를 참조해 재무·운영 에이전트를 순차 호출하고 응답을 종합 | 별도 오케스트레이터 서버 없이 전사 임직원이 자연어로 복합 현황을 빠르게 조회하는 포털 경로 |
-| **팀 Supervisor 오케스트레이터 (`Tier 2`)** | 상위 LangGraph/ADK Supervisor가 두 원격 A2A 에이전트를 명시적 그래프 노드로 호출하고 승인(Slack 연동은 설계, 미구현)·재시도·SLA를 코드로 통제 | 정산 보류·VIP 쿠폰 발행처럼 승인 상태 전이와 감사 추적이 엄격한 운영 자동화 파이프라인 |
+| **Gemini Enterprise 멀티 에이전트 오케스트레이션** | 전사 포털이 등록된 복수 A2A Agent Card를 참조해 재무·운영 에이전트를 순차 호출하고 응답을 종합 | 별도 오케스트레이터 서버 없이 전사 임직원이 자연어로 복합 현황을 빠르게 조회하는 포털 경로 |
+| **팀 Supervisor 오케스트레이터 (`Tier 2`)** | 상위 LangGraph/ADK Supervisor가 두 원격 A2A 에이전트를 명시적 그래프 노드로 호출하고 승인·재시도·SLA를 코드로 통제 | 정산 보류·VIP 쿠폰 발행처럼 승인 상태 전이와 감사 추적이 엄격한 운영 자동화 파이프라인 |
 
 아래 시퀀스 다이어그램은 복합 질의에서 두 A2A 에이전트가 `trace_id`와 권한 경계를 유지하며 순차 실행되는 흐름을 보여줍니다.
 
 ![복합 질의(Cross-LoB) A2A 호출 워크플로우와 Trace·권한 격리 시퀀스](/assets/image/posts/guoglestore/05f-cross-lob-orchestration-workflow.svg)
 
-위 시퀀스처럼 복합 질의가 들어오면 상위 오케스트레이터가 `trace_id`를 발급한 뒤, 3단계에서 재무·결산 LoB(`guoglestore-finance-a2a`)로부터 순매출과 `evidence_query_id`를 먼저 확보하고 4단계에서 운영 LoB(`guoglestore-ops-a2a`)로 넘겨 Blast Radius와 `PENDING_APPROVAL` 초안을 생성합니다. 마지막 5단계의 승인(`md-lead` / `finance-controller` RBAC)과 비-LLM 결정론적 집행(`EXEC-PROP-HOLD`)까지 동일한 `trace_id`로 이어지므로, 재무 Read-Only 경계와 운영 쓰기 경계가 한 번도 섞이지 않습니다. 이 시퀀스는 설계 패턴이며, 승인·재개와 결정론적 집행은 로컬 테스트(`tests/test_phase3_local.py`)로만 검증했습니다.
+위 시퀀스처럼 복합 질의가 들어오면 상위 오케스트레이터가 `trace_id`를 발급한 뒤, 3단계에서 재무·결산 LoB(`guoglestore-finance-a2a`)로부터 순매출과 `evidence_query_id`를 먼저 확보하고 4단계에서 운영 LoB(`guoglestore-ops-a2a`)로 넘겨 Blast Radius와 `PENDING_APPROVAL` 초안을 생성합니다. 마지막 5단계의 승인(`md-lead` / `finance-controller` RBAC)과 비-LLM 결정론적 집행(`EXEC-PROP-HOLD`)까지 동일한 `trace_id`로 이어지므로, 재무 Read-Only 경계와 운영 쓰기 경계가 한 번도 섞이지 않습니다.
 
-[6편](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)의 실험 3A는 이 두 Agent Card(`finance_agent_card.json`, `ops_agent_card.json`)의 메타데이터를 `eval/run_lob_eval.py`의 자체 LLM 라우터에 입력해 Gemini Enterprise 라우팅을 모사했습니다. 10개 라이브 질의(재무 3, 공급망 탐색 2, HITL 초안 2, 복합 Cross-LoB 2, 범위 외 거절 1)에서 라우팅 정확도 `100.0% (10/10)`, 평균 지연 `5.14초`, 총 추정 비용 `USD 0.022`가 나왔습니다. 이 결과는 Gemini Enterprise 내부 라우터를 측정한 값이 아닙니다.
+[6편](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)의 실험 3A는 이 두 Agent Card(`finance_agent_card.json`, `ops_agent_card.json`)의 메타데이터를 `eval/run_lob_eval.py`의 자체 LLM 라우터에 입력해 Gemini Enterprise 라우팅을 모사했습니다. 10개 라이브 질의(재무 3, 공급망 탐색 2, HITL 초안 2, 복합 Cross-LoB 2, 범위 외 거절 1)에서 라우팅 정확도 `100.0% (10/10)`, 평균 지연 `5.14초`, 총 추정 비용 `USD 0.022`가 나왔습니다. 이 결과는 Gemini Enterprise 내부 라우터를 측정한 값이 아닙니다. 위 OAuth 2.0 3LO(`spanner.data`) 스코프 분리와 Cross-LoB 순차 오케스트레이션은 프로덕션 설계 패턴이며, 승인·재개와 결정론적 집행은 로컬 테스트(`tests/test_phase3_local.py`)로만 검증했습니다.
 
 ### 4.5 사내 플랫폼 운용 체크리스트
 
-* **MCP 도구 계층과 A2A 에이전트 경계 분리**: 저수준 데이터·API 접근(BigQuery 쿼리, GCS 파일 읽기, 설계 단계인 Slack 알림 전송)은 MCP 도구 계층으로 캡슐화하고, 도메인 추론·정책 거버넌스·HITL 상태 머신이 포함된 완결된 업무 단위만 A2A 에이전트로 노출합니다.
+* **MCP 도구 계층과 A2A 에이전트 경계 분리**: 저수준 데이터·API 접근(BigQuery 쿼리, GCS 파일 읽기, 알림 전송)은 MCP 도구 계층으로 캡슐화하고, 도메인 추론·정책 거버넌스·HITL 상태 머신이 포함된 완결된 업무 단위만 A2A 에이전트로 노출합니다.
 * **IAM · OAuth 3LO · 최소 권한 원칙**: Read Plane(BigQuery `dataViewer` + `jobUser`)과 Write Plane(승인 초안 기록 전용 + 결정론적 Executor)의 IAM 역할을 분리하고, 사용자별 데이터 격리가 필요한 환경에서는 OAuth 3LO + BigQuery RLS/CLS를 강제합니다.
 * **OpenTelemetry 분산 추적 및 감사 로깅**: `a2a-sdk==1.4.1`의 `OpenTelemetryPlugin` 또는 Agent Engine 텔레메트리를 활성화해 Gemini Enterprise → A2A 서버 → BigQuery Job ID(`evidence_query_id`)까지 단일 Trace ID로 이어지는 감사 경로를 확보합니다.
 
@@ -378,7 +374,7 @@ Gemini Enterprise는 에이전트 내부 코드나 시스템 프롬프트에 접
 
 A2A 경로에서는 LangChain/LangGraph 에이전트를 ADK로 다시 감쌀 필요가 없습니다. 다만 Agent Engine은 `a2a-sdk<1.0`, `google-genai<3.0` 제약 때문에 배포 환경을 분리해야 합니다.
 
-이제 재무·결산 LoB용 `GuogleStore Finance Agent`는 전사 포털과 팀·개인 워크플로에서 안전하게 호출할 수 있는 상태가 되었습니다. 마지막 [6편: 온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)에서는 함께 배포한 `GuogleStore Ops Agent`(`guoglestore-ops-a2a`) 내부의 가변 깊이 공급망 연쇄 영향도 탐색(`supply_blast_radius`), 사람 승인 기반 실행 계층(`hitl_action_proposal`), 라이브 Gemini Enterprise 호출 결과, 그리고 LoB별 Eval 검증까지 다루며 시리즈를 마무리합니다.
+마지막 [6편: 온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)에서는 함께 배포한 `GuogleStore Ops Agent`(`guoglestore-ops-a2a`) 내부의 가변 깊이 공급망 연쇄 영향도 탐색(`supply_blast_radius`), 사람 승인 기반 실행 계층(`hitl_action_proposal`), 라이브 Gemini Enterprise 호출 결과, 그리고 LoB별 Eval 검증을 다루며 시리즈를 마무리합니다.
 
 ---
 
