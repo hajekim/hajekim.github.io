@@ -84,10 +84,10 @@ description: "구오글스토어(GuogleStore) 1-6편에서 코드와 라이브 �
 
 | 보장 항목 | 시스템 인스트럭션 | 애플리케이션 코드 | Cloud IAM · 인프라 | 구오글스토어 적용 근거 |
 | :--- | :---: | :---: | :---: | :--- |
-| **Read-Only SQL 강제** | 보조 (조회 쿼리 유도) | **1차 UX 차단** (`validate_readonly_sql`, DML·DDL 17종 차단) | **최종 보안 경계** (`roles/bigquery.dataViewer` + `jobUser`) | 프롬프트 우회나 정규식 회피가 발생해도 IAM이 쓰기를 원천 차단 |
+| **Read-Only SQL 강제** | 보조 (조회 쿼리 유도) | **1차 UX 차단** (`validate_readonly_sql`, DML·DDL 17종·허용 데이터셋 화이트리스트·`ScalarQueryParameter` 바인딩) | **최종 보안 경계** (`roles/bigquery.dataViewer` + `jobUser`) | 프롬프트 우회나 SQL 인젝션 시에도 허용 데이터셋 외 조회와 쓰기를 원천 차단 |
 | **쿼리 스캔 비용 상한** | 보조 (파티션 필터 권장) | **강제** (`dry_run` 사전 점검 + `maximum_bytes_billed=500MB` + 30초 타임아웃) | 프로젝트·사용자별 BigQuery 쿼터 상한 | 단일 폭주 쿼리가 월간 예산을 소진하는 사고 예방 |
 | **정책 생명주기·신뢰 등급** | **판단·인용 지침** (`stable` + `human-reviewed` 우선, `draft`/`deprecated` 배제) | **구조적 보강** (`okf_manifest.json` 상태 노출, CI Frontmatter 검증) | GCS 버킷 객체 읽기 전용(`objectViewer`) | 4편 힐클라이밍에서 `v0→v3`로 미승인 초안 인용 `0건` 달성 |
-| **LoB 간 데이터 접근 격리** | 보조 (Agent Card Non-goal 선언) | `LOB_PROFILE`별 스킬·도구 등록 분리 | **최종 보안 경계** (`guoglestore-finance-sa` vs `guoglestore-ops-sa`) | 재무 SA는 Spanner 권한 0, 운영 SA는 BigQuery·GCS 권한 0 |
+| **LoB 간 데이터 접근 격리** | 보조 (Agent Card Non-goal 선언) | `LOB_PROFILE`별 스킬·도구 등록 분리 | **최종 보안 경계** (`guoglestore-finance-sa` vs `guoglestore-ops-sa`) | 재무 SA는 Spanner 권한 0, 운영 SA는 BigQuery 권한 0 (OKF 정책만 `lob_scope` 필터 읽기) |
 | **조치 상한·승인자 RBAC·멱등성** | 보조 (상한 초과·승인 생략 요청 거절 안내) | **강제** (OKF 정책 상한 코드 검증, `UNIQUE(idempotency_key)`, `interrupt()` + 역할 접두사 RBAC) | Write Plane 전용 SA 및 OLTP 유니크 인덱스 | 6편 실험 3B에서 상한 초과·승인 생략 3건 모두 거부, 무단 쓰기 `0.0%` |
 | **출력 스키마·근거 추적** | 보조 (답변 항목 안내) | **강제** (Pydantic `AgentResponse` 사이드카, `trace_id`·`evidence_query_id`·`policy_ref` 저장) | 감사 로그·OTel 수집기 연동 | 재무 수치·그래프 탐색 근거부터 승인 영수증까지 단일 체인 추적 |
 | **Cross-LoB 라우팅** | Agent Card `description`·`examples`·`Non-goal` | A2A 서버 `LOB_PROFILE` 프로필 분기 | 서비스별 `roles/run.invoker` 및 OAuth 스코프 분리 | 6편 실험 3A 5-Class 라우팅 `100.0% (10/10)` 달성 |
@@ -127,7 +127,7 @@ description: "구오글스토어(GuogleStore) 1-6편에서 코드와 라이브 �
 * **BigQuery 스캔 비용 이중 상한**: `dry_run=True` 사전 검증과 `QueryJobConfig(maximum_bytes_billed=500 * 1024 * 1024)`를 함께 적용하고, `timeout=30.0`과 `MAX_ROWS=100`으로 장기 쿼리와 컨텍스트 폭증을 막습니다.
 * **Spanner 유휴 과금 통제와 무과금 로컬 대체**: Cloud Spanner Enterprise는 최소 100 PU만 유지해도 일 약 `USD 3` 수준의 상시 비용이 발생합니다. 상시 운영 트래픽이 없는 개발·검증 환경에서는 테스트 직후 인스턴스를 정리하고, 일상 개발과 CI는 `networkx==3.7` + 스레드 안전 `SQLite` 폴백으로 비용 0원을 유지합니다.
 * **승격 전 `k>=3` 다회 반복 회귀 게이트**: LLM 응답은 비결정적이므로 단회(`k=1`) 통과만으로 프로덕션 승격을 결정하면 회귀를 놓치기 쉽습니다. 4편의 `pass^3` 패턴처럼 `k>=3` 다회 반복 평가, 경계값 변형 질의(`49,999,999원` vs `50,000,001원`), 적대적 프롬프트 세트를 승격 게이트에 포함합니다.
-* **커밋 단위 무과금 CI 잠금**: 동반 레포지토리 `hajekim/gougle-store`는 라이브 LLM이나 클라우드 리소스를 호출하지 않고도 SQL 가드레일, OKF 매니페스트 검증, A2A 이중 프로토콜(`v0.3.0 + v1.0`), Spanner 어댑터·RBAC·멱등성·`trace_id` 전파를 검증하는 **41개 무과금 단위 테스트**(`pytest tests/ -q`)를 유지합니다.
+* **커밋 단위 무과금 CI 잠금**: 동반 레포지토리 `hajekim/gougle-store`는 `.github/workflows/ci.yml`에서 라이브 LLM이나 클라우드 리소스를 호출하지 않고도 `dbt-duckdb` 마트 빌드·86개 데이터 테스트, SQL 가드레일·레드팀, OKF 매니페스트 검증, A2A 이중 프로토콜(`v0.3.0 + v1.0`), Spanner 어댑터·RBAC·`sha256` 멱등성·`trace_id` 전파를 검증하는 **46개 무과금 단위 테스트**(`pytest tests/ -q`)를 자동 실행합니다.
 
 ---
 
@@ -140,7 +140,7 @@ description: "구오글스토어(GuogleStore) 1-6편에서 코드와 라이브 �
 * **표준 프로토콜 배포와 권한 격리 실행(5-6편)**: 재무·결산 LoB(`gemini-3.8-flash`)와 운영 LoB(`gemini-4-neon`)를 전용 서비스 계정으로 Cloud Run·Agent Engine에 분리 배포하고, Gemini Enterprise A2A 등록과 Spanner Graph Blast Radius · CQRS HITL 실행 경계까지 검증했습니다.
 * **범용 참조 아키텍처와 운영 기준(7편)**: 검증된 패턴을 벤더 중립 5계층 청사진과 Google Cloud 9개 서비스 매핑, 프롬프트·코드·IAM 책임 경계, 3단계 도입 로드맵으로 정리했습니다.
 
-엔터프라이즈 환경에서 AI 에이전트를 오래 운영하려면 모델 성능보다 **데이터·지식 SSOT, 권한 격리된 LoB 경계, 코드·IAM 기반 가드레일, 자동화된 회귀 평가 게이트**가 먼저 서야 합니다. 동반 레포지토리 `hajekim/gougle-store`의 스키마, OKF 번들, A2A 서버, 41개 무과금 단위 테스트를 출발점으로 각 조직의 도메인에 맞게 1단계부터 점진적으로 확장해 보시기 바랍니다.
+엔터프라이즈 환경에서 AI 에이전트를 오래 운영하려면 모델 성능보다 **데이터·지식 SSOT, 권한 격리된 LoB 경계, 코드·IAM 기반 가드레일, 자동화된 회귀 평가 게이트**가 먼저 서야 합니다. 동반 레포지토리 `hajekim/gougle-store`의 스키마, OKF 번들, A2A 서버, 46개 무과금 단위 테스트와 CI 워크플로를 출발점으로 각 조직의 도메인에 맞게 1단계부터 점진적으로 확장해 보시기 바랍니다.
 
 ---
 

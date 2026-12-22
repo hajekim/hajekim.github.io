@@ -285,12 +285,12 @@ WHERE JSON_VALUE(meta, '$.owner') IS NOT NULL;
 
 ### 5.3 3단계: BigQuery 배포 및 라이브 스모크 테스트 결과
 
-환경 변수를 설정하고 `phase1_data/deploy_gcp.py`를 실행하면 `guoglestore_raw`(7), `guoglestore_mart`(1), `AGENTS`(5)를 일괄 적재한 뒤 라이브 스모크 테스트까지 자동으로 수행합니다.
+환경 변수를 설정하고 `phase1_data/deploy_gcp.py`를 실행하면 `guoglestore_raw`(7), `guoglestore_mart`(1), `AGENTS`(5)를 일괄 적재한 뒤 라이브 스모크 테스트까지 자동으로 수행합니다(`--run-dbt` 옵션을 붙이면 마트 CSV 빠른 적재 대신 격리된 `dbt-bigquery`로 `guoglestore_mart`를 직접 빌드합니다).
 
 ```bash
 export GOOGLE_CLOUD_PROJECT=<PROJECT_ID>
 export GUOGLESTORE_BUCKET=<BUCKET>
-.venv/bin/python phase1_data/deploy_gcp.py
+.venv/bin/python phase1_data/deploy_gcp.py --run-dbt
 ```
 
 라이브 BigQuery 환경에서 실행한 스모크 테스트 결과는 다음과 같습니다.

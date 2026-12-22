@@ -104,7 +104,7 @@ description: "구오글스토어(GuogleStore)의 정형 BigQuery AGENTS와 비�
 
 `BigQueryToolKit`은 `list_bigquery_tables`와 `run_bigquery_sql` 두 기본 도구를 제공합니다(4편의 `v1`부터 전용 `AGENTS` 도구 2개가 추가됩니다). 모든 쿼리는 실행 전 네 가지 가드레일을 거칩니다.
 
-1. **Read-Only SQL 사전 검증 (`validate_readonly_sql`)**: 주석과 문자열 리터럴을 제거한 뒤 단일 `SELECT` 또는 `WITH` 문만 허용합니다. `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `CREATE`, `DROP`, `EXPORT` 등 17개 DML·DDL 키워드와 다중 세미콜론 쿼리는 즉시 차단합니다. `enable_agents=False` 모드에서는 `AGENTS.` 데이터셋 접근도 코드 수준에서 막습니다.
+1. **Read-Only SQL·데이터셋 화이트리스트 사전 검증 (`validate_readonly_sql`)**: 주석과 문자열 리터럴을 제거한 뒤 단일 `SELECT` 또는 `WITH` 문만 허용합니다. `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `CREATE`, `DROP`, `EXPORT` 등 17개 DML·DDL 키워드와 다중 세미콜론 쿼리를 즉시 차단하고, 허용 데이터셋(`guoglestore_raw`, `guoglestore_mart`, 모드 허용 시 `AGENTS`) 외 테이블이나 `INFORMATION_SCHEMA`·`bigquery-public-data` 조회도 막습니다. 또한 `get_agents_skill`·`search_agents_catalog`는 문자열 보간 대신 `bigquery.ScalarQueryParameter` 파라미터 바인딩을 사용해 SQL 인젝션을 방지합니다.
 2. **UX 사전 차단 vs 실제 보안 경계의 구분**: 정규식 기반 SQL 검증은 LLM이 잘못된 구문을 냈을 때 빠르게 피드백을 돌려주는 UX용 사전 차단입니다. 프로덕션의 실제 보안 경계는 서비스 계정에 `roles/bigquery.dataViewer`와 `roles/bigquery.jobUser`만 부여하는 BigQuery IAM Read-Only 권한 격리와 `maximum_bytes_billed`입니다.
 3. **500MB 비용 상한 (`dry_run` + `maximum_bytes_billed`)**: 실행 전 `dry_run=True`로 예상 스캔량을 먼저 확인해 `500MB`를 초과하면 즉시 거절합니다. 실제 실행 `QueryJobConfig`에도 `maximum_bytes_billed=500 * 1024 * 1024`를 이중 적용합니다.
 4. **30초 타임아웃과 100행 상한**: `job.result(timeout=30.0)`으로 장기 실행 쿼리를 끊고, 반환 행 수를 `MAX_ROWS = 100`으로 제한해 컨텍스트 윈도우 폭증을 막습니다. 성공·실패 여부와 관계없이 모든 쿼리는 `executed_sqls` 감사 리스트에 누적합니다.
