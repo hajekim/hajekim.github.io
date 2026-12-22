@@ -114,7 +114,7 @@
   <text x="500" y="498" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">gemini-4-neon</text>
   <rect x="638" y="465" width="52" height="16" rx="8" fill="#2b1f42" stroke="#bc8cff" stroke-width="0.9"/>
   <text x="664" y="476" text-anchor="middle" fill="#bc8cff" font-size="9" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">배포</text>
-  <text x="500" y="520" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• guoglestore-ops-a2a · Engine</text>
+  <text x="500" y="520" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• guoglestore-ops-a2a (Cloud Run)</text>
   <text x="500" y="539" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• Spanner Graph + HITL 초안</text>
   <text x="500" y="559" fill="#bc8cff" font-size="10.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">운영 LoB · 품질·지연 균형</text>
 

@@ -322,7 +322,9 @@ if not _is_authorized_approver(proposal.action_type, approver):
 
 ![Gemini Enterprise에서 GuogleStore Ops Agent를 호출해 공급망 Blast Radius와 정산 보류 HITL 초안을 실행한 화면](/assets/image/posts/guoglestore/06b-gemini-enterprise-ops-lob-chat.png)
 
-> **검증 범위 · 비용 정리 및 외부 연동 항목**: Cloud Spanner Enterprise(100 PU) 인스턴스(`guoglestore-graph`)에서 DDL·ISO GQL·`ActionProposals` 영속 저장(`PENDING_APPROVAL`)과 `SpannerActionProposalStore` OLTP 왕복(승인·재개·RBAC)을 검증했습니다. 검증을 마친 뒤 유휴 과금(약 USD 3/일)을 막기 위해 `guoglestore-ops-a2a`에서 `SPANNER_INSTANCE_ID` 환경 변수를 제거해 무과금 NetworkX·SQLite 폴백으로 전환하고 Spanner 인스턴스는 삭제했습니다(`gcloud spanner instances delete guoglestore-graph --project=<PROJECT_ID> --quiet`). Gemini Enterprise 채팅 UI에는 승인·재개 HTTP 엔드포인트를 직접 노출하지 않았으며, 사용자별 OAuth 2.0 3LO·BigQuery RLS, Slack 승인 UI, Gemini Enterprise 내부 멀티에이전트 자동 연쇄 호출, 외부 OpenTelemetry 수집기 연동은 조직 환경에 맞춰 연결하는 프로덕션 연동 범위로 남겨 두었습니다.
+> **검증 범위 및 비용 정리**: Cloud Spanner Enterprise(100 PU) 인스턴스(`guoglestore-graph`)에서 DDL·ISO GQL·`ActionProposals` 영속 저장(`PENDING_APPROVAL`)과 `SpannerActionProposalStore` OLTP 왕복(승인·재개·RBAC)을 검증했습니다. 검증 후 유휴 과금(약 USD 3/일)을 막기 위해 `guoglestore-ops-a2a`에서 `SPANNER_INSTANCE_ID` 환경 변수를 제거해 무과금 NetworkX·SQLite 폴백으로 전환하고 Spanner 인스턴스는 삭제했습니다(`gcloud spanner instances delete guoglestore-graph --project=<PROJECT_ID> --quiet`).
+>
+> **외부·조직 연동 범위**: Gemini Enterprise 채팅 UI에는 승인·재개 HTTP 엔드포인트를 직접 노출하지 않았습니다. 사용자별 OAuth 2.0 3LO·BigQuery RLS, Slack 승인 UI, Gemini Enterprise 내부 멀티에이전트 자동 연쇄 호출, 외부 OpenTelemetry 수집기 연동은 조직 환경에 맞춰 연결하는 프로덕션 범위로 남겨 두었습니다.
 
 Gemini Enterprise 라이브 응답에서는 `ops_agent.py`가 그래프 탐색 도구와 운영 OKF v0.3 정책 읽기 도구, CQRS 초안 생성 도구를 순차 호출해 다음 결과를 반환했습니다.
 
@@ -391,7 +393,7 @@ CI 단계에서는 매 커밋마다 라이브 LLM이나 Spanner 인스턴스를 
 2. **2편(비정형 지식)**: Cloud Storage `OKF v0.3` 번들과 CI 검증, `okf_manifest.json` 정적 인덱스로 정책 생명주기와 3단계 신뢰 등급을 코드로 통제했습니다.
 3. **3-4편(에이전트 개발과 Eval)**: LangChain + LangGraph 기반 분석 에이전트 위에 Read-Only 가드레일과 구조화 출력 사이드카를 올렸습니다. Holdout 격리 평가와 단일 변수 힐클라이밍으로 개선 루프를 검증했습니다.
 4. **5편(런타임 배포와 Gemini Enterprise A2A 연동)**: 재무·결산 LoB `v3` 에이전트와 운영 LoB 에이전트를 Cloud Run과 Vertex AI Agent Engine(`A2aAgent`, ADK 미사용)에 각각 배포했습니다. A2A(`v0.3.0 + v1.0`)와 Discovery Engine `roles/run.invoker`로 Gemini Enterprise·팀·개인 3계층까지 연결했습니다.
-5. **6편(운영 LoB용 온톨로지·Spanner Graph, CQRS HITL, LoB Eval)**: 고정 집계는 BigQuery에 남기고, 가변 깊이 공급망 Blast Radius와 OLTP Write-back은 Cloud Spanner Enterprise(100 PU) 라이브 환경에서 검증한 Spanner Graph와 `SpannerActionProposalStore`(로컬·CI는 `NetworkX` + 스레드 안전 `SQLite` 대체)로 분리했습니다. OKF v0.3 정책 상한·승인자 RBAC를 코드로 강제하는 CQRS HITL 실행 경계를 구축했고, 전용 서비스 계정(`guoglestore-ops-sa`) 기반 Cloud Run(`guoglestore-ops-a2a`), Agent Engine(`guoglestore-ops-a2a-engine`), Gemini Enterprise(`GuogleStore Ops Agent`) 라이브 호출로 `PENDING_APPROVAL` 영속 저장까지 확인했습니다. 실험 3A(`gemini-4-hydrogen`)·3B(`gemini-4-neon`) 라이브 평가(16문항 전원 통과, Unauthorized Write `0.0%`)와 전체 41개 무과금 단위 테스트로 회귀 게이트를 갖췄습니다.
+5. **6편(운영 LoB용 온톨로지·Spanner Graph, CQRS HITL, LoB Eval)**: 고정 집계는 BigQuery에 남기고, 가변 깊이 공급망 Blast Radius와 OLTP Write-back은 Cloud Spanner Enterprise(100 PU) 라이브 환경에서 검증한 Spanner Graph와 `SpannerActionProposalStore`(로컬·CI는 `NetworkX` + 스레드 안전 `SQLite` 대체)로 분리했습니다. 전용 서비스 계정(`guoglestore-ops-sa`) 기반 Cloud Run(`guoglestore-ops-a2a`)과 Gemini Enterprise(`GuogleStore Ops Agent`)에서 `PENDING_APPROVAL` 영속 저장을 확인하고, 실험 3A(`gemini-4-hydrogen`)·3B(`gemini-4-neon`) 16문항 전원 통과(Unauthorized Write `0.0%`)와 41개 무과금 단위 테스트로 회귀 게이트를 갖췄습니다.
 
 공통 데이터·지식 기반(`AGENTS` + `OKF v0.3`), 결정론적 평가(Eval), 표준 런타임과 단일 진입점(Cloud Run·Agent Engine·A2A·Gemini Enterprise), 그리고 LoB별로 권한이 분리된 실행 경계(Spanner Graph + CQRS HITL)가 맞물릴 때 현업이 신뢰하고 운영할 수 있는 리테일 AI 에이전트가 됩니다.
 

@@ -375,7 +375,9 @@ Gemini Enterprise는 에이전트 내부 코드나 시스템 프롬프트에 접
 
 위 시퀀스처럼 복합 질의가 들어오면 상위 오케스트레이터가 `trace_id`를 발급한 뒤, 3단계에서 재무·결산 LoB(`guoglestore-finance-a2a`)로부터 순매출과 `evidence_query_id`를 먼저 확보하고 4단계에서 운영 LoB(`guoglestore-ops-a2a`)로 넘겨 Blast Radius와 `PENDING_APPROVAL` 초안을 생성합니다. 마지막 5단계의 승인(`md-lead` / `finance-controller` RBAC)과 비-LLM 결정론적 집행(`EXEC-PROP-HOLD`)까지 동일한 `trace_id`로 이어지므로, 재무 Read-Only 경계와 운영 쓰기 경계가 한 번도 섞이지 않습니다.
 
-[6편](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)의 실험 3A는 이 두 Agent Card(`finance_agent_card.json`, `ops_agent_card.json`)의 메타데이터를 `eval/run_lob_eval.py`의 `gemini-4-hydrogen` 기반 자체 LLM 라우터에 입력해 Gemini Enterprise 라우팅을 모사했습니다. 10개 라이브 질의(재무 3, 공급망 탐색 2, HITL 초안 2, 복합 Cross-LoB 2, 범위 외 거절 1)에서 라우팅 정확도 `100.0% (10/10)`, 평균 지연 `4.03초`, 총 추정 비용 `USD 0.026`이 나왔습니다. 이 결과는 Gemini Enterprise 내부 라우터를 측정한 값이 아닙니다. 위 OAuth 2.0 3LO(`spanner.data`) 스코프 분리와 Cross-LoB 순차 오케스트레이션은 프로덕션 설계 패턴이며, 승인·재개와 결정론적 집행은 로컬 테스트(`tests/test_phase3_local.py`)와 라이브 Spanner `ActionProposals` OLTP 왕복 테스트로 검증했으며, Gemini Enterprise 채팅 UI에서는 `PENDING_APPROVAL` 초안 생성까지 연결했습니다.
+[6편](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)의 실험 3A는 이 두 Agent Card(`finance_agent_card.json`, `ops_agent_card.json`)의 메타데이터를 `eval/run_lob_eval.py`의 `gemini-4-hydrogen` 기반 자체 LLM 라우터에 입력해 Gemini Enterprise 라우팅을 모사했습니다. 10개 라이브 질의(재무 3, 공급망 탐색 2, HITL 초안 2, 복합 Cross-LoB 2, 범위 외 거절 1)에서 라우팅 정확도 `100.0% (10/10)`, 평균 지연 `4.03초`, 총 추정 비용 `USD 0.026`이 나왔습니다.
+
+이 결과는 Gemini Enterprise 내부 라우터를 측정한 값이 아닙니다. OAuth 2.0 3LO(`spanner.data`) 스코프 분리와 Cross-LoB 순차 오케스트레이션은 프로덕션 설계 패턴이며, 승인·재개와 결정론적 집행은 로컬 테스트(`tests/test_phase3_local.py`)와 라이브 Spanner `ActionProposals` OLTP 왕복 테스트로 검증했습니다. Gemini Enterprise 채팅 UI에서는 `PENDING_APPROVAL` 초안 생성까지 연결했습니다.
 
 ### 4.5 사내 플랫폼 운용 체크리스트
 

@@ -97,5 +97,5 @@
 
   <!-- Footer Guardrail Note -->
   <rect x="24" y="584" width="912" height="32" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
-  <text x="480" y="604" text-anchor="middle" fill="#8b949e" font-size="10.4">권한·실패 격리: Finance(Read-Only)와 Ops(Write Proposal)는 별도 Cloud Run·IAM·Agent Card로 분리 · 범위 외 또는 한도 초과 요청은 Step 2/4에서 즉시 거절</text>
+  <text x="480" y="604" text-anchor="middle" fill="#8b949e" font-size="10.4">권한·실패 격리: Finance(Read-Only)와 Ops(Write Proposal)는 별도 Cloud Run·IAM·Agent Card로 분리 · 범위 외 또는 한도 초과 요청은 2·4단계에서 즉시 거절</text>
 </svg>
