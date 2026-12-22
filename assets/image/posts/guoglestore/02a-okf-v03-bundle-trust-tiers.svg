@@ -10,7 +10,7 @@
 
   <!-- Header -->
   <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">OKF v0.3 번들 디렉터리 구조와 3단계 신뢰 등급·생명주기 판별</text>
-  <text x="32" y="56" fill="#8b949e" font-size="12.2" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Cloud Storage (gs://&lt;BUCKET&gt;/guoglestore-demo/okf_bundle/) 10개 개념 문서 + 5개 내비게이션(총 15개)</text>
+  <text x="32" y="56" fill="#8b949e" font-size="12.2" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Cloud Storage (okf_bundle/) 10개 개념 문서 + 5개 내비게이션(총 15개)</text>
 
   <!-- Left Panel: Directory Tree -->
   <rect x="32" y="76" width="388" height="416" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.4"/>
@@ -43,7 +43,7 @@
   <text x="52" y="419" fill="#f85149" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">    └── q4-2026-promo-draft-memo.md (draft)</text>
 
   <rect x="48" y="436" width="356" height="44" rx="5" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="60" y="454" fill="#58a6ff" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">bigquery://&lt;PROJECT_ID&gt;/&lt;dataset&gt;/&lt;table&gt;</text>
+  <text x="60" y="454" fill="#58a6ff" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">bigquery://project/dataset/table</text>
   <text x="60" y="471" fill="#8b949e" font-size="10.3" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">컬럼 목록 복제 없이 BigQuery 물리 테이블만 URI 교차 참조</text>
 
   <!-- Connector Arrow -->

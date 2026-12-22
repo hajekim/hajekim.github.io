@@ -49,7 +49,7 @@
   <text x="334" y="141" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 단일 SELECT/WITH 검증 (DML·DDL·다중 쿼리 차단)</text>
   <text x="334" y="160" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• dry-run 사전 추정 + maximum_bytes_billed 500MB</text>
   <text x="334" y="179" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 30초 타임아웃 · 100행 상한 · executed_sqls 감사</text>
-  <text x="334" y="198" fill="#58a6ff" font-size="10.3" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">&lt;PROJECT_ID&gt;.guoglestore_{raw,mart} + AGENTS</text>
+  <text x="334" y="198" fill="#58a6ff" font-size="10.3" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">BigQuery: guoglestore_{raw,mart} + AGENTS</text>
 
   <rect x="318" y="220" width="324" height="134" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
   <rect x="318" y="220" width="4" height="134" rx="2" fill="#fb923c"/>
@@ -58,7 +58,7 @@
   <text x="334" y="285" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 콜드스타트 okf_manifest.json 1회 캐싱 (N+1 제거)</text>
   <text x="334" y="304" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• trust_tier · is_stale 도구 코드 사전 계산</text>
   <text x="334" y="323" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• deprecated / unverified 자동 경고 플래그 첨부</text>
-  <text x="334" y="342" fill="#fb923c" font-size="10.3" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">gs://&lt;BUCKET&gt;/guoglestore-demo/okf_bundle/</text>
+  <text x="334" y="342" fill="#fb923c" font-size="10.3" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">Cloud Storage: guoglestore-demo/okf_bundle/</text>
 
   <!-- Arrow 2 -> 3 -->
   <line x1="644" y1="158" x2="676" y2="158" stroke="#3fb950" stroke-width="1.6" marker-end="url(#arr-green)"/>

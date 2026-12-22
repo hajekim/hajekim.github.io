@@ -13,7 +13,7 @@
 
   <!-- Header -->
   <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">구오글스토어(GuogleStore) 이중 컨텍스트 아키텍처와 SSOT 책임 경계</text>
-  <text x="32" y="56" fill="#8b949e" font-size="12.2" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Google Cloud (&lt;PROJECT_ID&gt; / gs://&lt;BUCKET&gt;/guoglestore-demo/) 정형 BigQuery AGENTS와 비정형 OKF v0.3 역할 분리</text>
+  <text x="32" y="56" fill="#8b949e" font-size="12.2" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Google Cloud 기반 정형 BigQuery AGENTS와 비정형 Cloud Storage OKF v0.3 역할 분리</text>
 
   <!-- Left Card: Structured Layer -->
   <rect x="32" y="74" width="414" height="248" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.4"/>
@@ -56,7 +56,7 @@
   <text x="646" y="177" fill="#e6edf3" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">GMV · 순매출(부가세법 제29조 제5항) 산식</text>
 
   <text x="532" y="200" fill="#fb923c" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">tables/ (3)</text>
-  <text x="646" y="200" fill="#e6edf3" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">bigquery://&lt;PROJECT_ID&gt;/... URI 교차 참조</text>
+  <text x="646" y="200" fill="#e6edf3" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">BigQuery 테이블 URI 교차 참조</text>
 
   <text x="532" y="223" fill="#fb923c" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">policies/ (7)</text>
   <text x="646" y="223" fill="#e6edf3" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">2026·2025·8/15·Q4 초안·Ops 정책 2종</text>
