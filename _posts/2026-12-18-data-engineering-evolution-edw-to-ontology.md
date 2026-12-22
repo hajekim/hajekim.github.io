@@ -26,7 +26,7 @@ tags: ["Data Engineering", Lakehouse, Iceberg, Ontology, "Semantic Layer", DuckD
 이 큰 축은 핵심 방향을 정확히 짚고 있습니다. 다만 실무와 생태계를 폭넓게 보려면, 이 직선 경로 사이와 옆에서 동시에 전개된 여섯 가지 갈래를 함께 연결해야 합니다.
 
 * **클라우드 DW와 모던 데이터 스택(MDS)**: 스토리지와 컴퓨팅이 분리되면서 ETL에서 ELT로 중심이 옮겨갔고, `dbt` 기반의 애널리틱스 엔지니어링(Analytics Engineering)이 분석 민주화를 이끌었습니다.
-* **오픈 카탈로그의 제어 평면화**: Iceberg·Delta 같은 테이블 포맷 경쟁 이후, 여러 엔진이 동일 데이터를 복사 없이 공유하도록 권한과 메타데이터를 중재하는 오픈 카탈로그(Iceberg REST Catalog, Apache Polaris, Unity Catalog)가 핵심 계층으로 떠올랐습니다.
+* **오픈 카탈로그의 Control Plane화**: Iceberg·Delta 같은 테이블 포맷 경쟁 이후, 여러 엔진이 동일 데이터를 복사 없이 공유하도록 권한과 메타데이터를 중재하는 오픈 카탈로그(Iceberg REST Catalog, Apache Polaris, Unity Catalog)가 핵심 계층으로 떠올랐습니다.
 * **단일 노드 고성능 엔진의 복귀**: 분산 클러스터(Hadoop·Spark)의 운영 부담에 대한 반작용으로, Apache Arrow 기반의 DuckDB·Polars·DataFusion·ClickHouse가 중규모 이하 워크로드와 로컬 개발 흐름을 재편했습니다.
 * **실시간 스트리밍과 운영-분석 통합**: 배치 중심 구조에서 CDC(Debezium)와 Apache Flink 기반 스트리밍이 기본값으로 자리 잡았고, Zero-ETL·HTAP·Lakebase/Unistore가 OLTP와 OLAP의 경계를 줄이고 있습니다.
 * **신뢰·거버넌스 인프라의 코드화**: 데이터 메시(Data Mesh) 조직 모델이 실용화되면서 데이터 계약(Data Contracts), OpenLineage 기반 관측성, 자산 중심 오케스트레이션(Dagster)이 필수 인프라로 결합했습니다.
@@ -54,7 +54,7 @@ tags: ["Data Engineering", Lakehouse, Iceberg, Ontology, "Semantic Layer", DuckD
 * **데이터 흐름**: `로그·NoSQL·RDBMS → 수집(Sqoop/Flume/Kafka) → HDFS(데이터 레이크, Schema-on-Read) → 분산 처리(MapReduce/Hive/Pig) → 서빙(HBase/RDBMS)`
 * **핵심 기술**: Apache Hadoop(HDFS, YARN, MapReduce), Hive, Pig, HBase, Oozie, ZooKeeper, MongoDB, Cassandra, Redis, 초기 Apache Kafka·Storm
 * **아키텍처 패턴**: 배치 계층과 실시간 계층을 병행하는 람다(Lambda) 아키텍처, 스트림 하나로 통합하는 카파(Kappa) 아키텍처가 논의되었습니다.
-* **구조적 한계**: 클러스터 운영과 JVM 튜닝 부담이 크고, HDFS 위에서 ACID 트랜잭션과 행 단위 갱신·삭제가 어려웠습니다. 거버넌스 없이 원천 파일만 쌓이면서 '데이터 늪(Data Swamp)' 문제가 빈번히 발생했습니다.
+* **구조적 한계**: 클러스터 운영과 JVM 튜닝 부담이 크고, HDFS 위에서 ACID 트랜잭션과 행 단위 갱신·삭제가 어려웠습니다. 거버넌스 없이 원천 파일만 쌓이면서 Data Swamp 문제가 빈번히 발생했습니다.
 
 ### 2.3 3세대: 클라우드 DW와 모던 데이터 스택(MDS) 시대 (2010년대 후반-2020년대 초)
 
@@ -63,7 +63,7 @@ tags: ["Data Engineering", Lakehouse, Iceberg, Ontology, "Semantic Layer", DuckD
 * **데이터 흐름**: `SaaS·DB → 관리형 수집(Fivetran/Airbyte) → 클라우드 DW(BigQuery/Snowflake/Redshift) → SQL 변환(dbt) → BI(Looker/Tableau) 및 Reverse ETL`
 * **핵심 기술**: BigQuery, Snowflake, Amazon Redshift, Apache Spark(인메모리 분산 처리로 MapReduce 대체), Apache Airflow(Python 기반 DAG 오케스트레이션), dbt, Fivetran, Airbyte, Census, Hightouch
 * **데이터 모델링·역할 변화**: 원천 변경에 강하고 감사 이력을 보존하는 **Data Vault 2.0**(Hub·Link·Satellite)과, 컬럼형 스토리지 성능을 활용하는 **OBT**(One Big Table)가 확산했습니다. SQL과 소프트웨어 공학(Git, 테스트, CI/CD)을 결합한 애널리틱스 엔지니어 직군이 생겨나며 데이터 분석 민주화가 빨라졌습니다.
-* **구조적 한계**: 전문 SaaS 도구를 수십 개씩 조합하면서 도구 피로도(Tool Fatigue)와 운영 비용이 커졌습니다. 또한 클라우드 DW 내부의 독점 스토리지 포맷으로 인한 벤더 락인과, ML/AI용 데이터 레이크와의 이중 관리 비용이 문제가 되었습니다.
+* **구조적 한계**: 전문 SaaS 도구를 수십 개씩 조합하면서 Tool Fatigue와 운영 비용이 커졌습니다. 또한 클라우드 DW 내부의 독점 스토리지 포맷으로 인한 벤더 락인과, ML/AI용 데이터 레이크와의 이중 관리 비용이 문제가 되었습니다.
 
 ### 2.4 4세대: 데이터 레이크하우스와 오픈 테이블 포맷 시대 (2020년대 초-중반)
 
@@ -71,8 +71,8 @@ tags: ["Data Engineering", Lakehouse, Iceberg, Ontology, "Semantic Layer", DuckD
 
 * **데이터 흐름(메달리온 아키텍처)**: `Bronze(원천 불변 적재) → Silver(정제·중복 제거·통합, 3NF/Data Vault) → Gold(비즈니스 집계·Star Schema·피처 스토어)`
   * 과거의 `Raw → ODS/Staging → DW → Data Mart` 구조가 클라우드 오브젝트 스토리지와 오픈 포맷 위에서 현대적으로 재구성된 형태입니다.
-* **오픈 테이블 포맷**: **Apache Iceberg**, **Delta Lake**, **Apache Hudi**가 Parquet 같은 컬럼 파일 위에 메타데이터 계층을 두어 ACID 트랜잭션, 타임 트래블(스냅샷 조회), 스키마 진화, 히든 파티셔닝을 제공합니다. 최근에는 주요 클라우드 엔진(BigQuery, Snowflake, Databricks, Trino, Spark, Flink)이 모두 Apache Iceberg를 네이티브로 지원하면서 상호운용성 표준으로 수렴하는 흐름이 뚜렷합니다.
-* **오픈 카탈로그(제어 평면)**: 여러 쿼리 엔진이 같은 물리 테이블을 안전하게 읽고 쓰려면 메타데이터와 접근 권한을 중재할 제어 평면이 필요합니다. **Iceberg REST Catalog** 명세를 따르는 **Apache Polaris**, **Google Cloud BigLake**, **Unity Catalog**, **AWS Glue** 등이 이 역할을 담당하며 멀티 엔진·멀티 클라우드 거버넌스의 중심이 되었습니다.
+* **오픈 테이블 포맷**: **Apache Iceberg**, **Delta Lake**, **Apache Hudi**가 Parquet 같은 컬럼 파일 위에 메타데이터 계층을 두어 ACID 트랜잭션, Time Travel(스냅샷 조회), Schema Evolution, Hidden Partitioning을 제공합니다. 최근에는 주요 클라우드 엔진(BigQuery, Snowflake, Databricks, Trino, Spark, Flink)이 모두 Apache Iceberg를 네이티브로 지원하면서 상호운용성 표준으로 수렴하는 흐름이 뚜렷합니다.
+* **오픈 카탈로그(Control Plane)**: 여러 쿼리 엔진이 같은 물리 테이블을 안전하게 읽고 쓰려면 메타데이터와 접근 권한을 중재할 Control Plane이 필요합니다. **Iceberg REST Catalog** 명세를 따르는 **Apache Polaris**, **Google Cloud BigLake**, **Unity Catalog**, **AWS Glue** 등이 이 역할을 담당하며 멀티 엔진·멀티 클라우드 거버넌스의 중심이 되었습니다.
 
 ### 2.5 5세대: 포스트 모던 스택, 실시간 스트리밍, 거버넌스 성숙기 (2024-2025년)
 
@@ -86,7 +86,7 @@ tags: ["Data Engineering", Lakehouse, Iceberg, Ontology, "Semantic Layer", DuckD
 
 생성형 AI와 자율 AI 에이전트가 기업 업무에 투입되면서 데이터 시스템의 주 소비자가 사람에서 **사람 + 자율 AI 에이전트**로 넓어졌습니다.
 
-* **멀티모달 레이크하우스와 차세대 포맷**: 정형 집계 스캔에 최적화된 Parquet은 이미지·영상 프레임·오디오·고차원 벡터 임베딩의 랜덤 접근(Point Lookup)에 약합니다. 이를 보완하기 위해 벡터·전문 검색 인덱스와 제로카피 스키마 진화를 내장한 **Lance**, 압축과 연산 효율을 높인 컬럼 포맷 **Vortex**, 복잡한 파일 매니페스트 대신 표준 SQL DB를 메타데이터 카탈로그로 사용해 구조를 단순화한 **DuckLake** 등이 주목받고 있습니다.
+* **멀티모달 레이크하우스와 차세대 포맷**: 정형 집계 스캔에 최적화된 Parquet은 이미지·영상 프레임·오디오·고차원 벡터 임베딩의 랜덤 접근(Point Lookup)에 약합니다. 이를 보완하기 위해 벡터·전문 검색 인덱스와 Zero-Copy Schema Evolution을 내장한 **Lance**, 압축과 연산 효율을 높인 컬럼 포맷 **Vortex**, 복잡한 파일 매니페스트 대신 표준 SQL DB를 메타데이터 카탈로그로 사용해 구조를 단순화한 **DuckLake** 등이 주목받고 있습니다.
 * **파이프라인에서 컨텍스트 엔지니어링으로**: AI 에이전트는 암묵적 조직 지식이 없기 때문에 원천 테이블만 열어 주면 지표를 잘못 계산하거나 잘못된 업무 결정을 내립니다. 따라서 데이터 엔지니어링의 무게중심이 단순 적재(Plumbing)에서 기계 판독 가능한 메타데이터·지표 정의·엔티티 관계·실행 권한을 설계하는 **컨텍스트 엔지니어링**(Context Engineering)으로 이동했습니다.
 
 ---
@@ -97,7 +97,7 @@ tags: ["Data Engineering", Lakehouse, Iceberg, Ontology, "Semantic Layer", DuckD
 
 | 구분 | 시맨틱 레이어 (Semantic Layer) | 지식 그래프 (Knowledge Graph) | 운영 온톨로지 (Operational Ontology) |
 | :--- | :--- | :--- | :--- |
-| **핵심 목적** | 비즈니스 지표·차원 계산의 단일 진실 공급원(SSOT) 확보 | 복잡한 엔티티 간 다중 홉(Multi-hop) 관계 탐색과 추론 | 기업 운영 상태의 디지털 트윈 모델링 및 폐쇄 루프 실행 |
+| **핵심 목적** | 비즈니스 지표·차원 계산의 SSOT(Single Source of Truth) 확보 | 복잡한 엔티티 간 다중 홉(Multi-hop) 관계 탐색과 추론 | 기업 운영 상태의 디지털 트윈 모델링 및 Closed-Loop 실행 |
 | **핵심 구조** | 논리 테이블, 차원, 지표 수식(SQL/YAML 기반) | 노드(엔티티), 엣지(관계), 시맨틱 트리플(RDF/OWL, Property Graph) | 시맨틱(Object·Property·Link) + 키네틱(Action Type·Function·권한) |
 | **읽기·쓰기 특성** | 읽기 전용(결정론적 SQL 컴파일) | 주로 읽기·탐색 중심(그래프 순회·GraphRAG) | 읽기 + 쓰기(운영 시스템 Write-back 및 워크플로우 실행) |
 | **대표 도구·표준** | dbt MetricFlow, Cube, LookML, Snowflake Semantic Views | Neo4j, Amazon Neptune, RDF/OWL, SPARQL | Palantir Foundry/AIP Ontology, Microsoft Fabric IQ (Preview) |
@@ -116,7 +116,7 @@ tags: ["Data Engineering", Lakehouse, Iceberg, Ontology, "Semantic Layer", DuckD
 | **카탈로그·거버넌스** | Hive Metastore, 수동 문서화·엑셀 | Dataplex·AWS Glue, 초기 카탈로그(Alation·Collibra) | Iceberg REST Catalog(Polaris), BigLake, Unity Catalog, DataHub, 데이터 계약 |
 | **연산·변환** | MapReduce, Hive, Pig, 스토어드 프로시저 | Apache Spark, dbt, 클라우드 DW SQL | Spark, Trino, DuckDB, Polars, DataFusion, ClickHouse, Flink, dbt |
 | **오케스트레이션** | Cron, Oozie, Control-M | Apache Airflow(태스크 중심 DAG) | Airflow 3, Dagster(자산 중심), Prefect, Kestra, 에이전트 연동 |
-| **관측성·품질** | 사후 장애 알림, 수동 SQL 검증 | Great Expectations, Monte Carlo, Elementary | OpenLineage 기반 영향도 분석, 자동 이상 격리·자가 복구 파이프라인 |
+| **관측성·품질** | 사후 장애 알림, 수동 SQL 검증 | Great Expectations, Monte Carlo, Elementary | OpenLineage 기반 영향도 분석, 자동 이상 격리·Self-Healing 파이프라인 |
 | **서빙·소비** | 정형 리포트, OLAP 큐브, BI 대시보드 | 셀프서비스 BI, Reverse ETL, ML 피처 스토어 | 유니버설 시맨틱 레이어, 지식 그래프(GraphRAG), 운영 온톨로지, MCP |
 
 ---

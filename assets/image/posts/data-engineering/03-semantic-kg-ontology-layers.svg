@@ -45,7 +45,7 @@
   <rect x="346" y="236" width="4" height="84" rx="2" fill="#a78bfa"/>
   <text x="480.0" y="264.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">지식 그래프 / GraphRAG</text>
   <text x="480.0" y="282.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Neo4j · Amazon Neptune</text>
-  <text x="480.0" y="300.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">엔티티 통합 · 멀티홉 관계 탐색</text>
+  <text x="480.0" y="300.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Entity Resolution · 멀티홉 관계 탐색</text>
   <rect x="644" y="236" width="268" height="84" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
   <rect x="644" y="236" width="4" height="84" rx="2" fill="#fb923c"/>
   <text x="778.0" y="264.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">운영 온톨로지 (Ontology)</text>

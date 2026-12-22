@@ -74,8 +74,8 @@ AI 코딩 어시스턴트가 SQL, PySpark, 기본 DAG 보일러플레이트를 �
 
 | 영역 | 핵심 목표 및 방어 설계 |
 | :--- | :--- |
-| **프로덕션 SLO (권장 목표 기준)** | TTFT 1.5초 이하 / 단순 조회 p95 5초 이하 / 근거 일치율(Groundedness) 95% 이상 / 시맨틱 지표 99.9% 일치 / 비인가 데이터 노출 0건 |
-| **대리인 혼동 (Confused Deputy) 차단** | 공용 서비스 계정 대신 OAuth 토큰 교환으로 호출자 신원을 전파하고, 벡터 검색 전 메타데이터 ACL 사전 필터링(Pre-filtering)을 강제 |
+| **프로덕션 SLO (권장 목표 기준)** | TTFT 1.5초 이하 / 단순 조회 p95 5초 이하 / Groundedness 95% 이상 / 시맨틱 지표 99.9% 일치 / 비인가 데이터 노출 0건 |
+| **Confused Deputy 차단** | 공용 서비스 계정 대신 OAuth 토큰 교환으로 호출자 신원을 전파하고, 벡터 검색 전 메타데이터 ACL Pre-filtering을 강제 |
 | **간접 프롬프트 인젝션 및 환각 방어** | 검색 문서를 신뢰할 수 없는 영역으로 격리, 원시 테이블 직접 SQL 권한 회수(시맨틱 API만 MCP로 노출), 고위험 쓰기 작업 HITL 승인 의무화 |
 | **AI FinOps (성공 작업당 비용)** | 시스템 프롬프트·온톨로지·MCP 스키마 앞단 배치로 프롬프트 캐싱 적중률 향상, ACL 해시 포함 시맨틱 캐싱, 경량 단계 소형 모델 라우팅, AI 게이트웨이 하드 토큰 예산 및 최대 루프 횟수(예: 10회)로 비용 폭주 차단 |
 
@@ -91,9 +91,9 @@ AI 코딩 어시스턴트가 SQL, PySpark, 기본 DAG 보일러플레이트를 �
 
 ### 3.1 핵심 SLO와 운영 장애 대응
 
-* **프로덕션 SLO (권장 목표 기준)**: 엔드투엔드 신선도 p95 1-3초(p99 5초 이하), Hot OLAP 쿼리 p95 200ms 이하(p99 500ms 이하), Cold Iceberg 가시화 1-5분 이내, 종단 간 정확히 한 번(Exactly-Once) 시맨틱, 장애 시 RTO 3분 이내
-* **백프레셔 연쇄 전파**: 비정렬 체크포인트(Unaligned Checkpoints) 활성화, Hot 싱크 비동기 I/O 및 배치 플러시 튜닝, Kafka 컨슈머 랙 기반 오토스케일링(KEDA/Flink Autoscaler) 적용
-* **RocksDB 상태 폭주 및 워터마크 정체**: 모든 Keyed State에 명시적 TTL 설정, 유휴 파티션에 `withIdleness()` 적용, 허용 지연(Allowed Lateness) 초과 레코드는 사이드 아웃풋으로 DLQ 격리
+* **프로덕션 SLO (권장 목표 기준)**: 엔드투엔드 신선도 p95 1-3초(p99 5초 이하), Hot OLAP 쿼리 p95 200ms 이하(p99 500ms 이하), Cold Iceberg 가시화 1-5분 이내, End-to-End Exactly-Once 시맨틱, 장애 시 RTO 3분 이내
+* **백프레셔 연쇄 전파**: Unaligned Checkpoints 활성화, Hot 싱크 비동기 I/O 및 배치 플러시 튜닝, Kafka 컨슈머 랙 기반 오토스케일링(KEDA/Flink Autoscaler) 적용
+* **RocksDB 상태 폭주 및 워터마크 정체**: 모든 Keyed State에 명시적 TTL 설정, 유휴 파티션에 `withIdleness()` 적용, Allowed Lateness 초과 레코드는 Side Output으로 DLQ 격리
 * **Hot OLAP 선택 기준**: 대규모 로그 고속 스캔·압축은 **ClickHouse**, 초당 수천 QPS 사용자 대면 조회·네이티브 업서트는 **Apache Pinot**, 다중 테이블 조인과 외부 Iceberg 통합 조회가 중요하면 **StarRocks** 선택 유리
 
 ---

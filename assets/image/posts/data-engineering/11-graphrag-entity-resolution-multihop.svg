@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 490" width="960" height="490" role="img" aria-label="엔티티 통합(Entity Resolution) 전후 대조 및 멀티홉 GraphRAG 탐색">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 490" width="960" height="490" role="img" aria-label="Entity Resolution 전후 대조 및 멀티홉 GraphRAG 탐색">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#8b949e"/>
@@ -23,10 +23,10 @@
     </marker>
   </defs>
   <rect width="960" height="490" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">엔티티 통합(Entity Resolution) 전후 대조 및 멀티홉 GraphRAG 탐색</text>
+  <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Entity Resolution 전후 대조 및 멀티홉 GraphRAG 탐색</text>
   <text x="32" y="56" fill="#8b949e" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">상단: 중복 노드로 단절된 그래프와 3단계 ER 병합  |  하단: 정규화 노드 기반 5-Hop 공급망·위약금 연쇄 탐색</text>
   <rect x="28" y="76" width="904" height="174" rx="10" fill="#11161f" stroke="#fb7185" stroke-width="1.2" stroke-dasharray="5 4"/>
-  <text x="42" y="98" fill="#fb7185" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">1. 적재 시점 (Ingestion): 파편화 노드 단절 문제 → 3단계 엔티티 통합(ER) 병합</text>
+  <text x="42" y="98" fill="#fb7185" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">1. 적재 시점 (Ingestion): 파편화 노드 단절 문제 → 3단계 Entity Resolution 병합</text>
   <rect x="48" y="108" width="178" height="42" rx="8" fill="#161b22" stroke="#fb7185" stroke-width="1.4"/>
   <rect x="48" y="108" width="4" height="42" rx="2" fill="#fb7185"/>
   <text x="137.0" y="124.0" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">"Acme Corp"</text>

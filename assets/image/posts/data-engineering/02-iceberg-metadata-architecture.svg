@@ -18,7 +18,7 @@
   </defs>
   <rect width="960" height="520" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
   <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Apache Iceberg v2/v3 메타데이터 계층 및 스캔 프루닝</text>
-  <text x="32" y="56" fill="#8b949e" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">REST Catalog 원자적 포인터 → 스냅샷 트리 → 데이터 파일 및 v3 삭제 벡터(Puffin)</text>
+  <text x="32" y="56" fill="#8b949e" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">REST Catalog 원자적 포인터 → 스냅샷 트리 → 데이터 파일 및 v3 Deletion Vectors(Puffin)</text>
   <rect x="32" y="82" width="390" height="66" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
   <rect x="32" y="82" width="4" height="66" rx="2" fill="#fb923c"/>
   <text x="227.0" y="110.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">쿼리·스트리밍 엔진</text>
@@ -71,7 +71,7 @@
   <rect x="638" y="412" width="290" height="76" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
   <rect x="638" y="412" width="4" height="76" rx="2" fill="#fb923c"/>
   <text x="783.0" y="436.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Puffin Files (v3 Deletion Vectors)</text>
-  <text x="783.0" y="454.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Roaring Bitmap 삭제 벡터 · NDV 통계</text>
+  <text x="783.0" y="454.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Roaring Bitmap Deletion Vectors · NDV 통계</text>
   <text x="783.0" y="472.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">파일 로컬 O(1) 비트맵 조회</text>
   <line x1="177" y1="358" x2="177" y2="408" stroke="#34d399" stroke-width="1.6" marker-end="url(#arrow-green)"/>
   <rect x="184.0" y="376" width="92.0" height="16" rx="4" fill="#0d1117"/>
