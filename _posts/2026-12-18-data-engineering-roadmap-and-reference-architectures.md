@@ -91,9 +91,9 @@ AI 코딩 어시스턴트가 SQL, PySpark, 기본 DAG 보일러플레이트를 �
 
 | 아키텍처 영역 | 관리형 클라우드 (Managed Cloud) | 오픈소스 자체 호스팅 (OSS Self-Hosted) | 선택 기준 |
 | :--- | :--- | :--- | :--- |
-| **CDC·이벤트 백본** | Confluent Cloud, AWS MSK, GCP Pub/Sub | Debezium + Kafka(KRaft) / Redpanda on K8s | 운영 인력 3명 이하·중소 트래픽은 관리형 유리, 데이터 주권·이그레스 절감 시 자체 호스팅 |
-| **스트림 처리** | Confluent Flink, Managed Flink, Google Dataflow | Apache Flink K8s Operator, RisingWave | 초기 관리형 권장, 수백 코어 이상 상시 가동 시 자체 호스팅 TCO 전환 검토 |
-| **레이크하우스·카탈로그** | Snowflake Open Catalog, Unity Catalog, BigLake | Apache Iceberg + Polaris / Nessie + Trino | 멀티 엔진·벤더 중립 우선 시 OSS, 단일 클라우드 빠른 거버넌스는 관리형 |
+| **CDC·이벤트 백본** | Google Cloud Pub/Sub, Confluent Cloud, AWS MSK | Debezium + Kafka(KRaft) / Redpanda on K8s | 운영 인력 3명 이하·중소 트래픽은 관리형 유리, 데이터 주권·이그레스 절감 시 자체 호스팅 |
+| **스트림 처리** | Google Cloud Dataflow, Confluent Flink, AWS Managed Flink | Apache Flink K8s Operator, RisingWave | 초기 관리형 권장, 수백 코어 이상 상시 가동 시 자체 호스팅 TCO 전환 검토 |
+| **레이크하우스·카탈로그** | Google Cloud BigLake, Snowflake Open Catalog, Unity Catalog | Apache Iceberg + Polaris / Nessie + Trino | 멀티 엔진·벤더 중립 우선 시 OSS, 단일 클라우드 빠른 거버넌스는 관리형 |
 | **실시간 OLAP (Hot)** | ClickHouse Cloud, StarTree, CelerData | ClickHouse / Pinot / StarRocks on K8s | SLA 99.95% 이상 고객 대면 서비스는 관리형 우선, 내부 로그 분석은 자체 호스팅 |
 | **MCP·가드레일·관측성** | Cube/dbt Cloud, Langfuse Cloud | 자체 MCP Gateway, OpenLineage + DataHub, Langfuse OSS | PII와 핵심 업무 API가 통과하는 MCP 게이트웨이는 사내 VPC 자체 호스팅 권장 |
 

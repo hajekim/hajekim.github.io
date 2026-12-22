@@ -60,19 +60,19 @@ tags: ["Data Engineering", Lakehouse, Iceberg, Ontology, "Semantic Layer", DuckD
 
 퍼블릭 클라우드가 보편화하면서 **스토리지와 컴퓨팅의 분리**(Decoupling)가 가능해졌고, 데이터를 먼저 적재한 뒤 클라우드 DW 안에서 SQL로 변환하는 **ELT**가 주류가 되었습니다.
 
-* **데이터 흐름**: `SaaS·DB → 관리형 수집(Fivetran/Airbyte) → 클라우드 DW(Snowflake/BigQuery/Redshift) → SQL 변환(dbt) → BI(Looker/Tableau) 및 Reverse ETL`
-* **핵심 기술**: Snowflake, BigQuery, Amazon Redshift, Apache Spark(인메모리 분산 처리로 MapReduce 대체), Apache Airflow(Python 기반 DAG 오케스트레이션), dbt, Fivetran, Airbyte, Census, Hightouch
+* **데이터 흐름**: `SaaS·DB → 관리형 수집(Fivetran/Airbyte) → 클라우드 DW(BigQuery/Snowflake/Redshift) → SQL 변환(dbt) → BI(Looker/Tableau) 및 Reverse ETL`
+* **핵심 기술**: BigQuery, Snowflake, Amazon Redshift, Apache Spark(인메모리 분산 처리로 MapReduce 대체), Apache Airflow(Python 기반 DAG 오케스트레이션), dbt, Fivetran, Airbyte, Census, Hightouch
 * **데이터 모델링·역할 변화**: 원천 변경에 강하고 감사 이력을 보존하는 **Data Vault 2.0**(Hub·Link·Satellite)과, 컬럼형 스토리지 성능을 활용하는 **OBT**(One Big Table)가 확산했습니다. SQL과 소프트웨어 공학(Git, 테스트, CI/CD)을 결합한 애널리틱스 엔지니어 직군이 생겨나며 데이터 분석 민주화가 빨라졌습니다.
 * **구조적 한계**: 전문 SaaS 도구를 수십 개씩 조합하면서 도구 피로도(Tool Fatigue)와 운영 비용이 커졌습니다. 또한 클라우드 DW 내부의 독점 스토리지 포맷으로 인한 벤더 락인과, ML/AI용 데이터 레이크와의 이중 관리 비용이 문제가 되었습니다.
 
 ### 2.4 4세대: 데이터 레이크하우스와 오픈 테이블 포맷 시대 (2020년대 초-중반)
 
-데이터 레이크의 저렴한 오브젝트 스토리지(S3, GCS, ADLS) 위에 데이터 웨어하우스 수준의 트랜잭션과 거버넌스를 얹는 **데이터 레이크하우스**(Data Lakehouse)가 표준 아키텍처로 자리 잡았습니다.
+데이터 레이크의 저렴한 오브젝트 스토리지(GCS, S3, ADLS) 위에 데이터 웨어하우스 수준의 트랜잭션과 거버넌스를 얹는 **데이터 레이크하우스**(Data Lakehouse)가 표준 아키텍처로 자리 잡았습니다.
 
 * **데이터 흐름(메달리온 아키텍처)**: `Bronze(원천 불변 적재) → Silver(정제·중복 제거·통합, 3NF/Data Vault) → Gold(비즈니스 집계·Star Schema·피처 스토어)`
   * 과거의 `Raw → ODS/Staging → DW → Data Mart` 구조가 클라우드 오브젝트 스토리지와 오픈 포맷 위에서 현대적으로 재구성된 형태입니다.
-* **오픈 테이블 포맷**: **Apache Iceberg**, **Delta Lake**, **Apache Hudi**가 Parquet 같은 컬럼 파일 위에 메타데이터 계층을 두어 ACID 트랜잭션, 타임 트래블(스냅샷 조회), 스키마 진화, 히든 파티셔닝을 제공합니다. 최근에는 주요 클라우드 엔진(Snowflake, Databricks, BigQuery, Trino, Spark, Flink)이 모두 Apache Iceberg를 네이티브로 지원하면서 상호운용성 표준으로 수렴하는 흐름이 뚜렷합니다.
-* **오픈 카탈로그(제어 평면)**: 여러 쿼리 엔진이 같은 물리 테이블을 안전하게 읽고 쓰려면 메타데이터와 접근 권한을 중재할 제어 평면이 필요합니다. **Iceberg REST Catalog** 명세를 따르는 **Apache Polaris**, **Unity Catalog**, **AWS Glue** 등이 이 역할을 담당하며 멀티 엔진·멀티 클라우드 거버넌스의 중심이 되었습니다.
+* **오픈 테이블 포맷**: **Apache Iceberg**, **Delta Lake**, **Apache Hudi**가 Parquet 같은 컬럼 파일 위에 메타데이터 계층을 두어 ACID 트랜잭션, 타임 트래블(스냅샷 조회), 스키마 진화, 히든 파티셔닝을 제공합니다. 최근에는 주요 클라우드 엔진(BigQuery, Snowflake, Databricks, Trino, Spark, Flink)이 모두 Apache Iceberg를 네이티브로 지원하면서 상호운용성 표준으로 수렴하는 흐름이 뚜렷합니다.
+* **오픈 카탈로그(제어 평면)**: 여러 쿼리 엔진이 같은 물리 테이블을 안전하게 읽고 쓰려면 메타데이터와 접근 권한을 중재할 제어 평면이 필요합니다. **Iceberg REST Catalog** 명세를 따르는 **Apache Polaris**, **Google Cloud BigLake**, **Unity Catalog**, **AWS Glue** 등이 이 역할을 담당하며 멀티 엔진·멀티 클라우드 거버넌스의 중심이 되었습니다.
 
 ### 2.5 5세대: 포스트 모던 스택, 실시간 스트리밍, 거버넌스 성숙기 (2024-2025년)
 
@@ -112,8 +112,8 @@ tags: ["Data Engineering", Lakehouse, Iceberg, Ontology, "Semantic Layer", DuckD
 | 계층 | 과거 (EDW·하둡 시대) | 과도기 (MDS·초기 레이크하우스) | 현재 (2025-2026년 AI 네이티브) |
 | :--- | :--- | :--- | :--- |
 | **수집·통합** | Informatica, SSIS, Sqoop, Flume | Fivetran, Airbyte, Kafka | CDC(Debezium), Flink, Kafka/Redpanda, Zero-ETL, 비정형 파서 |
-| **저장·포맷** | RDBMS 디스크, HDFS, CSV/Avro/ORC | 클라우드 DW 독점 포맷, Parquet | S3/GCS + Iceberg/Delta/Hudi, 멀티모달(Lance), Vortex, 벡터 DB |
-| **카탈로그·거버넌스** | Hive Metastore, 수동 문서화·엑셀 | AWS Glue, 초기 카탈로그(Alation·Collibra) | Iceberg REST Catalog(Polaris), Unity Catalog, DataHub, 데이터 계약 |
+| **저장·포맷** | RDBMS 디스크, HDFS, CSV/Avro/ORC | 클라우드 DW 독점 포맷, Parquet | GCS/S3 + Iceberg/Delta/Hudi, 멀티모달(Lance), Vortex, 벡터 DB |
+| **카탈로그·거버넌스** | Hive Metastore, 수동 문서화·엑셀 | Dataplex·AWS Glue, 초기 카탈로그(Alation·Collibra) | Iceberg REST Catalog(Polaris), BigLake, Unity Catalog, DataHub, 데이터 계약 |
 | **연산·변환** | MapReduce, Hive, Pig, 스토어드 프로시저 | Apache Spark, dbt, 클라우드 DW SQL | Spark, Trino, DuckDB, Polars, DataFusion, ClickHouse, Flink, dbt |
 | **오케스트레이션** | Cron, Oozie, Control-M | Apache Airflow(태스크 중심 DAG) | Airflow 3, Dagster(자산 중심), Prefect, Kestra, 에이전트 연동 |
 | **관측성·품질** | 사후 장애 알림, 수동 SQL 검증 | Great Expectations, Monte Carlo, Elementary | OpenLineage 기반 영향도 분석, 자동 이상 격리·자가 복구 파이프라인 |

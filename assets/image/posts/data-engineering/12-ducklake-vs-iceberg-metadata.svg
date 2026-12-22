@@ -33,7 +33,7 @@
   <text x="247.0" y="147.0" text-anchor="middle" fill="#8b949e" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">현재 metadata.json 경로 조회 (HTTP/REST)</text>
   <rect x="54" y="178" width="386" height="48" rx="8" fill="#161b22" stroke="#38bdf8" stroke-width="1.4"/>
   <rect x="54" y="178" width="4" height="48" rx="2" fill="#38bdf8"/>
-  <text x="247.0" y="197.0" text-anchor="middle" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">2. Metadata JSON (S3/GCS)</text>
+  <text x="247.0" y="197.0" text-anchor="middle" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">2. Metadata JSON (GCS/S3)</text>
   <text x="247.0" y="215.0" text-anchor="middle" fill="#8b949e" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">스냅샷 ID 및 Manifest List 경로 파싱</text>
   <rect x="54" y="246" width="386" height="48" rx="8" fill="#161b22" stroke="#a78bfa" stroke-width="1.4"/>
   <rect x="54" y="246" width="4" height="48" rx="2" fill="#a78bfa"/>
@@ -41,12 +41,12 @@
   <text x="247.0" y="283.0" text-anchor="middle" fill="#8b949e" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">다수의 오브젝트 스토리지 GET · 파티션/통계 프루닝</text>
   <rect x="54" y="318" width="386" height="52" rx="8" fill="#161b22" stroke="#34d399" stroke-width="1.4"/>
   <rect x="54" y="318" width="4" height="52" rx="2" fill="#34d399"/>
-  <text x="247.0" y="339.0" text-anchor="middle" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">4. 데이터 파일 스캔 (S3/GCS Parquet)</text>
+  <text x="247.0" y="339.0" text-anchor="middle" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">4. 데이터 파일 스캔 (GCS/S3 Parquet)</text>
   <text x="247.0" y="357.0" text-anchor="middle" fill="#8b949e" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">대상 Parquet 파일 읽기</text>
   <line x1="247" y1="158" x2="247" y2="174" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
   <line x1="247" y1="226" x2="247" y2="242" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
   <line x1="247" y1="294" x2="247" y2="314" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#arrow-purple)"/>
-  <text x="247" y="402" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">강점: Spark·Trino·Flink·Snowflake·BigQuery 멀티 엔진 표준</text>
+  <text x="247" y="402" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">강점: BigQuery·Spark·Trino·Flink·Snowflake 멀티 엔진 표준</text>
   <text x="247" y="422" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">부담: 소규모 커밋 빈발 시 매니페스트 누적·컴팩션 운영 필요</text>
   <rect x="494" y="78" width="438" height="368" rx="10" fill="#11161f" stroke="#fb923c" stroke-width="1.2" stroke-dasharray="5 4"/>
   <text x="508" y="100" fill="#fb923c" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">DuckLake (표준 SQL DB 단일 카탈로그 조회)</text>
@@ -59,7 +59,7 @@
   <text x="713.0" y="225.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">다중 테이블 ACID 트랜잭션 네이티브 지원</text>
   <rect x="520" y="318" width="386" height="52" rx="8" fill="#161b22" stroke="#34d399" stroke-width="1.4"/>
   <rect x="520" y="318" width="4" height="52" rx="2" fill="#34d399"/>
-  <text x="713.0" y="339.0" text-anchor="middle" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">2. 데이터 파일 스캔 (S3/GCS Parquet)</text>
+  <text x="713.0" y="339.0" text-anchor="middle" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">2. 데이터 파일 스캔 (GCS/S3 Parquet)</text>
   <text x="713.0" y="357.0" text-anchor="middle" fill="#8b949e" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">대상 Parquet 파일 직접 읽기 (동일 오픈 포맷)</text>
   <line x1="713" y1="252" x2="713" y2="314" stroke="#fb923c" stroke-width="1.6" marker-end="url(#arrow-orange)"/>
   <rect x="617.6" y="276" width="190.79999999999998" height="17" rx="4" fill="#0d1117"/>

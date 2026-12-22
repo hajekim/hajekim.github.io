@@ -23,7 +23,7 @@ tags: [Iceberg, "REST Catalog", Polaris, "Semantic Layer", Ontology, GraphRAG, D
 
 ## 1. Apache Iceberg와 오픈 카탈로그 아키텍처
 
-오픈 테이블 포맷 경쟁은 Apache Iceberg를 중심으로 수렴하고 있으며, 플랫폼 간 차별화 지점은 파일 포맷에서 메타데이터 제어 평면인 **Iceberg REST Catalog** 계층으로 이동했습니다. 단일 스토리지에 저장된 물리 테이블을 Spark, Flink, Trino, DuckDB, Snowflake, BigQuery가 복사 없이 공유하려면 메타데이터 구조, 카탈로그 프로토콜, 자격 증명 위임, 유지보수 파이프라인을 함께 설계해야 합니다.
+오픈 테이블 포맷 경쟁은 Apache Iceberg를 중심으로 수렴하고 있으며, 플랫폼 간 차별화 지점은 파일 포맷에서 메타데이터 제어 평면인 **Iceberg REST Catalog** 계층으로 이동했습니다. 단일 스토리지에 저장된 물리 테이블을 BigQuery, Spark, Flink, Trino, DuckDB, Snowflake가 복사 없이 공유하려면 메타데이터 구조, 카탈로그 프로토콜, 자격 증명 위임, 유지보수 파이프라인을 함께 설계해야 합니다.
 
 ### 1.1 Iceberg v2/v3 메타데이터 계층과 스캔 프루닝
 
@@ -49,15 +49,15 @@ OpenAPI 기반 표준 프로토콜(`rest-catalog-open-api.yaml`) 덕분에 엔�
 | 구현체 | 운영 모델 | 핵심 강점 | 거버넌스·인증 방식 | 선택 기준 |
 | :--- | :--- | :--- | :--- | :--- |
 | **Apache Polaris** | 오픈소스 (Apache TLP) | 벤더 중립, 멀티 클라우드, REST 레퍼런스 구현 | OAuth2, 세분화 RBAC, Credential Vending | 자체 Kubernetes 기반 멀티 엔진 통합 제어 |
+| **Google Cloud BigLake / Snowflake Horizon** | 클라우드 DW 네이티브 | DW와 외부 오픈소스 엔진 간 무복제 양방향 공유 | WIF(OIDC), Dataplex 연동, Scan Plan API | 기존 주력 DW 중심 연합 구성 |
 | **Databricks Unity Catalog** | 관리형 SaaS + 오픈 코어 | Delta·Iceberg 통합 거버넌스, UniForm 및 Managed REST | Unity 권한 모델, OAuth/PAT, Credential Vending | Databricks 중심 거버넌스 확장 |
 | **AWS Glue / S3 Tables** | AWS 완전 관리형 서버리스 | IAM·Lake Formation 네이티브 통합, 자동 컴팩션·만료 | SigV4, Lake Formation FGAC, Credential Vending | AWS 단일 클라우드 및 무운영 유지보수 우선 |
 | **Project Nessie** | 오픈소스 | 카탈로그 전체 단위 Git형 브랜치·태그·머지 | OAuth2/OIDC, 자체 권한 모델 + REST | 멀티 테이블 원자적 CI/CD·격리 검증 |
 | **Lakekeeper** | 오픈소스 (Rust 기반) | 낮은 메모리 점유율, 빠른 응답 속도, 경량 임베딩 | OAuth2/OIDC, OpenFGA 세분화 권한 | 경량 자체 호스팅·고속 메타데이터 처리 |
-| **Snowflake Horizon / GCP BigLake** | 클라우드 DW 네이티브 | DW와 외부 오픈소스 엔진 간 무복제 양방향 공유 | WIF(OIDC), Scan Plan API, Dataplex 연동 | 기존 주력 DW 중심 연합 구성 |
 
 ### 1.3 Credential Vending 보안과 테이블 유지보수
 
-컴퓨팅 워커에 S3/GCS 버킷 전체의 장기 IAM 키를 부여하면 거버넌스를 우회할 수 있습니다. **Credential Vending**은 엔진이 카탈로그에 인증(`X-Iceberg-Access-Delegation: vended-credentials`)하면 카탈로그가 해당 테이블 프리픽스에만 유효한 단기 STS 토큰(15-60분)을 발급하는 방식입니다. 다만 행 수준 보안(RLS)과 컬럼 마스킹은 파일 단위 자격 증명으로 강제할 수 없으므로, 서버 측 스캔 플랜(Horizon Scan Plan API 등), 물리 파생 테이블 분리, 또는 Parquet 컬럼 암호화로 보완해야 합니다.
+컴퓨팅 워커에 GCS/S3 버킷 전체의 장기 IAM 키를 부여하면 거버넌스를 우회할 수 있습니다. **Credential Vending**은 엔진이 카탈로그에 인증(`X-Iceberg-Access-Delegation: vended-credentials`)하면 카탈로그가 해당 테이블 프리픽스에만 유효한 단기 STS 토큰(15-60분)을 발급하는 방식입니다. 다만 행 수준 보안(RLS)과 컬럼 마스킹은 파일 단위 자격 증명으로 강제할 수 없으므로, 서버 측 스캔 플랜(Horizon Scan Plan API 등), 물리 파생 테이블 분리, 또는 Parquet 컬럼 암호화로 보완해야 합니다.
 
 ![Credential Vending 4단계 인증 시퀀스 및 RLS 보안 경계](/assets/image/posts/data-engineering/09-iceberg-credential-vending-rls.svg)
 
@@ -189,7 +189,7 @@ Jordan Tigani가 2023년 "Big Data is Dead"에서 분석한 클라우드 데이�
 ### 3.1 Apache Arrow 제로 카피와 DuckDB·Polars·DuckLake 생태계
 
 * **Apache Arrow 제로 카피 (Zero-Copy)**: DuckDB와 Polars가 모두 Arrow C Data Interface(`__arrow_c_stream__`)를 지원하므로, 메모리 복사 없이 포인터만 넘겨 두 엔진을 밀리초 단위로 연결합니다.
-* **DuckDB (1.4-2.0 LTS) & DuckLake**: 벡터화 실행과 디스크 스필(Out-of-Core)로 RAM보다 큰 Parquet·Iceberg 파일을 처리합니다. 특히 2026년 정식 출시된 **DuckLake**는 데이터는 S3/GCS Parquet에 두되, 카탈로그(스키마·스냅샷·파일 매핑)를 표준 SQL DB(PostgreSQL 등)에 저장해 Iceberg의 다단계 매니페스트 탐색과 소규모 파일 경합을 크게 단순화했습니다. 여기에 하이브리드 클라우드 **MotherDuck**과 Postgres 내장 분석 확장 **`pg_duckdb`**가 더해져 클라우드·운영 DB 연계까지 폭이 넓어졌습니다.
+* **DuckDB (1.4-2.0 LTS) & DuckLake**: 벡터화 실행과 디스크 스필(Out-of-Core)로 RAM보다 큰 Parquet·Iceberg 파일을 처리합니다. 특히 2026년 정식 출시된 **DuckLake**는 데이터는 GCS/S3 Parquet에 두되, 카탈로그(스키마·스냅샷·파일 매핑)를 표준 SQL DB(PostgreSQL 등)에 저장해 Iceberg의 다단계 매니페스트 탐색과 소규모 파일 경합을 크게 단순화했습니다. 여기에 하이브리드 클라우드 **MotherDuck**과 Postgres 내장 분석 확장 **`pg_duckdb`**가 더해져 클라우드·운영 DB 연계까지 폭이 넓어졌습니다.
 * **Polars (2.0 스트리밍 엔진)**: Rust 기반 멀티코어 실행과 Lazy 옵티마이저를 제공하며, 모슬 기반 병렬 처리(Morsel-Driven Parallelism) 스트리밍 엔진으로 RAM을 초과하는 데이터도 `.sink_parquet()`으로 바로 출력합니다.
 
 ![메타데이터 조회 경로 비교: Apache Iceberg vs DuckLake](/assets/image/posts/data-engineering/12-ducklake-vs-iceberg-metadata.svg)
@@ -205,7 +205,7 @@ Jordan Tigani가 2023년 "Big Data is Dead"에서 분석한 클라우드 데이�
 
 ![DuckDB·Polars·Apache Arrow 기반 End-to-End 경량 데이터 스택](/assets/image/posts/data-engineering/04-duckdb-polars-lean-stack.svg)
 
-아래 코드는 `pip install polars duckdb` 환경에서 Polars Lazy 전처리와 DuckDB SQL 윈도우 집계를 Arrow 제로 카피로 연결하는 패턴입니다(`s3://analytics-lake/...`는 예시 경로이며, 로컬 테스트 시 로컬 Parquet 경로로 교체해 실행합니다).
+아래 코드는 `pip install polars duckdb` 환경에서 Polars Lazy 전처리와 DuckDB SQL 윈도우 집계를 Arrow 제로 카피로 연결하는 패턴입니다(`gs://analytics-lake/...`는 예시 경로이며, 로컬 테스트 시 로컬 Parquet 경로로 교체해 실행합니다).
 
 ```python
 import duckdb
@@ -213,7 +213,7 @@ import polars as pl
 
 # 1단계: Polars LazyFrame 전처리 (프로젝션·프레디킷 푸시다운 + 스트리밍)
 cleaned_df = (
-    pl.scan_parquet("s3://analytics-lake/raw/orders/*.parquet")
+    pl.scan_parquet("gs://analytics-lake/raw/orders/*.parquet")
     .filter((pl.col("status") == "paid") & (pl.col("amount_usd") > 0))
     .with_columns(
         pl.col("order_date").str.to_date("%Y-%m-%d").alias("order_dt"),
