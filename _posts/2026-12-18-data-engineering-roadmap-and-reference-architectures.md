@@ -19,7 +19,7 @@ tags: ["Data Engineering", Roadmap, "AI Agent", "Real-Time Analytics", Flink, Cl
 
 ## 1. 2026년 데이터 엔지니어링 역할 분화와 역량 재편
 
-AI 코딩 어시스턴트가 SQL, PySpark, 기본 DAG 보일러플레이트를 빠르게 생성하면서 문법 암기의 희소성은 크게 낮아졌습니다. 대신 실행 계획 검증, 데이터 계약 통제, 분산 상태 복구, AI 에이전트용 컨텍스트·가드레일 설계, 비용 통제가 실무 변별력을 가릅니다.
+AI 코딩 어시스턴트가 SQL, PySpark, 기본 DAG 보일러플레이트를 빠르게 생성하면서 문법 암기의 희소성은 크게 낮아졌습니다. 대신 실행 계획 검증, Data Contract 통제, 분산 상태 복구, AI 에이전트용 컨텍스트·가드레일 설계, 비용 통제가 실무 변별력을 가릅니다.
 
 ### 1.1 4대 핵심 역할 비교
 
@@ -34,7 +34,7 @@ AI 코딩 어시스턴트가 SQL, PySpark, 기본 DAG 보일러플레이트를 �
 | 영역 | AI로 범용화된 역량 | 가치가 상승한 역량 |
 | :--- | :--- | :--- |
 | **코드·쿼리** | 기본 SQL·dbt 모델, 표준 Airflow DAG 초안 | `EXPLAIN ANALYZE` 해석, 셔플·스필 병목 제거, 멱등성·백필 안전성 검증 |
-| **테스트·거버넌스** | 기본 단위 테스트, 단순 주석·README 초안 | 비즈니스 불변식 기반 데이터 계약(ODCS), 스키마 호환성 CI 게이트 |
+| **테스트·거버넌스** | 기본 단위 테스트, 단순 주석·README 초안 | 비즈니스 불변식 기반 Data Contract(ODCS), 스키마 호환성 CI 게이트 |
 | **디버깅·운영** | 문법 오류, 타입 불일치, 설정 오타 수정 | 비결정적 에이전트 루프 디버깅, 스트리밍 지연·중복 추적, 다중 홉 리니지 분석 |
 | **인프라·비용** | 단일 리소스 Terraform·Docker 초안 | 단위 경제학 기반 FinOps (TB당 처리 비용, SLA 대 비용, 토큰 폭주 차단) |
 
@@ -104,7 +104,7 @@ AI 코딩 어시스턴트가 SQL, PySpark, 기본 DAG 보일러플레이트를 �
 
 ![크로스 도메인 융합: 실시간 이상 탐지 기반 AI 에이전트 트리거](/assets/image/posts/data-engineering/08-cross-domain-agent-trigger.svg)
 
-| 아키텍처 영역 | 관리형 클라우드 (Managed Cloud) | 오픈소스 자체 호스팅 (OSS Self-Hosted) | 선택 기준 |
+| 아키텍처 영역 | 관리형 클라우드 | 오픈소스 자체 호스팅 | 선택 기준 |
 | :--- | :--- | :--- | :--- |
 | **CDC·이벤트 백본** | Google Cloud Pub/Sub, Confluent Cloud, AWS MSK | Debezium + Kafka(KRaft) / Redpanda on K8s | 운영 인력 3명 이하·중소 트래픽은 관리형 유리, 데이터 주권·이그레스 절감 시 자체 호스팅 |
 | **스트림 처리** | Google Cloud Dataflow, Confluent Flink, AWS Managed Flink | Apache Flink K8s Operator, RisingWave | 초기 관리형 권장, 수백 코어 이상 상시 가동 시 자체 호스팅 TCO 전환 검토 |
@@ -112,7 +112,7 @@ AI 코딩 어시스턴트가 SQL, PySpark, 기본 DAG 보일러플레이트를 �
 | **실시간 OLAP (Hot)** | ClickHouse Cloud, StarTree, CelerData | ClickHouse / Pinot / StarRocks on K8s | SLA 99.95% 이상 고객 대면 서비스는 관리형 우선, 내부 로그 분석은 자체 호스팅 |
 | **MCP·가드레일·관측성** | Cube/dbt Cloud, Langfuse Cloud | 자체 MCP Gateway, OpenLineage + DataHub, Langfuse OSS | PII와 핵심 업무 API가 통과하는 MCP 게이트웨이는 사내 VPC 자체 호스팅 권장 |
 
-두 도메인을 한 번에 모두 구축하면 운영 복잡도가 팀 역량을 초과합니다. **1단계**(Debezium CDC → Iceberg + Schema Registry 데이터 계약 + 핵심 KPI 10-20개 시맨틱 레이어)로 기반을 고정한 뒤, **2단계**(도메인별 핵심 경로: Flink → Hot OLAP 또는 신원 전파 읽기 전용 MCP 에이전트)를 안정화하고, **3단계**(실시간 이상 탐지 이벤트 기반 에이전트 트리거 + HITL 쓰기 승인 + OpenLineage·FinOps 통합)로 확장하는 순서가 현실적입니다.
+두 도메인을 한 번에 모두 구축하면 운영 복잡도가 팀 역량을 초과합니다. **1단계**(Debezium CDC → Iceberg + Schema Registry Data Contract + 핵심 KPI 10-20개 시맨틱 레이어)로 기반을 고정한 뒤, **2단계**(도메인별 핵심 경로: Flink → Hot OLAP 또는 신원 전파 읽기 전용 MCP 에이전트)를 안정화하고, **3단계**(실시간 이상 탐지 이벤트 기반 에이전트 트리거 + HITL 쓰기 승인 + OpenLineage·FinOps 통합)로 확장하는 순서가 현실적입니다.
 
 * **이전 글**: [2편: 현대 데이터 스택 핵심 계층 심화 (Iceberg 오픈 카탈로그, 시맨틱 레이어 vs 온톨로지, DuckDB·Polars 경량 스택)](/data/2026/12/18/data-engineering-deep-dive-iceberg-ontology-duckdb/)
 * **1편부터 보기**: [1편: 데이터 엔지니어링의 진화 (온프레미스 EDW·하둡부터 AI 네이티브·온톨로지까지)](/data/2026/12/18/data-engineering-evolution-edw-to-ontology/)

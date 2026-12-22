@@ -27,13 +27,13 @@ tags: [Iceberg, "REST Catalog", Polaris, "Semantic Layer", Ontology, GraphRAG, D
 
 ### 1.1 Iceberg v2/v3 메타데이터 계층과 스캔 프루닝
 
-Iceberg는 디렉터리 리스팅에 의존하던 Hive 구조와 달리 불변(Immutable) 스냅샷 트리로 테이블 상태를 추적합니다.
+Iceberg는 디렉터리 리스팅에 의존하던 Hive 구조와 달리 불변 스냅샷 트리로 테이블 상태를 추적합니다.
 
 ![Apache Iceberg v2/v3 메타데이터 계층 및 스캔 프루닝](/assets/image/posts/data-engineering/02-iceberg-metadata-architecture.svg)
 
 * **Hidden Partitioning**: 쿼리 `WHERE` 절에 별도 파티션 컬럼을 명시하지 않아도 `days(event_ts)`, `bucket(16, user_id)` 같은 변환 함수를 자동 적용해 프루닝합니다. 파티션 스펙이 바뀌어도 기존 파일을 재작성하지 않는 Partition Evolution을 지원합니다.
 * **스냅샷 격리와 WAP (Write-Audit-Publish)**: 모든 쓰기는 새 스냅샷을 생성해 Time Travel 조회와 롤백을 보장합니다. 메타데이터 브랜치(`audit_branch`)에 먼저 적재해 품질 검증을 통과한 뒤 `main`으로 Fast-Forward 병합하는 패턴을 구현할 수 있습니다.
-* **Iceberg v3 핵심 확장 (2025-2026)**: v2 Merge-on-Read의 읽기 조인 병목을 줄이기 위해 Roaring Bitmap 기반 **Deletion Vectors**를 Puffin 파일에 저장합니다. 이 외에도 Row Lineage(`_row_id`), 반정형 `variant` 타입, 컬럼 기본값(Default Values), 나노초 타임스탬프와 공간 데이터 타입이 추가되었습니다.
+* **Iceberg v3 핵심 확장 (2025-2026)**: v2 Merge-on-Read의 읽기 조인 병목을 줄이기 위해 Roaring Bitmap 기반 **Deletion Vectors**를 Puffin 파일에 저장합니다. 이 외에도 Row Lineage(`_row_id`), 반정형 `variant` 타입, Default Values, 나노초 타임스탬프와 공간 데이터 타입이 추가되었습니다.
 
 | 구분 | Copy-on-Write (CoW) | Merge-on-Read (MoR, v2) | Merge-on-Read (MoR, v3 DV) |
 | :--- | :--- | :--- | :--- |
@@ -94,15 +94,15 @@ CALL polaris.system.rewrite_manifests('analytics.orders');
 
 ## 2. 시맨틱 레이어 vs 지식 그래프 vs 운영 온톨로지
 
-메달리온 레이크하우스(Bronze/Silver/Gold)만으로 BI 지표 일관성과 AI 에이전트 실행 정확도를 동시에 확보하기는 어렵습니다. Gold 테이블이 정제되어 있더라도 도구마다 조인 경로와 집계 기준이 달라지면 지표 불일치가 생기고, 비정형 문서에 흩어진 인과 관계와 운영 시스템 쓰기(Write-Back)는 SQL 테이블만으로 해결되지 않습니다.
+메달리온 레이크하우스(Bronze/Silver/Gold)만으로 BI 지표 일관성과 AI 에이전트 실행 정확도를 동시에 확보하기는 어렵습니다. Gold 테이블이 정제되어 있더라도 도구마다 조인 경로와 집계 기준이 달라지면 지표 불일치가 생기고, 비정형 문서에 흩어진 인과 관계와 운영 시스템 Write-Back는 SQL 테이블만으로 해결되지 않습니다.
 
 ![메달리온 레이크하우스 위 의미·관계·운영 온톨로지 3계층](/assets/image/posts/data-engineering/03-semantic-kg-ontology-layers.svg)
 
 ### 2.1 세 계층의 구현 메커니즘
 
-1. **시맨틱 레이어 (Semantic Layer)**: LLM의 역할을 "자연어 의도를 지표·차원 요청으로 해석하는 단계"로 제한하고, 실제 SQL 생성은 규칙 기반 컴파일러에 위임합니다. dbt MetricFlow(Apache 2.0), Cube, LookML, Snowflake Semantic Views, Databricks Unity Catalog Metric Views가 대표적이며, 최근에는 플랫폼 간 지표 정의를 교환하는 개방형 표준 **Open Semantic Interchange**(OSI) 및 **Apache Ossie**(incubating)로 연결되고 있습니다.
+1. **시맨틱 레이어**: LLM의 역할을 "자연어 의도를 지표·차원 요청으로 해석하는 단계"로 제한하고, 실제 SQL 생성은 규칙 기반 컴파일러에 위임합니다. dbt MetricFlow(Apache 2.0), Cube, LookML, Snowflake Semantic Views, Databricks Unity Catalog Metric Views가 대표적이며, 최근에는 플랫폼 간 지표 정의를 교환하는 개방형 표준 **Open Semantic Interchange**(OSI) 및 **Apache Ossie**(incubating)로 연결되고 있습니다.
 2. **지식 그래프와 GraphRAG**: 정형 엔티티(공급사·부품·주문)와 비정형 문서(계약서 위약금 조항, 장애 티켓)를 하나의 그래프 구조로 통합합니다. 규제 산업의 형식 논리 추론에는 **RDF/OWL**, 저지연 멀티홉 탐색과 Text-to-Cypher 에이전트에는 **LPG**(Neo4j, Amazon Neptune)가 널리 쓰입니다. 구축 시 가장 중요한 관문은 중복 노드를 막는 3단계 **Entity Resolution**(결정론적 키 매칭 → 임베딩 유사도 후보 생성 → WCC 그래프 클러스터링 병합)입니다.
-3. **운영 온톨로지 (Operational Ontology)**: Palantir Foundry/AIP Ontology가 제시한 **Semantic 계층**(Object·Property·Link·Interface) + **Kinetic 계층**(Action Type·Function·Write-Back·동적 보안) 구조가 핵심입니다. Microsoft Fabric IQ(Preview) 등 레이크하우스 플랫폼으로 확산 중이며, AI 에이전트가 임의 SQL이나 비정형 API 대신 사전 검증된 Action Type만 도구로 호출하고 금액 임계치 초과 건은 담당자 승인 큐(HITL)로 라우팅하도록 통제합니다.
+3. **운영 온톨로지**: Palantir Foundry/AIP Ontology가 제시한 **Semantic 계층**(Object·Property·Link·Interface) + **Kinetic 계층**(Action Type·Function·Write-Back·동적 보안) 구조가 핵심입니다. Microsoft Fabric IQ(Preview) 등 레이크하우스 플랫폼으로 확산 중이며, AI 에이전트가 임의 SQL이나 비정형 API 대신 사전 검증된 Action Type만 도구로 호출하고 금액 임계치 초과 건은 담당자 승인 큐(HITL)로 라우팅하도록 통제합니다.
 
 ![Entity Resolution 전후 대조 및 멀티홉 GraphRAG 탐색](/assets/image/posts/data-engineering/11-graphrag-entity-resolution-multihop.svg)
 
@@ -172,7 +172,7 @@ metrics:
 
 실무에서 온톨로지를 처음 접할 때 가장 자주 나오는 질문은 두 가지입니다. "온톨로지와 그래프 DB는 같은 것인가", 그리고 "전용 온톨로지 플랫폼이나 별도 그래프 DB 없이 가볍게 시작할 방법은 없는가"입니다.
 
-* **온톨로지 vs 그래프 DB (설계도와 엔진의 차이)**: 온톨로지는 도메인에 어떤 개체·관계·규칙·행동이 존재하는지 정의하는 **논리적 설계도(모델)**이고, 그래프 DB(Neo4j, Amazon Neptune 등)는 개별 데이터 오브젝트를 노드(Node)와 엣지(Edge)로 저장해 다중 홉 관계를 빠르게 탐색하는 **물리적 저장·탐색 엔진**입니다. 관계형 데이터 모델링과 PostgreSQL이 다른 것과 같습니다. 따라서 그래프 DB 없이 레이크하우스(Parquet/Iceberg) 위에 논리적 온톨로지를 얹을 수도 있고, 복잡한 4-5홉 탐색이 필요할 때 온톨로지 설계도 아래 그래프 DB를 저장 엔진으로 결합할 수도 있습니다.
+* **온톨로지 vs 그래프 DB (설계도와 엔진의 차이)**: 온톨로지는 도메인에 어떤 개체·관계·규칙·행동이 존재하는지 정의하는 **논리적 설계도(모델)**이고, 그래프 DB(Neo4j, Amazon Neptune 등)는 개별 데이터 오브젝트를 노드와 엣지로 저장해 다중 홉 관계를 빠르게 탐색하는 **물리적 저장·탐색 엔진**입니다. 관계형 데이터 모델링과 PostgreSQL이 다른 것과 같습니다. 따라서 그래프 DB 없이 레이크하우스(Parquet/Iceberg) 위에 논리적 온톨로지를 얹을 수도 있고, 복잡한 4-5홉 탐색이 필요할 때 온톨로지 설계도 아래 그래프 DB를 저장 엔진으로 결합할 수도 있습니다.
 * **OKF (Open Knowledge Format, Google Cloud)**: 별도 그래프 DB나 전용 서버 없이 **Markdown 파일 + YAML Frontmatter + 상대 링크**(`/tables/customers`)만으로 지식을 묶는 Git 네이티브 경량 표준입니다. 에이전트가 링크를 따라 그래프처럼 맥락을 탐색할 수 있고, 출처·신뢰도·신선도·버전 수명·파이프라인 검증 여부 같은 신뢰 신호를 Frontmatter에 함께 기록합니다.
 * **Agents Schema (`agents.*`, dbt Labs·Fivetran)**: 데이터 웨어하우스·레이크하우스 내부에 에이전트용 메타데이터를 일반 SQL 테이블(`agents.*`)로 물리화해 두는 오픈 표준입니다. dbt 모델, 지표 정의, 리니지, 비즈니스 규칙을 SQL로 조회 가능하게 모아 두어, SQL 에이전트가 쿼리를 짜기 전에 `agents.*`를 먼저 읽고 정확한 조인 경로와 집계 기준을 파악하도록 돕습니다.
 
@@ -191,7 +191,7 @@ metrics:
 | 판단 기준 | 시맨틱 레이어에서 종료 | 지식 그래프 / GraphRAG 추가 | 운영 온톨로지 구축 |
 | :--- | :--- | :--- | :--- |
 | **주요 질의 패턴** | KPI 집계, 기간 비교, 차원별 드릴다운 | 3홉 이상 관계 추적, 비정형 문서 결합 | 분석 직후 상태 변경, 승인, 운영 반영 |
-| **쓰기(Write-Back) 요구** | 없음 (읽기 전용) | 없음 또는 파이프라인 배치 갱신 | 필수 (ERP·CRM·MES 트랜잭션 및 감사) |
+| **Write-Back 요구** | 없음 (읽기 전용) | 없음 또는 파이프라인 배치 갱신 | 필수 (ERP·CRM·MES 트랜잭션 및 감사) |
 | **AI 에이전트 역할** | 지표 조회, 리포트 요약 (Text-to-SQL) | 원인 분석, 영향도 조사, 복합 질의응답 | 도구 호출 기반 업무 실행·오케스트레이션 |
 | **주의할 실패 패턴** | Metric Drift (BI·dbt·프롬프트 중복 정의) | Entity Resolution 누락으로 인한 그래프 파편화 | Modeling Bloat(전사 모델 집착) 및 Confused Deputy |
 
