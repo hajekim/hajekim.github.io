@@ -62,7 +62,7 @@ description: "구오글스토어(GuogleStore) 1-6편에서 코드와 라이브 �
 
 | 계층 | Google Cloud 서비스 | 구오글스토어 역할 | 과금·운영 특성 | 로컬 무과금 대안 |
 | :--- | :--- | :--- | :--- | :--- |
-| **3. 공통 정형 SSOT** | **BigQuery** | `guoglestore_raw`·`guoglestore_mart`·`AGENTS` 5개 테이블 저장 및 Read-Only SQL 집계 | 스캔량 기반 온디맨드 과금, `dry_run` + `maximum_bytes_billed`(`500MB`)로 상한 통제 | 로컬 JSON/CSV 픽스처 및 단위 테스트 목(Mock) |
+| **3. 공통 정형 SSOT** | **BigQuery** | `guoglestore_raw`·`guoglestore_mart`(`dbt-bigquery` 빌드)·`AGENTS` 5개 테이블 저장 및 Read-Only SQL 집계 | 스캔량 기반 온디맨드 과금, `dry_run` + `maximum_bytes_billed`(`500MB`)로 상한 통제 | `dbt-duckdb` 로컬 마트 빌드·86개 데이터 테스트 및 `manifest.json` JSONL 드라이런 |
 | **3. 공통 지식 SSOT** | **Cloud Storage** | `OKF v0.3` 도메인 지식 15개 문서와 정적 인덱스 `okf_manifest.json` 호스팅 | 저장·조회 단가 극소, 콜드스타트 매니페스트 1회 캐싱으로 N+1 스캔 제거 | 로컬 `okf_bundle/` 디렉터리 직접 로드 |
 | **2. AI 모델·임베딩** | **Vertex AI** | 3티어 Gemini(`gemini-4-hydrogen` · `gemini-3.8-flash` · `gemini-4-neon`, `location="global"`)와 `gemini-embedding-001` | 토큰 사용량 종량 과금, 작업 난이도별 티어 분리로 지연·비용 최적화 | 결정론적 로컬 핸들러(`GUOGLESTORE_LIVE_MODE=0`) |
 | **2. LoB 런타임 (표준)** | **Cloud Run** | `guoglestore-finance-a2a`·`guoglestore-ops-a2a` A2A(`v0.3.0 + v1.0`) ASGI 컨테이너 호스팅 | 요청 기반 스케일 투 제로(Scale-to-Zero), `--no-allow-unauthenticated` 기본 차단 | `uvicorn` + `httpx.ASGITransport` 인메모리 ASGI 테스트 |

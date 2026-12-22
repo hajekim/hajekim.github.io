@@ -73,7 +73,7 @@ description: "한국 온·오프라인 리테일 시나리오 구오글스토어
 | 정형 메타데이터 규격 | `dbt-labs/agents_schema` (`v0.0.11`) | 대문자 `AGENTS` 5개 테이블 규격, BigQuery 네이티브 `JSON`·`ARRAY<STRING>` 매핑 지원 |
 | 비정형 지식 규격 | `OKF v0.3` (`SPEC.md` 기준) | `okf_version: "0.3"`, `status` 생명주기, `verified.at >= generated.at` 기반 결정론적 신뢰 판별 |
 | 데이터 웨어하우스 SDK | `google-cloud-bigquery==3.47.2` | 네이티브 `JSON` 적재(`load_table_from_json`), `maximum_bytes_billed` 비용 가드레일 지원 |
-| 변환·카탈로그 생태계 | `dbt-core==1.12.8`, `dbt-bigquery==1.12.5` | 프로덕션 `manifest.json` 연계 기준 버전 (`phase1_data/` 구현은 결정론적 모의 로더로 대체) |
+| 변환·카탈로그 생태계 | `dbt-core==1.12.8`, `dbt-duckdb==1.12.0`, `dbt-bigquery==1.12.5` | `dbt_project/` 마트 SQL 빌드·86개 데이터 테스트 및 `target/manifest.json` 자동 파싱 (로컬은 `dbt-duckdb`, 라이브는 격리 환경 `dbt-bigquery`) |
 | 스토리지·검증 런타임 | `google-cloud-storage==3.18.2`, `pydantic==2.14.4` | OKF 번들 및 `okf_manifest.json` 배포, 3편 구조화 출력 사이드카 기반 |
 
 ---
@@ -184,15 +184,19 @@ ORDER BY 1;
 | :--- | ---: | :--- |
 | `AGENTS.ROOT` | 2 | SQL 분석 스킬(`skill/guoglestore-retail-analyst`)과 카탈로그 진입점(`catalog/guoglestore-datasets`) |
 | `AGENTS.SKILL_USE` | 8 | SQL 스킬과 8개 대상 테이블(`model` 1 + `source` 7) 매핑, 마트 우선순위(`priority: 1`) 기록 |
-| `AGENTS.DBT_MODEL` | 8 | `source.guoglestore.*`(7개)와 `model.guoglestore.mart_retail_net_revenue_monthly`(1개) 등록 |
+| `AGENTS.DBT_MODEL` | 8 | `source.guoglestore.guoglestore_raw.*`(7개)와 `model.guoglestore.mart_retail_net_revenue_monthly`(1개) 등록 |
 | `AGENTS.DBT_COLUMN` | 64 | 8개 테이블 전체 컬럼 타입·nullable 여부·저카디널리티 enum 목록·`shared_component_id`·Non-additive 경고 |
 | `AGENTS.DBT_DEPENDENCY` | 11 | 원천 5개 → 마트 1개(`source` 계보 5건) 및 원천 간 외래키(`foreign_key` 6건) DAG 간선 |
 
-### 4.1 프로덕션 `manifest.json` 연계 vs 데모 모의 로더의 차이
+### 4.1 실제 `dbt_project/`와 `manifest.json` 기반 `AGENTS` 자동 동기화
 
-실제 `dbt` 프로덕션 환경에서는 `dbt build` 또는 `dbt compile`이 생성하는 `target/manifest.json`을 파싱해 `AGENTS.DBT_MODEL`, `DBT_COLUMN`, `DBT_DEPENDENCY`를 CI/CD에서 자동 동기화합니다. 반면 `hajekim/gougle-store`의 `phase1_data/sync_agents_schema.py`는 `dbt` 서버 없이도 누구나 로컬에서 즉시 재현할 수 있도록 `manifest.json` 구조를 그대로 본뜬 결정론적 모의 로더로 구현했습니다.
+`hajekim/gougle-store`의 `dbt_project/`는 실제 `dbt-core==1.12.8` 프로젝트로 구성했습니다. `models/sources.yml`(원천 7개, 56개 컬럼, `not_null`/`unique`/`accepted_values` 및 6개 외래키 `relationships` 테스트)과 `models/marts/mart_retail_net_revenue_monthly.sql`을 `dbt build`로 실행하면 1개 마트 테이블과 86개 데이터 테스트가 검증되고 `target/manifest.json`이 생성됩니다. 이어서 `phase1_data/sync_agents_schema.py`가 `manifest.json`과 스킬 문서(`dbt_project/agents/guoglestore_retail_analyst.md`)를 파싱해 `AGENTS` 5개 테이블을 자동 생성합니다.
 
-이때 핵심 실무 포인트는 `source.guoglestore.*` 원천 7개 테이블을 `AGENTS.DBT_MODEL`에 빠짐없이 등록하는 것입니다. 마트 모델(`model.guoglestore.*`)만 넣고 원천 테이블을 생략하면, `AGENTS.DBT_COLUMN.model_unique_id` 조인 시 고아(orphan) 컬럼이 생기고 `DBT_DEPENDENCY` 계보도 끊깁니다. `meta.resource_type`에 `'source'`와 `'model'`을 명시하고 `meta.object_type = 'table'`을 선행 매핑해 두면 에이전트가 원천과 마트를 혼동하지 않습니다.
+실무 관점에서 세 가지 설계 포인트를 반영했습니다.
+
+* **이중 타깃과 의존성 격리**: 로컬 무과금 검증은 `[project.optional-dependencies] dbt-local`(`dbt-duckdb==1.12.0`)로 실행하고, `macros/sql_dialect.sql`의 2개 매크로(`kst_month_start`, `month_start`)로 BigQuery와 DuckDB 방언 차이를 흡수해 160행·9개월 전체 `±0 KRW` 완전 일치를 강제합니다. 반면 `dbt-bigquery==1.12.5`는 하위 의존성(`google-cloud-aiplatform`)이 `google-genai<3.0.0`을 요구하므로, 메인 에이전트 환경(`google-genai==3.12.0`)과 충돌하지 않도록 `uvx --from dbt-core==1.12.8 --with dbt-bigquery==1.12.5` 격리 환경에서 라이브 실행합니다.
+* **원천 7개 전량 등록**: `source.guoglestore.guoglestore_raw.*` 원천 7개를 `AGENTS.DBT_MODEL`에 빠짐없이 등록합니다. 마트 모델만 넣고 원천을 생략하면 `AGENTS.DBT_COLUMN.model_unique_id` 조인 시 고아 컬럼이 생기고 `DBT_DEPENDENCY` 계보가 끊깁니다. `meta.resource_type`에 `'source'`와 `'model'`을 명시하고 DuckDB 전용 `external_location` 키는 동기화 시 제거합니다.
+* **외래키 계보와 품질 테스트의 단일화**: dbt의 기본 `depends_on`은 `source → mart` 간선 5개만 기록합니다. 원천 테이블 간 6개 외래키를 `sources.yml`의 dbt `relationships` 테스트로 선언해 두면, `dbt test`가 참조 무결성을 실제 검증하는 동시에 `sync_agents_schema.py`가 같은 선언에서 `foreign_key` 간선 6개를 자동 추출해 총 11개 DAG 간선을 유지합니다.
 
 ### 4.2 BigQuery 네이티브 `JSON` 적재 함정과 enum·스킬 작성 원칙
 
@@ -226,8 +230,8 @@ WHERE JSON_VALUE(meta, '$.owner') IS NOT NULL;
 
 | `model_unique_id` | `column_name` | `data_type` | `description` / `meta` |
 | :--- | :--- | :--- | :--- |
-| `source.guoglestore.raw_orders` | `payment_method` | `STRING` | `Lowercase enum: tosspay, naverpay, kakaopay, card (offline_store never uses naverpay).` |
-| `source.guoglestore.raw_products` | `shared_component_id` | `STRING` | `Shared hardware component lot ID (e.g. COMP-BATT-L9 battery cell lot supplied by SUP-OEM-01).` |
+| `source.guoglestore.guoglestore_raw.raw_orders` | `payment_method` | `STRING` | `Lowercase enum: tosspay, naverpay, kakaopay, card (offline_store never uses naverpay).` |
+| `source.guoglestore.guoglestore_raw.raw_products` | `shared_component_id` | `STRING` | `Shared hardware component lot ID (e.g. COMP-BATT-L9 battery cell lot supplied by SUP-OEM-01).` |
 | `model.guoglestore.mart_retail_net_revenue_monthly` | `distinct_customers` | `INT64` | `Non-additive distinct confirmed customer count. NEVER aggregate with SUM(distinct_customers).` (`meta.non_additive: true`) |
 
 ### 4.3 LoB별 `AGENTS` 카탈로그 서브셋 노출과 접근 제어
@@ -258,11 +262,14 @@ WHERE JSON_VALUE(meta, '$.owner') IS NOT NULL;
 # 1. 결정론적 CSV, 원천 문서, Ground Truth 생성
 .venv/bin/python phase1_data/generate_data.py --out-dir generated
 
-# 2. BigQuery 호출 없이 AGENTS 5개 테이블 JSONL 드라이런
+# 2. dbt-duckdb 로컬 마트 빌드 + 86개 데이터 테스트 + target/manifest.json 생성
+.venv/bin/dbt build --project-dir dbt_project --profiles-dir dbt_project --target duckdb
+
+# 3. BigQuery 호출 없이 manifest.json 기반 AGENTS 5개 테이블 JSONL 드라이런
 .venv/bin/python phase1_data/sync_agents_schema.py --dry-run-dir generated/agents_jsonl
 
-# 3. 회계·채널·3단계 공급망·AGENTS·OKF 불변식 일괄 테스트
-.venv/bin/pytest tests/test_phase1_invariants.py -v
+# 4. 회계·채널·3단계 공급망·dbt 마트 0원 오차 정합성·AGENTS·OKF 불변식 일괄 테스트
+.venv/bin/python -m pytest tests/test_phase1_invariants.py tests/test_dbt_parity.py -v
 ```
 
 ### 5.2 2단계: Google Cloud 승격 기준 (Promotion Criteria)
