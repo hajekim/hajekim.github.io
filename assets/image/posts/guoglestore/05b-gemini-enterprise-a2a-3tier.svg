@@ -90,41 +90,41 @@
   <rect x="32" y="454" width="214" height="4" rx="2" fill="#58a6ff"/>
   <text x="46" y="477" fill="#58a6ff" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">ROUTER · CI</text>
   <text x="46" y="498" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">gemini-4-hydrogen</text>
-  <rect x="176" y="465" width="60" height="16" rx="8" fill="#21262d" stroke="#8b949e" stroke-width="0.9"/>
-  <text x="206" y="476" text-anchor="middle" fill="#8b949e" font-size="9" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">설계(미배포)</text>
-  <text x="46" y="520" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 경량 의도 분류 · 라우팅</text>
-  <text x="46" y="539" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• CI 정적 점검 · 저지연</text>
+  <rect x="168" y="465" width="68" height="16" rx="8" fill="#132944" stroke="#58a6ff" stroke-width="0.9"/>
+  <text x="202" y="476" text-anchor="middle" fill="#58a6ff" font-size="9" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">라우터 검증</text>
+  <text x="46" y="520" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 경량 의도 분류 · Cross-LoB</text>
+  <text x="46" y="539" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 실험 3A 10/10 · 저지연</text>
   <text x="46" y="559" fill="#58a6ff" font-size="10.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">최저 단가 · 즉각 응답</text>
 
   <!-- Model Card 2: 3.8 Flash -->
   <rect x="259" y="454" width="214" height="118" rx="7" fill="#161b22" stroke="#3fb950" stroke-width="1.2"/>
   <rect x="259" y="454" width="214" height="4" rx="2" fill="#3fb950"/>
-  <text x="273" y="477" fill="#3fb950" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">LoB WORKER (GA)</text>
+  <text x="273" y="477" fill="#3fb950" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">FINANCE LoB (GA)</text>
   <text x="273" y="498" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">gemini-3.8-flash</text>
-  <rect x="403" y="465" width="60" height="16" rx="8" fill="#1b3a24" stroke="#3fb950" stroke-width="0.9"/>
-  <text x="433" y="476" text-anchor="middle" fill="#3fb950" font-size="9" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">배포·실측</text>
+  <rect x="411" y="465" width="52" height="16" rx="8" fill="#1b3a24" stroke="#3fb950" stroke-width="0.9"/>
+  <text x="437" y="476" text-anchor="middle" fill="#3fb950" font-size="9" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">배포</text>
   <text x="273" y="520" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• guoglestore-finance-a2a</text>
-  <text x="273" y="539" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• guoglestore-ops-a2a</text>
-  <text x="273" y="559" fill="#3fb950" font-size="10.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">합리적 단가 · 주력 워커</text>
+  <text x="273" y="539" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• guoglestore-a2a-agent-engine</text>
+  <text x="273" y="559" fill="#3fb950" font-size="10.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">재무·결산 LoB 주력 워커</text>
 
   <!-- Model Card 3: Neon -->
   <rect x="486" y="454" width="214" height="118" rx="7" fill="#161b22" stroke="#bc8cff" stroke-width="1.2"/>
   <rect x="486" y="454" width="214" height="4" rx="2" fill="#bc8cff"/>
-  <text x="500" y="477" fill="#bc8cff" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">SUPERVISOR · PLANNER</text>
+  <text x="500" y="477" fill="#bc8cff" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">OPS LoB · PLANNER</text>
   <text x="500" y="498" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">gemini-4-neon</text>
-  <rect x="630" y="465" width="60" height="16" rx="8" fill="#21262d" stroke="#8b949e" stroke-width="0.9"/>
-  <text x="660" y="476" text-anchor="middle" fill="#8b949e" font-size="9" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">설계(미배포)</text>
-  <text x="500" y="520" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 팀 Supervisor 오케스트레이션</text>
-  <text x="500" y="539" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 다단계 종합 추론 · 계획</text>
-  <text x="500" y="559" fill="#bc8cff" font-size="10.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">품질 · 지연 균형 티어</text>
+  <rect x="638" y="465" width="52" height="16" rx="8" fill="#2b1f42" stroke="#bc8cff" stroke-width="0.9"/>
+  <text x="664" y="476" text-anchor="middle" fill="#bc8cff" font-size="9" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">배포</text>
+  <text x="500" y="520" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• guoglestore-ops-a2a · Engine</text>
+  <text x="500" y="539" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• Spanner Graph + HITL 초안</text>
+  <text x="500" y="559" fill="#bc8cff" font-size="10.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">운영 LoB · 품질·지연 균형</text>
 
   <!-- Model Card 4: Carbon -->
   <rect x="713" y="454" width="215" height="118" rx="7" fill="#161b22" stroke="#f85149" stroke-width="1.2"/>
   <rect x="713" y="454" width="215" height="4" rx="2" fill="#f85149"/>
   <text x="727" y="477" fill="#f85149" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">FRONTIER · OFF-SLA</text>
   <text x="727" y="498" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">gemini-4-carbon</text>
-  <rect x="858" y="465" width="60" height="16" rx="8" fill="#21262d" stroke="#8b949e" stroke-width="0.9"/>
-  <text x="888" y="476" text-anchor="middle" fill="#8b949e" font-size="9" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">설계(미배포)</text>
+  <rect x="850" y="465" width="68" height="16" rx="8" fill="#3a1618" stroke="#f85149" stroke-width="0.9"/>
+  <text x="884" y="476" text-anchor="middle" fill="#f85149" font-size="9" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">비-SLA 배제</text>
   <text x="727" y="520" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 장기 프론티어 심층 추론</text>
   <text x="727" y="539" fill="#8b949e" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 일상 리테일 SLA에는 과잉</text>
   <text x="727" y="559" fill="#f85149" font-size="10.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">배치 · 특수 연구용 제한</text>

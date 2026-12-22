@@ -25,7 +25,7 @@ description: "구오글스토어(GuogleStore)의 정형 BigQuery AGENTS와 비�
 
 ## 1. 최신 스택과 Vertex AI 모델 채택 근거
 
-에이전트 런타임은 패키지 세대 교체가 빠르기 때문에, 구버전 SDK나 리전 호환성 함정을 피하려면 초기 버전 고정과 호출 엔드포인트 확인이 필수입니다. 구오글스토어 Phase 2는 2026년 12월 기준 최신 안정 릴리스와 Vertex AI `global` 엔드포인트 라이브 호출을 직접 확인해 고정했습니다.
+에이전트 런타임은 패키지 세대 교체가 빠르기 때문에, 구버전 SDK나 리전 호환성 함정을 피하려면 초기 버전 고정과 호출 엔드포인트 확인이 필수입니다. 구오글스토어 재무·결산 LoB 에이전트는 2026년 12월 기준 최신 안정 릴리스와 Vertex AI `global` 엔드포인트 라이브 호출을 직접 확인해 고정했습니다.
 
 ### 1.1 프레임워크·SDK 스택 고정표
 
@@ -46,12 +46,12 @@ description: "구오글스토어(GuogleStore)의 정형 BigQuery AGENTS와 비�
 
 | Vertex AI 모델 (`global`) | 권장 역할 | 배포 상태 | 특징 및 구오글스토어 배치 기준 |
 | :--- | :--- | :---: | :--- |
-| `gemini-3.8-flash` (GA) | 기본 SQL·OKF 분석 워커 | 배포 | 3-4편 단일 분석 루프와 반복 Eval 기본 모델, 5-6편 배포 에이전트와 6편 라우팅 Eval 모델 |
-| `gemini-4-neon` | 상위 균형·Supervisor | 권고(미배포) | 계층형 멀티 에이전트 오케스트레이터 및 복잡 계획 수립 후보 |
-| `gemini-4-carbon` | 최상위 장기 추론 | 권고(미배포) | 고난도 아키텍처·오프라인 감사 전용 (높은 단가·지연으로 기본 고정 비권장) |
-| `gemini-4-hydrogen` | 경량 라우터·자동화 | 권고(미배포) | 의도 분류, 단순 전처리, 정기 경량 자동화 작업 후보 |
+| `gemini-3.8-flash` (GA) | 기본 SQL·OKF 분석 워커 | 배포 · 재무 LoB 워커 | 3-4편 단일 분석 루프와 반복 Eval 기본 모델, 5편 재무·결산 LoB(Cloud Run·Agent Engine) 배포 모델 |
+| `gemini-4-neon` | 상위 균형·운영 LoB 에이전트 | 배포 · 운영 LoB 에이전트 | 5-6편 MD·품질·VIP CS 운영 LoB(Cloud Run·Agent Engine) 배포 모델, Spanner Graph 탐색·HITL 초안·실험 3B 검증 모델 |
+| `gemini-4-hydrogen` | 경량 라우터·자동화 | 검증 · 실험 3A 라우터 | 의도 분류·전사 Front Door 라우팅, 6편 실험 3A(Cross-LoB 라우팅 10/10) 검증 모델 |
+| `gemini-4-carbon` | 최상위 장기 추론 | 비-SLA 연구 전용 · 배제 | 고난도 오프라인 감사·연구 전용 (높은 단가·지연으로 온라인 리테일 SLA 배제) |
 
-시리즈 전체의 모델 배치는 이 표를 기준으로 합니다. 5-6편에 실제로 배포한 모델은 `gemini-3.8-flash` 하나이며, 나머지 세 모델은 규모가 커질 때 검토할 설계 권고입니다.
+시리즈 전체의 모델 배치는 이 표를 기준으로 합니다. 재무 분석 워커(`gemini-3.8-flash`), 운영 LoB 에이전트(`gemini-4-neon`), 경량 라우터(`gemini-4-hydrogen`) 3계층 조합을 실제 배포와 평가에 적용하고, `gemini-4-carbon`은 온라인 SLA 대상에서 배제했습니다.
 
 ---
 
@@ -72,10 +72,10 @@ description: "구오글스토어(GuogleStore)의 정형 BigQuery AGENTS와 비�
 | 패턴 | 구오글스토어 적용 | 선택 및 배제 근거 |
 | :--- | :--- | :--- |
 | **싱글 에이전트** | 3-4편 채택 | Read-Only BigQuery·OKF 도구 4-6개 수준에서는 단일 루프가 컨텍스트 일관성과 지연 면에서 유리합니다. 4편의 단일 변수 힐클라이밍과 실패 트레이스 디버깅도 단일 루프가 훨씬 명확합니다. |
-| **계층형 멀티 에이전트 (A2A)** | 5-6편 확장 | 5편에서 A2A 원격 분석 워커(`gemini-3.8-flash`)를 배포·연동하고, 6편에서 분석(Read Plane)과 정산 보류·쿠폰 발행(Write Plane)을 CQRS로 격리해 Supervisor(`gemini-4-neon`)가 Spanner Graph 탐색 결과와 조합할 때 도입합니다. |
+| **계층형 멀티 에이전트 (A2A)** | 5-6편 확장 | 5편에서 재무·결산 A2A 워커(`gemini-3.8-flash`)와 운영 LoB A2A 에이전트(`gemini-4-neon`)를 Cloud Run·Agent Engine에 분리 배포하고, 6편에서 분석(Read Plane)과 정산 보류·쿠폰 발행(Write Plane)을 CQRS로 격리해 Spanner Graph 탐색과 HITL 초안 생성을 연동합니다. |
 | **자율 스웜 (Swarm)** | 도메인 배제 | 피어 에이전트 간 비결정적 자율 위임은 회계·재무 숫자의 감사 추적과 재현성을 해칩니다. 정책 충돌 시 무한 위임 루프와 토큰 폭증 위험이 크고 최종 수치의 단일 책임자가 모호해집니다. |
 
-계층형 멀티 에이전트로 확장할 때도 모든 노드에 최상위 모델을 붙이지 않는 편이 비용과 지연 모두에 유리합니다. 진입 의도 분류에 `gemini-4-hydrogen`, 다단계 조율과 최종 판단에 `gemini-4-neon`, 정형 SQL·OKF 분석 워커에 4편에서 검증한 `gemini-3.8-flash`를 두는 역할 분리를 기준으로 삼습니다.
+계층형 멀티 에이전트로 확장할 때도 모든 노드에 최상위 모델을 붙이지 않는 편이 비용과 지연 모두에 유리합니다. 진입 의도 분류에 `gemini-4-hydrogen`, 다단계 조율과 운영 LoB 추론에 `gemini-4-neon`, 정형 SQL·OKF 재무 분석 워커에 4편에서 검증한 `gemini-3.8-flash`를 두는 3계층 역할 분리를 기준으로 삼습니다.
 
 ### 2.1 LoB 페르소나에 따른 에이전트 설계 분기 기준
 
@@ -87,7 +87,7 @@ description: "구오글스토어(GuogleStore)의 정형 BigQuery AGENTS와 비�
 | **출력 계약 (Output Contract)** | `AgentResponse` (`answer_md`, `structured_rows`, `cited_policies`, `excluded_policies`) | `ActionDraft` (영향 SKU·공급사·VIP 목록, 조치 사유, 승인 전 Dry-Run 페이로드) |
 | **실패 허용 기준 (Failure Tolerance)** | 1원 단위 결정론적 정합성 (`±1 KRW`), 미승인 초안 인용 0건, 감사 재현성 최우선 | 지연 최소화·연쇄 영향 누락 방지 최우선, 쓰기 오작동은 사람 승인 단계에서 원천 차단 |
 | **가드레일 (Guardrails)** | DML·DDL 사전 차단 + BigQuery IAM `dataViewer`/`jobUser` 격리 + `500MB` 비용 상한 | Read/Write Plane CQRS 분리 + LangGraph `interrupt()` HITL 승인 게이트 + 멱등성 키 검증 |
-| **모델 배치 (Model Placement)** | 단일 분석 루프 `gemini-3.8-flash` (경량 라우터 확장 시 `gemini-4-hydrogen`) | 그래프·SQL 워커 `gemini-3.8-flash` + 조치 계획 Supervisor `gemini-4-neon` |
+| **모델 배치 (Model Placement)** | 단일 분석 루프 `gemini-3.8-flash` (진입 라우터 `gemini-4-hydrogen`) | 운영 LoB 에이전트(Spanner Graph 탐색 + HITL 조치 초안) `gemini-4-neon` |
 
 이 분기 기준 덕분에 3-5편의 재무 분석 에이전트는 쓰기 권한이나 승인 상태 머신 없이 단순한 Read-Only 파이프라인으로 유지할 수 있습니다. 반대로 6편의 운영 에이전트는 기존 재무 에이전트에 쓰기 도구를 덧붙이지 않고 별도 서비스 계정과 HITL 그래프로 격리해 확장합니다.
 

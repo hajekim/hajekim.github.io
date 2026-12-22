@@ -4,7 +4,7 @@
 
   <!-- Header -->
   <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">LoB별 Eval 설계 축과 Exp 3A/3B 라이브 평가 결과</text>
-  <text x="32" y="55" fill="#8b949e" font-size="11.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">총 16문항 라이브 실측 (Exp 3A 라우터 10 + Exp 3B Ops LoB 6) · 66,698 in / 24,182 out · 약 USD 0.14</text>
+  <text x="32" y="55" fill="#8b949e" font-size="11.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">총 16문항 라이브 평가 (Exp 3A 라우터 10 + Exp 3B Ops LoB 6) · 66,101 in / 19,372 out · 약 USD 0.12</text>
 
   <!-- Top Row: 3 Eval Axes -->
   <!-- Axis 1: Finance LoB -->
@@ -16,7 +16,7 @@
   <text x="48" y="155" fill="#e6edf3" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 숫자 정밀도: ±1 KRW 허용 오차</text>
   <text x="48" y="177" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 검증: GMV·순매출·ARPU·PG 중복</text>
   <text x="48" y="199" fill="#8b949e" font-size="10.6" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">• 경계: Read-Only BQ · OKF 신뢰등급</text>
-  <text x="48" y="226" fill="#58a6ff" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">실측 게이트: v3 Holdout pass^3 100%</text>
+  <text x="48" y="226" fill="#58a6ff" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">평가 게이트: v3 Holdout pass^3 100%</text>
 
   <!-- Axis 2: Ops LoB -->
   <rect x="336" y="76" width="288" height="172" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.3"/>
@@ -43,7 +43,7 @@
   <!-- Bottom Left Panel: Exp 3A Router Confusion Matrix -->
   <rect x="32" y="266" width="440" height="254" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.3"/>
   <rect x="32" y="266" width="440" height="4" rx="2" fill="#a371f7"/>
-  <text x="48" y="290" fill="#a371f7" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">EXP 3A · CROSS-LOB ROUTER (자체 모사 · 10 QUERIES, k=1)</text>
+  <text x="48" y="290" fill="#a371f7" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">EXP 3A · ROUTER (gemini-4-hydrogen · 10Q, k=1)</text>
   <text x="48" y="311" fill="#e6edf3" font-size="13.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">5-Class 라우팅 혼동행렬 · 정확도 100.0% (10/10)</text>
 
   <!-- Matrix Header -->
@@ -102,12 +102,12 @@
 
   <!-- Exp 3A Summary Strip -->
   <rect x="46" y="478" width="412" height="30" rx="5" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="252" y="497" text-anchor="middle" fill="#a371f7" font-size="10.3" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">OOS 거부 100% (1/1) · Avg 5.14초 · USD 0.022</text>
+  <text x="252" y="497" text-anchor="middle" fill="#a371f7" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">OOS 100% (1/1) · Avg 4.03초 · 15,310/3,741 · USD 0.026</text>
 
   <!-- Bottom Right Panel: Exp 3B Ops LoB Scorecard -->
   <rect x="488" y="266" width="440" height="254" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.3"/>
   <rect x="488" y="266" width="440" height="4" rx="2" fill="#fb923c"/>
-  <text x="504" y="290" fill="#fb923c" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">EXP 3B · MD·QA·VIP CS OPS LOB (6 QUERIES, k=1)</text>
+  <text x="504" y="290" fill="#fb923c" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">EXP 3B · OPS LOB (gemini-4-neon · 6Q, k=1)</text>
   <text x="504" y="311" fill="#e6edf3" font-size="13.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Ops LoB 6문항 (O1-O6) · 전체 통과 100.0% (6/6)</text>
 
   <!-- Bar 1: Overall Pass -->
@@ -142,7 +142,7 @@
 
   <!-- Exp 3B Summary Strip -->
   <rect x="502" y="478" width="412" height="30" rx="5" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="708" y="497" text-anchor="middle" fill="#fb923c" font-size="10.3" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">Avg 26.51초 · 52,556 in / 21,015 out · USD 0.118</text>
+  <text x="708" y="497" text-anchor="middle" fill="#fb923c" font-size="10.1" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">Avg 27.28초 · 50,791 in / 15,631 out · USD 0.097</text>
 
   <!-- Footer Caveat Bar -->
   <rect x="32" y="534" width="896" height="32" rx="6" fill="#0d1117" stroke="#d29922" stroke-width="1"/>
