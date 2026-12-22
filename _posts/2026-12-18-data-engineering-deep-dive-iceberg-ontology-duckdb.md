@@ -168,7 +168,22 @@ metrics:
 }
 ```
 
-### 2.2 엔터프라이즈 조합 사례와 단계별 도입 기준
+### 2.2 온톨로지 vs 그래프 DB, 그리고 경량 컨텍스트 표준 (OKF · Agents Schema)
+
+실무에서 온톨로지를 처음 접할 때 가장 자주 나오는 질문은 두 가지입니다. "온톨로지와 그래프 DB는 같은 것인가", 그리고 "전용 온톨로지 플랫폼이나 별도 그래프 DB 없이 가볍게 시작할 방법은 없는가"입니다.
+
+* **온톨로지 vs 그래프 DB (설계도와 엔진의 차이)**: 온톨로지는 도메인에 어떤 개체·관계·규칙·행동이 존재하는지 정의하는 **논리적 설계도(모델)**이고, 그래프 DB(Neo4j, Amazon Neptune 등)는 개별 데이터 오브젝트를 노드(Node)와 엣지(Edge)로 저장해 다중 홉 관계를 빠르게 탐색하는 **물리적 저장·탐색 엔진**입니다. 관계형 데이터 모델링과 PostgreSQL이 다른 것과 같습니다. 따라서 그래프 DB 없이 레이크하우스(Parquet/Iceberg) 위에 논리적 온톨로지를 얹을 수도 있고, 복잡한 4-5홉 탐색이 필요할 때 온톨로지 설계도 아래 그래프 DB를 저장 엔진으로 결합할 수도 있습니다.
+* **OKF (Open Knowledge Format, Google Cloud)**: 별도 그래프 DB나 전용 서버 없이 **Markdown 파일 + YAML Frontmatter + 상대 링크**(`/tables/customers`)만으로 지식을 묶는 Git 네이티브 경량 표준입니다. 에이전트가 링크를 따라 그래프처럼 맥락을 탐색할 수 있고, 출처·신뢰도·신선도·버전 수명·파이프라인 검증 여부 같은 신뢰 신호를 Frontmatter에 함께 기록합니다.
+* **Agents Schema (`agents.*`, dbt Labs·Fivetran)**: 데이터 웨어하우스·레이크하우스 내부에 에이전트용 메타데이터를 일반 SQL 테이블(`agents.*`)로 물리화해 두는 오픈 표준입니다. dbt 모델, 지표 정의, 리니지, 비즈니스 규칙을 SQL로 조회 가능하게 모아 두어, SQL 에이전트가 쿼리를 짜기 전에 `agents.*`를 먼저 읽고 정확한 조인 경로와 집계 기준을 파악하도록 돕습니다.
+
+| 구분 | 층위 | 주 저장 형태 | 핵심 역할 | 쓰기·업무 실행 | 적합한 시작 상황 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **OKF (Google Cloud)** | 경량 컨텍스트 포맷 | Git 내 Markdown + YAML + 링크 | 별도 DB 없이 파일 기반으로 지식·신뢰 신호·연결 제공 | 문서·지식 갱신 (Git/PR) | 별도 DB 없이 지식 사일로 해소·빠른 시작 |
+| **Agents Schema (dbt·Fivetran)** | SQL 메타데이터 표준 | DW 내부 `agents.*` SQL 테이블 | SQL 에이전트에게 스키마·지표·리니지 맥락 제공 | 읽기·맥락 조회 중심 | 기존 BigQuery·Snowflake·dbt의 Text-to-SQL 정확도 개선 |
+| **그래프 DB (Neo4j·Neptune)** | 물리 저장·탐색 엔진 | 노드·엣지 기반 그래프 저장소 | 실제 오브젝트 간 다중 홉 관계 저장·고속 탐색 | 그래프 데이터 저장·탐색 | 3홉 이상 연쇄 영향도·사기 탐지·GraphRAG |
+| **운영 온톨로지 (Palantir AIP 등)** | 실행형 디지털 트윈 | Semantic(Object·Link) + Kinetic(Action) | 의미·관계 모델링 + 권한 검증·승인·운영 시스템 실행 | 핵심 기능 (ERP·CRM Write-Back) | 분석 직후 승인 기반 업무 자동화·시스템 반영 |
+
+### 2.3 엔터프라이즈 조합 사례와 단계별 도입 기준
 
 * **글로벌 제조·공급망 차질 대응**: 시맨틱 레이어로 `OTIF`와 `revenue_at_risk` 수치를 통일하고, Neo4j GraphRAG로 `2차 협력사 → 부품 → BOM → 완제품 SKU → 계약 위약금 조항`을 멀티홉 추적한 뒤, 운영 온톨로지 `ReallocateInventory` 액션으로 5만 달러 초과 건은 플래너 승인 후 SAP ERP에 반영합니다.
 * **금융 Customer 360 및 AML 에이전트**: Snowflake Semantic Views로 순이자마진(NIM)·연체율 수치를 고정하고, 지식 그래프로 실소유주·동일 기기 접속 관계를 탐지한 뒤, 온톨로지 `FlagComplianceCase`·`AdjustCreditLimit` 액션으로 심사역 2차 승인을 거쳐 코어 뱅킹에 반영합니다.
@@ -258,3 +273,22 @@ con.close()
 
 * **이전 글**: [1편: 데이터 엔지니어링의 진화 (온프레미스 EDW·하둡부터 AI 네이티브·온톨로지까지)](/data/2026/12/18/data-engineering-evolution-edw-to-ontology/)
 * **다음 글**: [3편: 2026년 데이터 엔지니어 역량 로드맵과 도메인 참조 아키텍처 (AI 에이전트 & 실시간 분석)](/data/2026/12/18/data-engineering-roadmap-and-reference-architectures/)
+
+---
+
+## 참고 자료
+
+* [Apache Iceberg Table Specification (v2/v3)](https://iceberg.apache.org/spec/)
+* [Apache Polaris (Open Iceberg REST Catalog)](https://polaris.apache.org/)
+* [Google Cloud BigLake (Lakehouse)](https://cloud.google.com/products/lakehouse)
+* [Google Cloud Blog: How the Open Knowledge Format (OKF) can improve data sharing](https://cloud.google.com/blog/products/data-analytics/how-the-open-knowledge-format-can-improve-data-sharing)
+* [Open Knowledge Format (OKF) Specification & GitHub](https://github.com/open-knowledge-format/open-knowledge-format)
+* [dbt Labs & Fivetran: Agents Schema Specification (GitHub)](https://github.com/dbt-labs/agents_schema)
+* [dbt Semantic Layer & MetricFlow (Apache 2.0)](https://github.com/dbt-labs/metricflow)
+* [Palantir Foundry Ontology Overview](https://www.palantir.com/docs/foundry/ontology/overview/)
+* [Neo4j: Relational to Graph Data Modeling](https://neo4j.com/docs/getting-started/data-modeling/relational-to-graph-modeling/)
+* [MotherDuck Blog: Big Data is Dead (Jordan Tigani, 2023)](https://motherduck.com/blog/big-data-is-dead/)
+* [DuckDB Official Documentation](https://duckdb.org/)
+* [DuckLake: Open SQL-Catalog Lakehouse Format](https://ducklake.select/)
+* [pg_duckdb: DuckDB-powered Postgres (GitHub)](https://github.com/duckdb/pg_duckdb)
+* [Polars DataFrame Engine](https://pola.rs/)

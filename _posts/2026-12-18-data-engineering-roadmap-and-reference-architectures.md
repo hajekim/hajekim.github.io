@@ -101,3 +101,17 @@ AI 코딩 어시스턴트가 SQL, PySpark, 기본 DAG 보일러플레이트를 �
 
 * **이전 글**: [2편: 현대 데이터 스택 핵심 계층 심화 (Iceberg 오픈 카탈로그, 시맨틱 레이어 vs 온톨로지, DuckDB·Polars 경량 스택)](/data/2026/12/18/data-engineering-deep-dive-iceberg-ontology-duckdb/)
 * **1편부터 보기**: [1편: 데이터 엔지니어링의 진화 (온프레미스 EDW·하둡부터 AI 네이티브·온톨로지까지)](/data/2026/12/18/data-engineering-evolution-edw-to-ontology/)
+
+---
+
+## 참고 자료
+
+* [Open Data Contract Standard (ODCS)](https://bitol-io.github.io/open-data-contract-standard/latest/)
+* [Apache Airflow Documentation](https://airflow.apache.org/)
+* [Dagster (Asset-Centric Orchestration)](https://dagster.io/)
+* [OpenLineage Specification](https://openlineage.io/)
+* [Debezium (Log-Based CDC)](https://debezium.io/)
+* [Apache Flink Documentation](https://flink.apache.org/)
+* [ClickHouse Real-Time OLAP](https://clickhouse.com/)
+* [dbt Semantic Layer Documentation](https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl)
+* [Model Context Protocol (MCP) Documentation](https://modelcontextprotocol.io/)

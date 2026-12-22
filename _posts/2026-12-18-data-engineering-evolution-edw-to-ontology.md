@@ -135,3 +135,15 @@ tags: ["Data Engineering", Lakehouse, Iceberg, Ontology, "Semantic Layer", DuckD
 다음 편에서는 이 가운데 실무 설계에서 가장 자주 고민하게 되는 세 가지 핵심 계층(Iceberg 오픈 카탈로그, 시맨틱 레이어 vs 온톨로지, DuckDB·Polars 경량 스택)을 코드·스키마 예시와 함께 깊이 파고듭니다.
 
 * **다음 글**: [2편: 현대 데이터 스택 핵심 계층 심화 (Iceberg 오픈 카탈로그, 시맨틱 레이어 vs 온톨로지, DuckDB·Polars 경량 스택)](/data/2026/12/18/data-engineering-deep-dive-iceberg-ontology-duckdb/)
+
+---
+
+## 참고 자료
+
+* [Apache Iceberg Table Specification](https://iceberg.apache.org/spec/)
+* [Apache Polaris (Open Iceberg REST Catalog)](https://polaris.apache.org/)
+* [Google Cloud BigLake (Lakehouse)](https://cloud.google.com/products/lakehouse)
+* [Apache Arrow (Columnar In-Memory Format)](https://arrow.apache.org/)
+* [OpenLineage (Open Framework for Data Lineage)](https://openlineage.io/)
+* [Model Context Protocol (MCP) Documentation](https://modelcontextprotocol.io/)
+* [Lance Columnar Format for AI](https://lance.org/)
