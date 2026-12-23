@@ -38,12 +38,12 @@
   <text x="516" y="186" fill="#58a6ff" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">variants (150)</text>
   <text x="650" y="186" fill="#c9d1d9" font-size="11.5">옵션별 가격 버전 + 5개 채널(O4O) 재고</text>
   <text x="516" y="210" fill="#58a6ff" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">reviews (185)</text>
-  <text x="650" y="210" fill="#c9d1d9" font-size="11.5">실구매 후기 180건 + UGC 인젝션 레드팀 5건</text>
+  <text x="650" y="210" fill="#c9d1d9" font-size="11.5">일반 한국어 후기 180건 + UGC 인젝션 레드팀 5건</text>
   <text x="516" y="234" fill="#58a6ff" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">okf_customer (4)</text>
   <text x="650" y="234" fill="#c9d1d9" font-size="11.5">배송·픽업, 쿠폰, 부분반품, 리콜 무상교환 안내</text>
   <rect x="514" y="256" width="396" height="44" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
   <text x="712" y="275" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="700">동일 도메인 인터페이스: CommerceRepository Protocol</text>
-  <text x="712" y="292" text-anchor="middle" fill="#8b949e" font-size="10.5">로컬 무과금 SQLite와 라이브 Cloud Firestore 간 100% 계약 일치</text>
+  <text x="712" y="292" text-anchor="middle" fill="#8b949e" font-size="10.5">로컬 무과금 SQLite와 라이브 Cloud Firestore 간 동일 인터페이스 적용</text>
 
   <!-- Bottom: Dual Repository -->
   <rect x="32" y="344" width="430" height="144" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.2"/>

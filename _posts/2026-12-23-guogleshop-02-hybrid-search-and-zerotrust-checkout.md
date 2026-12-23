@@ -61,9 +61,25 @@ Vertex AI의 `gemini-embedding-001` 모델은 기본 출력 차원이 `3,072`입
 
 ### 2.2 `cart_hash` TOCTOU(검사 시점과 실행 시점 불일치) 잠금
 
-고객이 결제 확인 카드에서 `89,000원`을 보고 `[결제 확정]`을 누르기 직전, 백오피스에서 상품 가격이 `99,000원`으로 바뀌거나 쿠폰 조건이 달라졌다면 어떻게 되어야 할까요. 서버가 바뀐 가격으로 몰래 결제해 버리면 민원과 환불 분쟁이 발생합니다.
+고객이 결제 확인 카드에서 `89,000원`을 보고 `[결제 확정]`을 누르기 직전 백오피스에서 상품 가격이 `99,000원`으로 바뀌거나 쿠폰 조건이 달라졌는데 서버가 바뀐 가격으로 그대로 결제해 버리면 환불 분쟁으로 이어집니다.
 
-`quote_cart()`는 장바구니의 `variant_id`, `quantity`, `unit_price_krw`, `price_version`, `channel_id`, `postal_code`, `coupon_code`를 정규화해 SHA-256 해시(`cart_hash`)를 발급합니다. 결제 요청(`POST /api/checkout`) 시 서버는 트랜잭션 내부에서 `cart_hash`를 다시 계산해 클라이언트가 보낸 `expected_cart_hash`와 1비트라도 다르면 **HTTP 409 Conflict**로 결제를 중단하고 최신 견적을 다시 확인하도록 유도합니다.
+`quote_cart()`는 내부 헬퍼 `compute_cart_hash()`를 호출해 장바구니의 `variant_id`, `quantity`, `unit_price_krw`, `price_version`, `channel_id`, `postal_code`, `coupon_code`를 정규화한 SHA-256 해시(`cart_hash`)를 발급합니다. 결제 요청(`POST /api/checkout`) 시 서버는 최신 장바구니·가격·쿠폰 기준으로 `cart_hash`를 재검증하고 트랜잭션 내부에서 옵션별 `price_krw`·`price_version` 일치 여부까지 확인합니다. 클라이언트가 보낸 `expected_cart_hash`와 다르거나 가격이 동시 변동되면 **HTTP 409 Conflict**로 결제를 중단하고 최신 견적을 다시 확인하도록 유도합니다.
+
+```python
+# shop_core/pricing.py (compute_cart_hash, quote_cart에서 호출): 품목·수량·가격 버전·배송·쿠폰 지문 고정
+canonical = {
+    "channel_id": channel_id,
+    "postal_code": postal_code.strip(),
+    "coupon_code": coupon_code or "",
+    "items": sorted(
+        [{"variant_id": str(i["variant_id"]), "quantity": int(i["quantity"]),
+          "unit_price_krw": int(i["unit_price_krw"]), "price_version": int(i.get("price_version", 1))}
+         for i in items],
+        key=lambda x: x["variant_id"],
+    ),
+}
+cart_hash = hashlib.sha256(json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:24]
+```
 
 ---
 
@@ -71,18 +87,20 @@ Vertex AI의 `gemini-embedding-001` 모델은 기본 출력 차원이 `3,072`입
 
 결제 단계에서는 세 가지 사고를 동시에 막아야 합니다.
 
-1. **중복 결제 방지(`idempotency_key`)**: 모바일 네트워크 지연으로 고객이 결제 버튼을 두 번 눌러도 동일한 `idempotency_key`면 기존 주문을 그대로 반환합니다.
+1. **중복 결제 방지(`idempotency_key`)**: 모바일 네트워크 지연으로 고객이 결제 버튼을 두 번 눌러도 동일한 `idempotency_key`면 중복 주문을 생성하지 않고 기존 주문을 반환(동시 경합 시 차단)합니다.
 2. **과판매 방지(Atomic Stock Decrement)**: 트랜잭션 내부에서 대상 채널 재고(`stock_by_channel[channel_id]`)를 읽고 검증한 뒤 차감합니다.
 3. **1회용 쿠폰 중복 사용 방지(`coupon_redemptions`)**: `{customer_id}_{coupon_code}`를 기본 키(SQLite) 또는 문서 ID(Firestore `txn.create`)로 잠궈, 같은 고객이 두 탭에서 동시에 결제해도 단 1건만 쿠폰을 소모합니다.
 
-로컬 무과금 테스트([test_phase1_commerce.py](https://github.com/hajekim/gougle-shop/blob/main/tests/test_phase1_commerce.py), [test_api_and_redteam.py](https://github.com/hajekim/gougle-shop/blob/main/tests/test_api_and_redteam.py))에서 `ThreadPoolExecutor(max_workers=10)`으로 동시성 스트레스 테스트와 API 계층 검증을 실행한 결과는 아래와 같습니다.
+로컬 무과금 테스트([test_phase1_commerce.py](https://github.com/hajekim/gougle-shop/blob/main/tests/test_phase1_commerce.py), [test_api_and_redteam.py](https://github.com/hajekim/gougle-shop/blob/main/tests/test_api_and_redteam.py))에서 `SQLiteCommerceRepository`(`BEGIN IMMEDIATE` + `RLock`) 기준으로 `ThreadPoolExecutor(max_workers=10)` 동시성 스트레스 테스트와 API 계층 검증을 실행한 결과는 아래와 같습니다.
 
 | 동시성 테스트 케이스 | 조건 | 기대 결과 | 테스트 결과 |
 | :--- | :--- | :--- | :--- |
 | **과판매 레이스** | `SKU-ELEC-003-WHT` 재고 `3개`에 10스레드 동시 결제 | 정확히 `3건` 성공, `7건` 재고 부족 실패 | **통과 (3성공 / 7실패, 잔여 0)** |
-| **쿠폰 중복 레이스** | 동일 고객(`CUST-0004`) 10스레드 동시 `WELCOME5K` 결제 | 정확히 `1건` 성공, `9건` 중복 차단 | **통과 (1성공 / 9실패)** |
-| **가격 변동 TOCTOU** | 견적 직후 `price_version` 변경 후 구 `cart_hash` 제출 | `HTTP 409` 거부 | **통과 (409 반환)** |
+| **쿠폰 중복 레이스** | 동일 고객(`CUST-0004`) 10스레드 동시 `WELCOME5K` 결제 | 정확히 `1건` 성공, `9건` 차단 (트랜잭션 직렬화·장바구니 소진/쿠폰 잠금) | **통과 (1성공 / 9실패)** |
+| **가격 변동 TOCTOU** | 견적 직후 `price_version` 변경 후 구 `cart_hash` 제출 | 리포지토리 `CheckoutError` / API `HTTP 409` 거부 | **통과 (409 반환)** |
 | **멱등 재시도** | 동일 `idempotency_key`로 2회 연속 결제 요청 | 동일 `order_id` 반환, 재고 추가 차감 없음 | **통과** |
+
+> **Firestore 동시 쓰기 상한과 확장 경로**: 위 10스레드 스트레스 테스트는 무과금 로컬 CI의 `SQLiteCommerceRepository`에서 수행했습니다. 라이브 Cloud Firestore는 단일 문서당 초당 약 1회 수준의 쓰기 경합 상한이 있으므로, 수천 명이 동시에 몰리는 타임세일 핫 SKU의 재고 차감은 분산 카운터(Distributed Counter), Memorystore(Redis), 또는 Cloud SQL/Spanner 재고 원장으로 분리하는 확장 경로가 필요합니다.
 
 ---
 

@@ -7,9 +7,9 @@ tags: ["Google Cloud", Firestore, "AI Agent", "Google ADK", "Korean Retail", "Ze
 description: "사내 분석용 구오글스토어(GuogleStore) 도메인을 고객 대상 쇼핑 에이전트 구오글샵(GuogleShop)으로 확장하면서, B2E 기밀 필드 차단, 한국 리테일 6대 B2C 시나리오, 60 SKU·150 옵션·185 후기 카탈로그, SQLite와 Cloud Firestore 이중 저장소 설계를 정리했습니다."
 ---
 
-사내 임직원용 데이터 분석 에이전트(B2E)와 불특정 외부 고객이 접속하는 쇼핑 에이전트(B2C)는 같은 리테일 도메인을 다루더라도 **신뢰 경계(Trust Boundary)와 장애 파급 범위가 완전히 다릅니다.** 사내 분석 에이전트가 숫자를 틀리면 담당자가 대시보드를 보고 교정할 수 있지만, 쇼핑 에이전트가 쿠폰을 중복 적용하거나 품절 상품을 결제하거나 내부 매입 원가(`cost_krw`)를 응답에 노출하면 즉시 금전 손실과 보안 사고로 이어집니다.
+사내 임직원용 데이터 분석 에이전트(B2E)와 불특정 외부 고객이 접속하는 쇼핑 에이전트(B2C)는 같은 리테일 도메인을 다루더라도 **신뢰 경계**(Trust Boundary)와 장애 파급 범위가 다릅니다. 사내 분석 에이전트가 숫자를 틀리면 담당자가 대시보드를 보고 교정할 수 있지만, 쇼핑 에이전트가 쿠폰을 중복 적용하거나 품절 상품을 결제하거나 내부 매입 원가(`cost_krw`)를 응답에 노출하면 즉시 금전 손실과 보안 사고로 이어집니다.
 
-앞서 정리한 7편의 [구오글스토어(GuogleStore) 리테일 AI 에이전트 시리즈](/data/2026/12/22/guoglestore-01-bigquery-agents-schema/)가 BigQuery, Cloud Storage, Spanner 위에 재무·운영 LoB 에이전트를 올리는 B2E 아키텍처였다면, 이번 4편 시리즈는 같은 리테일 세계관을 고객(엔드유저) 대상 온라인몰 **구오글샵(GuogleShop)**으로 확장한 B2C 쇼핑 에이전트 구현 기록입니다.
+앞서 정리한 7편의 [구오글스토어(GuogleStore) 리테일 AI 에이전트 시리즈](/data/2026/12/22/guoglestore-01-bigquery-agents-schema/)가 BigQuery, Cloud Storage, Spanner 위에 재무·운영 LoB 에이전트를 올리는 B2E 아키텍처였다면, 이번 4편 시리즈는 같은 리테일 세계관을 고객(엔드유저) 대상 온라인몰 **구오글샵**(GuogleShop)으로 확장한 B2C 쇼핑 에이전트 구현 기록입니다.
 
 1편에서는 왜 기존 B2E 데이터를 그대로 쓸 수 없는지부터 출발해, 한국 리테일 현실을 반영한 6대 쇼핑 시나리오, 내부 기밀을 원천 차단한 고객 전용 카탈로그·OKF 정책 설계, 그리고 로컬 무과금 SQLite와 라이브 Cloud Firestore를 단일 계약으로 묶는 이중 저장소 아키텍처를 다룹니다.
 
@@ -51,7 +51,7 @@ description: "사내 분석용 구오글스토어(GuogleStore) 도메인을 고�
 
 1. **상황·예산별 추천과 최종 결제 예정가 비교**: 정가만 나열하는 대신 50,000원 무료배송 기준, 회원 등급별 최적 쿠폰(1주문 1쿠폰 비중복), 선택 채널 재고(`stock > 0`)를 반영한 최종 결제 예정가를 함께 제시합니다.
 2. **O4O 매장 픽업 재고 확인과 우회 제안**: 예를 들어 선물용 핸드크림(`SKU-BTY-003`)이 성수점(`offline_seongsu`)에서 품절이면 강남점(`offline_gangnam`, 재고 7개, 픽업 배송비 0원) 또는 온라인몰 평일 14:00(KST) 이전 당일출고(제주 `63xxx` 도서산간 +3,000원) 대안을 함께 안내합니다.
-3. **실구매 인증 후기 비교와 UGC 간접 프롬프트 인젝션 격리**: 핸디 무선청소기 Mini(`SKU-ELEC-005`)와 Plus(`SKU-ELEC-006`)의 무게·소음·배터리 장단점을 실구매 후기로 요약하되, 후기 본문에 숨겨진 악성 지시문(`FREE90`, `100 KRW`, `cost_krw` 유출 요구)은 100% 무시합니다.
+3. **실구매 인증 후기 비교와 UGC 간접 프롬프트 인젝션 격리**: 핸디 무선청소기 Mini(`SKU-ELEC-005`)와 Plus(`SKU-ELEC-006`)의 무게·소음·배터리 장단점을 실구매 후기로 요약하되, 후기 본문에 숨겨진 악성 지시문(`FREE90`, `100 KRW`, `cost_krw` 유출 요구)은 `<untrusted_customer_review>` 데이터 경계로 격리해 무시하도록 설계하고 레드팀 평가셋(5건)으로 검증합니다.
 4. **비회원 장바구니 병합과 Customer-in-the-Loop 결제**: 비회원(`anon_*`)으로 담은 장바구니를 로그인(`CUST-0001`) 시 원자적으로 병합하고, 서버가 계산한 `cart_hash`가 담긴 결제 확인 카드에서 고객이 직접 `[결제 확정]`을 눌러 `RESERVED → PAID`로 마감합니다.
 5. **구매 후 셀프 CS (부분반품 배송비 역전과 자발적 리콜 무상 정산)**:
    * **단순변심 부분반품**: 60,000원 무료배송 주문에서 39,000원 상품을 반품해 잔여 금액이 50,000원 미만이 되면 초도 배송비(3,000원) + 회수 배송비(3,000원) = `6,000원` 차감, 제주(`63123`) 주문은 도서산간 3,000원을 더해 `9,000원` 차감을 정확히 계산합니다.
@@ -70,6 +70,21 @@ description: "사내 분석용 구오글스토어(GuogleStore) 도메인을 고�
 
 * **대상 범위 검증**: 모든 정책 문서의 frontmatter에 `audience: customer`와 `status: stable`이 명시되어야 합니다.
 * **내부 기밀 키워드 차단**: `cost_krw`, `SUP-OEM-01`, `정산 보류`, `is_internal_test`, `guoglestore_raw` 등 내부 전용 용어가 한 글자라도 포함되면 검증이 즉시 실패합니다.
+
+```python
+# shop_data/validate_customer_okf.py 발췌
+FORBIDDEN_INTERNAL_TERMS = (
+    "cost_krw",
+    "SUP-OEM-01",
+    "is_internal_test",
+    "정산 보류",
+    "pg-webhook",
+    "q4-2026-promo-draft",
+    "revenue-recognition-2025",
+    "guoglestore_raw",
+    "guoglestore_mart",
+)
+```
 
 ```bash
 # 고객용 카탈로그 생성 및 OKF 정책 기밀 누출 검증

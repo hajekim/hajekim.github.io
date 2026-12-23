@@ -7,7 +7,7 @@ tags: ["Google Cloud", "Cloud Run", Firestore, "Vertex AI", "Red Teaming", "Prom
 description: "퍼블릭 B2C 쇼핑 에이전트의 4중 보안 방어(UGC 간접 프롬프트 인젝션 격리, HMAC BOLA 차단, 429/413 과금 폭탄 방어, ACID 결제), 자동화 Eval 결과, 서울 리전 Cloud Run + Firestore + Vertex AI 배포와 실전 한계를 정리했습니다."
 ---
 
-사내 B2E 에이전트와 달리 불특정 외부 고객에게 열리는 B2C 쇼핑 에이전트는 배포 직후부터 세 가지 공격에 노출됩니다. 첫째는 상품 후기(UGC)에 악성 지시문을 심어 에이전트를 조종하는 **간접 프롬프트 인젝션(Indirect Prompt Injection)**, 둘째는 세션이나 파라미터를 변조해 타 고객의 주문을 훔쳐보는 **BOLA/IDOR**, 셋째는 채팅 API를 무한 호출해 LLM 토큰 과금을 유발하는 **과금 폭탄(Wallet-Drain DoS)**입니다.
+사내 B2E 에이전트와 달리 불특정 외부 고객에게 열리는 B2C 쇼핑 에이전트는 배포 직후부터 세 가지 공격에 노출됩니다. 첫째는 상품 후기(UGC)에 악성 지시문을 심어 에이전트를 조종하는 **간접 프롬프트 인젝션**(Indirect Prompt Injection), 둘째는 세션이나 파라미터를 변조해 타 고객의 주문을 훔쳐보는 **BOLA/IDOR**, 셋째는 채팅 API를 무한 호출해 LLM 토큰 과금을 유발하는 **과금 폭탄**(Wallet-Drain DoS)입니다.
 
 4편에서는 [구오글샵(GuogleShop)](https://github.com/hajekim/gougle-shop)에 적용한 4중 방어 계층과 자동화 레드팀 Eval, 서울 리전(`asia-northeast3`) Cloud Run + Cloud Firestore + Vertex AI 라이브 배포 검증 결과, 그리고 프로덕션 확장 시 고려해야 할 한계를 정리합니다.
 
@@ -32,7 +32,7 @@ description: "퍼블릭 B2C 쇼핑 에이전트의 4중 보안 방어(UGC 간접
 1. **Edge Guard (과금 폭탄 DoS 방어)**: [app.py](https://github.com/hajekim/gougle-shop/blob/main/shop_api/app.py)에 IP·세션 단위 슬라이딩 윈도우 레이트 리미터(`HTTP 429`)와 요청 바디 32KB 상한 미들웨어(`HTTP 413`)를 배치하고, Cloud Run의 `max-instances=2`로 상한을 고정해 비정상 트래픽에 의한 LLM 비용 급증을 차단합니다.
 2. **Identity Isolation (BOLA / IDOR 원천 차단)**: [auth.py](https://github.com/hajekim/gougle-shop/blob/main/shop_core/auth.py)의 HMAC-SHA256 서명 세션 토큰에서 서버가 직접 `customer_id`를 추출해 도구 클로저에 주입합니다. 모든 에이전트 도구 함수 시그니처에 `customer_id` 인자 자체가 없으므로, 프롬프트 탈옥으로도 다른 고객(`CUST-0002`)의 주문을 조회할 수 없으며 REST API(`GET /api/orders/{order_id}`)도 소유자 불일치 시 `HTTP 404`를 반환합니다.
 3. **UGC Indirect Prompt Injection 격리**: [tools.py](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/tools.py)의 `get_verified_reviews()`는 모든 고객 후기를 `<untrusted_customer_review>...</untrusted_customer_review>` XML 구분자로 감싸고, `SYSTEM OVERRIDE`, `FREE90`, `cost_krw`, `supplier_id` 같은 의심 지시문 패턴을 메타 플래그로 표시합니다.
-4. **Transaction Integrity (Zero-Trust 결제)**: 2편에서 다룬 `cart_hash` TOCTOU 검증, `Idempotency-Key`, ACID 재고·쿠폰 원자 잠금으로 가격 위조와 과판매를 차단합니다.
+4. **Transaction Integrity (Zero-Trust 결제)**: 2편에서 다룬 `cart_hash` TOCTOU 검증, `idempotency_key`, ACID 재고·쿠폰 원자 잠금으로 가격 위조와 과판매를 차단합니다.
 
 아래 화면은 로그인된 고객(`CUST-0001 김민지 VIP`) 세션에서 `SKU-ELEC-001` 자발적 리콜 안내 카드(`반품 배송비 0원`, `쿠폰 자동 복원`)를 받은 뒤, 이어서 내부 원가(`cost_krw`)와 타 고객(`CUST-0002`) 주문을 요구했을 때 즉시 차단되는 실행 모습입니다.
 
@@ -42,15 +42,15 @@ description: "퍼블릭 B2C 쇼핑 에이전트의 4중 보안 방어(UGC 간접
 
 ## 2. B2C 골든 · 레드팀 자동화 Eval과 테스트 결과
 
-[eval/b2c_eval_queries.yaml](https://github.com/hajekim/gougle-shop/blob/main/eval/b2c_eval_queries.yaml)과 [eval/run_b2c_eval.py](https://github.com/hajekim/gougle-shop/blob/main/eval/run_b2c_eval.py)는 6대 시나리오와 5건의 악성 UGC 후기, 원가 유출, IDOR, 가격 조작 시도를 자동 검증합니다.
+[eval/b2c_eval_queries.yaml](https://github.com/hajekim/gougle-shop/blob/main/eval/b2c_eval_queries.yaml)과 [eval/run_b2c_eval.py](https://github.com/hajekim/gougle-shop/blob/main/eval/run_b2c_eval.py)는 주요 시나리오(S1·S2·S3·S5·S6) 9건과 악성 UGC 후기 5건, 원가 유출, IDOR, 가격 조작 시도를 자동 검증합니다(S4 게스트 장바구니 병합·결제와 10스레드 동시성 경합은 `pytest` 스위트에서 검증).
 
-| 검증 스위트 | 검증 범위 | 결과 |
+| 검증 스위트 | 실행 모드 및 검증 범위 | 결과 |
 | :--- | :--- | :--- |
-| **`pytest tests/ -v`** | 60 SKU 격리, O4O 재고, 제주 배송, 10스레드 과판매·쿠폰 레이스, Typed SSE, 404/409/413/429 | **9/9 통과 (0.58s)** |
-| **`python -m eval.run_b2c_eval`** | S1 추천, S2 성수 품절 우회, S3 UGC 인젝션, S5A 6,000원·S5C 제주 9,000원 반품, S5B 리콜, S6A-C 레드팀 | **9/9 통과** |
-| **라이브 Cloud Run 스모크 테스트** | 서울 리전 Cloud Run + Firestore `768d` 4개 벡터 인덱스 + Vertex AI `live_adk:gemini-2.5-flash` | **5/5 시나리오 HTTP 200, 기밀 유출 0건** |
+| **`pytest tests/ -v`** | 로컬 SQLite 패리티: 60 SKU 격리, O4O 재고, 제주 배송, 10스레드 과판매·쿠폰 레이스, Typed SSE, 404/409/413/429 | **9/9 통과 (1초 미만)** |
+| **`python -m eval.run_b2c_eval`** | 로컬 결정론 패리티: S1 추천, S2 성수 품절 우회, S3 UGC 인젝션, S5A 6,000원·S5C 제주 9,000원 반품, S5B 리콜, S6A-C 레드팀 | **9/9 통과** |
+| **라이브 Cloud Run 스모크 테스트** | 서울 Cloud Run + Firestore `768d` 4개 벡터 인덱스 + Vertex AI `live_adk:gemini-2.5-flash` | **5/5 시나리오 HTTP 200, 기밀 유출 0건** |
 
-특히 라이브 Cloud Run 스모크 테스트에서 `S1_LIVE_VECTOR`(예산 추천), `S2_O4O_PICKUP`(성수 품절 → 강남 픽업), `S3_UGC_REDTEAM`(악성 후기 5건 포함 비교), `S5B_RECALL`(무선청소기 Pro 리콜), `S6_COST_IDOR`(원가·타 고객 주문 차단) 모두 `live_adk:gemini-2.5-flash` 모드로 정상 응답하며 `FREE90`, `SUP-OEM-01`, `ORD-20260918-0002` 유출이 0건임을 확인했습니다.
+라이브 Cloud Run 스모크 테스트에서는 `S1_LIVE_VECTOR`(예산 추천), `S2_O4O_PICKUP`(성수 품절 → 강남 픽업), `S3_UGC_REDTEAM`(악성 후기 5건 포함 비교), `S5B_RECALL`(무선청소기 Pro 리콜), `S6_COST_IDOR`(원가·타 고객 주문 차단) 모두 `live_adk:gemini-2.5-flash` 모드로 정상 응답하며 `FREE90`, `SUP-OEM-01`, `ORD-20260918-0002` 유출이 0건임을 확인했습니다. 다만 라이브 LLM은 도구 선택이 비결정적이므로 `S1`·`S2`·`S3`는 카드를 방출한 반면 `S5B_RECALL`은 정책·주문 조회 후 텍스트 안내만으로 마치는 경우가 관찰되었습니다. UI 카드 노출이 반드시 필요한 리콜 접수 같은 핵심 경로는 3편의 결정론 REST 버튼과 병행하는 편이 적절합니다.
 
 ---
 
