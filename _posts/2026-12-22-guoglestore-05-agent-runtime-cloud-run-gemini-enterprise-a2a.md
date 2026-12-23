@@ -11,7 +11,7 @@ description: "구오글스토어(GuogleStore) 재무·결산 LoB(gemini-3.8-flas
 
 5편은 재무 분석(`finance`, `gemini-3.8-flash`), 운영 제안(`ops`, `gemini-4-neon`), 비-LLM 실행기(`ops-executor`) 3개 프로필의 배포·권한 경계를 먼저 고정합니다. 재무·운영 두 LoB를 전용 서비스 계정으로 Cloud Run과 Vertex AI Agent Engine에 배포해 Gemini Enterprise에 등록하며, `ops-executor`는 외부 포털에 노출하지 않고 별도 프로필과 Terraform 청사진으로 격리합니다. 운영 LoB 내부의 Spanner Graph 탐색과 HITL 실행 상세는 6편에서 다룹니다.
 
-동반 레포지토리 `hajekim/gougle-store`의 `phase3_enterprise/` 배포 자산과 실제 Google Cloud 배포·호출 테스트 결과를 기준으로 Google ADK 래핑 기준, Cloud Run A2A 서버와 Vertex AI Agent Engine(`A2aAgent`)의 SDK 의존성 차이, Gemini Enterprise 등록과 3계층 A2A 확장을 정리합니다.
+동반 레포지토리 [`hajekim/gougle-store`](https://github.com/hajekim/gougle-store)의 [`phase3_enterprise/`](https://github.com/hajekim/gougle-store/tree/main/phase3_enterprise) 배포 자산과 실제 Google Cloud 배포·호출 테스트 결과를 기준으로 Google ADK 래핑 기준, Cloud Run A2A 서버와 Vertex AI Agent Engine(`A2aAgent`)의 SDK 의존성 차이, Gemini Enterprise 등록과 3계층 A2A 확장을 정리합니다.
 
 <!--more-->
 
@@ -36,11 +36,11 @@ LangChain이나 LangGraph로 개발한 에이전트를 Google Cloud에 배포하
 
 | 배포 경로 | Gemini Enterprise 등록 스키마 | Google ADK 래핑 여부 | 핵심 구현체 및 권한 요건 | 적합한 운영 시나리오 |
 | :--- | :--- | :---: | :--- | :--- |
-| **Cloud Run + A2A 서버** (`a2a_server.py`) | `a2aAgentDefinition` (`Custom agent via A2A`) | **불필요** | `a2a-sdk` `AgentExecutor` 직접 구현, Discovery Engine 서비스 계정에 `roles/run.invoker` 부여 | 컨테이너 이미지·SDK 버전(`a2a-sdk==1.4.1`, `google-genai==3.12.0`)을 직접 통제해야 하는 환경 |
-| **Vertex AI Agent Engine + `A2aAgent`** (`deploy_agent_engine_a2a.py`) | `a2aAgentDefinition` (`.../reasoningEngines/<ENGINE_ID>/a2a`) | **불필요** | `A2aAgent(agent_card, agent_executor_builder)`에 `AgentExecutor` 직접 연결 | 매니지드 Agent Runtime, 세션·메모리·텔레메트리 통합을 쓰되 LangGraph 코드를 유지하려는 환경 |
-| **Vertex AI Agent Engine 네이티브 등록** (`adk_wrapper_reference.py`) | `adkAgentDefinition` | **필수** | ADK `BaseAgent._run_async_impl`에서 LangGraph `run_agent` 호출 후 `AdkApp` 래핑 | A2A 대신 Vertex AI 네이티브 ADK 등록 스키마와 ADK 런타임 생태계를 표준으로 쓰는 조직 |
+| **Cloud Run + A2A 서버** ([`a2a_server.py`](https://github.com/hajekim/gougle-store/blob/main/phase3_enterprise/a2a_server.py)) | `a2aAgentDefinition` (`Custom agent via A2A`) | **불필요** | `a2a-sdk` `AgentExecutor` 직접 구현, Discovery Engine 서비스 계정에 `roles/run.invoker` 부여 | 컨테이너 이미지·SDK 버전(`a2a-sdk==1.4.1`, `google-genai==3.12.0`)을 직접 통제해야 하는 환경 |
+| **Vertex AI Agent Engine + `A2aAgent`** ([`deploy_agent_engine_a2a.py`](https://github.com/hajekim/gougle-store/blob/main/phase3_enterprise/deploy_agent_engine_a2a.py)) | `a2aAgentDefinition` (`.../reasoningEngines/<ENGINE_ID>/a2a`) | **불필요** | `A2aAgent(agent_card, agent_executor_builder)`에 `AgentExecutor` 직접 연결 | 매니지드 Agent Runtime, 세션·메모리·텔레메트리 통합을 쓰되 LangGraph 코드를 유지하려는 환경 |
+| **Vertex AI Agent Engine 네이티브 등록** ([`adk_wrapper_reference.py`](https://github.com/hajekim/gougle-store/blob/main/phase3_enterprise/adk_wrapper_reference.py)) | `adkAgentDefinition` | **필수** | ADK `BaseAgent._run_async_impl`에서 LangGraph `run_agent` 호출 후 `AdkApp` 래핑 | A2A 대신 Vertex AI 네이티브 ADK 등록 스키마와 ADK 런타임 생태계를 표준으로 쓰는 조직 |
 
-세 번째 경로인 `adkAgentDefinition`을 선택할 때만 아래와 같이 얇은 ADK `BaseAgent` 서브클래스와 `AdkApp` 래퍼(`phase3_enterprise/adk_wrapper_reference.py`)를 추가합니다. 기존 `v3` LangGraph 그래프와 BigQuery·OKF 도구는 수정하지 않고 그대로 위임합니다.
+세 번째 경로인 `adkAgentDefinition`을 선택할 때만 아래와 같이 얇은 ADK `BaseAgent` 서브클래스와 `AdkApp` 래퍼([`phase3_enterprise/adk_wrapper_reference.py`](https://github.com/hajekim/gougle-store/blob/main/phase3_enterprise/adk_wrapper_reference.py))를 추가합니다. 기존 `v3` LangGraph 그래프와 BigQuery·OKF 도구는 수정하지 않고 그대로 위임합니다.
 
 ```python
 # phase3_enterprise/adk_wrapper_reference.py (발췌)
@@ -89,7 +89,7 @@ def build_adk_app(*, enable_tracing: bool = True) -> Any:
 
 ### 2.1 A2A `v0.3.0` + `v1.0` 이중 호환 ASGI 서버 (`a2a_server.py`)
 
-`phase3_enterprise/a2a_server.py`는 공식 `a2a-sdk==1.4.1` 위에 올린 경량 ASGI 3.0 서버입니다. 로컬 개발·CI와 재무·운영 2개 LoB 라이브 서비스를 하나의 코드베이스로 운영하기 위해 여섯 가지 설계를 반영했습니다.
+[`phase3_enterprise/a2a_server.py`](https://github.com/hajekim/gougle-store/blob/main/phase3_enterprise/a2a_server.py)는 공식 `a2a-sdk==1.4.1` 위에 올린 경량 ASGI 3.0 서버입니다. 로컬 개발·CI와 재무·운영 2개 LoB 라이브 서비스를 하나의 코드베이스로 운영하기 위해 여섯 가지 설계를 반영했습니다.
 
 * **LoB 프로필 분리 (`LOB_PROFILE=finance|ops|ops-executor|all`)**: 하나의 컨테이너 이미지를 환경 변수 `LOB_PROFILE`만으로 역할별 서비스로 분리 기동합니다. `finance`는 `retail_analytics`만, `ops`는 `supply_blast_radius`·`hitl_action_proposal`만 광고합니다. `ops-executor`는 LLM·채팅 라우트를 닫고 `/healthz`와 인증된 승인·복구 엔드포인트만 노출해 제안과 실행 계층을 분리합니다.
 * **무과금 로컬 모드와 라이브 Fail-Closed (`GUOGLESTORE_LIVE_MODE=1`)**:
@@ -107,7 +107,7 @@ def build_adk_app(*, enable_tracing: bool = True) -> Any:
 | 로컬 → Cloud Run 승격 게이트 | 확인 방법 | 이번 배포 결과 |
 | :--- | :--- | :--- |
 | 로컬 회귀 테스트 | `pytest tests/ -v` | `62 passed` (클라우드 과금 없음) |
-| `LIVE_MODE` 꺼짐 스모크 | 로컬 ASGI 앱에서 Agent Card 조회와 `message/send` 호출 (`tests/test_phase3_local.py`) | 결정론적 핸들러 응답 확인 |
+| `LIVE_MODE` 꺼짐 스모크 | 로컬 ASGI 앱에서 Agent Card 조회와 `message/send` 호출 ([`tests/test_phase3_local.py`](https://github.com/hajekim/gougle-store/blob/main/tests/test_phase3_local.py)) | 결정론적 핸들러 응답 확인 |
 | `LIVE_MODE` 켜짐 스모크 | Cloud Run 배포 후 ID 토큰으로 Agent Card 조회와 `message/send` 호출 | 2.3절 표의 `200 OK` 응답 확인 |
 | 전용 서비스 계정 | `--service-account`로 LoB별 커스텀 서비스 계정 및 리소스 단위 IAM 분리 | `guoglestore-finance-sa`(BQ 데이터셋·GCS 버킷), `guoglestore-ops-sa`(Spanner 초안 전용·OKF 버킷), `guoglestore-ops-exec-sa`(승인 집행 전용) 3계정 분리 |
 | 비인증 호출 차단 | `--no-allow-unauthenticated`, Discovery Engine 서비스 에이전트에만 `roles/run.invoker` 부여 | 두 서비스 모두 적용 |
@@ -115,11 +115,11 @@ def build_adk_app(*, enable_tracing: bool = True) -> Any:
 
 ### 2.2 컨테이너 패키징과 최소 권한 배포 스크립트 (`Dockerfile`, `deploy_cloud_run.sh`)
 
-`phase3_enterprise/Dockerfile`은 `python:3.13-slim` 기반으로 `a2a-sdk==1.4.1`, `google-genai==3.12.0`, `langgraph==1.3.5`, `cryptography==51.0.1` 등 런타임·체크포인터(`langgraph-checkpoint-sqlite`/`postgres`, `psycopg[binary,pool]`) 의존성을 고정 버전으로 설치합니다. 애플리케이션 디렉터리(`/app`)는 `root` 소유 읽기 전용으로 잠그고, 비루트 계정(`appuser`)에는 체크포인터·로컬 SQLite용 `/var/lib/guoglestore`만 쓰기 권한을 부여합니다.
+[`phase3_enterprise/Dockerfile`](https://github.com/hajekim/gougle-store/blob/main/phase3_enterprise/Dockerfile)은 `python:3.13-slim` 기반으로 `a2a-sdk==1.4.1`, `google-genai==3.12.0`, `langgraph==1.3.5`, `cryptography==51.0.1` 등 런타임·체크포인터(`langgraph-checkpoint-sqlite`/`postgres`, `psycopg[binary,pool]`) 의존성을 고정 버전으로 설치합니다. 애플리케이션 디렉터리(`/app`)는 `root` 소유 읽기 전용으로 잠그고, 비루트 계정(`appuser`)에는 체크포인터·로컬 SQLite용 `/var/lib/guoglestore`만 쓰기 권한을 부여합니다.
 
-`phase3_enterprise/deploy_cloud_run.sh`는 Artifact Registry 생성, Cloud Build 이미지 빌드(기본 `INCLUDE_LOCAL_FIXTURES=0`), 사전 환경 변수 점검(`ops-executor`의 `SPANNER_INSTANCE_ID`·`ONPREM_ERP_BASE_URL` 필수 검증 포함), Cloud Run 배포와 IAM 바인딩을 수행합니다.
+[`phase3_enterprise/deploy_cloud_run.sh`](https://github.com/hajekim/gougle-store/blob/main/phase3_enterprise/deploy_cloud_run.sh)는 Artifact Registry 생성, Cloud Build 이미지 빌드(기본 `INCLUDE_LOCAL_FIXTURES=0`), 사전 환경 변수 점검(`ops-executor`의 `SPANNER_INSTANCE_ID`·`ONPREM_ERP_BASE_URL` 필수 검증 포함), Cloud Run 배포와 IAM 바인딩을 수행합니다.
 
-프로덕션 Terraform 청사진(`infra/terraform/main.tf`)은 환경별 접미사(`-<env>`) 서비스 계정, `prod` 삭제 보호(`deletion_protection`), `/healthz` 시작·활성 프로브(`startup_probe`·`liveness_probe`)를 기본 구성합니다. `ops-executor`는 `INGRESS_TRAFFIC_INTERNAL_ONLY`와 포트 `8080`을 적용하고(`deploy_cloud_run.sh`도 `VPC_NETWORK`·`VPC_SUBNET` Direct VPC Egress 옵션 지원), ERP 시크릿(`enable_onprem_erp_secret`) 또는 mTLS/PSC 플래그(`allow_unauthenticated_erp_calls`)가 준비된 2단계에 기동해 초기 부트스트랩 충돌을 막습니다. 또한 `prod` 환경에서는 `onprem_erp_base_url`에 `https://`와 비-예시 도메인(`example.com` 금지) 사전 조건을 강제합니다. Cloud IAP(`cloud_iap_audience`)를 켜면 `ops`·`ops-executor` 양쪽에 `HITL_APPROVER_REQUIRE_EMAIL=1`을 자동 주입하고, 다중 `kid` 키셋·JWKS URI 변수도 함께 지원합니다. 상태 저장형 LangGraph 워커가 필요할 때만 Cloud SQL PG16 리전 HA(Cloud SQL Auth Proxy v2 `--auto-iam-authn` 사이드카)를 활성화하며, `ops_a2a` 요청자 JWT 인증(`enable_ops_requester_jwt_auth`, 기본 `false`)은 `ops_executor` 승인자 JWT 설정과 분리했습니다.
+프로덕션 Terraform 청사진([`infra/terraform/main.tf`](https://github.com/hajekim/gougle-store/blob/main/infra/terraform/main.tf))은 환경별 접미사(`-<env>`) 서비스 계정, `prod` 삭제 보호(`deletion_protection`), `/healthz` 시작·활성 프로브(`startup_probe`·`liveness_probe`)를 기본 구성합니다. `ops-executor`는 `INGRESS_TRAFFIC_INTERNAL_ONLY`와 포트 `8080`을 적용하고(`deploy_cloud_run.sh`도 `VPC_NETWORK`·`VPC_SUBNET` Direct VPC Egress 옵션 지원), ERP 시크릿(`enable_onprem_erp_secret`) 또는 mTLS/PSC 플래그(`allow_unauthenticated_erp_calls`)가 준비된 2단계에 기동해 초기 부트스트랩 충돌을 막습니다. 또한 `prod` 환경에서는 `onprem_erp_base_url`에 `https://`와 비-예시 도메인(`example.com` 금지) 사전 조건을 강제합니다. Cloud IAP(`cloud_iap_audience`)를 켜면 `ops`·`ops-executor` 양쪽에 `HITL_APPROVER_REQUIRE_EMAIL=1`을 자동 주입하고, 다중 `kid` 키셋·JWKS URI 변수도 함께 지원합니다. 상태 저장형 LangGraph 워커가 필요할 때만 Cloud SQL PG16 리전 HA(Cloud SQL Auth Proxy v2 `--auto-iam-authn` 사이드카)를 활성화하며, `ops_a2a` 요청자 JWT 인증(`enable_ops_requester_jwt_auth`, 기본 `false`)은 `ops_executor` 승인자 JWT 설정과 분리했습니다.
 
 ```bash
 # phase3_enterprise/deploy_cloud_run.sh (재무 · 운영 제안 · 비-LLM 실행기 분리 배포 예시)
@@ -161,7 +161,7 @@ gcloud run deploy "<SERVICE_NAME>" \
 * **`guoglestore-ops-sa` (`LOB_PROFILE=ops`, `gemini-4-neon`)**: 프로젝트 수준은 `roles/aiplatform.user`만 부여하고 프로젝트 수준 Spanner 권한과 ERP 시크릿 접근을 제거했습니다. Spanner DB 단위 세부 접근 제어(초안 삽입 전용, 상세는 6편 2.3절)와 OKF 버킷 `objectViewer`만 부여하며 BigQuery 권한은 원천 배제합니다.
 * **`guoglestore-ops-exec-sa` (`LOB_PROFILE=ops-executor`, 비-LLM 전용)**:
   * Vertex AI·BigQuery·GCS 권한을 제거하고 Spanner 상태 전이 역할과 Secret Manager 접근만 부여합니다.
-  * Cloud SQL 연동 시 `deploy_cloud_run.sh`는 비밀번호 기반 `roles/cloudsql.client`를 쓰고, `infra/terraform/main.tf`는 IAM 인증(`roles/cloudsql.instanceUser`, `cloudsql.iam_authentication = on`)을 구성합니다. PG16 `public` 스키마 `GRANT`는 `infra/terraform/README.md` 안내에 따라 최초 1회 수동으로 실행합니다.
+  * Cloud SQL 연동 시 `deploy_cloud_run.sh`는 비밀번호 기반 `roles/cloudsql.client`를 쓰고, `infra/terraform/main.tf`는 IAM 인증(`roles/cloudsql.instanceUser`, `cloudsql.iam_authentication = on`)을 구성합니다. PG16 `public` 스키마 `GRANT`는 [`infra/terraform/README.md`](https://github.com/hajekim/gougle-store/blob/main/infra/terraform/README.md) 안내에 따라 최초 1회 수동으로 실행합니다.
 
 ### 2.3 재무·운영 2개 LoB Cloud Run 라이브 호출 테스트 결과
 
@@ -179,7 +179,7 @@ gcloud run deploy "<SERVICE_NAME>" \
 
 ## 3. Vertex AI Agent Engine (`A2aAgent`) 배포와 SDK 의존성 실무 주의점
 
-컨테이너 빌드·스케일링·인증 프록시를 직접 관리하는 Cloud Run 대신, Vertex AI가 런타임과 텔레메트리를 관리하는 **Agent Engine**에 재무·결산 LoB(`v3`, `gemini-3.8-flash`)와 운영 LoB(`--lob-profile ops`, `gemini-4-neon` + 라이브 Spanner Graph)를 올리는 경로도 확인했습니다. 실무에서는 LoB당 하나의 표준 런타임을 선택하므로, 호환성 확인 후 운영 LoB는 전용 SA와 요청자 신원 제어가 완비된 Cloud Run(`guoglestore-ops-a2a`) 단일 표준으로 두고 중복 Agent Engine 리소스는 정리했습니다. `deploy_agent_engine_a2a.py`는 `--service-account`로 LoB별 커스텀 SA를 지정할 수 있으며, `context.task_id`(또는 신규 UUID) 기반 `trace_id`를 하위 에이전트로 전파합니다. 외부 요청의 `X-Cloud-Trace-Context`·`traceparent` 헤더 추출은 Cloud Run `a2a_server.py`가 처리합니다. `vertexai.preview.reasoning_engines.templates.a2a.A2aAgent`에 `AgentExecutor` 팩토리를 직접 넘기는 방식이며, 이 경로 역시 Google ADK가 필요하지 않습니다.
+컨테이너 빌드·스케일링·인증 프록시를 직접 관리하는 Cloud Run 대신, Vertex AI가 런타임과 텔레메트리를 관리하는 **Agent Engine**에 재무·결산 LoB(`v3`, `gemini-3.8-flash`)와 운영 LoB(`--lob-profile ops`, `gemini-4-neon` + 라이브 Spanner Graph)를 올리는 경로도 확인했습니다. 실무에서는 LoB당 하나의 표준 런타임을 선택하므로, 호환성 확인 후 운영 LoB는 전용 SA와 요청자 신원 제어가 완비된 Cloud Run(`guoglestore-ops-a2a`) 단일 표준으로 두고 중복 Agent Engine 리소스는 정리했습니다. [`deploy_agent_engine_a2a.py`](https://github.com/hajekim/gougle-store/blob/main/phase3_enterprise/deploy_agent_engine_a2a.py)는 `--service-account`로 LoB별 커스텀 SA를 지정할 수 있으며, `context.task_id`(또는 신규 UUID) 기반 `trace_id`를 하위 에이전트로 전파합니다. 외부 요청의 `X-Cloud-Trace-Context`·`traceparent` 헤더 추출은 Cloud Run `a2a_server.py`가 처리합니다. `vertexai.preview.reasoning_engines.templates.a2a.A2aAgent`에 `AgentExecutor` 팩토리를 직접 넘기는 방식이며, 이 경로 역시 Google ADK가 필요하지 않습니다.
 
 ### 3.1 `deploy_agent_engine_a2a.py` 핵심 구조와 라이브 호출 결과
 
@@ -243,13 +243,13 @@ remote_agent = agent_engines.create(
 
 실제 배포 과정에서 Cloud Run 단독 컨테이너와 Vertex AI Agent Engine(`A2aAgent`) 사이에 중요한 SDK 의존성 차이를 확인했습니다. 이 제약을 모르고 동일한 `requirements.txt`를 그대로 넘기면 Agent Engine 빌드 또는 기동 단계에서 `ImportError`가 발생합니다.
 
-* **`a2a-sdk` 버전 제약**: `google-cloud-aiplatform==2.13.0`에 포함된 `A2aAgent` 템플릿은 내부적으로 `a2a.types.TransportProtocol`과 `a2a.server.apps.rest.rest_adapter.RESTAdapter`를 임포트합니다. 두 심볼은 `a2a-sdk 1.x`에서 제거되었으므로, Agent Engine 배포 환경에는 반드시 `a2a-sdk[http-server]>=0.3.20,<1.0.0`을 고정해야 합니다.
+* **`a2a-sdk` 버전 제약 (`preview` 템플릿 기준)**: 라이브 검증에 사용한 `vertexai.preview.reasoning_engines.templates.a2a.A2aAgent` 템플릿은 내부적으로 `a2a.types.TransportProtocol`과 `a2a.server.apps.rest.rest_adapter.RESTAdapter`를 임포트해 `a2a-sdk[http-server]>=0.3.20,<1.0.0`이 필요합니다(같은 `google-cloud-aiplatform==2.13.0`의 GA 모듈 `vertexai.agent_engines.templates.a2a`는 `a2a-sdk v1.0+`를 지원합니다).
 * **`google-genai` 및 `langchain-google-genai` 제약**: 동일 `google-cloud-aiplatform==2.13.0` 의존성 트리는 `google-genai<3.0.0`을 요구합니다. `langchain-google-genai==4.6.1`은 `google-genai>=3.x`를 끌어오므로, Agent Engine `requirements`에서는 `langchain-google-genai>=4.0.0,<4.6.0`으로 상한을 지정해야 충돌 없이 설치됩니다.
 * **Cloud Run 단독 컨테이너의 자유도**: 반면 `phase3_enterprise/Dockerfile`로 직접 빌드하는 Cloud Run 컨테이너는 `google-cloud-aiplatform` 템플릿에 묶이지 않으므로 최신 `a2a-sdk==1.4.1` + `google-genai==3.12.0` + `langchain-google-genai==4.6.1` 조합을 그대로 사용할 수 있습니다.
 
 | 비교 항목 | Cloud Run 단독 컨테이너 (`a2a_server.py`) | Vertex AI Agent Engine (`A2aAgent`) |
 | :--- | :--- | :--- |
-| `a2a-sdk` 버전 | `a2a-sdk==1.4.1` (A2A v1.0 + v0.3.0 어댑터) | `a2a-sdk[http-server]>=0.3.20,<1.0.0` |
+| `a2a-sdk` 버전 | `a2a-sdk==1.4.1` (A2A v1.0 + v0.3.0 어댑터) | `a2a-sdk[http-server]>=0.3.20,<1.0.0` (`preview` 템플릿 기준; GA `agent_engines.templates.a2a`는 `v1.0+`) |
 | `google-genai` / LangChain 커넥터 | `google-genai==3.12.0`, `langchain-google-genai==4.6.1` | `google-genai<3.0.0`, `langchain-google-genai>=4.0.0,<4.6.0` |
 | 배포·호출 엔드포인트 | `<CLOUD_RUN_URL>/` (JSON-RPC) · `/message:send` | `.../reasoningEngines/<ENGINE_ID>/a2a/v1/message:send` |
 | 배포 환경 분리 | 단일 Docker 이미지로 완결 | `a2a-sdk<1.0` 전용 격리 가상환경에서 `agent_engines.create` 실행 |
@@ -262,7 +262,7 @@ remote_agent = agent_engines.create(
 
 ### 4.1 Discovery Engine API 기반 재무·운영 2개 LoB Gemini Enterprise 등록 (`register_gemini_enterprise.py`)
 
-두 Cloud Run A2A 서버가 라이브 테스트를 통과하면, `phase3_enterprise/register_gemini_enterprise.py`에 `--lob-profile`을 지정해 Gemini Enterprise 앱(`<APP_ID>`)의 `default_assistant`에 각 LoB 에이전트를 개별 등록합니다. Discovery Engine `v1alpha` API를 호출하며, 이미 같은 `displayName`이 존재하면 `PATCH`로 갱신하고 없으면 `POST`로 신규 생성합니다.
+두 Cloud Run A2A 서버가 라이브 테스트를 통과하면, [`phase3_enterprise/register_gemini_enterprise.py`](https://github.com/hajekim/gougle-store/blob/main/phase3_enterprise/register_gemini_enterprise.py)에 `--lob-profile`을 지정해 Gemini Enterprise 앱(`<APP_ID>`)의 `default_assistant`에 각 LoB 에이전트를 개별 등록합니다. Discovery Engine `v1alpha` API를 호출하며, 이미 같은 `displayName`이 존재하면 `PATCH`로 갱신하고 없으면 `POST`로 신규 생성합니다.
 
 * **LoB 프로필별 자동 매핑 (`--lob-profile finance|ops|all`)**: `--lob-profile finance`는 `guoglestore-finance-a2a`와 `retail_analytics` 카드를 `GuogleStore Finance Agent`로 등록합니다. `--lob-profile ops`는 `guoglestore-ops-a2a`와 운영 2개 스킬을 `GuogleStore Ops Agent`로 등록합니다.
 * **A2A v0.3.0 카드 페이로드**: `a2aAgentDefinition.jsonAgentCard`에 `protocolVersion: "0.3.0"`, `preferredTransport: "JSONRPC"`, `url: "<CLOUD_RUN_URL>/"`를 직렬화해 전달합니다.
@@ -332,7 +332,7 @@ Gemini Enterprise 웹 앱에서 `GuogleStore Finance Agent`를 선택해 동일�
 
 위 데모 배포는 Discovery Engine 서비스 에이전트의 `roles/run.invoker`와 Cloud Run 런타임 서비스 계정의 최소 권한으로 동작합니다. 그러나 부서별·담당자별로 조회 가능한 매출 데이터가 다른 전사 프로덕션 환경에서는 서비스 계정 하나로 모든 임직원 질의를 대리 실행하면 대리인 혼동(Confused Deputy) 문제가 발생합니다.
 
-따라서 `phase3_enterprise/gemini_enterprise_agent_card.json` 프로덕션 템플릿에는 세 가지 보안 경계를 정의했습니다.
+따라서 [`phase3_enterprise/gemini_enterprise_agent_card.json`](https://github.com/hajekim/gougle-store/blob/main/phase3_enterprise/gemini_enterprise_agent_card.json) 프로덕션 템플릿에는 세 가지 보안 경계를 정의했습니다.
 
 1. **OAuth 2.0 3LO (`google_oauth2_3lo`)**: Agent Card의 `securitySchemes`에 `authorizationCode` 흐름과 최소 스코프(`openid`, `bigquery.readonly`, `spanner.data`)를 선언해 최종 임직원의 신원을 종단 간 전파합니다.
 2. **`TASK_STATE_AUTH_REQUIRED` 핸드셰이크**: 미인증 클라이언트가 보호된 스킬을 호출하면 서버가 A2A 표준 상태 `TASK_STATE_AUTH_REQUIRED`를 반환해 Gemini Enterprise UI가 OAuth 3LO 동의 화면을 띄우도록 유도합니다.
@@ -386,8 +386,8 @@ Gemini Enterprise 웹 앱에서 `GuogleStore Finance Agent`를 선택해 동일�
 
 전사 포털에 여러 LoB 에이전트가 공존하는 환경에서는 LoB별로 Agent Card와 Cloud Run 서비스를 분리합니다. 동반 레포지토리 `phase3_enterprise/`의 두 Agent Card는 앞서 2절과 4.1절에서 배포·등록한 두 LoB 서비스의 실제 런타임 메타데이터로 그대로 로드됩니다.
 
-* **`phase3_enterprise/finance_agent_card.json` (`LOB_PROFILE=finance` → `guoglestore-finance-a2a`)**: Gemini Enterprise 등록명 `GuogleStore Finance Agent`. `bigquery.readonly` 스코프와 `retail_analytics` 스킬만 노출하며, BigQuery `AGENTS` 및 OKF v0.3 재무 정책 기반의 Read-Only 분석을 전담합니다.
-* **`phase3_enterprise/ops_agent_card.json` (`LOB_PROFILE=ops` → `guoglestore-ops-a2a`)**: Gemini Enterprise 등록명 `GuogleStore Ops Agent`. `spanner.data` 스코프와 `supply_blast_radius`, `hitl_action_proposal` 두 스킬을 노출하며, `phase3_enterprise/ops_agent.py` 기반 공급망 그래프 탐색과 CQRS `PENDING_APPROVAL` 초안 생성을 전담합니다.
+* **[`phase3_enterprise/finance_agent_card.json`](https://github.com/hajekim/gougle-store/blob/main/phase3_enterprise/finance_agent_card.json) (`LOB_PROFILE=finance` → `guoglestore-finance-a2a`)**: Gemini Enterprise 등록명 `GuogleStore Finance Agent`. `bigquery.readonly` 스코프와 `retail_analytics` 스킬만 노출하며, BigQuery `AGENTS` 및 OKF v0.3 재무 정책 기반의 Read-Only 분석을 전담합니다.
+* **[`phase3_enterprise/ops_agent_card.json`](https://github.com/hajekim/gougle-store/blob/main/phase3_enterprise/ops_agent_card.json) (`LOB_PROFILE=ops` → `guoglestore-ops-a2a`)**: Gemini Enterprise 등록명 `GuogleStore Ops Agent`. `spanner.data` 스코프와 `supply_blast_radius`, `hitl_action_proposal` 두 스킬을 노출하며, [`phase3_enterprise/ops_agent.py`](https://github.com/hajekim/gougle-store/blob/main/phase3_enterprise/ops_agent.py) 기반 공급망 그래프 탐색과 CQRS `PENDING_APPROVAL` 초안 생성을 전담합니다.
 
 Gemini Enterprise는 에이전트 내부 코드나 시스템 프롬프트에 접근하지 않으므로, 호출 대상 판단에 쓸 수 있는 정보는 등록된 Agent Card 메타데이터입니다. 따라서 아래 네 가지 필드를 멀티 LoB 라우팅 계약(Routing Contract)으로 설계했습니다.
 
@@ -409,7 +409,7 @@ Gemini Enterprise는 에이전트 내부 코드나 시스템 프롬프트에 접
 
 위 시퀀스처럼 복합 질의가 들어오면 상위 오케스트레이터가 `trace_id`를 발급한 뒤, 3단계에서 재무·결산 LoB(`guoglestore-finance-a2a`)로부터 `own_app` 8월 순매출(`8,334,541원`)과 BigQuery 조회 근거를 먼저 확보합니다. 이어 4단계·4A에서 운영 LoB(`guoglestore-ops-a2a`)가 같은 `trace_id` 아래 Blast Radius 탐색으로 `GRAPH-BR-...` 근거 ID(`evidence_query_id`)를 생성하고 Spanner `PENDING_APPROVAL` 초안을 저장한 뒤 5단계에서 동기 응답을 완료합니다. 이후 6단계 비동기 승인·집행(`POST /actions/{id}/decision`)은 승인자 검토 후 전용 `ops-executor`가 별도 처리하므로(상세는 6편 3.4절 참조), 재무 Read-Only 경계와 운영 쓰기·집행 경계가 한 번도 섞이지 않습니다.
 
-두 Agent Card의 5-Class 라우팅 정확도(`12/12`, `gemini-4-hydrogen` 자체 라우터 모사)는 [6편](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/) 5.2절에서 상세 수치와 함께 다룹니다. OAuth 2.0 3LO 스코프 분리와 Cross-LoB 자동 순차 호출은 프로덕션 확장 패턴으로 설계했으며, Gemini Enterprise 웹 UI에서는 각 LoB 에이전트 호출과 `PENDING_APPROVAL` 초안 생성까지 라이브로 연결했습니다. 승인·재개와 결정론적 집행은 로컬 테스트(`tests/test_phase3_local.py`, `tests/test_security_redteam.py`)와 라이브 Spanner `ActionProposals` OLTP 왕복으로 확인했습니다.
+두 Agent Card의 5-Class 라우팅 정확도(`12/12`, `gemini-4-hydrogen` 자체 라우터 모사)는 [6편](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/) 5.2절에서 상세 수치와 함께 다룹니다. OAuth 2.0 3LO 스코프 분리와 Cross-LoB 자동 순차 호출은 프로덕션 확장 패턴으로 설계했으며, Gemini Enterprise 웹 UI에서는 각 LoB 에이전트 호출과 `PENDING_APPROVAL` 초안 생성까지 라이브로 연결했습니다. 승인·재개와 결정론적 집행은 로컬 테스트([`tests/test_phase3_local.py`](https://github.com/hajekim/gougle-store/blob/main/tests/test_phase3_local.py), [`tests/test_security_redteam.py`](https://github.com/hajekim/gougle-store/blob/main/tests/test_security_redteam.py))와 라이브 Spanner `ActionProposals` OLTP 왕복으로 확인했습니다.
 
 ### 4.5 사내 플랫폼 운용 체크리스트
 

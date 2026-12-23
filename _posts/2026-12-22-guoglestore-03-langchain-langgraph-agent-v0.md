@@ -7,7 +7,7 @@ tags: [LangChain, LangGraph, "Vertex AI", Gemini, BigQuery, "Cloud Storage", "AI
 description: "구오글스토어(GuogleStore)의 정형 BigQuery AGENTS와 비정형 OKF v0.3 계층 위에 LangChain 1.7.1, LangGraph 1.3.5, Vertex AI gemini-3.8-flash 기반 v0 Baseline 에이전트를 구축하고, 모델·스택·오케스트레이션 선택 기준과 다층 가드레일을 정리했습니다."
 ---
 
-[1편](/data/2026/12/22/guoglestore-01-bigquery-agents-schema/)과 [2편](/data/2026/12/22/guoglestore-02-gcs-okf-v03-knowledge/)에서 BigQuery `AGENTS` 데이터셋과 Cloud Storage `OKF v0.3` 번들로 데이터·지식 계층의 SSOT를 구축했습니다. 3편에서는 동반 코드 레포지토리 `hajekim/gougle-store`의 `phase2_agent/` 구현을 기준으로 두 계층을 호출하는 에이전트 런타임과 도구·출력 계약을 설계합니다.
+[1편](/data/2026/12/22/guoglestore-01-bigquery-agents-schema/)과 [2편](/data/2026/12/22/guoglestore-02-gcs-okf-v03-knowledge/)에서 BigQuery `AGENTS` 데이터셋과 Cloud Storage `OKF v0.3` 번들로 데이터·지식 계층의 SSOT를 구축했습니다. 3편에서는 동반 코드 레포지토리 [`hajekim/gougle-store`](https://github.com/hajekim/gougle-store)의 [`phase2_agent/`](https://github.com/hajekim/gougle-store/tree/main/phase2_agent) 구현을 기준으로 두 계층을 호출하는 에이전트 런타임과 도구·출력 계약을 설계합니다.
 
 최신 LangChain·LangGraph 스택과 Vertex AI 모델 채택 근거, 싱글·멀티 오케스트레이션 선택 기준, BigQuery·GCS 도구 가드레일, `v0` Baseline 조립 계약, 로컬 단위 테스트에서 Google Cloud 승격까지의 확인 절차를 다룹니다.
 
@@ -104,7 +104,7 @@ description: "구오글스토어(GuogleStore)의 정형 BigQuery AGENTS와 비�
 
 ### 3.1 BigQuery 도구 계층 (`phase2_agent/tools_bq.py`)
 
-`BigQueryToolKit`은 `list_bigquery_tables`와 `run_bigquery_sql` 두 기본 도구를 제공합니다(4편의 `v1`부터 전용 `AGENTS` 도구 2개가 추가됩니다). 모든 쿼리는 실행 전 네 가지 가드레일을 거칩니다.
+[`phase2_agent/tools_bq.py`](https://github.com/hajekim/gougle-store/blob/main/phase2_agent/tools_bq.py)의 `BigQueryToolKit`은 `list_bigquery_tables`와 `run_bigquery_sql` 두 기본 도구를 제공합니다(4편의 `v1`부터 전용 `AGENTS` 도구 2개가 추가됩니다). 모든 쿼리는 실행 전 네 가지 가드레일을 거칩니다.
 
 1. **단일 패스 BigQuery 어휘 스캐너 기반 Read-Only SQL·데이터셋 검증 (`validate_readonly_sql`)**: 단순 정규식 치환은 주석 내 따옴표(`-- '`, `# '`), 원시 문자열(`r'\''`), 백틱 이스케이프(`` `a\` ` ``) 탈동기화에 취약합니다.
    * **토큰 분리 및 금지 구문 차단**: 단일 패스 어휘 스캐너로 주석·문자열·백틱 식별자를 분리 파싱해 단일 `SELECT`·`WITH` 문만 허용합니다. 17개 DML·DDL 키워드, 다중 세미콜론 쿼리, 외부·모델·오브젝트 함수(`EXTERNAL_QUERY`·`ML.*`·`AI.*`·`OBJ.*`), 전역 `INFORMATION_SCHEMA` 참조, 비허용 프로젝트·데이터셋 루틴 호출(`other.evil.remote_fn(...)`)을 차단합니다.
@@ -138,9 +138,9 @@ result_iter = job.result(timeout=self.timeout_seconds, max_results=self.max_rows
 
 ### 3.2 Cloud Storage / OKF 도구 계층 (`phase2_agent/tools_gcs.py`)
 
-`GCSToolKit`은 `enable_okf=True`일 때 `list_okf_bundle`과 `read_okf_concept`를, `enable_okf=False`일 때 원천 문서용 `list_docs`와 `read_doc`를 노출합니다. 핵심 최적화는 두 가지입니다.
+[`phase2_agent/tools_gcs.py`](https://github.com/hajekim/gougle-store/blob/main/phase2_agent/tools_gcs.py)의 `GCSToolKit`은 `enable_okf=True`일 때 `list_okf_bundle`과 `read_okf_concept`를, `enable_okf=False`일 때 원천 문서용 `list_docs`와 `read_doc`를 노출합니다. 핵심 최적화는 두 가지입니다.
 
-* **프로세스 TTL 기반 `okf_manifest.json` 캐싱 (N+1 제거)**: 2편 CI(`validate_okf.py`)가 업로드한 정적 인덱스를 프로세스 공유 TTL 캐시(120초)로 재사용해 매 요청·툴킷 재생성마다 발생하는 N+1 버킷 스캔을 제거합니다. 매니페스트가 없을 때만 `_fallback_scan_okf_bundle`로 폴백합니다.
+* **프로세스 TTL 기반 `okf_manifest.json` 캐싱 (N+1 제거)**: 2편 CI([`validate_okf.py`](https://github.com/hajekim/gougle-store/blob/main/phase1_data/validate_okf.py))가 업로드한 정적 인덱스를 프로세스 공유 TTL 캐시(120초)로 재사용해 매 요청·툴킷 재생성마다 발생하는 N+1 버킷 스캔을 제거합니다. 매니페스트가 없을 때만 `_fallback_scan_okf_bundle`로 폴백합니다.
 * **`trust_tier`·`is_stale`·`lob_scope` 코드 사전 계산 및 격리**: `evaluate_okf_frontmatter()`가 줄바꿈(CRLF/LF)과 UTC 타임존을 정규화해 신뢰 등급과 만료 여부를 계산합니다. `GCSToolKit(allowed_lob_scopes={"finance"})`는 `lob_scope` 누락 문서를 fail-closed로 차단하고 `deprecated`·`draft`/`unverified` 문서에는 `governance_warning`을 첨부합니다.
 
 ---
@@ -151,7 +151,7 @@ result_iter = job.result(timeout=self.timeout_seconds, max_results=self.max_rows
 
 ### 4.1 `v0` 시스템 프롬프트와 `create_agent` 조립 코드
 
-`v0` Baseline도 `enable_agents=True`, `enable_okf=True`로 `AGENTS` 데이터셋 안내와 OKF 도구(`list_okf_bundle`, `read_okf_concept`)를 켠 상태에서 조립합니다. 다만 전용 카탈로그 도구(`get_agents_skill`, `search_agents_catalog`)나 LangGraph 선주입 노드 없이 짧은 시스템 프롬프트와 기본 도구만 씁니다. 4편의 `v2`·`v3`에서는 LangGraph `PreloadGraphState`가 `AGENTS.ROOT` 스킬 본문을 `SystemMessage`로 사용자 질문(`HumanMessage`) 앞에 선주입하고 중복 호출을 유발하는 `get_agents_skill` 도구를 도구 목록에서 제외합니다. 아래는 `phase2_agent/agent.py`에서 `v0` 프롬프트를 생성하고 `create_agent`로 묶는 핵심 구간입니다.
+`v0` Baseline도 `enable_agents=True`, `enable_okf=True`로 `AGENTS` 데이터셋 안내와 OKF 도구(`list_okf_bundle`, `read_okf_concept`)를 켠 상태에서 조립합니다. 다만 전용 카탈로그 도구(`get_agents_skill`, `search_agents_catalog`)나 LangGraph 선주입 노드 없이 짧은 시스템 프롬프트와 기본 도구만 씁니다. 4편의 `v2`·`v3`에서는 LangGraph `PreloadGraphState`가 `AGENTS.ROOT` 스킬 본문을 `SystemMessage`로 사용자 질문(`HumanMessage`) 앞에 선주입하고 중복 호출을 유발하는 `get_agents_skill` 도구를 도구 목록에서 제외합니다. 아래는 [`phase2_agent/agent.py`](https://github.com/hajekim/gougle-store/blob/main/phase2_agent/agent.py)에서 `v0` 프롬프트를 생성하고 `create_agent`로 묶는 핵심 구간입니다.
 
 ```python
 # phase2_agent/agent.py (v0 시스템 프롬프트 및 create_agent 조립 발췌)
@@ -217,7 +217,7 @@ class AgentResponse(BaseModel):
 
 ### 5.1 로컬 무과금 단위 테스트 (비용 0 KRW)
 
-`tests/test_phase2_eval.py`(11건, `_FakeBQClient`·`_FakeStorageClient`)와 `tests/test_security_redteam.py`(11건, 인메모리 테스트 더블)는 클라우드 호출 없이 아래 핵심 계약을 1초 이내에 확인합니다.
+[`tests/test_phase2_eval.py`](https://github.com/hajekim/gougle-store/blob/main/tests/test_phase2_eval.py)(11건, `_FakeBQClient`·`_FakeStorageClient`)와 [`tests/test_security_redteam.py`](https://github.com/hajekim/gougle-store/blob/main/tests/test_security_redteam.py)(11건, 인메모리 테스트 더블)는 클라우드 호출 없이 아래 핵심 계약을 1초 이내에 확인합니다.
 
 ```bash
 cd /path/to/gougle-store
@@ -235,7 +235,7 @@ cd /path/to/gougle-store
 
 | 확인 항목 | Google Cloud 승격 게이트 기준 |
 | :--- | :--- |
-| 로컬 단위 테스트 | `pytest tests/test_phase2_eval.py` 11/11 및 `test_security_redteam.py` 11/11 전원 통과 |
+| 로컬 단위 테스트 | `pytest tests/test_phase2_eval.py` 11/11 및 [`test_security_redteam.py`](https://github.com/hajekim/gougle-store/blob/main/tests/test_security_redteam.py) 11/11 전원 통과 |
 | 보안·비용 가드레일 | BigQuery IAM Read-Only 역할(`dataViewer` + `jobUser`) 분리, 500MB `maximum_bytes_billed` 활성화 |
 | 엔드포인트·환경 변수 | Vertex AI `location="global"` 확인, `<PROJECT_ID>`·`<BUCKET>` 환경 변수 주입 |
 

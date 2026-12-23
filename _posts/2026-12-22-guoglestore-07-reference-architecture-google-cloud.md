@@ -50,7 +50,7 @@ description: "구오글스토어(GuogleStore) 1-6편에서 코드와 라이브 �
 * **4계층 (운영 그래프·CQRS HITL 실행 경계)**:
   * 고정 깊이 집계는 컬럼형 웨어하우스에 남기고, 2-5단계 가변 깊이 역추적과 저지연 ACID Write-back만 운영 Property Graph + OLTP 저장소로 분리합니다.
   * 에이전트는 멱등성 키(`idempotency_key`)·근거 ID(`evidence_query_id`)·정책 참조(`policy_ref`)가 담긴 `PENDING_APPROVAL` 초안만 기록합니다. 실제 외부 집행은 LLM 경로가 없는 전용 실행기(`ops-executor`)가 인증·SoD·원자적 리스 CAS를 거쳐 처리합니다. 인증·복구와 선택적 영속 체크포인터 구성은 6편 3.2·3.4절에서 다룹니다.
-* **5계층 (평가·거버넌스 게이트)**: 프롬프트나 모델을 바꿀 때 체감 품질이 아니라 캐시 비활성화(`use_query_cache=False`) 기반의 Holdout 격리 세트, 비힌트 자연어 평가(`natural_queries.yaml`), 다회 반복(`pass^k`) 지표로 승격을 결정합니다. 재무 LoB는 수치 오차(`±1 KRW`)와 미승인 초안 배제를, 운영 LoB는 그래프 집합 일치율과 정책 상한 거부율·무단 쓰기율 `0.0%`를 별도 축으로 평가합니다.
+* **5계층 (평가·거버넌스 게이트)**: 프롬프트나 모델을 바꿀 때 체감 품질이 아니라 캐시 비활성화(`use_query_cache=False`) 기반의 Holdout 격리 세트, 비힌트 자연어 평가([`natural_queries.yaml`](https://github.com/hajekim/gougle-store/blob/main/eval/natural_queries.yaml)), 다회 반복(`pass^k`) 지표로 승격을 결정합니다. 재무 LoB는 수치 오차(`±1 KRW`)와 미승인 초안 배제를, 운영 LoB는 그래프 집합 일치율과 정책 상한 거부율·무단 쓰기율 `0.0%`를 별도 축으로 평가합니다.
 
 > **계층 간 데이터 동기화 (분석 DW ↔ 운영 그래프 CDC)**: 실제 프로덕션에서는 CSV 일괄 적재 대신 증분 CDC 파이프라인을 연결합니다. 운영 OLTP/Spanner Change Streams → Pub/Sub → BigQuery(또는 온프렘 DB → Datastream → BigQuery/Spanner) 경로로 `Orders`·`OrderItems`·`ReturnsClaims`를 준실시간 동기화하고, dbt 증분 모델로 마트를 갱신해 분석 집계와 실시간 Blast Radius 탐색 간의 시차(Drift)를 통제합니다.
 
@@ -69,17 +69,17 @@ description: "구오글스토어(GuogleStore) 1-6편에서 코드와 라이브 �
 | 계층 | Google Cloud 서비스 | 구오글스토어 역할 | 과금·운영 특성 | 로컬 대안 |
 | :--- | :--- | :--- | :--- | :--- |
 | **3. 공통 정형 SSOT** | **BigQuery** | `guoglestore_raw`·`guoglestore_mart`(`dbt-bigquery` 빌드)·`AGENTS` 5개 테이블 저장 및 Read-Only SQL 집계 | 스캔량 기반 온디맨드 과금, `dry_run` + `maximum_bytes_billed`(`500MB`)로 상한 통제 | `dbt-duckdb` 로컬 마트 빌드(1개 모델 + 85개 데이터 테스트) 및 `manifest.json` JSONL 드라이런 |
-| **3. 공통 지식 SSOT** | **Cloud Storage** | `OKF v0.3` 도메인 지식 15개 파일(개념 10 + 내비게이션 5)과 정적 인덱스 `okf_manifest.json` 호스팅 | 저장·조회 단가 극소, 콜드스타트 매니페스트 1회 캐싱으로 N+1 스캔 제거 | 로컬 `okf_bundle/` 디렉터리 직접 로드 |
+| **3. 공통 지식 SSOT** | **Cloud Storage** | `OKF v0.3` 도메인 지식 15개 파일(개념 10 + 내비게이션 5)과 정적 인덱스 `okf_manifest.json` 호스팅 | 저장·조회 단가 극소, 콜드스타트 매니페스트 1회 캐싱으로 N+1 스캔 제거 | 로컬 [`okf_bundle/`](https://github.com/hajekim/gougle-store/tree/main/okf_bundle) 디렉터리 직접 로드 |
 | **2. AI 모델·임베딩** | **Vertex AI** | 3티어 Gemini(`gemini-4-hydrogen` · `gemini-3.8-flash` · `gemini-4-neon`, `location="global"`)와 `gemini-embedding-001` | 토큰 사용량 종량 과금, 작업 난이도별 티어 분리로 지연·비용 최적화 | 결정론적 로컬 핸들러(`GUOGLESTORE_LIVE_MODE=0`) |
 | **2. LoB 런타임 (표준)** | **Cloud Run** | `guoglestore-finance-a2a`·`guoglestore-ops-a2a`(A2A `v0.3.0 + v1.0`) + 비-LLM 전용 `ops-executor` 호스팅 | 요청 기반 스케일 투 제로(Scale-to-Zero), `--no-allow-unauthenticated` 기본 차단 | `uvicorn` + `httpx.ASGITransport` 인메모리 ASGI 테스트 |
 | **2. LoB 런타임 (매니지드)** | **Vertex AI Agent Engine** | `guoglestore-a2a-agent-engine`(`A2aAgent`, ADK 미사용) 매니지드 A2A 호스팅 | 세션·텔레메트리 통합 제공, `a2a-sdk<1.0`·`google-genai<3.0` 별도 배포 환경 필요 | 로컬 `A2aAgent` 카드·스킬 단위 테스트 |
 | **2. 빌드·레지스트리** | **Cloud Build & Artifact Registry** | LoB 공용 컨테이너 이미지 빌드 및 `guoglestore-apps` 저장소 버전 관리 | 빌드 분당 과금 + 소량 이미지 보관 비용, 단일 이미지에 `LOB_PROFILE` 주입 | 로컬 Docker / Python `.venv` 실행 |
-| **1. 전사 단일 진입점** | **Gemini Enterprise (Discovery Engine)** | `GuogleStore Finance Agent`·`GuogleStore Ops Agent` A2A 등록 및 전사 채팅 포털 제공 | 엔터프라이즈 시트 라이선스, Discovery Engine SA에 `roles/run.invoker` 부여 | `eval/run_lob_eval.py` 자체 Agent Card 라우터 모사 |
+| **1. 전사 단일 진입점** | **Gemini Enterprise (Discovery Engine)** | `GuogleStore Finance Agent`·`GuogleStore Ops Agent` A2A 등록 및 전사 채팅 포털 제공 | 엔터프라이즈 시트 라이선스, Discovery Engine SA에 `roles/run.invoker` 부여 | [`eval/run_lob_eval.py`](https://github.com/hajekim/gougle-store/blob/main/eval/run_lob_eval.py) 자체 Agent Card 라우터 모사 |
 | **4. 운영 그래프·CQRS** | **Cloud Spanner Enterprise** | Spanner Graph(`CREATE PROPERTY GRAPH`, ISO GQL) 양방향 Blast Radius + `ActionProposals` OLTP 저장 | 100 PU 기준 상시 유휴 과금 발생(약 `USD 3/일`), 고가용성 ACID 트랜잭션 지원 | `networkx==3.7` 인메모리 그래프 + 스레드 안전 `SQLite` |
 | **전 계층 보안·권한** | **Cloud IAM** | `guoglestore-finance-sa`(데이터셋 BQ·버킷 GCS), `guoglestore-ops-sa`(Spanner FGAC `proposer`·버킷 OKF), `guoglestore-ops-exec-sa`(`executor` 전용) 직교 격리 | 별도 과금 없음, 프로젝트 수준 데이터 뷰어·Spanner 유저 제거로 피해 반경 최소화 | JWT RBAC · Maker-Checker · 스코프 단위 테스트 |
 
 > **보조 프로덕션 인프라 매핑 및 조직 확장 경계**:
-> * `infra/terraform/main.tf`는 위 핵심 9개 영역 외에 **Secret Manager**(ERP 토큰·RS256 공개키·DB URI), **Cloud IAP**(선택적 ES256 사용자 신원 검증), 선택적 **Cloud SQL PG16 + Auth Proxy v2**(상태 저장형 LangGraph `interrupt()` 워커용, `enable_cloud_sql = false` 기본)를 보조 인프라로 연결합니다.
+> * [`infra/terraform/main.tf`](https://github.com/hajekim/gougle-store/blob/main/infra/terraform/main.tf)는 위 핵심 9개 영역 외에 **Secret Manager**(ERP 토큰·RS256 공개키·DB URI), **Cloud IAP**(선택적 ES256 사용자 신원 검증), 선택적 **Cloud SQL PG16 + Auth Proxy v2**(상태 저장형 LangGraph `interrupt()` 워커용, `enable_cloud_sql = false` 기본)를 보조 인프라로 연결합니다.
 > * 사용자별 OAuth 2.0 3LO·BigQuery RLS/CLS, 영속 A2A TaskStore, Slack·사내 승인 UI, 외부 OTel 수집기는 조직 환경에 맞춰 연결합니다.
 
 ---
@@ -150,8 +150,8 @@ description: "구오글스토어(GuogleStore) 1-6편에서 코드와 라이브 �
 * **Spanner 유휴 과금 통제**: Cloud Spanner Enterprise는 상시 고정비가 발생합니다(2.1절 참조). 상시 트래픽이 없는 개발·테스트 환경에서는 확인 직후 인스턴스를 정리하고 `networkx==3.7` + `SQLite` 폴백으로 개발 비용 0원을 유지합니다.
 * **승격 전 `k>=3` 다회 반복 회귀 게이트**: LLM 응답은 비결정적이므로 단회(`k=1`) 통과만으로 프로덕션 승격을 결정하면 회귀를 놓치기 쉽습니다. 4편의 `pass^3` 패턴처럼 `k>=3` 다회 반복 평가, 경계값 변형 질의(`49,999,999원` vs `50,000,001원`), 적대적 프롬프트 세트를 승격 게이트에 포함합니다.
 * **로컬·CI 오프라인 루프와 하이브리드 프로덕션 환경의 분리**:
-  * 무과금 원칙은 개발자 노트북과 PR 게이트(`.github/workflows/ci.yml`)에만 적용합니다. 개발 프로필(`dev.tfvars`)은 `live_mode = false`·`enable_spanner = false`로 `ops_executor`를 제외해 유휴 비용 없이 기동합니다.
-  * 프로덕션(`prod.tfvars`)은 `min_instances = 1`, `ops_executor` 내부 인그레스·Direct VPC Egress·`https://` ERP 실행기, Spanner Enterprise FGAC를 구성합니다. 상태 저장형 LangGraph 워커가 필요할 때만 2.1절의 보조 Cloud SQL 옵션을 활성화하며, 세부 설정은 5편 2.2절과 `infra/terraform/README.md`를 따릅니다.
+  * 무과금 원칙은 개발자 노트북과 PR 게이트([`.github/workflows/ci.yml`](https://github.com/hajekim/gougle-store/blob/main/.github/workflows/ci.yml))에만 적용합니다. 개발 프로필([`dev.tfvars`](https://github.com/hajekim/gougle-store/blob/main/infra/terraform/environments/dev.tfvars))은 `live_mode = false`·`enable_spanner = false`로 `ops_executor`를 제외해 유휴 비용 없이 기동합니다.
+  * 프로덕션([`prod.tfvars`](https://github.com/hajekim/gougle-store/blob/main/infra/terraform/environments/prod.tfvars))은 `min_instances = 1`, `ops_executor` 내부 인그레스·Direct VPC Egress·`https://` ERP 실행기, Spanner Enterprise FGAC를 구성합니다. 상태 저장형 LangGraph 워커가 필요할 때만 2.1절의 보조 Cloud SQL 옵션을 활성화하며, 세부 설정은 5편 2.2절과 [`infra/terraform/README.md`](https://github.com/hajekim/gougle-store/blob/main/infra/terraform/README.md)를 따릅니다.
 * **커밋 단위 오프라인 CI 잠금**: `.github/workflows/ci.yml`은 라이브 클라우드 호출 없이 **62개 단위 테스트**(`.venv/bin/python -m pytest tests/ -v`)와 `dbt-duckdb` 86개 노드를 매 커밋 실행합니다. SQL 어휘 스캐너, OKF 매니페스트, A2A 이중 프로토콜, Spanner FGAC·인증·SoD·리스 CAS 복구 회귀를 비용 0원으로 잠급니다.
 
 ---
@@ -165,7 +165,7 @@ description: "구오글스토어(GuogleStore) 1-6편에서 코드와 라이브 �
 * **표준 프로토콜 배포와 권한 격리 실행(5-6편)**: 재무·결산 LoB(`gemini-3.8-flash`), 운영 제안 LoB(`gemini-4-neon`), 비-LLM 실행기(`ops-executor`)를 전용 서비스 계정으로 분리 설계·테스트하고, Gemini Enterprise A2A 등록과 Spanner Graph Blast Radius · CQRS HITL 실행 경계까지 구현했습니다.
 * **범용 참조 아키텍처와 운영 기준(7편)**: 확인된 패턴을 벤더 중립 5계층 청사진과 Google Cloud 핵심 9개 영역(10개 서비스) 매핑, 프롬프트·코드·IAM 책임 경계, 3단계 도입 로드맵으로 정리했습니다.
 
-엔터프라이즈 환경에서 AI 에이전트를 오래 운영하려면 모델 성능보다 **데이터·지식 SSOT, 권한 격리된 LoB 경계, 코드·IAM 기반 가드레일, 자동화된 회귀 평가 게이트**가 먼저 서야 합니다. 동반 레포지토리 `hajekim/gougle-store`의 스키마, OKF 번들, A2A 서버, 62개 단위 테스트, CI 워크플로와 `infra/terraform/` 하이브리드 청사진을 출발점으로 각 조직의 도메인에 맞춰 1단계부터 단계적으로 적용할 수 있습니다.
+엔터프라이즈 환경에서 AI 에이전트를 오래 운영하려면 모델 성능보다 **데이터·지식 SSOT, 권한 격리된 LoB 경계, 코드·IAM 기반 가드레일, 자동화된 회귀 평가 게이트**가 먼저 서야 합니다. 동반 레포지토리 [`hajekim/gougle-store`](https://github.com/hajekim/gougle-store)의 스키마, OKF 번들, A2A 서버, 62개 단위 테스트, CI 워크플로와 [`infra/terraform/`](https://github.com/hajekim/gougle-store/tree/main/infra/terraform) 하이브리드 청사진을 출발점으로 각 조직의 도메인에 맞춰 1단계부터 단계적으로 적용할 수 있습니다.
 
 ---
 
