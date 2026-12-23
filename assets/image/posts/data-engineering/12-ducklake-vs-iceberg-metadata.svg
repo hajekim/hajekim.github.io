@@ -53,7 +53,7 @@
   <rect x="520" y="118" width="386" height="134" rx="8" fill="#1c232d" stroke="#fb923c" stroke-width="1.4"/>
   <rect x="520" y="118" width="4" height="134" rx="2" fill="#fb923c"/>
   <text x="713.0" y="153.0" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">1. 표준 관계형 SQL 카탈로그 DB</text>
-  <text x="713.0" y="171.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">PostgreSQL · SQLite · MySQL · MotherDuck</text>
+  <text x="713.0" y="171.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">PostgreSQL · MySQL · MotherDuck · SQLite(단일)</text>
   <text x="713.0" y="189.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">스키마 · 스냅샷 · 파일 매핑 · 통계 모두 SQL 테이블 저장</text>
   <text x="713.0" y="207.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">단일 SQL 쿼리로 대상 Parquet 목록 즉시 반환</text>
   <text x="713.0" y="225.0" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">다중 테이블 ACID 트랜잭션 네이티브 지원</text>
@@ -65,5 +65,5 @@
   <rect x="617.6" y="276" width="190.79999999999998" height="17" rx="4" fill="#0d1117"/>
   <text x="713" y="288" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">단일 SQL 조회 → 파일 목록 즉시 확보</text>
   <text x="713" y="402" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">강점: 별도 카탈로그 서버 없음 · 소량 동시 쓰기 경합 최소화</text>
-  <text x="713" y="422" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">적합: DuckDB 중심 경량 팀 · 기존 Postgres 인프라 재활용</text>
+  <text x="713" y="422" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">제약: DuckDB 중심 생태계 · Postgres SPOF 관리 · Credential Vending 미지원</text>
 </svg>
