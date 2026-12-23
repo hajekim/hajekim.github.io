@@ -69,15 +69,15 @@
   <rect x="728" y="114" width="184" height="132" rx="7" fill="#0d1117" stroke="#3fb950" stroke-width="1.3"/>
   <rect x="728" y="114" width="184" height="4" rx="2" fill="#3fb950"/>
   <text x="740" y="136" fill="#3fb950" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">4. IMPACT · VIP</text>
-  <text x="740" y="156" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">미확정 VIP 노출 파악</text>
-  <text x="740" y="177" fill="#3fb950" font-size="11.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• paid VIP 주문 16건</text>
-  <text x="740" y="196" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 영향 VIP 고객 15명</text>
+  <text x="740" y="156" fill="#e6edf3" font-size="12.0" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">미확정(paid) VIP 노출 파악</text>
+  <text x="740" y="177" fill="#3fb950" font-size="11.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• paid VIP 주문 12건</text>
+  <text x="740" y="196" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 영향 VIP 고객 12명</text>
   <text x="740" y="215" fill="#8b949e" font-size="10.4" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">MD: kim_jihoon</text>
-  <text x="740" y="234" fill="#8b949e" font-size="10.4" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">    park_seoyeon</text>
+  <text x="765" y="234" fill="#8b949e" font-size="10.4" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">park_seoyeon</text>
 
   <!-- Engine Note Bar -->
   <rect x="48" y="260" width="864" height="30" rx="5" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="480" y="279" text-anchor="middle" fill="#8b949e" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">라이브 검증: Cloud Spanner Enterprise (ISO GQL · 100 PU)  |  로컬·CI 무과금 대체: networkx==3.7 (Emulator 미지원 우회)</text>
+  <text x="480" y="279" text-anchor="middle" fill="#8b949e" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">라이브 테스트: Cloud Spanner Enterprise (100 PU · GQL/OLTP)  |  로컬·CI: networkx==3.7</text>
 
   <!-- Bottom Section Label -->
   <text x="32" y="330" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">CQRS 경계 분리: Read Plane(BigQuery 읽기 전용) vs Write Plane(LangGraph HITL 실행)</text>
@@ -90,20 +90,20 @@
   <line x1="50" y1="402" x2="300" y2="402" stroke="#30363d" stroke-width="1"/>
   <text x="50" y="424" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• IAM: dataViewer + jobUser</text>
   <text x="50" y="446" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 가드레일: maximum_bytes_billed</text>
-  <text x="50" y="468" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 역할: 사후 집계·증거 쿼리 ID 산출</text>
+  <text x="50" y="468" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 역할: 월별 GMV·순매출 사후 집계</text>
   <rect x="50" y="488" width="250" height="34" rx="5" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
   <text x="175" y="509" text-anchor="middle" fill="#58a6ff" font-size="10.8" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">BigQuery 쓰기·변경 권한 원천 배제</text>
 
-  <!-- Arrow Read -> Write (evidence_query_id) -->
-  <line x1="322" y1="440" x2="354" y2="440" stroke="#fb923c" stroke-width="1.6" marker-end="url(#arrow-orange)"/>
-  <text x="338" y="428" text-anchor="middle" fill="#fb923c" font-size="9.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">증거</text>
+  <!-- Arrow Read -> Write (shared trace_id correlation; Ops generates GRAPH-BR evidence_query_id) -->
+  <line x1="322" y1="440" x2="354" y2="440" stroke="#fb923c" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrow-orange)"/>
+  <text x="338" y="428" text-anchor="middle" fill="#fb923c" font-size="8.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">trace</text>
 
   <!-- Right Bottom Card: Write Plane + HITL -->
   <rect x="358" y="344" width="570" height="194" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.4"/>
   <rect x="358" y="344" width="4" height="194" rx="2" fill="#3fb950"/>
-  <text x="376" y="368" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">WRITE PLANE · ACTION SUBGRAPH (action_subgraph.py / ActionProposals)</text>
+  <text x="376" y="368" fill="#3fb950" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">WRITE PLANE · ACTION SUBGRAPH (ActionProposals)</text>
+  <text x="912" y="368" text-anchor="end" fill="#8b949e" font-size="9.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">Spanner Enterprise 라이브 · 로컬 SQLite 대체</text>
   <text x="376" y="390" fill="#e6edf3" font-size="13" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">초안 생성 → 사람 승인(interrupt) → 비-LLM 결정론적 실행</text>
-  <text x="912" y="390" text-anchor="end" fill="#8b949e" font-size="9.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">Spanner Enterprise 라이브 · 로컬 SQLite 대체</text>
   <line x1="376" y1="402" x2="912" y2="402" stroke="#30363d" stroke-width="1"/>
 
   <!-- HITL Box 1 -->
@@ -112,7 +112,7 @@
   <text x="388" y="455" fill="#e6edf3" font-size="11.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">초안만 기록 (LLM)</text>
   <text x="388" y="474" fill="#8b949e" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">PENDING_APPROVAL</text>
   <text x="388" y="492" fill="#8b949e" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">UNIQUE(idempotency)</text>
-  <text x="388" y="510" fill="#8b949e" font-size="10.2" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">정산 보류 · VIP 쿠폰</text>
+  <text x="388" y="510" fill="#8b949e" font-size="9.5" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">FGAC 컬럼 INSERT (Proposer)</text>
 
   <line x1="538" y1="469" x2="560" y2="469" stroke="#fb923c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
 
@@ -121,8 +121,8 @@
   <text x="576" y="436" fill="#58a6ff" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">STEP 2 · HITL GATE</text>
   <text x="576" y="455" fill="#e6edf3" font-size="11.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">실행 중단 및 승인</text>
   <text x="576" y="474" fill="#58a6ff" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">interrupt() 중단</text>
-  <text x="576" y="492" fill="#8b949e" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">MemorySaver 체크포인트</text>
-  <text x="576" y="510" fill="#8b949e" font-size="10.2" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">MD·재무·CS 승인 재개</text>
+  <text x="576" y="492" fill="#8b949e" font-size="10.0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">Sqlite/Postgres 영속 저장</text>
+  <text x="576" y="510" fill="#8b949e" font-size="9.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">RS256 JWT · 직무분리(SoD)</text>
 
   <line x1="726" y1="469" x2="748" y2="469" stroke="#3fb950" stroke-width="1.5" marker-end="url(#arrow-green)"/>
 
@@ -130,7 +130,7 @@
   <rect x="752" y="416" width="160" height="106" rx="6" fill="#0d1117" stroke="#3fb950" stroke-width="1.2"/>
   <text x="764" y="436" fill="#3fb950" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">STEP 3 · EXECUTOR</text>
   <text x="764" y="455" fill="#e6edf3" font-size="11.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">비-LLM 결정론 실행</text>
-  <text x="764" y="474" fill="#3fb950" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">APPROVED_EXECUTED</text>
-  <text x="764" y="492" fill="#f85149" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">또는 REJECTED</text>
-  <text x="764" y="510" fill="#8b949e" font-size="10.2" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">RBAC 검증 · 영수증 발급</text>
+  <text x="764" y="474" fill="#3fb950" font-size="9.4" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">EXECUTING → EXECUTED</text>
+  <text x="764" y="492" fill="#f85149" font-size="10.0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">원자적 Claim · REJECTED</text>
+  <text x="764" y="510" fill="#8b949e" font-size="9.0" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">FGAC 상태 UPDATE (Executor)</text>
 </svg>

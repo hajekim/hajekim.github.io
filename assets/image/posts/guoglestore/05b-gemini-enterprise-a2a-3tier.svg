@@ -35,7 +35,7 @@
   <text x="352" y="119" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">팀 Supervisor 멀티 에이전트</text>
   <text x="352" y="142" fill="#8b949e" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• LangGraph / ADK 계층형 위임</text>
   <text x="352" y="162" fill="#8b949e" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• Finance + Ops 원격 A2A 조합</text>
-  <text x="352" y="182" fill="#8b949e" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• HITL 승인 통제 (Slack 연동은 설계)</text>
+  <text x="352" y="182" fill="#8b949e" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• HITL 승인 통제 · ops-executor 분리</text>
   <text x="352" y="206" fill="#bc8cff" font-size="10.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">대상: MD · 정산 · CS 운영 자동화</text>
 
   <!-- Tier 3: Personal Copilot -->
@@ -88,13 +88,13 @@
   <!-- Model Card 1: Hydrogen -->
   <rect x="32" y="454" width="214" height="118" rx="7" fill="#161b22" stroke="#58a6ff" stroke-width="1.2"/>
   <rect x="32" y="454" width="214" height="4" rx="2" fill="#58a6ff"/>
-  <text x="46" y="477" fill="#58a6ff" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">ROUTER · CI</text>
+  <text x="46" y="477" fill="#58a6ff" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">ROUTER · EVAL</text>
   <text x="46" y="498" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">gemini-4-hydrogen</text>
   <rect x="168" y="465" width="68" height="16" rx="8" fill="#132944" stroke="#58a6ff" stroke-width="0.9"/>
-  <text x="202" y="476" text-anchor="middle" fill="#58a6ff" font-size="9" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">라우터 검증</text>
+  <text x="202" y="476" text-anchor="middle" fill="#58a6ff" font-size="9" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">라우터 평가</text>
   <text x="46" y="520" fill="#8b949e" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 경량 의도 분류 · Cross-LoB</text>
-  <text x="46" y="539" fill="#8b949e" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 실험 3A 10/10 · 저지연</text>
-  <text x="46" y="559" fill="#58a6ff" font-size="10.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">최저 단가 · 즉각 응답</text>
+  <text x="46" y="539" fill="#8b949e" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 5-Class 라우팅 12/12 · 저지연</text>
+  <text x="46" y="559" fill="#58a6ff" font-size="10.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">경량 라우팅 · 저지연 분류</text>
 
   <!-- Model Card 2: 3.8 Flash -->
   <rect x="259" y="454" width="214" height="118" rx="7" fill="#161b22" stroke="#3fb950" stroke-width="1.2"/>

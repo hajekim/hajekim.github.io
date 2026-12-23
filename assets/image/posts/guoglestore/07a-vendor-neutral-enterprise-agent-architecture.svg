@@ -50,29 +50,29 @@
 <path d="M 364 32 Q 364 20 376 20 L 776 20 Q 788 20 788 32 L 788 54 L 364 54 Z" fill="#D2E3FC"/>
 <use href="#icon-mat-shield-1967d2" x="378" y="26" width="22" height="22"/>
 <text x="408" y="42.1" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="zone_5">2. LoB 특화 에이전트 런타임 · 권한 격리</text>
-<rect x="382" y="72" width="388" height="158" rx="10" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_6"/>
-<path d="M 382 82 Q 382 72 392 72 L 760 72 Q 770 72 770 82 L 770 106 L 382 106 Z" fill="#E8F0FE"/>
+<rect x="382" y="72" width="374" height="158" rx="10" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_6"/>
+<path d="M 382 82 Q 382 72 392 72 L 746 72 Q 756 72 756 82 L 756 106 L 382 106 Z" fill="#E8F0FE"/>
 <use href="#icon-mat-analytics-1967d2" x="396" y="78" width="22" height="22"/>
 <text x="426" y="94.1" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="card_6">Read-Only Analytics LoB Agent</text>
 <text x="396" y="122" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_6">Dedicated Read-Only SA · SQL · Policy Guardrails</text>
 <text x="396" y="140" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_6">• 읽기 전용 SA로 쓰기 경로 원천 차단</text>
 <text x="396" y="159" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_6">• 쿼리 비용 상한 · DDL/DML 거부 가드레일</text>
 <text x="396" y="178" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_6">• 정형 집계 지표와 비정형 규정 근거 결합</text>
-<rect x="382" y="248" width="388" height="158" rx="10" fill="#FFFBF0" stroke="#F9AB00" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_7"/>
-<path d="M 382 258 Q 382 248 392 248 L 760 248 Q 770 248 770 258 L 770 282 L 382 282 Z" fill="#FEEFC3"/>
+<rect x="382" y="248" width="374" height="158" rx="10" fill="#FFFBF0" stroke="#F9AB00" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_7"/>
+<path d="M 382 258 Q 382 248 392 248 L 746 248 Q 756 248 756 258 L 756 282 L 382 282 Z" fill="#FEEFC3"/>
 <use href="#icon-mat-settings-b06000" x="396" y="254" width="22" height="22"/>
 <text x="426" y="270.1" font-size="13.5" font-weight="700" fill="#B06000" data-owner="card_7">Operational Graph + Write-Back Agent</text>
 <text x="396" y="298" font-size="11.5" font-weight="600" fill="#202124" data-owner="card_7">Dedicated Write-Proposal SA · Policy Cap Validation</text>
 <text x="396" y="316" font-size="11" font-weight="400" fill="#202124" data-owner="card_7">• 쓰기 제안 전용 SA로 권한 경계 분리</text>
 <text x="396" y="335" font-size="11" font-weight="400" fill="#202124" data-owner="card_7">• 다중 홉 영향도 탐색 · 정책 상한 사전 검증</text>
 <text x="396" y="354" font-size="11" font-weight="400" fill="#202124" data-owner="card_7">• 원장 직접 쓰기 금지 · 승인 초안만 생성</text>
-<rect x="382" y="434" width="388" height="154" rx="10" fill="#F3E8FD" stroke="#9334E6" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_8"/>
-<path d="M 382 444 Q 382 434 392 434 L 760 434 Q 770 434 770 444 L 770 468 L 382 468 Z" fill="#E9D2FD"/>
+<rect x="382" y="434" width="374" height="154" rx="10" fill="#F3E8FD" stroke="#9334E6" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_8"/>
+<path d="M 382 444 Q 382 434 392 434 L 746 434 Q 756 434 756 444 L 756 468 L 382 468 Z" fill="#E9D2FD"/>
 <use href="#icon-mat-dns-7627bb" x="396" y="440" width="22" height="22"/>
 <text x="426" y="456.1" font-size="13.5" font-weight="700" fill="#7627BB" data-owner="card_8">Multi-Tier LLM Router · Worker · Planner</text>
 <text x="396" y="484" font-size="11.5" font-weight="600" fill="#3C1E5E" data-owner="card_8">경량 라우터 · 분석 워커 · 운영 플래너</text>
 <text x="396" y="502" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_8">• 경량 라우터: 의도 분류 · 관할 판별 · 저지연</text>
-<text x="396" y="521" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_8">• 분석 워커: SQL 생성 · 문서 요약 · 비용 최적</text>
+<text x="396" y="521" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_8">• 분석 워커: SQL 생성 · 문서 요약 · 비용 최적화</text>
 <text x="396" y="540" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_8">• 운영 플래너: 복합 추론 · 영향도 · 초안 작성</text>
 <rect x="844" y="20" width="856" height="282" rx="12" fill="#E6F4EA" stroke="#34A853" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_9"/>
 <path d="M 844 32 Q 844 20 856 20 L 1688 20 Q 1700 20 1700 32 L 1700 54 L 844 54 Z" fill="#CEEAD6"/>
@@ -95,7 +95,7 @@
 <text x="1296" y="140" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_11">• 정책 · SOP · 계약서 비정형 지식 중앙 관리</text>
 <text x="1296" y="159" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_11">• 문서 수명주기(Lifecycle) · 만료 문서 배제</text>
 <text x="1296" y="178" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_11">• 신뢰 등급(Trust Tiers) · LoB Scope 접근 격리</text>
-<text x="1296" y="197" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_11">• Static Manifest 기반 결정적 문서 인덱싱</text>
+<text x="1296" y="197" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_11">• Static Manifest 기반 결정론적 문서 인덱싱</text>
 <rect x="844" y="322" width="856" height="284" rx="12" fill="#FCE8E6" stroke="#D93025" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_12"/>
 <path d="M 844 334 Q 844 322 856 322 L 1688 322 Q 1700 322 1700 334 L 1700 356 L 844 356 Z" fill="#FAD2CF"/>
 <use href="#icon-mat-policy-c5221f" x="858" y="328" width="22" height="22"/>
@@ -103,7 +103,7 @@
 <rect x="862" y="374" width="246" height="214" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_13"/>
 <path d="M 862 384 Q 862 374 872 374 L 1098 374 Q 1108 374 1108 384 L 1108 408 L 862 408 Z" fill="#F8F9FA"/>
 <use href="#icon-mat-schema-202124" x="876" y="380" width="22" height="22"/>
-<text x="906" y="396.1" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_13">Operational Property Graph</text>
+<text x="906" y="396.1" font-size="12.0" font-weight="700" fill="#202124" data-owner="card_13">Operational Property Graph</text>
 <text x="876" y="424" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_13">Multi-Hop Blast Radius</text>
 <text x="876" y="442" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_13">• 주문 · 물류 · 계정 관계 그래프</text>
 <text x="876" y="461" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_13">• 다중 홉 영향 반경 실시간 탐색</text>
@@ -122,16 +122,16 @@
 <text x="1474" y="396.1" font-size="13.5" font-weight="700" fill="#C5221F" data-owner="card_15">HITL Gate · Executor</text>
 <text x="1444" y="424" font-size="11.5" font-weight="600" fill="#202124" data-owner="card_15">Approver RBAC · Non-LLM</text>
 <text x="1444" y="442" font-size="11" font-weight="400" fill="#202124" data-owner="card_15">• Approver RBAC 승인 게이트</text>
-<text x="1444" y="461" font-size="11" font-weight="400" fill="#202124" data-owner="card_15">• 승인 후 Non-LLM 결정적 실행</text>
+<text x="1444" y="461" font-size="11" font-weight="400" fill="#202124" data-owner="card_15">• 승인 후 Non-LLM 결정론적 실행</text>
 <text x="1444" y="480" font-size="11" font-weight="400" fill="#202124" data-owner="card_15">• LLM의 원장 직접 변경 차단</text>
 <rect x="20" y="624" width="1680" height="128" rx="12" fill="#E0F2F1" stroke="#00897B" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_16"/>
 <path d="M 20 636 Q 20 624 32 624 L 1688 624 Q 1700 624 1700 636 L 1700 658 L 20 658 Z" fill="#B2DFDB"/>
 <use href="#icon-mat-shield-00695c" x="34" y="630" width="22" height="22"/>
-<text x="64" y="646.1" font-size="13.5" font-weight="700" fill="#00695C" data-owner="zone_16">5. 평가 · 거버넌스 게이트 (배포 전 · 운영 중 지속 검증)</text>
+<text x="64" y="646.1" font-size="13.5" font-weight="700" fill="#00695C" data-owner="zone_16">5. 평가 · 거버넌스 게이트 (배포 전 · 운영 중 지속 평가·점검)</text>
 <rect x="38" y="670" width="396" height="68" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" data-box="card" data-box-id="card_17"/>
 <use href="#icon-mat-check_circle-202124" x="52" y="683" width="28" height="28"/>
 <text x="90" y="696" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_17">Offline Zero-Billing CI</text>
-<text x="90" y="713" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_17">실시간 API 과금 없는 결정적 회귀 테스트 · 스키마 · 가드레일 검증</text>
+<text x="90" y="713" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_17">실시간 API 과금 없는 결정론적 회귀 테스트 · 스키마 · 가드레일 검증</text>
 <rect x="452" y="670" width="396" height="68" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" data-box="card" data-box-id="card_18"/>
 <use href="#icon-mat-analytics-202124" x="466" y="683" width="28" height="28"/>
 <text x="504" y="696" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_18">Frozen Holdout Eval (pass^k)</text>
@@ -162,28 +162,35 @@
 <text x="841.6" y="791" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_28">평가 · 거버넌스 게이트</text>
 <rect x="1398.7" y="774" width="291.3" height="26" rx="8" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="pill_29"/>
 <text x="1544.4" y="790.8" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="pill_29">벤더 중립 5계층 엔터프라이즈 에이전트 참조 아키텍처</text>
-<line x1="167" y1="304" x2="167" y2="349" fill="none" stroke="#9334E6" stroke-width="2" data-role="arrow" data-arrow-id="arrow_4"/>
-<polygon points="167,356 162.5,346.5 171.5,346.5" fill="#9334E6"/>
+<line x1="167" y1="304" x2="167" y2="349" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_4"/>
+<polygon points="167,356 162.5,346.5 171.5,346.5" fill="#1A73E8"/>
 <rect x="135.4" y="319" width="63.1" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_4_label"/>
 <text x="167" y="333.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_4_label">A2A 요청</text>
-<path d="M 298 430.2 L 336 430.2 L 336 151 L 375 151" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_21"/>
+<path d="M 298 404 L 334 404 L 334 151 L 375 151" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_21"/>
 <polygon points="382,151 372.5,155.5 372.5,146.5" fill="#1A73E8"/>
-<rect x="299.3" y="249" width="73.4" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_21_label"/>
-<text x="336" y="263.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_21_label">A2A 라우팅</text>
-<path d="M 298 499.8 L 346 499.8 L 346 327 L 375 327" fill="none" stroke="#E37400" stroke-width="2" data-role="arrow" data-arrow-id="arrow_22"/>
-<polygon points="382,327 372.5,331.5 372.5,322.5" fill="#E37400"/>
-<line x1="770" y1="151" x2="855" y2="151" fill="none" stroke="#1E8E3E" stroke-width="2" data-role="arrow" data-arrow-id="arrow_23"/>
+<rect x="297.3" y="249" width="73.4" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_21_label"/>
+<text x="334" y="263.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_21_label">A2A 라우팅</text>
+<path d="M 298 446 L 348 446 L 348 327 L 375 327" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_22"/>
+<polygon points="382,327 372.5,331.5 372.5,322.5" fill="#1A73E8"/>
+<line x1="756" y1="151" x2="855" y2="151" fill="none" stroke="#1E8E3E" stroke-width="2" data-role="arrow" data-arrow-id="arrow_23"/>
 <polygon points="862,151 852.5,155.5 852.5,146.5" fill="#1E8E3E"/>
 <rect x="784.5" y="140" width="62.9" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_23_label"/>
 <text x="816" y="154.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_23_label">읽기 조회</text>
-<path d="M 770 334.9 L 816 334.9 L 816 442.5 L 855 442.5" fill="none" stroke="#D93025" stroke-width="2" data-role="arrow" data-arrow-id="arrow_24"/>
+<path d="M 756 293 L 1482 293 L 1482 290" fill="none" stroke="#1E8E3E" stroke-width="2" data-role="arrow" data-arrow-id="arrow_23b"/>
+<polygon points="1482,284 1477.5,292.5 1486.5,292.5" fill="#1E8E3E"/>
+<rect x="784.5" y="282" width="62.9" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_23b_label"/>
+<text x="816" y="296.8" font-size="10.5" font-weight="600" fill="#137333" text-anchor="middle" data-owner="arrow_23b_label">정책 읽기</text>
+<path d="M 756 334.9 L 818 334.9 L 818 442.5 L 855 442.5" fill="none" stroke="#D93025" stroke-width="2" data-role="arrow" data-arrow-id="arrow_24"/>
 <polygon points="862,442.5 852.5,447 852.5,438" fill="#D93025"/>
-<rect x="774.5" y="379" width="83.1" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_24_label"/>
-<text x="816" y="393.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_24_label">영향도 · 초안</text>
-<line x1="576" y1="406" x2="576" y2="427" fill="none" stroke="#9334E6" stroke-width="2" stroke-dasharray="6 4" data-role="arrow" data-arrow-id="arrow_25"/>
-<polygon points="576,434 571.5,424.5 580.5,424.5" fill="#9334E6"/>
-<line x1="1108" y1="481" x2="1133" y2="481" fill="none" stroke="#E37400" stroke-width="2" data-role="arrow" data-arrow-id="arrow_26"/>
-<polygon points="1140,481 1130.5,485.5 1130.5,476.5" fill="#E37400"/>
+<rect x="791" y="373" width="50" height="34" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_24_label"/>
+<text x="816" y="387" font-size="10.2" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_24_label">영향도</text>
+<text x="816" y="400.5" font-size="10.2" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_24_label">· 초안</text>
+<line x1="569" y1="406" x2="569" y2="427" fill="none" stroke="#9334E6" stroke-width="2" stroke-dasharray="6 4" data-role="arrow" data-arrow-id="arrow_25"/>
+<polygon points="569,434 564.5,424.5 573.5,424.5" fill="#9334E6"/>
+<path d="M 756 196 L 771 196 L 771 511 L 763 511" fill="none" stroke="#9334E6" stroke-width="2" stroke-dasharray="6 4" data-role="arrow" data-arrow-id="arrow_25b"/>
+<polygon points="756,511 765.5,506.5 765.5,515.5" fill="#9334E6"/>
+<line x1="1108" y1="481" x2="1133" y2="481" fill="none" stroke="#D93025" stroke-width="2" data-role="arrow" data-arrow-id="arrow_26"/>
+<polygon points="1140,481 1130.5,485.5 1130.5,476.5" fill="#D93025"/>
 <line x1="1398" y1="481" x2="1423" y2="481" fill="none" stroke="#D93025" stroke-width="2" data-role="arrow" data-arrow-id="arrow_27"/>
 <polygon points="1430,481 1420.5,485.5 1420.5,476.5" fill="#D93025"/>
 </svg>

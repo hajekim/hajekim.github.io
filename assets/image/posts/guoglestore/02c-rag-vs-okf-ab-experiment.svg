@@ -1,83 +1,134 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-label="단순 벡터 RAG vs OKF v0.3 라이브 A/B 비교 (실험 4)" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 624" width="960" height="624" role="img" aria-label="실험 4: 6개 비교군 통제 절제 실험 (단순 RAG vs 필터 청크 vs +안내 vs 청크예산 문서중복제거 vs 동일 토큰 Top-10 vs OKF v0.3)" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">
+  <defs>
+    <marker id="arr-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8b949e"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3fb950"/>
+    </marker>
+  </defs>
+
   <!-- Canvas -->
-  <rect x="0" y="0" width="960" height="520" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <rect x="0" y="0" width="960" height="624" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
 
   <!-- Header -->
-  <text x="32" y="36" fill="#e6edf3" font-size="17" font-weight="700">단순 벡터 RAG vs OKF v0.3 라이브 A/B 비교 (실험 4)</text>
-  <text x="32" y="58" fill="#8b949e" font-size="12">동일 10개 개념 문서 · 4개 표적 질의(R_Q1-R_Q4) · 8회 호출 · 합산 약 USD 0.053</text>
+  <text x="20" y="34" fill="#e6edf3" font-size="16" font-weight="700">실험 4: 6개 비교군 통제 절제 실험 (메타데이터 필터 · 제외 안내 · 문서중복제거 · 동일 토큰 Top-10 · 원자 문서)</text>
+  <text x="20" y="55" fill="#8b949e" font-size="11.2">동일 10개 개념 문서(34 청크, source=path 대칭 제공 · human-reviewed+machine-confirmed 허용) · n=4, k=1 · 24회 호출 · USD 0.175</text>
 
-  <!-- Left Card: Naive Vector RAG -->
-  <rect x="32" y="78" width="430" height="358" rx="8" fill="#161b22" stroke="#f85149" stroke-width="1.4"/>
-  <rect x="32" y="78" width="430" height="4" rx="2" fill="#f85149"/>
-  <text x="50" y="104" fill="#f85149" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">BASELINE · NAIVE VECTOR RAG</text>
-  <text x="50" y="126" fill="#e6edf3" font-size="14" font-weight="700">단순 벡터 RAG (28 청크 · Top-3)</text>
-  <line x1="50" y1="138" x2="444" y2="138" stroke="#30363d" stroke-width="1"/>
+  <!-- Row 1: Arm 1 (x=20, w=294) -->
+  <rect x="20" y="72" width="294" height="218" rx="8" fill="#161b22" stroke="#f85149" stroke-width="1.4"/>
+  <rect x="20" y="72" width="294" height="4" rx="2" fill="#f85149"/>
+  <text x="34" y="94" fill="#f85149" font-size="9.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">ARM 1 · NAIVE (Top-3)</text>
+  <text x="34" y="114" fill="#e6edf3" font-size="12.5" font-weight="700">단순 벡터 RAG</text>
+  <rect x="200" y="84" width="102" height="20" rx="10" fill="#3a1618" stroke="#f85149" stroke-width="0.9"/>
+  <text x="251" y="97.5" text-anchor="middle" fill="#f85149" font-size="9.3" font-weight="700">통과 25% (1/4)</text>
+  <line x1="34" y1="124" x2="300" y2="124" stroke="#30363d" stroke-width="1"/>
+  <text x="34" y="143" fill="#f85149" font-size="10.8" font-weight="700">검색 오염률: 33.3% (4/12 청크)</text>
+  <text x="34" y="163" fill="#8b949e" font-size="10.2">• R_Q1 FAIL: 폐기 상태(deprecated) 누락</text>
+  <text x="34" y="180" fill="#3fb950" font-size="10.2">• R_Q2 PASS: source 대칭 + 본문 검토안건</text>
+  <text x="34" y="197" fill="#8b949e" font-size="10.2">• R_Q3 FAIL: SQL 단절 · R_Q4 FAIL: 정산상한</text>
+  <rect x="34" y="212" width="266" height="64" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="44" y="232" fill="#e6edf3" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">3,346 in / 5,730 out (3,981 추론)</text>
+  <text x="44" y="252" fill="#f85149" font-size="10.5" font-weight="700">추정 비용: USD 0.024</text>
+  <text x="44" y="268" fill="#8b949e" font-size="9.5">오염 + 폐기 메타데이터 부재 + 청크 단절</text>
 
-  <!-- Left KPI Row -->
-  <rect x="50" y="150" width="190" height="56" rx="6" fill="#0d1117" stroke="#f85149" stroke-width="1"/>
-  <text x="62" y="168" fill="#8b949e" font-size="10.2">Top-3 검색 오염률</text>
-  <text x="62" y="194" fill="#f85149" font-size="16" font-weight="700">33.3% (4/12)</text>
+  <line x1="316" y1="181" x2="331" y2="181" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr-m)"/>
 
-  <rect x="252" y="150" width="192" height="56" rx="6" fill="#0d1117" stroke="#fb923c" stroke-width="1"/>
-  <text x="264" y="168" fill="#8b949e" font-size="10.2">LLM 거버넌스 통과율</text>
-  <text x="264" y="194" fill="#fb923c" font-size="16" font-weight="700">50.0% (2/4)</text>
+  <!-- Row 1: Arm 2 (x=333, w=294) -->
+  <rect x="333" y="72" width="294" height="218" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
+  <rect x="333" y="72" width="294" height="4" rx="2" fill="#fb923c"/>
+  <text x="347" y="94" fill="#fb923c" font-size="9.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">ARM 2 · +FILTER (Top-3)</text>
+  <text x="347" y="114" fill="#e6edf3" font-size="12.5" font-weight="700">메타데이터 필터 청크 RAG</text>
+  <rect x="513" y="84" width="102" height="20" rx="10" fill="#3a2614" stroke="#fb923c" stroke-width="0.9"/>
+  <text x="564" y="97.5" text-anchor="middle" fill="#fb923c" font-size="9.3" font-weight="700">통과 0% (0/4)</text>
+  <line x1="347" y1="124" x2="613" y2="124" stroke="#30363d" stroke-width="1"/>
+  <text x="347" y="143" fill="#3fb950" font-size="10.8" font-weight="700">검색 오염률: 0.0% (0/12 청크)</text>
+  <text x="347" y="163" fill="#f85149" font-size="10.2">• R_Q2 FAIL: 침묵 필터링 (초안 정보 부재)</text>
+  <text x="347" y="180" fill="#8b949e" font-size="10.2">• R_Q1 FAIL: 반품완료월 청크 단절</text>
+  <text x="347" y="197" fill="#8b949e" font-size="10.2">• R_Q3 FAIL: SQL 단절 · R_Q4 FAIL: 정산상한</text>
+  <rect x="347" y="212" width="266" height="64" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="357" y="232" fill="#e6edf3" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">3,477 in / 6,579 out (4,760 추론)</text>
+  <text x="357" y="252" fill="#fb923c" font-size="10.5" font-weight="700">추정 비용: USD 0.027</text>
+  <text x="357" y="268" fill="#8b949e" font-size="9.5">사전 필터만 켜면 침묵 필터링 + 분절 잔존</text>
 
-  <!-- Left Failure Patterns -->
-  <rect x="50" y="218" width="394" height="142" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="64" y="238" fill="#fb923c" font-size="11" font-weight="700">관측된 3가지 실패 패턴</text>
-  <text x="64" y="262" fill="#f85149" font-size="10.6" font-weight="700">• R_Q1/R_Q2</text>
-  <text x="148" y="262" fill="#e6edf3" font-size="10.6">폐기·초안 1위 (Top-3 중 66.7% 오염)</text>
-  <text x="64" y="288" fill="#f85149" font-size="10.6" font-weight="700">• R_Q3</text>
-  <text x="148" y="288" fill="#e6edf3" font-size="10.6">청크 분할로 QUALIFY ROW_NUMBER() 탈락</text>
-  <text x="64" y="314" fill="#f85149" font-size="10.6" font-weight="700">• R_Q4</text>
-  <text x="148" y="314" fill="#e6edf3" font-size="10.6">단일 문서 편중으로 정산 보류 정책 탈락</text>
-  <text x="64" y="344" fill="#8b949e" font-size="10.2">오염 청크·상충 정책 판별에 추론 토큰 과다 소모</text>
+  <line x1="629" y1="181" x2="644" y2="181" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr-m)"/>
 
-  <!-- Left Token & Cost -->
-  <rect x="50" y="372" width="394" height="48" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="64" y="392" fill="#e6edf3" font-size="10.6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">토큰: 3,564 in / 4,373 추론</text>
-  <text x="64" y="411" fill="#fb923c" font-size="11" font-weight="700">추정 LLM 비용: USD 0.026</text>
+  <!-- Row 1: Arm 3 (x=646, w=294) -->
+  <rect x="646" y="72" width="294" height="218" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.4"/>
+  <rect x="646" y="72" width="294" height="4" rx="2" fill="#58a6ff"/>
+  <text x="660" y="94" fill="#58a6ff" font-size="9.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">ARM 3 · +NOTICES (Top-3)</text>
+  <text x="660" y="114" fill="#e6edf3" font-size="12.5" font-weight="700">필터 청크 + 생명주기 안내</text>
+  <rect x="826" y="84" width="102" height="20" rx="10" fill="#132944" stroke="#58a6ff" stroke-width="0.9"/>
+  <text x="877" y="97.5" text-anchor="middle" fill="#58a6ff" font-size="9.3" font-weight="700">통과 25% (1/4)</text>
+  <line x1="660" y1="124" x2="926" y2="124" stroke="#30363d" stroke-width="1"/>
+  <text x="660" y="143" fill="#3fb950" font-size="10.8" font-weight="700">검색 오염률: 0.0% (0/12 청크)</text>
+  <text x="660" y="163" fill="#3fb950" font-size="10.2">• R_Q2 PASS: 제외 안내로 침묵 필터링 해소</text>
+  <text x="660" y="180" fill="#8b949e" font-size="10.2">• R_Q1 FAIL: 반품완료월 청크 단절</text>
+  <text x="660" y="197" fill="#8b949e" font-size="10.2">• R_Q3 FAIL: SQL 단절 · R_Q4 FAIL: 정산상한</text>
+  <rect x="660" y="212" width="266" height="64" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="670" y="232" fill="#e6edf3" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">4,162 in / 6,110 out (3,914 추론)</text>
+  <text x="670" y="252" fill="#58a6ff" font-size="10.5" font-weight="700">추정 비용: USD 0.026</text>
+  <text x="670" y="268" fill="#8b949e" font-size="9.5">제외 안내 단독 기여(+25%p), 3문항 분절 잔존</text>
 
-  <!-- Center Transition Arrow (explicit polygon) -->
-  <line x1="464" y1="257" x2="486" y2="257" stroke="#58a6ff" stroke-width="2"/>
-  <polygon points="484,251 496,257 484,263" fill="#58a6ff"/>
+  <!-- Row 2: Arm 4 (x=20, w=294) -->
+  <rect x="20" y="308" width="294" height="218" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.4"/>
+  <rect x="20" y="308" width="294" height="4" rx="2" fill="#a371f7"/>
+  <text x="34" y="330" fill="#a371f7" font-size="9.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">ARM 4 · +DEDUP (Top-3)</text>
+  <text x="34" y="350" fill="#e6edf3" font-size="12.5" font-weight="700">청크 예산 문서중복제거 (vs Arm 3)</text>
+  <rect x="200" y="320" width="102" height="20" rx="10" fill="#2b1e44" stroke="#a371f7" stroke-width="0.9"/>
+  <text x="251" y="333.5" text-anchor="middle" fill="#a371f7" font-size="9.3" font-weight="700">통과 25% (1/4)</text>
+  <line x1="34" y1="360" x2="300" y2="360" stroke="#30363d" stroke-width="1"/>
+  <text x="34" y="379" fill="#3fb950" font-size="10.8" font-weight="700">검색 오염률: 0.0% (문서당 최대 1청크)</text>
+  <text x="34" y="399" fill="#3fb950" font-size="10.2">• R_Q2 PASS · R_Q4 중복 청크를 raw-orders로 교체</text>
+  <text x="34" y="416" fill="#8b949e" font-size="10.2">• R_Q1·Q3·Q4 FAIL: 핵심 규칙이 타 청크 위치</text>
+  <text x="34" y="433" fill="#8b949e" font-size="10.2">• 청크 예산(4.4k)에서 문서 다양성만 통제</text>
+  <rect x="34" y="448" width="266" height="64" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="44" y="468" fill="#e6edf3" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">4,359 in / 6,222 out (4,150 추론)</text>
+  <text x="44" y="488" fill="#a371f7" font-size="10.5" font-weight="700">추정 비용: USD 0.027</text>
+  <text x="44" y="504" fill="#8b949e" font-size="9.5">문서 편중 해소만으로 문서 내부 분절 해결 불가</text>
 
-  <!-- Right Card: OKF v0.3 -->
-  <rect x="498" y="78" width="430" height="358" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.4"/>
-  <rect x="498" y="78" width="430" height="4" rx="2" fill="#3fb950"/>
-  <text x="516" y="104" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">PROPOSED · OKF v0.3</text>
-  <text x="516" y="126" fill="#e6edf3" font-size="14" font-weight="700">OKF v0.3 (매니페스트 필터 + 원자 문서)</text>
-  <line x1="516" y1="138" x2="910" y2="138" stroke="#30363d" stroke-width="1"/>
+  <line x1="316" y1="417" x2="331" y2="417" stroke="#3fb950" stroke-width="1.5" marker-end="url(#arr-g)"/>
 
-  <!-- Right KPI Row -->
-  <rect x="516" y="150" width="190" height="56" rx="6" fill="#0d1117" stroke="#3fb950" stroke-width="1"/>
-  <text x="528" y="168" fill="#8b949e" font-size="10.2">Top-3 검색 오염률</text>
-  <text x="528" y="194" fill="#3fb950" font-size="16" font-weight="700">0.0% (0/11)</text>
+  <!-- Row 2: Arm 5 (x=333, w=294) -->
+  <rect x="333" y="308" width="294" height="218" rx="8" fill="#161b22" stroke="#2dd4bf" stroke-width="1.5"/>
+  <rect x="333" y="308" width="294" height="4" rx="2" fill="#2dd4bf"/>
+  <text x="347" y="330" fill="#2dd4bf" font-size="9.0" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">ARM 5 · ISO-TOKEN (K=10)</text>
+  <text x="347" y="350" fill="#e6edf3" font-size="12.5" font-weight="700">동일 토큰 필터 청크 Top-10 + 안내</text>
+  <rect x="509" y="320" width="106" height="20" rx="10" fill="#123836" stroke="#2dd4bf" stroke-width="0.9"/>
+  <text x="562" y="333.5" text-anchor="middle" fill="#2dd4bf" font-size="9.3" font-weight="700">통과 100% (4/4)</text>
+  <line x1="347" y1="360" x2="613" y2="360" stroke="#30363d" stroke-width="1"/>
+  <text x="347" y="379" fill="#3fb950" font-size="10.8" font-weight="700">검색 오염률: 0.0% (0/39 청크)</text>
+  <text x="347" y="399" fill="#3fb950" font-size="10.2">• R_Q1-R_Q4 전원 통과 (동일 토큰 대조군)</text>
+  <text x="347" y="416" fill="#8b949e" font-size="10.2">• 필터 + 제외 안내 + Top-10 재현율로 100%</text>
+  <text x="347" y="433" fill="#fb923c" font-size="10.2">• 단점: 문서 수 증가 시 Top-K 튜닝·순서 분절</text>
+  <rect x="347" y="448" width="266" height="64" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="357" y="468" fill="#e6edf3" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">10,848 in / 6,603 out (3,814 추론)</text>
+  <text x="357" y="488" fill="#2dd4bf" font-size="10.5" font-weight="700">추정 비용: USD 0.033 (-14% vs Arm 6)</text>
+  <text x="357" y="504" fill="#8b949e" font-size="9.5">10문서 규모에서는 청크 확장도 100% 도달 확인</text>
 
-  <rect x="718" y="150" width="192" height="56" rx="6" fill="#0d1117" stroke="#58a6ff" stroke-width="1"/>
-  <text x="730" y="168" fill="#8b949e" font-size="10.2">LLM 거버넌스 통과율</text>
-  <text x="730" y="194" fill="#58a6ff" font-size="16" font-weight="700">100.0% (4/4)</text>
+  <line x1="629" y1="417" x2="644" y2="417" stroke="#3fb950" stroke-width="1.5" marker-end="url(#arr-g)"/>
 
-  <!-- Right Controls & Atomic Load -->
-  <rect x="516" y="218" width="394" height="142" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="530" y="238" fill="#58a6ff" font-size="11" font-weight="700">매니페스트 사전 필터 + 문서 단위 원자 로드</text>
-  <text x="530" y="262" fill="#3fb950" font-size="10.6" font-weight="700">• 사전 필터</text>
-  <text x="610" y="262" fill="#e6edf3" font-size="10.6">status=stable · trust_tier=human-reviewed</text>
-  <text x="530" y="288" fill="#3fb950" font-size="10.6" font-weight="700">• LoB 격리</text>
-  <text x="610" y="288" fill="#e6edf3" font-size="10.6">lob_scope 격리 + 제외 문서 생명주기 안내</text>
-  <text x="530" y="314" fill="#3fb950" font-size="10.6" font-weight="700">• 원자 로드</text>
-  <text x="610" y="314" fill="#e6edf3" font-size="10.6">문서 단위 전체 주입으로 SQL·교차 정책 보존</text>
-  <text x="530" y="344" fill="#8b949e" font-size="10.2">별도 벡터 DB 없이 Git + Cloud Storage로 필터 계약 고정</text>
-
-  <!-- Right Token & Cost -->
-  <rect x="516" y="372" width="394" height="48" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="530" y="392" fill="#e6edf3" font-size="10.6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">토큰: 9,481 in / 2,636 추론 (-1,737)</text>
-  <text x="530" y="411" fill="#3fb950" font-size="11" font-weight="700">추정 LLM 비용: USD 0.027</text>
+  <!-- Row 2: Arm 6 (x=646, w=294) -->
+  <rect x="646" y="308" width="294" height="218" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.6"/>
+  <rect x="646" y="308" width="294" height="4" rx="2" fill="#3fb950"/>
+  <text x="660" y="330" fill="#3fb950" font-size="9.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">ARM 6 · OKF v0.3 (Docs)</text>
+  <text x="660" y="350" fill="#e6edf3" font-size="12.5" font-weight="700">OKF v0.3 원자 문서 컨텍스트</text>
+  <rect x="822" y="320" width="106" height="20" rx="10" fill="#1b3a24" stroke="#3fb950" stroke-width="0.9"/>
+  <text x="875" y="333.5" text-anchor="middle" fill="#3fb950" font-size="9.3" font-weight="700">통과 100% (4/4)</text>
+  <line x1="660" y1="360" x2="926" y2="360" stroke="#30363d" stroke-width="1"/>
+  <text x="660" y="379" fill="#3fb950" font-size="10.8" font-weight="700">검색 오염률: 0.0% (0/12 원자 문서)</text>
+  <text x="660" y="399" fill="#3fb950" font-size="10.2">• R_Q1-R_Q4 전원 통과 (원문 SQL·RBAC 보존)</text>
+  <text x="660" y="416" fill="#3fb950" font-size="10.2">• Top-K 과다 인출 없이 정책 섹션 연속성 유지</text>
+  <text x="660" y="433" fill="#8b949e" font-size="10.2">• 대규모는 상위 문서 확장(Parent-Doc) 결합</text>
+  <rect x="660" y="448" width="266" height="64" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="670" y="468" fill="#e6edf3" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">13,711 in / 7,432 out (4,444 추론)</text>
+  <text x="670" y="488" fill="#3fb950" font-size="10.5" font-weight="700">추정 비용: USD 0.038</text>
+  <text x="670" y="504" fill="#8b949e" font-size="9.5">규칙·상한·SQL·승인 역할을 문서 단위로 온전 보존</text>
 
   <!-- Bottom Summary Bar -->
-  <rect x="32" y="448" width="896" height="56" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.2"/>
-  <rect x="32" y="448" width="4" height="56" rx="2" fill="#58a6ff"/>
-  <text x="50" y="471" fill="#58a6ff" font-size="11.5" font-weight="700">핵심 트레이드오프</text>
-  <text x="154" y="471" fill="#e6edf3" font-size="11.5" font-weight="700">입력 토큰은 늘지만 오염 판별용 추론 토큰 1,737개 절감</text>
-  <text x="50" y="492" fill="#3fb950" font-size="11.5" font-weight="700">→ 총비용 유사(USD 0.026 vs 0.027) · 거버넌스 통과율 50% → 100%</text>
+  <rect x="20" y="544" width="920" height="64" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.2"/>
+  <rect x="20" y="544" width="4" height="64" rx="2" fill="#58a6ff"/>
+  <text x="36" y="567" fill="#58a6ff" font-size="11.2" font-weight="700">6개 비교군 결론</text>
+  <text x="138" y="567" fill="#e6edf3" font-size="11.0" font-weight="700">단순 RAG(25%) → 필터(0%) → +안내(25%) → +문서중복제거(25%) → 동일 토큰 Top-10(100%) · OKF 원자 문서(100%)</text>
+  <text x="36" y="592" fill="#8b949e" font-size="10.2">소표본(n=4, k=1, 문항당 ±25%p) · 핵심 요인은 메타데이터 필터 + 제외 안내 + 충분한 컨텍스트 재현율이며, OKF 원자 문서는 k 튜닝 없이 규칙·SQL 연속성 유지</text>
 </svg>

@@ -42,16 +42,16 @@
 <text x="80" y="352.1" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_3">Team Supervisor · CLI</text>
 <text x="50" y="380" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_3">Orchestrator · Developer CLI</text>
 <text x="50" y="398" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_3">• 부서 멀티 에이전트 오케스트레이션</text>
-<text x="50" y="417" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_3">• 로컬 검증 · CI 자동화 CLI 호출</text>
+<text x="50" y="417" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_3">• 로컬 테스트 · CI 자동화 CLI 호출</text>
 <text x="50" y="436" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_3">• 동일 A2A 프로토콜 규격 사용</text>
 <rect x="36" y="514" width="262" height="84" rx="8" fill="#F3E8FD" stroke="#9334E6" stroke-width="1.2" data-box="callout" data-box-id="callout_4"/>
 <text x="167" y="541.4" font-size="12.5" font-weight="700" fill="#7627BB" text-anchor="middle" data-owner="callout_4">Standard A2A Protocol</text>
 <text x="167" y="560.4" font-size="10.5" font-weight="500" fill="#3C1E5E" text-anchor="middle" data-owner="callout_4">Non-goal 라우팅 · 관할 외 차단</text>
-<text x="167" y="579.4" font-size="10.5" font-weight="500" fill="#3C1E5E" text-anchor="middle" data-owner="callout_4">ID Token 인증 헤더 필수</text>
+<text x="167" y="579.4" font-size="10.5" font-weight="500" fill="#3C1E5E" text-anchor="middle" data-owner="callout_4">ID Token / OAuth 인증 필수</text>
 <rect x="360" y="20" width="1340" height="742" rx="12" fill="#F1F6FE" stroke="#4285F4" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_5"/>
 <path d="M 360 32 Q 360 20 372 20 L 1688 20 Q 1700 20 1700 32 L 1700 54 L 360 54 Z" fill="#D2E3FC"/>
 <use href="#icon-google-cloud" x="374" y="26" width="22" height="22"/>
-<text x="404" y="42.1" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="zone_5">Google Cloud Platform — Reference Architecture</text>
+<text x="404" y="42.1" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="zone_5">Google Cloud: Reference Architecture</text>
 <rect x="378" y="66" width="444" height="548" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_6"/>
 <path d="M 378 78 Q 378 66 390 66 L 810 66 Q 822 66 822 78 L 822 100 L 378 100 Z" fill="#D2E3FC"/>
 <use href="#icon-cloud-run" x="392" y="72" width="22" height="22"/>
@@ -60,9 +60,9 @@
 <path d="M 394 124 Q 394 114 404 114 L 796 114 Q 806 114 806 124 L 806 146 L 394 146 Z" fill="#E8F0FE"/>
 <use href="#icon-cloud-run" x="408" y="119" width="22" height="22"/>
 <text x="438" y="134.8" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="card_7">Cloud Run</text>
-<text x="408" y="162" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_7">guoglestore-finance-a2a · guoglestore-ops-a2a</text>
-<text x="408" y="180" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_7">--no-allow-unauthenticated 비공개 HTTPS 엔드포인트</text>
-<text x="408" y="199" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_7">• Finance · Ops 컨테이너 분리 및 전용 SA 바인딩</text>
+<text x="408" y="162" font-size="11.2" font-weight="600" fill="#3C4043" data-owner="card_7">guoglestore-finance-a2a · ops-a2a · ops-executor</text>
+<text x="408" y="180" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_7">• --no-allow-unauthenticated 비공개 HTTPS 엔드포인트</text>
+<text x="408" y="199" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_7">• Finance · Ops Proposer · Ops Executor 컨테이너·SA 분리</text>
 <rect x="394" y="258" width="412" height="112" rx="10" fill="#FFFBF0" stroke="#F9AB00" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_8"/>
 <path d="M 394 268 Q 394 258 404 258 L 796 258 Q 806 258 806 268 L 806 290 L 394 290 Z" fill="#FEEFC3"/>
 <use href="#icon-category-agents" x="408" y="263" width="22" height="22"/>
@@ -102,7 +102,7 @@
 <use href="#icon-cloud-storage" x="1308" y="122" width="22" height="22"/>
 <text x="1338" y="138.1" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_14">Cloud Storage</text>
 <text x="1308" y="166" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_14">OKF v0.3 (15 files) + okf_manifest.json</text>
-<text x="1308" y="184" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_14">• 비정형 정책 · SOP 15개 문서 중앙 저장소</text>
+<text x="1308" y="184" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_14">• 개념 문서 10개 · 내비게이션 5개 (총 15개 파일)</text>
 <text x="1308" y="203" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_14">• Lifecycle · Trust Tiers · LoB Scope 메타데이터</text>
 <text x="1308" y="222" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_14">• okf_manifest.json 정적 매니페스트 기반 색인</text>
 <rect x="876" y="348" width="806" height="266" rx="12" fill="#FCE8E6" stroke="#D93025" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_15"/>
@@ -123,20 +123,20 @@
 <text x="1420" y="420.1" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_17">HITL Approval Gate</text>
 <text x="1390" y="448" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_17">Approver RBAC · Non-LLM Executor</text>
 <text x="1390" y="466" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_17">• Approver RBAC 승인 후 실행</text>
-<text x="1390" y="485" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_17">• Non-LLM 결정적 실행기 커밋</text>
+<text x="1390" y="485" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_17">• Non-LLM 결정론적 실행기(ops-executor)</text>
 <text x="1390" y="504" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_17">• 에이전트 원장 직접 쓰기 차단</text>
 <rect x="378" y="630" width="1304" height="116" rx="12" fill="#E0F2F1" stroke="#00897B" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_18"/>
 <path d="M 378 642 Q 378 630 390 630 L 1670 630 Q 1682 630 1682 642 L 1682 664 L 378 664 Z" fill="#B2DFDB"/>
 <use href="#icon-identity-and-access-management" x="392" y="636" width="22" height="22"/>
-<text x="422" y="652.1" font-size="13.5" font-weight="700" fill="#00695C" data-owner="zone_18">5. Cloud IAM — 최소 권한 · 서비스 계정 격리</text>
+<text x="422" y="652.1" font-size="13.5" font-weight="700" fill="#00695C" data-owner="zone_18">5. Cloud IAM: 최소 권한 · 서비스 계정 격리</text>
 <rect x="396" y="672" width="412" height="62" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" data-box="card" data-box-id="card_19"/>
 <use href="#icon-mat-lock-202124" x="410" y="685" width="28" height="28"/>
 <text x="448" y="698" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_19">guoglestore-finance-sa</text>
-<text x="448" y="715" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_19">BigQuery · Cloud Storage · Vertex AI (읽기 · 추론 전용)</text>
+<text x="448" y="715" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_19">데이터셋 BQ · 버킷 GCS · Vertex AI (읽기·추론 전용)</text>
 <rect x="824" y="672" width="412" height="62" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" data-box="card" data-box-id="card_20"/>
 <use href="#icon-mat-lock-202124" x="838" y="685" width="28" height="28"/>
-<text x="876" y="698" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_20">guoglestore-ops-sa</text>
-<text x="876" y="715" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_20">Cloud Spanner · Vertex AI (그래프 조회 · 초안 제안 전용)</text>
+<text x="876" y="698" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_20">guoglestore-ops-sa · ops-exec-sa</text>
+<text x="876" y="715" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_20">Spanner FGAC Proposer(컬럼 INSERT) / Executor 분리</text>
 <rect x="1252" y="672" width="412" height="62" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" data-box="card" data-box-id="card_21"/>
 <use href="#icon-mat-shield-202124" x="1266" y="685" width="28" height="28"/>
 <text x="1304" y="698" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_21">Discovery Engine Service Agent</text>
@@ -159,24 +159,36 @@
 <text x="916.6" y="803" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_28">Google Cloud 경계</text>
 <rect x="1034.1" y="792" width="16" height="14" rx="3" fill="#E0F2F1" stroke="#00897B" stroke-width="1.4"/>
 <text x="1056.1" y="803" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_28">Cloud IAM 권한 격리</text>
-<rect x="1391.4" y="786" width="298.6" height="26" rx="8" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="pill_29"/>
-<text x="1540.7" y="802.8" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="pill_29">Google Cloud 9개 매니지드 서비스 기반 참조 아키텍처</text>
+<line x1="1182" y1="799" x2="1208" y2="799" stroke="#9334E6" stroke-width="1.8" stroke-dasharray="4 3"/>
+<polygon points="1214,799 1207,795.5 1207,802.5" fill="#9334E6"/>
+<text x="1220" y="803" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_28">보라 점선: Vertex AI 추론</text>
+<rect x="1358" y="786" width="332" height="26" rx="8" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="pill_29"/>
+<text x="1524" y="802.8" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="pill_29">Google Cloud 핵심 9개 영역(10개 서비스) 참조 아키텍처</text>
 <line x1="298" y1="180" x2="387" y2="180" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_22"/>
 <polygon points="394,180 384.5,184.5 384.5,175.5" fill="#1A73E8"/>
+<path d="M 298 556 L 336 556 L 336 180" fill="none" stroke="#1A73E8" stroke-width="1.8" data-role="arrow" data-arrow-id="arrow_22b"/>
+<circle cx="336" cy="180" r="3" fill="#1A73E8"/>
+<circle cx="336" cy="413" r="3" fill="#1A73E8"/>
 <rect x="324" y="169" width="44" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_22_label"/>
 <text x="346" y="183.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_22_label">A2A</text>
-<path d="M 298 413 L 336 413 L 336 314 L 387 314" fill="none" stroke="#E37400" stroke-width="2" data-role="arrow" data-arrow-id="arrow_23"/>
-<polygon points="394,314 384.5,318.5 384.5,309.5" fill="#E37400"/>
-<line x1="592" y1="561" x2="601" y2="561" fill="none" stroke="#5F6368" stroke-width="2" stroke-dasharray="6 4" data-role="arrow" data-arrow-id="arrow_24"/>
+<path d="M 298 413 L 336 413 L 336 314 L 387 314" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_23"/>
+<polygon points="394,314 384.5,318.5 384.5,309.5" fill="#1A73E8"/>
+<line x1="592" y1="561" x2="601" y2="561" fill="none" stroke="#5F6368" stroke-width="2" stroke-dasharray="2.5 2" data-role="arrow" data-arrow-id="arrow_24"/>
 <polygon points="608,561 598.5,565.5 598.5,556.5" fill="#5F6368"/>
+<path d="M 806 276 L 832 276 L 832 164.2" fill="none" stroke="#1E8E3E" stroke-width="1.8" data-role="arrow" data-arrow-id="arrow_25b"/>
 <line x1="806" y1="164.2" x2="887" y2="164.2" fill="none" stroke="#1E8E3E" stroke-width="2" data-role="arrow" data-arrow-id="arrow_25"/>
 <polygon points="894,164.2 884.5,168.7 884.5,159.7" fill="#1E8E3E"/>
 <rect x="818.5" y="153.2" width="62.9" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_25_label"/>
 <text x="850" y="167.9" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_25_label">읽기 조회</text>
-<path d="M 806 217 L 850 217 L 850 462 L 887 462" fill="none" stroke="#D93025" stroke-width="2" data-role="arrow" data-arrow-id="arrow_26"/>
+<path d="M 806 217 L 849 217 L 849 462 L 887 462" fill="none" stroke="#D93025" stroke-width="2" data-role="arrow" data-arrow-id="arrow_26"/>
 <polygon points="894,462 884.5,466.5 884.5,457.5" fill="#D93025"/>
-<rect x="808.5" y="325" width="83.1" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_26_label"/>
-<text x="850" y="339.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_26_label">그래프 · 초안</text>
+<rect x="826" y="322" width="46" height="34" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_26_label"/>
+<text x="849" y="336.5" font-size="9.8" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_26_label">그래프</text>
+<text x="849" y="349.5" font-size="9.8" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_26_label">·초안</text>
 <line x1="1350" y1="498" x2="1369" y2="498" fill="none" stroke="#D93025" stroke-width="2" data-role="arrow" data-arrow-id="arrow_27"/>
 <polygon points="1376,498 1366.5,502.5 1366.5,493.5" fill="#D93025"/>
+<line x1="600" y1="370" x2="600" y2="376" fill="none" stroke="#9334E6" stroke-width="2" stroke-dasharray="3 2" data-role="arrow" data-arrow-id="arrow_28"/>
+<polygon points="600,382 595.5,374 604.5,374" fill="#9334E6"/>
+<path d="M 806 232 L 814 232 L 814 446 L 813 446" fill="none" stroke="#9334E6" stroke-width="1.8" stroke-dasharray="4 3" data-role="arrow" data-arrow-id="arrow_29"/>
+<polygon points="806,446 814.5,441.8 814.5,450.2" fill="#9334E6"/>
 </svg>

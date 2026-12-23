@@ -24,19 +24,19 @@
   <line x1="50" y1="132" x2="430" y2="132" stroke="#30363d" stroke-width="1"/>
 
   <text x="50" y="154" fill="#58a6ff" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">guoglestore_raw</text>
-  <text x="172" y="154" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">채널·공급사(3단계)·상품·고객·주문(921)·상세·반품</text>
+  <text x="178" y="154" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">채널·공급사(3단계)·상품·고객·주문(925)·상세·반품</text>
 
   <text x="50" y="177" fill="#58a6ff" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">guoglestore_mart</text>
-  <text x="172" y="177" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">mart_retail_net_revenue_monthly (160행, KST)</text>
+  <text x="178" y="177" fill="#e6edf3" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">mart_retail_net_revenue_monthly (159행, KST)</text>
 
   <text x="50" y="200" fill="#58a6ff" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">AGENTS.ROOT/USE</text>
-  <text x="176" y="200" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">SQL 스킬·인덱스(2) · 모델 매핑(8)</text>
+  <text x="178" y="200" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">SQL 스킬·인덱스(2) · 모델 매핑(8)</text>
 
   <text x="50" y="223" fill="#58a6ff" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">AGENTS.DBT_MODEL</text>
-  <text x="172" y="223" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">source 7 + model 1 (네이티브 JSON meta)</text>
+  <text x="178" y="223" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">source 7 + model 1 (네이티브 JSON meta)</text>
 
   <text x="50" y="246" fill="#58a6ff" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">DBT_COLUMN / DEP</text>
-  <text x="172" y="246" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">전체 64컬럼(고아 0건, enum) · 계보 간선(11)</text>
+  <text x="178" y="246" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">전체 65컬럼(고아 0건, enum) · 계보 간선(11)</text>
 
   <rect x="48" y="274" width="382" height="32" rx="5" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
   <text x="239" y="294" text-anchor="middle" fill="#8b949e" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">SSOT 전담: 물리 스키마·그레인·DAG 계보·SQL 위생 규칙</text>
@@ -53,7 +53,7 @@
   <text x="646" y="154" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">okf_version "0.3" · 최신순 큐레이션 이력</text>
 
   <text x="532" y="177" fill="#fb923c" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">metrics/ (3)</text>
-  <text x="646" y="177" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">GMV · 순매출(부가세법 제29조 제5항) 산식</text>
+  <text x="646" y="177" fill="#e6edf3" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">GMV · 순매출(부가세법 제29조 제3·5항·제30조)</text>
 
   <text x="532" y="200" fill="#fb923c" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">tables/ (3)</text>
   <text x="646" y="200" fill="#e6edf3" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">BigQuery 테이블 URI 교차 참조</text>
@@ -114,6 +114,6 @@
   <text x="727" y="413" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">3단계 공급망 연쇄 영향도</text>
   <text x="727" y="435" fill="#8b949e" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• SUP-OEM-01 불량 반품 16건</text>
   <text x="727" y="454" fill="#8b949e" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 공용 배터리 셀 COMP-BATT-L9</text>
-  <text x="727" y="473" fill="#8b949e" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 형제 자회사·산하 OEM VIP 16건</text>
+  <text x="727" y="473" fill="#8b949e" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 형제 자회사·산하 OEM VIP 12건</text>
   <text x="727" y="502" fill="#3fb950" font-size="10.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">확장: Spanner Graph Blast Radius</text>
 </svg>

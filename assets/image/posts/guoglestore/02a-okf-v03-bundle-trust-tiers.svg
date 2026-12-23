@@ -27,20 +27,24 @@
   <text x="202" y="188" fill="#8b949e" font-size="10.3" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">최신순 로그 (프런트매터 없음)</text>
 
   <text x="52" y="210" fill="#58a6ff" font-size="10.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">├── metrics/ (3)</text>
-  <text x="52" y="227" fill="#e6edf3" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">│   ├── index.md · gmv.md</text>
-  <text x="52" y="244" fill="#e6edf3" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">│   └── net-recognized-revenue.md</text>
+  <text x="52" y="227" fill="#e6edf3" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">│</text>
+  <text x="76" y="227" fill="#e6edf3" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">├── index.md · gmv.md</text>
+  <text x="52" y="244" fill="#e6edf3" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">│</text>
+  <text x="76" y="244" fill="#e6edf3" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">└── net-recognized-revenue.md</text>
 
   <text x="52" y="266" fill="#58a6ff" font-size="10.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">├── tables/ (3)</text>
-  <text x="52" y="283" fill="#e6edf3" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">│   ├── index.md · raw-orders.md</text>
-  <text x="52" y="300" fill="#e6edf3" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">│   └── mart-retail-net-revenue-monthly.md</text>
+  <text x="52" y="283" fill="#e6edf3" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">│</text>
+  <text x="76" y="283" fill="#e6edf3" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">├── index.md · raw-orders.md</text>
+  <text x="52" y="300" fill="#e6edf3" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">│</text>
+  <text x="76" y="300" fill="#e6edf3" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">└── mart-retail-net-revenue-monthly.md</text>
 
   <text x="52" y="322" fill="#fb923c" font-size="10.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">└── policies/ (7)</text>
-  <text x="52" y="339" fill="#3fb950" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">    ├── index.md · revenue-recognition-2026.md</text>
-  <text x="52" y="355" fill="#3fb950" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">    ├── incident-2026-08-pg-webhook.md</text>
-  <text x="52" y="371" fill="#3fb950" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">    ├── supply-recall-settlement-hold.md</text>
-  <text x="52" y="387" fill="#3fb950" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">    ├── vip-compensation-coupon.md</text>
-  <text x="52" y="403" fill="#fb923c" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">    ├── revenue-recognition-2025.md (deprecated)</text>
-  <text x="52" y="419" fill="#f85149" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">    └── q4-2026-promo-draft-memo.md (draft)</text>
+  <text x="76" y="339" fill="#3fb950" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">├── index.md · revenue-recognition-2026.md</text>
+  <text x="76" y="355" fill="#3fb950" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">├── incident-2026-08-pg-webhook.md</text>
+  <text x="76" y="371" fill="#3fb950" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">├── supply-recall-settlement-hold.md</text>
+  <text x="76" y="387" fill="#3fb950" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">├── vip-compensation-coupon.md</text>
+  <text x="76" y="403" fill="#fb923c" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">├── revenue-recognition-2025.md (deprecated)</text>
+  <text x="76" y="419" fill="#f85149" font-size="10.3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">└── q4-2026-promo-draft-memo.md (draft)</text>
 
   <rect x="48" y="436" width="356" height="44" rx="5" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
   <text x="60" y="454" fill="#58a6ff" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">bigquery://project/dataset/table</text>
