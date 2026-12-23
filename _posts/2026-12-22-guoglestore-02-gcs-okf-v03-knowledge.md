@@ -244,7 +244,7 @@ Cloud Storage에 올라간 OKF 문서를 에이전트가 매 질의마다 직접
 
 ## 1. 회계 기준 (세법 공급가액과 사내 관리회계 귀속 시점 분리)
 - **부가가치세법 제29조 제3항·제5항·제30조 (공급가액 산출)**: 자사 부담 쿠폰(`item_company_coupon_krw`)은 제29조 제5항 제1호상 매출에누리이므로 VAT 포함가에서 선차감하고, 제29조 제3항·제30조(불분명 시 제29조 제7항 100/110)에 따라 `NUMERIC '1.1'`로 나눈 뒤 사내 원 단위 반올림(`ROUND_HALF_AWAY_FROM_ZERO`)으로 공급가액을 산출합니다. 2026년 8월 기준 사내 기준이 공급가액 직접 절사(`TRUNC(공급대가/1.1)`, 국고금 관리법 제47조 제2항) 대비 인식 매출 `+88 KRW`(순매출 `+77 KRW`) 높고, 한국 B2C 표준 역산(`공급대가 - TRUNC(공급대가/11)`) 대비 인식 매출 `-112 KRW`(순매출 `-107 KRW`) 낮습니다. 플랫폼 부담 쿠폰(`item_platform_coupon_krw`)은 사내 정책상 정산 보전액으로 미차감합니다(플랫폼 중개수수료 판례 대법원 2014두298과 별개로, 입점 판매자 기준 사전 약정 감액 여부를 검토합니다).
-- **구오글스토어 사내 관리회계 및 부가세 수정 기준 (귀속 시점)**: GMV는 주문일(`ordered_at` KST), 수익 인식은 구매확정일(`raw_order_items.confirmed_at` KST), 반품 차감은 환불 완료일(`completed_date`) 월에 귀속합니다. 원천 주문·반품 금액 컬럼(`*_krw`)과 정가(`list_price_krw`)는 VAT 포함이며 `raw_products.cost_krw`만 VAT 별도 단위 매입원가 기준입니다. 법정 K-IFRS 1115 재무제표 결산 시에는 월말 배송완료·인도 기준 통제 이전 시점(문단 31·38) 컷오프 조정과 기말 반품충당부채(Refund Liability)·반품회수자산(Right-of-Return Asset)을 별도 추정·계상합니다.
+- **구오글스토어 사내 관리회계 및 부가세 수정 기준 (귀속 시점)**: GMV는 주문일(`ordered_at` KST), 수익 인식은 구매확정일(`raw_order_items.confirmed_at` KST), 반품 차감은 환불 완료일(`completed_date`) 월에 귀속합니다. 원천 주문·반품 금액 컬럼(`*_krw`)과 정가(`list_price_krw`)는 VAT 포함이며 `raw_products.cost_krw`만 VAT 별도 단위 매입원가 기준입니다. 법정 K-IFRS 1115 재무제표 결산 시에는 월말 배송완료·인도 기준 통제 이전 시점(문단 31·38) 컷오프 조정과 기말 반품충당부채(Refund Liability)·반품회수자산(Right-of-Return Asset, 단 결함 리콜 반품은 회수가치 `0원`·폐기 손실 처리)을 별도 추정·계상합니다.
 ...
 7. **월 순매출 합산 (3-CTE `UNION ALL`)**: 주문월 GMV CTE(`ordered_at`), 구매확정월 인식 매출 CTE(`confirmed_at`), 반품완료월 차감 CTE(`completed_date`)를 `(revenue_month, channel_id, category_l1)`로 각각 집계 후 **`UNION ALL` + `GROUP BY`**로 합산합니다[^1].
 
