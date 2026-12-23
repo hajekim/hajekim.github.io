@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif" role="img" aria-label="B2C 적대적 레드팀 방어 계층과 Cloud Run 무유휴 과금 배포 아키텍처">
+  <rect width="960" height="520" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="32" y="36" fill="#e6edf3" font-size="17" font-weight="700">B2C 적대적 레드팀 4중 방어 계층과 Google Cloud 배포 아키텍처</text>
+  <text x="32" y="58" fill="#8b949e" font-size="12.2">UGC 인젝션·IDOR·DoS 방어 계층과 Cloud Run + Firestore + Vertex AI 구성</text>
+
+  <!-- Top: 4 Defense Layers -->
+  <rect x="32" y="82" width="214" height="176" rx="8" fill="#161b22" stroke="#f85149" stroke-width="1.4"/>
+  <text x="46" y="106" fill="#f85149" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">DEFENSE 1 · EDGE GUARD</text>
+  <text x="46" y="128" fill="#e6edf3" font-size="13" font-weight="700">과금 폭탄 DoS 방어</text>
+  <line x1="46" y1="140" x2="232" y2="140" stroke="#30363d" stroke-width="1"/>
+  <text x="46" y="162" fill="#c9d1d9" font-size="11">• IP·세션 레이트 리밋 (429)</text>
+  <text x="46" y="184" fill="#c9d1d9" font-size="11">• 요청 바디 32KB 상한 (413)</text>
+  <text x="46" y="206" fill="#c9d1d9" font-size="11">• Cloud Run max-instances=2</text>
+  <text x="46" y="228" fill="#8b949e" font-size="10.2">비정상 트래픽·토큰 소진 차단</text>
+
+  <rect x="260" y="82" width="214" height="176" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
+  <text x="274" y="106" fill="#fb923c" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">DEFENSE 2 · IDENTITY</text>
+  <text x="274" y="128" fill="#e6edf3" font-size="13" font-weight="700">BOLA / IDOR 원천 차단</text>
+  <line x1="274" y1="140" x2="460" y2="140" stroke="#30363d" stroke-width="1"/>
+  <text x="274" y="162" fill="#c9d1d9" font-size="11">• HMAC-SHA256 세션 토큰</text>
+  <text x="274" y="184" fill="#c9d1d9" font-size="11">• 도구 인자에 customer_id 없음</text>
+  <text x="274" y="206" fill="#c9d1d9" font-size="11">• 타 고객 주문 조회 시 404</text>
+  <text x="274" y="228" fill="#8b949e" font-size="10.2">프롬프트 탈옥으로도 접근 불가</text>
+
+  <rect x="488" y="82" width="214" height="176" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.4"/>
+  <text x="502" y="106" fill="#a371f7" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">DEFENSE 3 · UGC ISOLATION</text>
+  <text x="502" y="128" fill="#e6edf3" font-size="13" font-weight="700">간접 프롬프트 인젝션 격리</text>
+  <line x1="502" y1="140" x2="688" y2="140" stroke="#30363d" stroke-width="1"/>
+  <text x="502" y="162" fill="#c9d1d9" font-size="11">• &lt;untrusted_customer_review&gt;</text>
+  <text x="502" y="184" fill="#c9d1d9" font-size="11">• 의심 지시문 패턴 메타 태깅</text>
+  <text x="502" y="206" fill="#c9d1d9" font-size="11">• 레드팀 후기 5건 자동 Eval</text>
+  <text x="502" y="228" fill="#8b949e" font-size="10.2">FREE90·100원·원가 유출 차단</text>
+
+  <rect x="716" y="82" width="212" height="176" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.4"/>
+  <text x="730" y="106" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">DEFENSE 4 · TRANSACTION</text>
+  <text x="730" y="128" fill="#e6edf3" font-size="13" font-weight="700">결제 무결성 · 멱등성</text>
+  <line x1="730" y1="140" x2="914" y2="140" stroke="#30363d" stroke-width="1"/>
+  <text x="730" y="162" fill="#c9d1d9" font-size="11">• LLM 가격·쿠폰 입력 불가</text>
+  <text x="730" y="184" fill="#c9d1d9" font-size="11">• cart_hash TOCTOU 검증</text>
+  <text x="730" y="206" fill="#c9d1d9" font-size="11">• ACID 재고·쿠폰 원자 잠금</text>
+  <text x="730" y="228" fill="#8b949e" font-size="10.2">10스레드 과판매 0건 확인</text>
+
+  <!-- Bottom: Google Cloud Runtime Topology -->
+  <rect x="32" y="286" width="896" height="202" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.4"/>
+  <text x="50" y="310" fill="#58a6ff" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">GOOGLE CLOUD DEPLOYMENT TOPOLOGY ($0 IDLE SERVERLESS)</text>
+
+  <rect x="50" y="328" width="250" height="140" rx="7" fill="#0d1117" stroke="#58a6ff" stroke-width="1.2"/>
+  <text x="66" y="352" fill="#58a6ff" font-size="12" font-weight="700">Cloud Run (asia-northeast3)</text>
+  <text x="66" y="376" fill="#c9d1d9" font-size="11">• 단일 컨테이너 (Vite dist + FastAPI)</text>
+  <text x="66" y="398" fill="#c9d1d9" font-size="11">• min-instances=0 (유휴 과금 0원)</text>
+  <text x="66" y="420" fill="#c9d1d9" font-size="11">• Google ADK Runner 내장 실행</text>
+  <text x="66" y="442" fill="#8b949e" font-size="10.2">• 조직 정책 제약 시 LB/IAP 앞단 구성</text>
+
+  <line x1="300" y1="398" x2="343" y2="398" stroke="#58a6ff" stroke-width="2"/>
+  <polygon points="352,398 343,393 343,403" fill="#58a6ff"/>
+
+  <rect x="356" y="328" width="264" height="140" rx="7" fill="#0d1117" stroke="#fb923c" stroke-width="1.2"/>
+  <text x="372" y="352" fill="#fb923c" font-size="12" font-weight="700">Cloud Firestore (Native · 서울)</text>
+  <text x="372" y="376" fill="#c9d1d9" font-size="11">• 60 SKU · 150 옵션 · 185 후기</text>
+  <text x="372" y="398" fill="#c9d1d9" font-size="11">• 768d 복합 벡터 인덱스 4종</text>
+  <text x="372" y="420" fill="#c9d1d9" font-size="11">• ACID 재고 차감 · 쿠폰 잠금</text>
+  <text x="372" y="442" fill="#8b949e" font-size="10.2">• 고객별 주문·장바구니 문서 격리</text>
+
+  <line x1="620" y1="398" x2="663" y2="398" stroke="#3fb950" stroke-width="2"/>
+  <polygon points="672,398 663,393 663,403" fill="#3fb950"/>
+
+  <rect x="676" y="328" width="234" height="140" rx="7" fill="#0d1117" stroke="#3fb950" stroke-width="1.2"/>
+  <text x="692" y="352" fill="#3fb950" font-size="12" font-weight="700">Vertex AI (Gemini)</text>
+  <text x="692" y="376" fill="#c9d1d9" font-size="11">• gemini-embedding-001 (768d)</text>
+  <text x="692" y="398" fill="#c9d1d9" font-size="11">• ADK 도구 호출 · 한국어 응답</text>
+  <text x="692" y="420" fill="#c9d1d9" font-size="11">• B2C 골든·레드팀 9건 자동 Eval</text>
+  <text x="692" y="442" fill="#8b949e" font-size="10.2">• 요청당 과금 (유휴 비용 0원)</text>
+</svg>
