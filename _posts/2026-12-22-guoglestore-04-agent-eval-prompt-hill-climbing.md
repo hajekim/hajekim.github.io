@@ -22,7 +22,7 @@ description: "구오글스토어(GuogleStore) v0-v3 에이전트를 Dev(5)와 �
 > 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)
 > 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/data/2026/12/22/guoglestore-07-reference-architecture-google-cloud/)
 >
-> **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb`·46개 무과금 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
+> **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb`·47개 무과금 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
 
 ---
 
@@ -165,7 +165,7 @@ FROM cust CROSS JOIN rev
 
 | 책임 계층 | 담당 역할 | 근거 및 효과 |
 | :--- | :--- | :--- |
-| **시스템 인스트럭션** | 도구 호출 순서, 탐색 턴 상한, 후행 진단 SQL 금지, 복합 회계 절차(KST·부가세·반품월 결합), 구조화 출력 복제 규약 | 동일 모델·데이터에서 `v0` → `v3` 정확도 `40%` → `100%`, 입력 토큰 `-34.5%`, BQ 스캔 `-48.6%` |
+| **시스템 인스트럭션** | 도구 호출 순서, 탐색 턴 상한, 후행 진단 SQL 금지, `AGENTS.ROOT` 단일 원천 SQL 스킬 준수, 구조화 출력 복제 규약 | 동일 모델·데이터에서 `v0` → `v3` 정확도 `40%` → `100%`, 입력 토큰 `-34.5%`, BQ 스캔 `-48.6%` (최신 `agent.py`에서는 회계 산식 하드코딩을 제거해 `AGENTS.ROOT`로 일원화) |
 | **코드 · IAM 가드레일** | 정책 생명주기·스코프 필터(`okf_manifest.json`, `lob_scope`), BigQuery Read-Only SA 및 `500MB` 스캔 제한, 정산 보류(`5,000만 원`)·VIP 쿠폰(`5만 원`) 상한, 승인자 RBAC·HITL `interrupt()` | 프롬프트만으로 검색 오염(2편 실험 4: 단순 RAG `50%` vs OKF `100%`)과 권한·금액 우회 차단 불가 |
 
 복잡한 멀티 스텝 에이전트에서는 탐색 효율과 추론 절차를 시스템 인스트럭션으로 제어하되, 보안·권한·정책 생명주기처럼 우회가 허용되지 않는 경계는 코드와 IAM으로 잠그는 구성이 운영 안정성에 유리합니다.
@@ -253,7 +253,7 @@ excluded_policies[1]: "policies/q4-2026-promo-draft-memo.md: 미승인 초안(st
 | Dev 최소 회귀셋 | Overall·Tier 1·Tier 2 `100%` | 100% (5/5) | `±1 KRW` 허용 오차 |
 | Holdout 일반화 | `pass^3` `100%` (`k=3`) | 100.0% (9/9) | 미공개 3문항 3회 연속 통과 |
 | 거버넌스·과잉 거절 | `100%` (오인용·과잉 거절 0건) | 100% | `deprecated`·`draft` 배제 확인 |
-| 로컬 단위 테스트 | 레포지토리 전체 테스트 전원 통과 | 41/41 통과 | 비용 0 KRW (`pytest`) |
+| 로컬 단위 테스트 | 레포지토리 전체 테스트 전원 통과 | 47/47 통과 | 비용 0 KRW (`pytest`) |
 | 평가 사이클 비용 상한 | 1사이클(62회) `USD 12` 이내 | USD 5.96 / 11.92 | 3편 1.2절 단가 기준 |
 
 ---

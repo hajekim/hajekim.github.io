@@ -22,7 +22,7 @@ description: "구오글스토어(GuogleStore) 5편의 재무·운영 2개 LoB A2
 > 6. **6편 (현재 글 · MD·품질·VIP CS 운영 LoB 확장)**: 온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행
 > 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/data/2026/12/22/guoglestore-07-reference-architecture-google-cloud/)
 >
-> **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb`·46개 무과금 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
+> **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb`·47개 무과금 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
 
 ---
 
@@ -321,7 +321,7 @@ if not _is_authorized_approver(proposal.action_type, approver):
 
 재무·결산 LoB(`retail_analytics`)와 운영 LoB(`supply_blast_radius`, `hitl_action_proposal`)를 A2A(`v0.3.0 + v1.0`)로 제공할 때의 핵심 원칙은 **기존 Read-Only 분석 경로와 Write Plane의 권한을 섞지 않는 것**입니다.
 
-* **운영 LoB Cloud Run 분리 배포 (`guoglestore-ops-a2a`, `LOB_PROFILE=ops`)**: [5편](/data/2026/12/22/guoglestore-05-agent-runtime-cloud-run-gemini-enterprise-a2a/)의 `phase3_enterprise/deploy_cloud_run.sh`를 `LOB_PROFILE=ops`로 실행해 재무 서비스(`guoglestore-finance-a2a`)와 분리된 `guoglestore-ops-a2a`를 `us-central1`에 배포했습니다. 전용 서비스 계정 `guoglestore-ops-sa`에는 `roles/spanner.databaseUser`와 `roles/aiplatform.user` 최소 권한만 부여해 BigQuery 접근 권한을 원천 배제했습니다. `gemini-4-neon` 모델로 `200 OK` 응답과 라이브 Cloud Spanner `ActionProposals` 테이블 영속 저장까지 확인했습니다.
+* **운영 LoB Cloud Run 분리 배포 (`guoglestore-ops-a2a`, `LOB_PROFILE=ops`)**: [5편](/data/2026/12/22/guoglestore-05-agent-runtime-cloud-run-gemini-enterprise-a2a/)의 `phase3_enterprise/deploy_cloud_run.sh`를 `LOB_PROFILE=ops`로 실행해 재무 서비스(`guoglestore-finance-a2a`)와 분리된 `guoglestore-ops-a2a`를 `us-central1`에 배포했습니다. 전용 서비스 계정 `guoglestore-ops-sa`에는 `roles/spanner.databaseUser`, `roles/aiplatform.user`, OKF 버킷 단위 `roles/storage.objectViewer` 최소 권한만 부여해 BigQuery 접근 권한을 원천 배제했습니다. `gemini-4-neon` 모델로 `200 OK` 응답과 라이브 Cloud Spanner `ActionProposals` 테이블 영속 저장까지 확인했습니다.
 * **운영 LoB Vertex AI Agent Engine 호환성 확인 (`guoglestore-ops-a2a-engine`)**: ADK를 사용하지 않은 `A2aAgent` 래퍼로 운영 LoB의 Agent Engine 배포 및 라이브 Spanner Graph 응답(`200 OK`)을 확인한 뒤, 실무 단일 런타임 원칙에 따라 운영 LoB 상시 경로는 Cloud Run(`guoglestore-ops-a2a`)으로 일원화하고 중복 Agent Engine 리소스는 정리했습니다.
 * **Gemini Enterprise `GuogleStore Ops Agent` 등록 및 라이브 호출**: `register_gemini_enterprise.py --lob-profile ops`로 Gemini Enterprise에 `GuogleStore Ops Agent`(`A2A (Custom)`, `ENABLED`)를 `GuogleStore Finance Agent`와 나란히 등록했습니다. 이어서 Gemini Enterprise 웹 앱에서 `GuogleStore Ops Agent`를 직접 호출해 `SKU-ELEC-001` 8월 불량 반품의 공급망 Blast Radius 분석과 `SUP-OEM-01` `15,000,000원` 정산 보류 HITL 초안 생성까지 실행했습니다.
 
@@ -386,7 +386,7 @@ Gemini Enterprise 라이브 응답에서는 `ops_agent.py`가 그래프 탐색 �
 
 실험 3 라이브 평가는 라우터 10문항 + 운영 6문항, `k=1` 단회 실행으로 구성한 최소 회귀 게이트(minimum regression gate)입니다. 표본 크기가 작아 단일 문항 실패만으로도 통과율이 크게 변동(`10%p`-`16.7%p`)합니다. 실제 운영 승격 전에는 4편과 동일하게 `k>=3` 다회 반복(`pass^k`) 평가, 경계 금액(`49,999,999원` vs `50,000,001원`) 변형 질의, 적대적 프롬프트 세트를 추가해야 합니다.
 
-CI 단계(`.github/workflows/ci.yml`)에서는 매 커밋마다 라이브 LLM이나 Spanner 인스턴스를 호출하지 않고 무과금 결정론적 테스트(`dbt-duckdb` + `NetworkX` + 스레드 안전 `SQLite` + 보안 레드팀)로 불변식을 잠급니다. 레포지토리 전체 단위 테스트 46개가 비용 0원으로 모두 통과합니다.
+CI 단계(`.github/workflows/ci.yml`)에서는 매 커밋마다 라이브 LLM이나 Spanner 인스턴스를 호출하지 않고 무과금 결정론적 테스트(`dbt-duckdb` + `NetworkX` + 스레드 안전 `SQLite` + 보안 레드팀)로 불변식을 잠급니다. 레포지토리 전체 단위 테스트 47개가 비용 0원으로 모두 통과합니다.
 
 ---
 
@@ -398,7 +398,7 @@ CI 단계(`.github/workflows/ci.yml`)에서는 매 커밋마다 라이브 LLM이
 2. **2편(비정형 지식)**: Cloud Storage `OKF v0.3` 번들과 CI 검증, `okf_manifest.json` 정적 인덱스로 정책 생명주기와 3단계 신뢰 등급을 코드로 통제했습니다.
 3. **3-4편(에이전트 개발과 Eval)**: LangChain + LangGraph 기반 분석 에이전트 위에 Read-Only 가드레일과 구조화 출력 사이드카를 올렸습니다. Holdout 격리 평가와 단일 변수 힐클라이밍으로 개선 루프를 검증했습니다.
 4. **5편(런타임 배포와 Gemini Enterprise A2A 연동)**: 재무·결산 LoB `v3` 에이전트와 운영 LoB 에이전트를 Cloud Run과 Vertex AI Agent Engine(`A2aAgent`, ADK 미사용)에 각각 배포했습니다. A2A(`v0.3.0 + v1.0`)와 Discovery Engine `roles/run.invoker`로 Gemini Enterprise·팀·개인 3계층까지 연결했습니다.
-5. **6편(운영 LoB용 온톨로지·Spanner Graph, CQRS HITL, LoB Eval)**: 고정 집계는 BigQuery에 남기고, 가변 깊이 공급망 Blast Radius와 OLTP Write-back은 Cloud Spanner Enterprise(100 PU) 라이브 환경에서 검증한 Spanner Graph와 `SpannerActionProposalStore`(로컬·CI는 `NetworkX` + 스레드 안전 `SQLite` 대체)로 분리했습니다. 전용 서비스 계정(`guoglestore-ops-sa`) 기반 Cloud Run(`guoglestore-ops-a2a`)과 Gemini Enterprise(`GuogleStore Ops Agent`)에서 `PENDING_APPROVAL` 영속 저장을 확인하고, 실험 3A(`gemini-4-hydrogen`)·3B(`gemini-4-neon`) 16문항 전원 통과(Unauthorized Write `0.0%`)와 46개 무과금 단위 테스트로 회귀 게이트를 갖췄습니다.
+5. **6편(운영 LoB용 온톨로지·Spanner Graph, CQRS HITL, LoB Eval)**: 고정 집계는 BigQuery에 남기고, 가변 깊이 공급망 Blast Radius와 OLTP Write-back은 Cloud Spanner Enterprise(100 PU) 라이브 환경에서 검증한 Spanner Graph와 `SpannerActionProposalStore`(로컬·CI는 `NetworkX` + 스레드 안전 `SQLite` 대체)로 분리했습니다. 전용 서비스 계정(`guoglestore-ops-sa`) 기반 Cloud Run(`guoglestore-ops-a2a`)과 Gemini Enterprise(`GuogleStore Ops Agent`)에서 `PENDING_APPROVAL` 영속 저장을 확인하고, 실험 3A(`gemini-4-hydrogen`)·3B(`gemini-4-neon`) 16문항 전원 통과(Unauthorized Write `0.0%`)와 47개 무과금 단위 테스트로 회귀 게이트를 갖췄습니다.
 
 공통 데이터·지식 기반(`AGENTS` + `OKF v0.3`), 결정론적 평가(Eval), 표준 런타임과 단일 진입점(Cloud Run·Agent Engine·A2A·Gemini Enterprise), 그리고 LoB별로 권한이 분리된 실행 경계(Spanner Graph + CQRS HITL)가 맞물릴 때 현업이 신뢰하고 운영할 수 있는 리테일 AI 에이전트가 됩니다.
 

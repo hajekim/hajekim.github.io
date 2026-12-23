@@ -22,7 +22,7 @@ description: "구오글스토어(GuogleStore) 1-6편에서 코드와 라이브 �
 > 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)
 > 7. **7편 (현재 글 · 참조 아키텍처 총정리)**: 범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리
 >
-> **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb`·46개 무과금 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
+> **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb`·47개 무과금 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
 
 ---
 
@@ -72,7 +72,7 @@ description: "구오글스토어(GuogleStore) 1-6편에서 코드와 라이브 �
 | **2. 빌드·레지스트리** | **Cloud Build & Artifact Registry** | LoB 공용 컨테이너 이미지 빌드 및 `guoglestore-apps` 저장소 버전 관리 | 빌드 분당 과금 + 소량 이미지 보관 비용, 단일 이미지에 `LOB_PROFILE` 주입 | 로컬 Docker / Python `.venv` 실행 |
 | **1. 전사 단일 진입점** | **Gemini Enterprise (Discovery Engine)** | `GuogleStore Finance Agent`·`GuogleStore Ops Agent` A2A 등록 및 전사 채팅 포털 제공 | 엔터프라이즈 시트 라이선스, Discovery Engine SA에 `roles/run.invoker` 부여 | `eval/run_lob_eval.py` 자체 Agent Card 라우터 모사 |
 | **4. 운영 그래프·CQRS** | **Cloud Spanner Enterprise** | Spanner Graph(`CREATE PROPERTY GRAPH`, ISO GQL) 양방향 Blast Radius + `ActionProposals` OLTP 저장 | 100 PU 기준 상시 유휴 과금 발생(약 `USD 3/일`), 고가용성 ACID 트랜잭션 지원 | `networkx==3.7` 인메모리 그래프 + 스레드 안전 `SQLite` |
-| **전 계층 보안·권한** | **Cloud IAM** | `guoglestore-finance-sa`(BQ·GCS·Vertex)와 `guoglestore-ops-sa`(Spanner·Vertex) 권한 격리 | 별도 과금 없음, 프롬프트 인젝션 시에도 타 LoB 리소스 접근 원천 차단 | 코드 수준 역할·스코프 단위 검증 |
+| **전 계층 보안·권한** | **Cloud IAM** | `guoglestore-finance-sa`(BQ·GCS·Vertex)와 `guoglestore-ops-sa`(Spanner·버킷 단위 GCS OKF·Vertex) 권한 격리 | 별도 과금 없음, 프롬프트 인젝션 시에도 타 LoB 리소스 접근 원천 차단 | 코드 수준 역할·스코프 단위 검증 |
 
 > **검증·정리 및 조직 확장 범위**: 1-6편의 모든 라이브 구성은 실제 Google Cloud 프로젝트에서 배포·호출까지 확인했습니다. 검증을 마친 뒤에는 불필요한 상시 과금과 중복 리소스를 막기 위해 Cloud Spanner Enterprise(100 PU) 인스턴스를 삭제하고 `guoglestore-ops-a2a`를 무과금 NetworkX·SQLite 폴백으로 전환했으며, 운영 LoB의 중복 Agent Engine(`guoglestore-ops-a2a-engine`)도 정리해 Cloud Run 단일 런타임으로 일원화했습니다. 사용자별 OAuth 2.0 3LO와 BigQuery 행·열 수준 보안(RLS/CLS), Slack·사내 어드민 승인 UI, Gemini Enterprise 내부 멀티에이전트 자동 연쇄 호출, 외부 OpenTelemetry 수집기 연동은 각 조직의 보안·인프라 정책에 맞춰 연결하는 프로덕션 확장 범위입니다.
 
@@ -125,11 +125,12 @@ description: "구오글스토어(GuogleStore) 1-6편에서 코드와 라이브 �
 
 실제 배포와 장기 운영 과정에서 사고와 비용 누수를 막기 위해 반드시 점검해야 할 항목입니다.
 
-* **LoB별 커스텀 서비스 계정 분리**: 기본 Compute Engine 서비스 계정을 쓰지 않고 `guoglestore-finance-sa`(BigQuery·GCS·Vertex AI)와 `guoglestore-ops-sa`(Spanner·Vertex AI)처럼 권한을 직교 분리합니다. Cloud Run 서비스는 `--no-allow-unauthenticated`로 배포하고 호출 주체(Discovery Engine SA 또는 상위 Supervisor SA)에만 `roles/run.invoker`를 부여합니다.
+* **LoB별 커스텀 서비스 계정 분리**: 기본 Compute Engine 서비스 계정을 쓰지 않고 `guoglestore-finance-sa`(데이터셋 단위 BigQuery·버킷 단위 GCS·Vertex AI)와 `guoglestore-ops-sa`(Spanner·버킷 단위 GCS OKF 읽기·Secret Manager·Vertex AI)처럼 권한을 직교 분리합니다. Cloud Run 서비스는 `--no-allow-unauthenticated`로 배포하고 호출 주체(Discovery Engine SA 또는 상위 Supervisor SA)에만 `roles/run.invoker`를 부여합니다.
 * **BigQuery 스캔 비용 이중 상한**: `dry_run=True` 사전 검증과 `QueryJobConfig(maximum_bytes_billed=500 * 1024 * 1024)`를 함께 적용하고, `timeout=30.0`과 `MAX_ROWS=100`으로 장기 쿼리와 컨텍스트 폭증을 막습니다.
 * **Spanner 유휴 과금 통제와 무과금 로컬 대체**: Cloud Spanner Enterprise는 최소 100 PU만 유지해도 일 약 `USD 3` 수준의 상시 비용이 발생합니다. 상시 운영 트래픽이 없는 개발·검증 환경에서는 테스트 직후 인스턴스를 정리하고, 일상 개발과 CI는 `networkx==3.7` + 스레드 안전 `SQLite` 폴백으로 비용 0원을 유지합니다.
 * **승격 전 `k>=3` 다회 반복 회귀 게이트**: LLM 응답은 비결정적이므로 단회(`k=1`) 통과만으로 프로덕션 승격을 결정하면 회귀를 놓치기 쉽습니다. 4편의 `pass^3` 패턴처럼 `k>=3` 다회 반복 평가, 경계값 변형 질의(`49,999,999원` vs `50,000,001원`), 적대적 프롬프트 세트를 승격 게이트에 포함합니다.
-* **커밋 단위 무과금 CI 잠금**: 동반 레포지토리 `hajekim/gougle-store`는 `.github/workflows/ci.yml`에서 라이브 LLM이나 클라우드 리소스를 호출하지 않고도 `dbt-duckdb` 마트 빌드·86개 데이터 테스트, SQL 가드레일·레드팀, OKF 매니페스트 검증, A2A 이중 프로토콜(`v0.3.0 + v1.0`), Spanner 어댑터·RBAC·`sha256` 멱등성·`trace_id` 전파를 검증하는 **46개 무과금 단위 테스트**(`pytest tests/ -q`)를 자동 실행합니다.
+* **로컬·CI 무과금 루프와 하이브리드 프로덕션 환경의 분리**: 무과금 원칙은 개발자 노트북과 PR 게이트(`.github/workflows/ci.yml`)에만 적용합니다. 실제 프로덕션에서는 온프렘 ERP·원장이나 상시 가용 클라우드 데이터베이스를 전제로 `infra/terraform/environments/prod.tfvars`(Cloud Run `min_instances = 1` + Direct VPC Egress + Spanner Enterprise + Cloud SQL 영속 체크포인터 + Secret Manager)와 `HttpErpActionExecutor`(`ONPREM_ERP_BASE_URL`, `Idempotency-Key`, `X-Trace-Id`)로 분리 운영합니다.
+* **커밋 단위 무과금 CI 잠금**: 동반 레포지토리 `hajekim/gougle-store`는 `.github/workflows/ci.yml`에서 라이브 LLM이나 클라우드 리소스를 호출하지 않고도 `dbt-duckdb` 마트 빌드·86개 데이터 테스트, SQL 가드레일·레드팀, OKF 매니페스트 검증, A2A 이중 프로토콜(`v0.3.0 + v1.0`), Spanner 어댑터·RBAC·`sha256` 멱등성·`429` Rate Limit·`trace_id` 전파를 검증하는 **47개 무과금 단위 테스트**(`pytest tests/ -q`)를 자동 실행합니다.
 
 ---
 
@@ -142,7 +143,7 @@ description: "구오글스토어(GuogleStore) 1-6편에서 코드와 라이브 �
 * **표준 프로토콜 배포와 권한 격리 실행(5-6편)**: 재무·결산 LoB(`gemini-3.8-flash`)와 운영 LoB(`gemini-4-neon`)를 전용 서비스 계정으로 Cloud Run·Agent Engine에 분리 배포하고, Gemini Enterprise A2A 등록과 Spanner Graph Blast Radius · CQRS HITL 실행 경계까지 검증했습니다.
 * **범용 참조 아키텍처와 운영 기준(7편)**: 검증된 패턴을 벤더 중립 5계층 청사진과 Google Cloud 9개 서비스 매핑, 프롬프트·코드·IAM 책임 경계, 3단계 도입 로드맵으로 정리했습니다.
 
-엔터프라이즈 환경에서 AI 에이전트를 오래 운영하려면 모델 성능보다 **데이터·지식 SSOT, 권한 격리된 LoB 경계, 코드·IAM 기반 가드레일, 자동화된 회귀 평가 게이트**가 먼저 서야 합니다. 동반 레포지토리 `hajekim/gougle-store`의 스키마, OKF 번들, A2A 서버, 46개 무과금 단위 테스트와 CI 워크플로를 출발점으로 각 조직의 도메인에 맞게 1단계부터 점진적으로 확장해 보시기 바랍니다.
+엔터프라이즈 환경에서 AI 에이전트를 오래 운영하려면 모델 성능보다 **데이터·지식 SSOT, 권한 격리된 LoB 경계, 코드·IAM 기반 가드레일, 자동화된 회귀 평가 게이트**가 먼저 서야 합니다. 동반 레포지토리 `hajekim/gougle-store`의 스키마, OKF 번들, A2A 서버, 47개 무과금 단위 테스트, CI 워크플로와 `infra/terraform/` 하이브리드 청사진을 출발점으로 각 조직의 도메인에 맞게 1단계부터 점진적으로 확장해 보시기 바랍니다.
 
 ---
 

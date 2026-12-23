@@ -22,7 +22,7 @@ description: "구오글스토어(GuogleStore) 재무·결산 LoB(gemini-3.8-flas
 > 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)
 > 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/data/2026/12/22/guoglestore-07-reference-architecture-google-cloud/)
 >
-> **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb`·46개 무과금 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
+> **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb`·47개 무과금 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
 
 ---
 
@@ -88,7 +88,7 @@ def build_adk_app(*, enable_tracing: bool = True) -> Any:
 `phase3_enterprise/a2a_server.py`는 공식 `a2a-sdk==1.4.1` 위에 올린 경량 ASGI 3.0 서버입니다. 로컬 개발·CI와 재무·운영 2개 LoB 라이브 서비스를 하나의 코드베이스로 운영하기 위해 다섯 가지 설계를 반영했습니다.
 
 * **LoB 프로필 분리 (`LOB_PROFILE=finance|ops|all`)**: 하나의 컨테이너 이미지를 환경 변수 `LOB_PROFILE`만으로 역할별 서비스로 분리 기동합니다. `LOB_PROFILE=finance`는 `finance_agent_card.json` 메타데이터와 `retail_analytics` 스킬만 광고하고, `LOB_PROFILE=ops`는 `ops_agent_card.json` 메타데이터와 `supply_blast_radius`·`hitl_action_proposal` 두 스킬만 광고합니다. `LOB_PROFILE=all`은 로컬 통합 테스트와 CI 검증용 기본 프로필입니다.
-* **무과금 로컬 모드와 라이브 모드 전환 (`GUOGLESTORE_LIVE_MODE=1`)**: 환경 변수가 꺼져 있으면 로컬 결정론적 핸들러로 동작합니다. 이 상태에서 `pytest` 46개 테스트가 클라우드 과금 없이 통과합니다. Cloud Run에서 `GUOGLESTORE_LIVE_MODE=1`을 켜면 `finance` 프로필은 4편의 `phase2_agent.agent.run_agent(version="v3", enable_agents=True, enable_okf=True)`(`gemini-3.8-flash`)를 호출해 BigQuery `AGENTS`와 GCS `OKF v0.3`를 조회합니다. `ops` 프로필은 `phase3_enterprise/ops_agent.py`(`run_ops_agent`, Vertex AI `gemini-4-neon`)를 호출해 라이브 Cloud Spanner Enterprise(`guoglestore-graph / guoglestore`)에서 공급망 Blast Radius 탐색과 CQRS HITL `ActionProposals` 영속화를 수행합니다.
+* **무과금 로컬 모드와 라이브 모드 전환 (`GUOGLESTORE_LIVE_MODE=1`)**: 환경 변수가 꺼져 있으면 로컬 결정론적 핸들러로 동작합니다. 이 상태에서 `pytest` 47개 테스트가 클라우드 과금 없이 통과합니다. Cloud Run에서 `GUOGLESTORE_LIVE_MODE=1`을 켜면 `finance` 프로필은 4편의 `phase2_agent.agent.run_agent(version="v3", enable_agents=True, enable_okf=True)`(`gemini-3.8-flash`)를 호출해 BigQuery `AGENTS`와 GCS `OKF v0.3`를 조회합니다. `ops` 프로필은 `phase3_enterprise/ops_agent.py`(`run_ops_agent`, Vertex AI `gemini-4-neon`)를 호출해 라이브 Cloud Spanner Enterprise(`guoglestore-graph / guoglestore`)에서 공급망 Blast Radius 탐색과 CQRS HITL `ActionProposals` 영속화를 수행합니다.
 * **A2A `v0.3.0`과 `v1.0` 이중 프로토콜 호환**: 현재 Gemini Enterprise의 `a2aAgentDefinition`은 A2A `protocolVersion: "0.3.0"`과 JSON-RPC `message/send`(`role: "user"`, `parts[].kind: "text"`) 형식을 사용합니다. 서버는 `v0.3.0` 요청을 내부에서 `v1.0` Protobuf `SendMessageRequest`로 정규화해 `DefaultRequestHandler`로 넘기고, 응답은 호출자 버전에 맞춰 다시 직렬화합니다. 동시에 `v1.0` 클라이언트용 `GET /.well-known/agent-card.json`, JSON-RPC `SendMessage`, HTTP+JSON `POST /message:send`도 모두 지원합니다.
 * **동적 공개 URL 광고 (`A2A_PUBLIC_URL`)**: Cloud Run 배포 후 확정된 HTTPS 주소를 `A2A_PUBLIC_URL`로 주입하면 `/.well-known/agent-card.json`과 `/.well-known/agent.json`이 해당 라이브 URL을 자동으로 반환합니다.
 * **헬스체크 (`GET /healthz`)**: Cloud Run 기동·상태 점검을 위해 `{"status": "ok"}`를 반환하는 경량 엔드포인트를 분리했습니다.
@@ -97,10 +97,10 @@ def build_adk_app(*, enable_tracing: bool = True) -> Any:
 
 | 로컬 → Cloud Run 승격 게이트 | 확인 방법 | 이번 배포 결과 |
 | :--- | :--- | :--- |
-| 로컬 회귀 테스트 | `pytest tests/ -v` | `46 passed` (클라우드 과금 없음) |
+| 로컬 회귀 테스트 | `pytest tests/ -v` | `47 passed` (클라우드 과금 없음) |
 | `LIVE_MODE` 꺼짐 스모크 | 로컬 ASGI 앱에서 Agent Card 조회와 `message/send` 호출 (`tests/test_phase3_local.py`) | 결정론적 핸들러 응답 확인 |
 | `LIVE_MODE` 켜짐 스모크 | Cloud Run 배포 후 ID 토큰으로 Agent Card 조회와 `message/send` 호출 | 2.3절 표의 `200 OK` 응답 확인 |
-| 전용 서비스 계정 | `--service-account`로 LoB별 커스텀 서비스 계정 분리 적용 | `guoglestore-finance-sa`(Spanner 권한 없음) · `guoglestore-ops-sa`(BigQuery·GCS 권한 없음) 라이브 적용 확인 |
+| 전용 서비스 계정 | `--service-account`로 LoB별 커스텀 서비스 계정 분리 적용 | `guoglestore-finance-sa`(Spanner 권한 없음) · `guoglestore-ops-sa`(BigQuery 권한 없음, 버킷 단위 OKF 읽기만 허용) 라이브 적용 확인 |
 | 비인증 호출 차단 | `--no-allow-unauthenticated`, Discovery Engine 서비스 에이전트에만 `roles/run.invoker` 부여 | 두 서비스 모두 적용 |
 | Agent Card 검증 | `GET /.well-known/agent-card.json`에서 LoB별 스킬과 공개 URL 확인, 카드 스키마·스코프·Non-goal 단위 테스트 | 재무·결산 LoB 1개 스킬, 운영 LoB 2개 스킬만 광고 |
 
@@ -123,7 +123,7 @@ CLOUD_RUN_SERVICE=guoglestore-ops-a2a LOB_PROFILE=ops \
 gcloud run deploy "<SERVICE_NAME>" \
   --project="<PROJECT_ID>" \
   --region="us-central1" \
-  --image="us-central1-docker.pkg.dev/<PROJECT_ID>/guoglestore-apps/<SERVICE_NAME>:latest" \
+  --image="us-central1-docker.pkg.dev/<PROJECT_ID>/guoglestore-apps/<SERVICE_NAME>:<GIT_SHA>" \
   --service-account="<LOB_SERVICE_ACCOUNT>" \
   --no-allow-unauthenticated \
   --memory=2Gi \
@@ -148,7 +148,7 @@ gcloud run services add-iam-policy-binding "<SERVICE_NAME>" \
 `deploy_cloud_run.sh`는 기본 Compute Engine 서비스 계정 대신 `roles/editor`가 없는 **LoB별 전용 커스텀 서비스 계정**(`--service-account`)을 생성·적용해 두 서비스의 데이터 접근과 쓰기 경계를 IAM 수준에서 격리합니다.
 
 * **`guoglestore-finance-sa` (`LOB_PROFILE=finance`, `gemini-3.8-flash`)**: `roles/bigquery.jobUser`, `roles/bigquery.dataViewer`, `roles/storage.objectViewer`, `roles/aiplatform.user`만 부여합니다. Spanner 권한이 없어 운영 그래프나 `ActionProposals` 테이블에 접근할 수 없습니다.
-* **`guoglestore-ops-sa` (`LOB_PROFILE=ops`, `gemini-4-neon`)**: `roles/spanner.databaseUser`, `roles/aiplatform.user`만 부여합니다. BigQuery와 Cloud Storage 권한이 없어 재무 원장이나 GCS 버킷에 접근할 수 없으며, 라이브 Cloud Spanner Enterprise(`guoglestore-graph / guoglestore`)만 조회·기록합니다.
+* **`guoglestore-ops-sa` (`LOB_PROFILE=ops`, `gemini-4-neon`)**: `roles/spanner.databaseUser`, `roles/aiplatform.user` 및 OKF 버킷 단위 `roles/storage.objectViewer`만 부여합니다. BigQuery 권한이 없어 재무 원장에 접근할 수 없으며, 라이브 Cloud Spanner Enterprise(`guoglestore-graph / guoglestore`)와 `lob_scope`로 필터링된 운영 OKF 정책만 조회·기록합니다.
 
 ### 2.3 재무·운영 2개 LoB Cloud Run 라이브 호출 테스트 결과
 
@@ -160,7 +160,7 @@ gcloud run services add-iam-policy-binding "<SERVICE_NAME>" \
 | `guoglestore-finance-a2a` (`POST /`, JSON-RPC `message/send`) | `"2026년 8월 자사 앱(own_app)과 네이버 스마트스토어의 GMV 및 순매출을 알려주고, 8월 15일 PG 웹훅 중복 장애 영향도 함께 요약해 줘."` | `200 OK`, 라이브 BigQuery + OKF `v0.3` 질의 성공: `own_app` GMV `12,219,000원` / 순매출 `7,809,088원`, `naver_smartstore` GMV `7,169,000원` / 순매출 `4,205,456원`, 8/15 PG 중복 `18건·24행·4,535,000원` 정확 일치 |
 | `guoglestore-ops-a2a` (`GET /.well-known/agent-card.json`) | 운영 LoB Agent Card 조회 | `200 OK`, `GuogleStore Ops Agent`와 2개 스킬(`supply_blast_radius`, `hitl_action_proposal`)만 정상 광고 |
 | `guoglestore-ops-a2a` (`POST /`, JSON-RPC `message/send`) | `SKU-ELEC-001` 8월 불량 반품 Blast Radius + `SUP-OEM-01` `15,000,000원` 정산 보류 초안 요청 | `200 OK`, `ops_agent.py`(`gemini-4-neon`, `guoglestore-ops-sa`) + 라이브 Cloud Spanner Enterprise(`guoglestore-graph / guoglestore`) 실행: `COMP-BATT-L9`, 불량 반품 `16건`, 미배송 VIP 주문 `16건`, 노출 VIP 고객 `15명`, 라이브 `ActionProposals` `PENDING_APPROVAL` 영속화 및 `policies/supply-recall-settlement-hold.md` 인용 확인 |
-| 로컬 회귀 테스트 (`pytest tests/ -v`) | 로컬 ASGI · dbt 패리티 · 그래프 · HITL · 평가 · RAG vs OKF · 보안 레드팀 단위 테스트 | `46 passed` (클라우드 과금 없음) |
+| 로컬 회귀 테스트 (`pytest tests/ -v`) | 로컬 ASGI · dbt 패리티 · 그래프 · HITL · 평가 · RAG vs OKF · 보안 레드팀 단위 테스트 | `47 passed` (클라우드 과금 없음) |
 
 ---
 
