@@ -22,7 +22,7 @@ tags: [OKF, "Agents Schema", Ontology, "Graph DB", "Context Engineering", "AI Ag
 
 ## 1. 온톨로지 vs 그래프 DB: 설계도와 엔진의 차이
 
-온톨로지와 그래프 DB는 자주 혼용되지만 층위가 완전히 다릅니다.
+온톨로지와 그래프 DB는 자주 혼용되지만 층위가 다릅니다.
 
 * **온톨로지 (논리적 설계도)**: 도메인에 어떤 개체(Object), 속성(Property), 관계(Link), 비즈니스 규칙, 실행 가능한 행동(Action)이 존재하는지 정의하는 **모델링 규약**입니다.
 * **그래프 DB (물리적 저장·탐색 엔진)**: 개별 데이터 오브젝트를 노드와 엣지로 저장하고 3-5홉 이상의 다중 홉 관계를 저지연으로 순회하는 **스토리지·쿼리 엔진**(Neo4j, Amazon Neptune, Spanner Graph 등)입니다.
@@ -92,7 +92,7 @@ WHERE LOWER(description) LIKE '%순매출%'
 * **여기서 멈추는 경우 (`3편 0단계` 기본형)**: 2-5명 규모 팀, 핵심 지표 20개 이하, 주된 AI 활용이 정형 질의응답·리포트 요약·사내 정책 확인이라면 `Agents Schema`(정형 메타데이터) + `OKF`(비정형 정책·장애 지식) 조합만으로 과도한 인프라 없이 높은 정확도를 확보할 수 있습니다.
 * **2-3편 엔터프라이즈 계층으로 확장하는 신호**: (1) 지표 수식이 부서·도구별로 갈라져 결정론적 SQL 컴파일러(시맨틱 레이어)가 필요할 때, (2) 계약서·공급망·사기 탐지처럼 3홉 이상 관계 순회가 빈번해 그래프 DB가 필요할 때, (3) 에이전트가 승인 절차를 거쳐 ERP·CRM 상태를 직접 변경해야 할 때(운영 온톨로지) 단계적으로 확장합니다.
 
-> **실전 구현 연계**: 이 보충 편에서 다룬 `dbt Agents Schema`와 `OKF v0.3`를 실제 한국 리테일 시나리오(BigQuery + Cloud Storage + CI 검증 + 절제 실험)로 구현한 핸즈온 사례는 [구오글스토어 리테일 AI 에이전트 1편(BigQuery와 dbt Agents Schema)](/data/2026/12/22/guoglestore-01-bigquery-agents-schema/)과 [2편(Cloud Storage와 OKF v0.3)](/data/2026/12/22/guoglestore-02-gcs-okf-v03-knowledge/)에서 확인할 수 있습니다.
+> **실전 구현 연계**: 보충 편에서 다룬 `dbt Agents Schema`와 `OKF v0.3`를 실제 한국 리테일 시나리오(BigQuery + Cloud Storage + CI 검증 + 절제 실험)로 구현한 핸즈온 사례는 [구오글스토어 리테일 AI 에이전트 1편(BigQuery와 dbt Agents Schema)](/data/2026/12/22/guoglestore-01-bigquery-agents-schema/)과 [2편(Cloud Storage와 OKF v0.3)](/data/2026/12/22/guoglestore-02-gcs-okf-v03-knowledge/)에서 확인할 수 있습니다.
 
 * **이전 글**: [3편: 2026년 데이터 엔지니어 역량 로드맵과 도메인 참조 아키텍처 (AI 에이전트 & 실시간 분석)](/data/2026/12/18/data-engineering-roadmap-and-reference-architectures/)
 * **2편 다시 보기**: [2편: 현대 데이터 스택 핵심 계층 심화 (Iceberg 오픈 카탈로그, 시맨틱 레이어 vs 온톨로지, DuckDB·Polars 경량 스택)](/data/2026/12/18/data-engineering-deep-dive-iceberg-ontology-duckdb/)

@@ -54,7 +54,7 @@ OpenAPI 기반 표준 프로토콜(`rest-catalog-open-api.yaml`) 덕분에 엔�
 | 구현체 | 운영 모델 | 핵심 강점 | 거버넌스·인증 방식 | 선택 기준 |
 | :--- | :--- | :--- | :--- | :--- |
 | **Apache Polaris** | 오픈소스 (Apache TLP) | 벤더 중립, 멀티 클라우드, REST 레퍼런스 구현 | OAuth2, 세분화 RBAC, Credential Vending | 자체 Kubernetes 기반 멀티 엔진 통합 제어 |
-| **Google Cloud BigLake** | 클라우드 DW 네이티브 | BigQuery와 Spark·Trino 등 외부 엔진 간 무복제 공유 | WIF(OIDC), Dataplex 연동, Credential Vending | BigQuery·GCP 중심 연합 구성 |
+| **Google Cloud BigLake** | 클라우드 DW 네이티브 | BigQuery와 Spark·Trino 등 외부 엔진 간 무복제 공유 | WIF(OIDC), Dataplex 연동, Credential Vending | BigQuery·Google Cloud 중심 연합 구성 |
 | **Snowflake Horizon / Open Catalog** | 클라우드 DW 네이티브 + 관리형 Polaris | Snowflake와 외부 엔진 간 양방향 공유 및 서버 측 정책 강제 | OAuth2, Horizon FGAC(세분화 접근 제어)·Scan Plan API, Credential Vending | Snowflake 중심 거버넌스 또는 관리형 Polaris 도입 |
 | **Databricks Unity Catalog** | 관리형 SaaS + 오픈 코어 | Delta·Iceberg 통합 거버넌스, UniForm 및 Managed REST | Unity 권한 모델, OAuth/PAT, Credential Vending | Databricks 중심 거버넌스 확장 |
 | **AWS Glue / S3 Tables** | AWS 완전 관리형 서버리스 | IAM·Lake Formation 네이티브 통합, 자동 컴팩션·만료 | SigV4, Lake Formation FGAC, Credential Vending | AWS 단일 클라우드 및 무운영 유지보수 우선 |
@@ -253,7 +253,7 @@ Jordan Tigani가 2023년 "Big Data is Dead"에서 분석한 BigQuery 텔레메�
 
 위 청사진에서는 `dlt`(Python 경량 수집)로 원천 데이터를 GCS/S3/R2 Parquet에 적재하고, Polars와 `dbt-duckdb`로 변환한 뒤 Dagster로 자산 리니지를 제어하며 MotherDuck·Evidence·Superset·FastAPI로 서빙합니다.
 
-아래 코드는 `pip install polars duckdb` 환경에서 필터·투영 후 메모리에 수용 가능한 중간 결과를 Arrow Zero-Copy로 DuckDB에 넘겨 SQL 윈도우 집계를 수행하는 예시입니다(`gs://...` 접근 시 GCP 인증 설정이 필요하며, 필터 후 중간 결과까지 RAM을 초과한다면 `.collect()` 대신 `.sink_parquet()`으로 출력한 뒤 DuckDB가 파일을 직접 스캔하도록 구성합니다). Cloud Run Jobs의 `/tmp`는 인메모리 `tmpfs`이므로 대용량 Disk Spill이 필요하면 NVMe 로컬 디스크가 연결된 워커 경로를 `temp_directory`로 지정해야 합니다.
+아래 코드는 `pip install polars duckdb` 환경에서 필터·투영 후 메모리에 수용 가능한 중간 결과를 Arrow Zero-Copy로 DuckDB에 넘겨 SQL 윈도우 집계를 수행하는 예시입니다(`gs://...` 접근 시 Google Cloud 인증 설정이 필요하며, 필터 후 중간 결과까지 RAM을 초과한다면 `.collect()` 대신 `.sink_parquet()`으로 출력한 뒤 DuckDB가 파일을 직접 스캔하도록 구성합니다). Cloud Run Jobs의 `/tmp`는 인메모리 `tmpfs`이므로 대용량 Disk Spill이 필요하면 NVMe 로컬 디스크가 연결된 워커 경로를 `temp_directory`로 지정해야 합니다.
 
 ```python
 import duckdb
