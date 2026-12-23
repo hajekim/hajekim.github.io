@@ -7,7 +7,7 @@ tags: ["Reference Architecture", "Google Cloud", BigQuery, "Cloud Storage", "Ver
 description: "구오글스토어(GuogleStore) 1-6편에서 코드와 라이브 배포로 검증한 패턴을 벤더 중립 범용 엔터프라이즈 AI 에이전트 참조 아키텍처(5계층)로 일반화하고, Google Cloud 9개 서비스 매핑, 시스템 인스트럭션·코드·IAM 책임 경계, 3티어 모델 배치, 조직 규모별 도입 로드맵과 운영·비용 체크리스트를 총정리했습니다."
 ---
 
-[1편](/data/2026/12/22/guoglestore-01-bigquery-agents-schema/)부터 [6편](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)까지 가상 리테일 기업 구오글스토어(GuogleStore)를 대상으로 정형 데이터 카탈로그, 비정형 지식 거버넌스, Read-Only 분석 에이전트, 평가·힐클라이밍, A2A 기반 멀티 LoB 배포, 온톨로지 그래프와 CQRS HITL 실행 경계를 코드와 라이브 테스트로 검증했습니다. 개별 컴포넌트를 떼어 놓고 보면 특정 클라우드 서비스 사용법에 그치지만, 전체를 한 장의 청사진으로 묶으면 어떤 클라우드나 온프레미스 환경에도 그대로 옮길 수 있는 엔터프라이즈 AI 에이전트 참조 아키텍처가 됩니다.
+[1편](/data/2026/12/22/guoglestore-01-bigquery-agents-schema/)부터 [6편](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)까지 가상 리테일 기업 구오글스토어(GuogleStore)를 대상으로 정형 데이터 카탈로그, 비정형 지식 거버넌스, Read-Only 분석 에이전트, 평가·힐클라이밍, A2A 기반 멀티 LoB 배포, 운영 Property Graph와 CQRS HITL 실행 경계를 코드와 라이브 테스트로 검증했습니다. 개별 컴포넌트를 떼어 놓고 보면 특정 클라우드 서비스 사용법에 그치지만, 전체를 한 장의 청사진으로 묶으면 어떤 클라우드나 온프레미스 환경에도 그대로 옮길 수 있는 엔터프라이즈 AI 에이전트 참조 아키텍처가 됩니다.
 
 7편에서는 구오글스토어 아키텍처를 벤더 중립 5계층 참조 모델로 추상화한 뒤, 이를 Google Cloud 9개 서비스에 매핑한 구성을 정리합니다. 시스템 인스트럭션·애플리케이션 코드·IAM 간 책임 경계 매트릭스, 3티어 모델 배치 기준, 조직 규모별 도입 로드맵과 운영·비용 체크리스트도 함께 제시합니다.
 

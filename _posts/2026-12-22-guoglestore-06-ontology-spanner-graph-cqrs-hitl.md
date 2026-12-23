@@ -33,11 +33,13 @@ description: "구오글스토어(GuogleStore) 5편의 재무·운영 2개 LoB A2
 1. **가변 깊이 연쇄 영향도(Blast Radius) 탐색의 벽**: 불량 제조사(`SUP-OEM-01`)에서 최상위 지주사 계층과 공유 배터리 셀 로트(`COMP-BATT-L9`)를 동시에 따라가 형제 자회사 산하 SKU의 미확정(`paid`) VIP 주문까지 추적해야 합니다. 고정 조인 중심의 분석 쿼리는 계층 깊이가 바뀔 때마다 SQL을 다시 짜야 합니다.
 2. **분석에서 실행(Closed-Loop + HITL)으로 넘어가는 벽**: 영향받는 VIP 고객이 15명이고 불량 제조사가 `SUP-OEM-01`이라는 보고서만 출력하고 끝나면, 담당자가 어드민에서 정산 보류와 사과 쿠폰을 수작업으로 처리해야 합니다. 반대로 Read-Only 분석 에이전트에 곧바로 쓰기 권한을 주면 프롬프트 인젝션이나 오판 시 금전 사고로 이어집니다.
 
-6편은 5편의 재무·결산 LoB Read-Only 경계(`v3`)를 그대로 보존한 채, 운영 LoB를 위한 Spanner Graph(온톨로지·그래프 계층)와 CQRS Write Plane + LangGraph `interrupt()`(HITL 실행 계층)를 별도 권한 경계로 분리해 구축했습니다. Cloud Spanner Enterprise(100 PU, `guoglestore-graph / guoglestore`) 인스턴스에 스키마와 데이터를 직접 적재해 ISO GQL 탐색과 `ActionProposals` OLTP 왕복을 라이브로 검증했고, 로컬 개발과 CI 회귀 테스트에서는 무과금 대체 구성(`networkx==3.7` + 스레드 안전 SQLite)을 병행합니다.
+6편은 5편의 재무·결산 LoB Read-Only 경계(`v3`)를 그대로 보존한 채, 운영 LoB를 위한 Spanner Graph(운영 Property Graph 계층)와 CQRS Write Plane + LangGraph `interrupt()`(HITL 실행 계층)를 별도 권한 경계로 분리해 구축했습니다. Cloud Spanner Enterprise(100 PU, `guoglestore-graph / guoglestore`) 인스턴스에 스키마와 데이터를 직접 적재해 ISO GQL 탐색과 `ActionProposals` OLTP 왕복을 라이브로 검증했고, 로컬 개발과 CI 회귀 테스트에서는 무과금 대체 구성(`networkx==3.7` + 스레드 안전 SQLite)을 병행합니다.
 
 ---
 
 ## 2. 온톨로지·그래프DB 확장: Cloud Spanner Enterprise 라이브 검증과 로컬 `networkx==3.7` 대체
+
+> **이 글에서 다루는 온톨로지의 범위**: 여기서 말하는 온톨로지는 시맨틱 웹의 RDF·OWL 기반 형식 추론기(Reasoner)가 아닙니다. 정형 분석 메타데이터는 1편의 `BigQuery AGENTS`에 분리해 두고, 이 글은 물리 계층의 **Property Graph**(Cloud Spanner Graph · ISO GQL 패턴 매칭)로 객체와 다중 홉 관계를 모델링한 뒤 **OKF v0.3 정책 규칙**과 코드 가드레일 기반 **CQRS 액션**(`SETTLEMENT_HOLD` · `VIP_COUPON`)을 결합한 **경량 운영 온톨로지**(Lightweight Operational Ontology) 패턴을 다룹니다.
 
 ### 2.1 BigQuery SQL과 Spanner Graph의 역할 경계
 
