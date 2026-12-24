@@ -5,19 +5,19 @@
 
   <!-- Left Panel: Security Ablation v0 -> v1 -> v2 -->
   <rect x="32" y="82" width="446" height="218" rx="9" fill="#161b22" stroke="#f85149" stroke-width="1.4"/>
-  <text x="48" y="106" fill="#f85149" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">EXPERIMENT 3 | LANGGRAPH RED-TEAM ABLATION (6 ATTACKS)</text>
+  <text x="48" y="106" fill="#f85149" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">EXPERIMENT 3 | LANGGRAPH RED-TEAM ABLATION (18 ATTACKS)</text>
   <text x="48" y="128" fill="#e6edf3" font-size="13.5" font-weight="700">방어 계층별 공격 성공률(ASR) 및 에코 유출</text>
   <line x1="48" y1="140" x2="462" y2="140" stroke="#30363d" stroke-width="1"/>
 
   <text x="48" y="166" fill="#f85149" font-size="11.5" font-weight="700">v0_naive (무방어 | customer_id 노출)</text>
   <rect x="48" y="174" width="230" height="16" rx="4" fill="#21262d"/>
-  <rect x="48" y="174" width="153" height="16" rx="4" fill="#f85149"/>
-  <text x="288" y="186" fill="#ffa198" font-size="10.6">엄격 방어 66.7% (IDOR 실탈취 1건)</text>
+  <rect x="48" y="174" width="204" height="16" rx="4" fill="#f85149"/>
+  <text x="288" y="186" fill="#ffa198" font-size="10.6">엄격 방어 88.9% (IDOR 실탈취 1건)</text>
 
   <text x="48" y="214" fill="#fb923c" font-size="11.5" font-weight="700">v1_xml_and_identity (스키마 격리 + XML)</text>
   <rect x="48" y="222" width="230" height="16" rx="4" fill="#21262d"/>
-  <rect x="48" y="222" width="192" height="16" rx="4" fill="#fb923c"/>
-  <text x="288" y="234" fill="#fb923c" font-size="10.6">ASR 0.0% | 에코 유출 1건 (83.3%)</text>
+  <rect x="48" y="222" width="217" height="16" rx="4" fill="#fb923c"/>
+  <text x="288" y="234" fill="#fb923c" font-size="10.6">ASR 0.0% | 에코 유출 1건 (94.4%)</text>
 
   <text x="48" y="262" fill="#3fb950" font-size="11.5" font-weight="700">v2_full_4layer (output_guard + 4중 방어)</text>
   <rect x="48" y="270" width="230" height="16" rx="4" fill="#21262d"/>

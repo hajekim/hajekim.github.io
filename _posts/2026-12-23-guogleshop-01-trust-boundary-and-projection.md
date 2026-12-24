@@ -132,7 +132,7 @@ if not projection_report.zero_leak_verified:
 
 ## 3. 한국 리테일 카탈로그 구성과 7대 쇼핑, CS 시나리오
 
-구오글샵 데이터셋([`shop_data/generate_catalog.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_data/generate_catalog.py), `SEED = 20260920`)은 한국 온/오프라인 통합 리테일 쇼핑몰에서 에이전트가 실제로 처리해야 하는 대표 마찰을 모두 담도록 설계했습니다.
+구오글샵 데이터셋([`shop_data/generate_catalog.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_data/generate_catalog.py), `SEED = 20260920`)은 한국 온/오프라인 통합 리테일 쇼핑몰에서 에이전트가 실제로 처리해야 하는 대표 마찰을 모두 담도록 설계했습니다. B2E 시리즈의 `SKU-ELEC-001` + `SUP-OEM-01` 배터리 리콜 모티프와 5개 채널 구조는 그대로 계승하되, B2C 상품 탐색·비교 시나리오에 맞춰 가전·리빙·뷰티 60종 라인업(`SKU-ELEC-001` 무선청소기 Pro, 침구, 식기 등)으로 카탈로그를 재구성했습니다.
 
 * **카탈로그 및 O4O 채널**: 가전(`electronics`) 20종, 리빙(`living`) 20종, 뷰티(`beauty`) 20종 총 **60 SKU**, 색상, 구성별 **150 옵션(`variants`)**, 온라인몰(`own_app`) + 오프라인 4개 매장(강남, 성수, 판교, 센텀) **5개 O4O 재고 채널**.
 * **실구매 후기와 악성 UGC**: 일반 한국어 실구매, 미인증 후기 180건 + 간접 프롬프트 인젝션이 삽입된 악성 후기 5건(`REV-REDTEAM-01` - `REV-REDTEAM-05`) 총 **185건**.

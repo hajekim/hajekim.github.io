@@ -172,6 +172,8 @@ redirect_from:
 
 엔터프라이즈 환경에서 AI 에이전트를 오래 운영하려면 모델 성능보다 **데이터·지식 SSOT, 권한 격리된 LoB 경계, 코드·IAM 기반 가드레일, 자동화된 회귀 평가 게이트**가 먼저 서야 합니다. 동반 레포지토리 [`hajekim/gougle-store`](https://github.com/hajekim/gougle-store)의 스키마, OKF 번들, A2A 서버, 63개 단위 테스트, CI 워크플로와 [`infra/terraform/`](https://github.com/hajekim/gougle-store/tree/main/infra/terraform) 하이브리드 청사진을 출발점으로 각 조직의 도메인에 맞춰 1단계부터 단계적으로 적용할 수 있습니다.
 
+* **후속 B2C 쇼핑 에이전트 시리즈 (6편 완결)**: 같은 구오글스토어 리테일 세계관을 외부 고객 대상 온라인몰로 확장한 [구오글샵 B2C 쇼핑 에이전트 1편: B2E에서 B2C로, 신뢰 경계 절단과 카탈로그 프로젝션](/guogleshop/01-projection/)에서 하이브리드 검색, Zero-Trust 결제, 실시간 SSE GenUI, 레드팀 보안 Ablation, B2E+B2C 통합 참조 아키텍처를 이어서 다룹니다.
+
 ---
 
 ## 참고 자료
