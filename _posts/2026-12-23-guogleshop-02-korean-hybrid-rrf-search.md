@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "구오글샵(GuogleShop) B2C 쇼핑 에이전트 2편: 한국어 리테일 Hybrid RRF 검색, 상품 비교 카드와 4방식 Ablation"
+title: "구오글샵 B2C 쇼핑 에이전트 2편: 한국어 리테일 Hybrid RRF 검색, 상품 비교 카드와 4방식 Ablation"
 date: 2026-12-23 10:00:00 +0900
 categories: data
 tags: ["Google Cloud", Firestore, "Vector Search", "Hybrid Search", RRF, "Korean Retail", GenUI]
@@ -30,7 +30,7 @@ B2C 쇼핑 에이전트에서 추천 품질을 결정하는 첫 번째 관문은
 
 한국어 커머스 검색은 일반 문서 RAG와 다른 제약이 겹칩니다. 실제로 구오글샵 60 SKU 카탈로그에 단일 검색 방식만 적용해 보면 세 가지 명확한 실패 패턴이 드러납니다.
 
-1. **순수 키워드 검색(`keyword_only`)의 의미, 증상 패러프레이즈 누락**: 고객이 "신혼집 거실 분위기 은은한 숲속 편백향"을 입력하면 상품명(`구오글 히노끼 우드 디퓨저`)과 형태소 겹침이 약해 `SKU-LIV-005`를 후보에서 완전히 놓칩니다. "겨울철 속당김 붉은기 진정 저자극 보습" 같은 피부 증상 서술도 핵심 상품(`SKU-BTY-001`) 순위가 4위로 밀립니다.
+1. **순수 키워드 검색(`keyword_only`)의 의미, 증상 패러프레이즈 누락**: 고객이 "신혼집 거실 분위기 은은한 숲속 편백향"을 입력하면 상품명("구오글 히노끼 우드 디퓨저")과 형태소 겹침이 약해 `SKU-LIV-005`를 후보에서 완전히 놓칩니다. "겨울철 속당김 붉은기 진정 저자극 보습" 같은 피부 증상 서술도 핵심 상품(`SKU-BTY-001`) 순위가 4위로 밀립니다.
 2. **필터 없는 벡터 검색(`vector_only`)의 하드 제약 위반**: 코사인 유사도만으로 상위 4개를 뽑으면 예산 상한(`list_price_krw <= 50,000`), 카테고리(`category_l1`), 선물포장 가능 여부(`gift_wrapping_available`), 그리고 O4O 매장 재고(`offline_seongsu > 0`)를 무시합니다. 성수점에서 이미 품절된 `SKU-BTY-003`을 "성수점 픽업 가능" 후보 1위로 돌려주는 치명적 오류가 발생합니다.
 3. **Pre-filter 벡터 검색(`prefilter_vector`)의 순수 SKU, 품번 표류**: Firestore 복합 벡터 인덱스로 예산, 카테고리 위반을 `0.0%`로 막아도, 고객이 한글 수식어 없이 `SKU-ELEC-005`나 `SKU-LIV-005`처럼 알파벳, 숫자 식별자만 입력하면 임베딩 공간에서 같은 카테고리의 다른 상품과 구별하지 못합니다.
 
@@ -231,7 +231,7 @@ return {
 2. **Pre-filter 768d 벡터 + 한국어 BM25-lite, 동의어, 정확 SKU RRF**는 추가 지연 `9.1ms`(Warm 기준)만으로 순수 SKU 누락(`25.0%` → `100.0%`)과 의미 패러프레이즈 누락을 모두 해소해 Recall@4 `100.0%`, MRR `0.951`을 달성했습니다.
 3. **성능 최적화는 모델보다 데이터 접근 패턴에서 먼저 나옵니다.** Firestore N+1 옵션 조회를 `IN` 배치 조회로 바꾸고 `genai.Client`, 쿼리 임베딩 LRU 캐시를 붙이자 Warm 검색 p50이 `525ms`, 캐시 임베딩 지연이 `0.049ms`까지 단축되었습니다.
 
-3편에서는 장바구니에 담긴 상품을 **Zero-Trust 가격, 쿠폰, 부분반품 엔진**으로 정산하고, 무료배송 채우기 번들 추천(`shipping_fill_card`)과 **TTL 선점(`RESERVED`) → HMAC 서명 PG 웹훅(`PAID`) 상태 머신**을 구현한 뒤, 서울 Firestore 단일 핫 SKU 문서에 동시 요청을 쏟아부은 **실험 2(동시성 경합 테스트)** 결과를 분석합니다.
+다음 [3편: Zero-Trust 가격, 부분반품, PG 비동기 상태 머신과 Firestore 핫 SKU 경합 테스트](/guogleshop/03-transactions/)에서는 장바구니에 담긴 상품을 **Zero-Trust 가격, 쿠폰, 부분반품 엔진**으로 정산하고, 무료배송 채우기 번들 추천(`shipping_fill_card`)과 **TTL 선점(`RESERVED`) → HMAC 서명 PG 웹훅(`PAID`) 상태 머신**을 구현한 뒤, 서울 Firestore 단일 핫 SKU 문서에 동시 요청을 쏟아부은 **실험 2(동시성 경합 테스트)** 결과를 분석합니다.
 
 ---
 
@@ -242,3 +242,7 @@ return {
 * [Cormack, Clarke & Buettcher: Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods (SIGIR 2009)](https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf)
 * [구오글샵 동반 레포지토리: `shop_core/search.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/search.py)
 * [구오글샵 실험 1 결과: `eval/results/exp1_search_ablation.md`](https://github.com/hajekim/gougle-shop/blob/main/eval/results/exp1_search_ablation.md)
+
+---
+
+다음 편: [3편: Zero-Trust 가격, 부분반품, PG 비동기 상태 머신과 Firestore 핫 SKU 경합 테스트 →](/guogleshop/03-transactions/)

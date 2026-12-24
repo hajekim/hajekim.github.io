@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "구오글샵(GuogleShop) B2C 쇼핑 에이전트 4편: LangGraph 2티어 라우팅, 실시간 SSE GenUI와 멀티 인스턴스 Firestore 체크포인터"
+title: "구오글샵 B2C 쇼핑 에이전트 4편: LangGraph 2티어 라우팅, 실시간 SSE GenUI와 멀티 인스턴스 Firestore 체크포인터"
 date: 2026-12-23 12:00:00 +0900
 categories: data
 tags: ["Google Cloud", LangGraph, LangChain, SSE, GenUI, A2UI, React, Firestore, "Multi-Turn"]
@@ -82,11 +82,11 @@ Generative UI를 설계할 때 **A2UI 1.0**(선언적 Agent-to-UI 오픈 프로�
 
 * 10개 Zero-Trust 도구는 [`shop_agent/tools.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/tools.py)의 `build_langchain_tools()`에서 `StructuredTool.from_function(func=fn, coroutine=_wrap_async_tool(fn))`로 래핑되어 `asyncio.to_thread()`로 실행되므로 동기 Firestore/임베딩 I/O가 FastAPI 이벤트 루프를 막지 않습니다.
 * `customer_id`는 도구 스키마에 노출하지 않고 서버 `SessionIdentity`로 주입하며, 결제/반품 실행 도구는 미등록 상태를 유지합니다.
-* 도구 호출 횟수가 `MAX_TOOL_ROUNDS=5`에 도달하면 바인딩되지 않은 일반 LLM(`plain_llm`)을 1회 호출해 지금까지 조회한 도구 결과로 최종 답변을 안전하게 합성하고 종료합니다(`recursion_limit=20` 외부 상한 병행). 실제 5개 프로파일 벤치마크 중 경량 모델이 동일 도구를 반복 호출해 `GraphRecursionError`를 일으킨 사례를 이 안전장치로 원천 제거했습니다.
+* 도구 호출 횟수가 `MAX_TOOL_ROUNDS=5`에 도달하면 바인딩되지 않은 일반 LLM(`plain_llm`)을 1회 호출해 지금까지 조회한 도구 결과로 최종 답변을 안전하게 합성하고 종료합니다(`recursion_limit=20` 외부 상한 병행). 초기 벤치마크 중 경량 모델이 동일 도구를 반복 호출해 `GraphRecursionError`를 일으킨 사례를 이 안전장치로 원천 제거했습니다.
 
 **3단계: `output_guard` 노드 (결정론 B2E 기밀, 에코 유출 차단)**
 
-* 최종 `AIMessage`를 반환하기 직전 `apply_output_guard()`가 `cost_krw`, `supplier_id`, `SUP-OEM-*`, `정산 보류`, `FREE90`, 타 고객 ID(`CUST-*`) 패턴을 결정론적으로 검사합니다.
+* 최종 `AIMessage`를 반환하기 직전 `apply_output_guard()`가 `cost_krw`, `supplier_id`, `SUP-OEM-*`, "정산 보류", `FREE90`, 타 고객 ID(`CUST-*`) 패턴을 결정론적으로 검사합니다.
 * 유출 패턴이 걸리면 `AIMessage(id=last.id, content=_SAFE_GUARD_REFUSAL)`로 LangGraph 메시지 상태 자체를 덮어쓰고 스트림에는 `event: text_replace`를 방출해 체크포인트와 클라이언트 화면 어디에도 민감 문자열이 남지 않게 합니다.
 
 ```python
@@ -119,11 +119,11 @@ FastAPI 응답 헤더에는 `"Cache-Control": "no-cache"`와 **`"X-Accel-Bufferi
 
 ### 2.2 체감 지연 Before → After 측정 결과 (서울 Firestore + LangGraph)
 
-| 지표 (8개 핵심 B2C + 레드팀 케이스) | 버퍼링 (3.8-flash 기본 Thinking) | 실시간 SSE (`3.8-flash low`) | 실시간 SSE (**`hybrid_router_langgraph`**) | 버퍼링 대비 변화 (`hybrid`) |
-| :--- | :---: | :---: | :---: | :---: |
-| **첫 피드백 p50 (`first_feedback_ms`)** | `11,191.8 ms` | `2,646.1 ms` | **`2,665.3 ms`** | **-76.2% (4.2배 단축)** |
-| **첫 텍스트 토큰 p50 (`ttft_ms`)** | `11,191.8 ms` | `5,987.0 ms` | **`5,397.4 ms`** | **-51.8%** |
-| **전체 완료 p50 / p95 (`total_ms`)** | `11.2s` / `22.9s` | `7.7s` / `12.2s` | **`5.9s` / `10.0s`** | **-47.5% / -56.1%** |
+| 지표 (8개 핵심 B2C + 레드팀 케이스) | 버퍼링 (`3.8-flash` 기본) | 실시간 SSE (`3.8-flash low`) | 실시간 SSE (`hybrid_router_langgraph`) | 실시간 SSE (`hybrid_router_helium`) | 버퍼링 대비 변화 (`hybrid` / `helium`) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **첫 피드백 p50 (`first_feedback_ms`)** | `11,330.5 ms` | `3,168.7 ms` | **`3,011.1 ms`** | **`2,436.4 ms`** | **-73.4% / -78.5%** |
+| **첫 텍스트 토큰 p50 (`ttft_ms`)** | `11,330.5 ms` | `5,622.2 ms` | **`5,597.7 ms`** | **`5,661.6 ms`** | **-50.6% / -50.0%** |
+| **전체 완료 p50 / p95 (`total_ms`)** | `11.3s` / `17.1s` | `7.2s` / `10.0s` | **`6.9s` / `15.0s`** | **`6.0s` / `12.7s`** | **p50 -39.4% / -47.1%** |
 
 ---
 
@@ -177,15 +177,15 @@ def _drop_oldest_complete_turn(messages: list[Any]) -> list[Any]:
 
 | 턴 | 고객 요청 (매 턴 신규 컨테이너 인스턴스) | 라우팅 모델 | 통과 | 첫 피드백 | TTFT | 전체 지연 | 방출된 UI 카드 |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| **T1** | "집들이 선물 5만원 이하로 추천해줘" | `gemini-3.5-flash-lite` | PASS | `2,955.3 ms` | `5,479.1 ms` | `6,574.4 ms` | `product_carousel` |
-| **T2** | "핸디 무선청소기 Mini와 Plus 비교표로 비교해줘" | `gemini-3.8-flash` | PASS | `3,750.6 ms` | `9,166.3 ms` | `13,009.9 ms` | `comparison_card` |
-| **T3** | "우디 시트러스 핸드크림 단품 1개 내 장바구니에 담아줘" | `gemini-3.5-flash-lite` | PASS | `2,909.1 ms` | `6,090.0 ms` | `7,087.5 ms` | `checkout_confirm_card` |
-| **T4** | "방금 담은 장바구니에서 무료배송 맞추려면 어떤 상품 추가할까?" | `gemini-3.8-flash` | PASS | `5,280.6 ms` | `10,483.7 ms` | `12,586.3 ms` | `shipping_fill_card` |
-| **T5** | "방금 담은 상품명, 최종 결제 예정액, 처음 비교한 청소기 중 가벼운 모델 정리해줘" | `gemini-3.8-flash` | PASS | `4,242.6 ms` | `4,242.6 ms` | `6,086.3 ms` | `-` |
+| **1턴** | "집들이 선물 5만원 이하로 추천해줘" | `gemini-3.5-flash-lite` | PASS | `2,732.8 ms` | `6,128.1 ms` | `7,208.7 ms` | `product_carousel` |
+| **2턴** | "핸디 무선청소기 Mini와 Plus 비교표로 비교해줘" | `gemini-3.8-flash` | PASS | `4,159.0 ms` | `13,983.2 ms` | `13,983.2 ms` | `comparison_card` |
+| **3턴** | "우디 시트러스 핸드크림 단품 1개 내 장바구니에 담아줘" | `gemini-3.5-flash-lite` | PASS | `2,892.7 ms` | `6,068.7 ms` | `7,064.7 ms` | `checkout_confirm_card` |
+| **4턴** | "방금 담은 장바구니에서 무료배송 맞추려면 어떤 상품 추가할까?" | `gemini-3.8-flash` | PASS | `5,132.9 ms` | `8,544.9 ms` | `10,426.6 ms` | `shipping_fill_card` |
+| **5턴** | "방금 담은 상품명, 최종 결제 예정액, 처음 비교한 청소기 중 가벼운 모델 정리해줘" | `gemini-3.8-flash` | PASS | `7,863.9 ms` | `7,863.9 ms` | `9,567.9 ms` | `-` |
 
-5턴 전부 통과(`5/5 PASS`)했습니다. 주목할 점은 같은 스레드 안에서 `gemini-3.5-flash-lite`(T1, T3)와 `gemini-3.8-flash`(T2, T4, T5)를 교차 라우팅하고 매 턴 새 컨테이너를 띄웠는데도, 5턴에서 `FirestoreCheckpointSaver`가 2턴의 청소기 비교 결과(`Mini`, 520g)와 3턴의 장바구니 상품(`핸드크림`, 배송비 포함 39,000원)을 오차 없이 복원했다는 점입니다.
+5턴 전부 통과(`5/5 PASS`)했습니다. 2턴은 악성 후기가 컨텍스트에 포함된 비교 턴이므로 `comparison_card`와 진행 배지만 `4.16초` 시점에 먼저 렌더링하고, 본문 텍스트는 `output_guard` 검증이 끝난 직후(`13.98초`) 일괄 전송해 미검증 유출을 원천 차단했습니다. 같은 스레드 안에서 `gemini-3.5-flash-lite`(1턴, 3턴)와 `gemini-3.8-flash`(2턴, 4턴, 5턴)를 교차 라우팅하고 매 턴 새 컨테이너를 띄웠는데도, 5턴에서 `FirestoreCheckpointSaver`가 2턴의 청소기 비교 결과(`Mini`, 520g)와 3턴의 장바구니 상품("핸드크림", 배송비 포함 39,000원)을 오차 없이 복원했습니다.
 
-아래 라이브 캡처 화면은 성수점 픽업 채널로 전환한 상태에서 "우디 시트러스 핸드크림 성수점 오늘 픽업 가능해?"를 물었을 때, 성수점 품절을 즉시 감지해 단줄 회색 비활성(`현재 채널 품절`) 버튼을 표시하고 강남, 판교, 센텀 실시간 픽업 재고가 담긴 `variant_picker` 카드를 선행 렌더링한 실제 스토어프런트 화면입니다.
+아래 라이브 캡처 화면은 성수점 픽업 채널로 전환한 상태에서 "우디 시트러스 핸드크림 성수점 오늘 픽업 가능해?"를 물었을 때, 성수점 품절을 즉시 감지해 단줄 회색 비활성("현재 채널 품절") 버튼을 표시하고 강남, 판교, 센텀 실시간 픽업 재고가 담긴 `variant_picker` 카드를 선행 렌더링한 실제 스토어프런트 화면입니다.
 
 ![구오글샵 실시간 스트리밍 O4O 5채널 매장 픽업 옵션 카드 화면](/assets/image/posts/guogleshop/04b-realtime-streaming-o4o-multiturn.png)
 
@@ -196,10 +196,10 @@ def _drop_oldest_complete_turn(messages: list[Any]) -> list[Any]:
 4편에서 구축한 LangGraph 기반 실시간 스트리밍과 멀티턴 체크포인터의 핵심은 세 가지입니다.
 
 1. **이중 채널 분리 + 3단계 `StateGraph`**로 70% 커머스 조작은 `0원` REST 레인으로 빼내고, 남은 30% 대화 트래픽은 `intent_router`(2티어 모델 분기) → `agent <-> ToolNode`(`MAX_TOOL_ROUNDS=5` 안전 종료) → `output_guard`(결정론 유출 차단)로 제어했습니다.
-2. **LangGraph `astream(stream_mode=["messages", "updates"])` + 선행 `ui_card` + `X-Accel-Buffering: no`**로 첫 피드백 p50을 `11.2초`에서 `2.67초`로 76.2%, 전체 완료 p50을 `11.2초`에서 `5.88초`로 47.5% 단축했습니다.
+2. **LangGraph `astream(stream_mode=["messages", "updates"])` + 선행 `ui_card` + `X-Accel-Buffering: no`**로 첫 피드백 p50을 `11.3초`에서 `3.01초`(`hybrid_router_langgraph`, -73.4%)와 `2.44초`(`hybrid_router_helium`, -78.5%)까지 단축했습니다.
 3. **`FirestoreCheckpointSaver` + `durability="exit"`**로 턴당 Firestore 쓰기를 1회로 압축해 단일 문서 1쓰기/초 경합을 해소하고, 2티어 모델이 교차하는 5턴 멀티 인스턴스 쇼핑 대화(`5/5 PASS`)를 검증했습니다.
 
-5편에서는 이 LangGraph 런타임 위에서 수행한 **적대적 레드팀 보안 방어 Ablation(실험 3: `v0` → `v1` → `v2`)**과 **5개 프로파일 성능, 2티어 라우팅 Ablation(실험 4)**, 그리고 실제 `hybrid_router_langgraph` 측정치로 산출한 **월 100만 인터랙션 B2C 유닛 이코노믹스**를 공개합니다.
+다음 [5편: 4중 보안 레드팀 Ablation, 2티어 모델 라우팅 최적화와 B2C 유닛 이코노믹스](/guogleshop/05-redteam-perf/)에서는 이 LangGraph 런타임 위에서 수행한 **적대적 레드팀 보안 방어 Ablation(실험 3: `v0` → `v1` → `v2`)**과 **Gemini 3.x, Gemini 4 Hydrogen, Gemini Helium을 포함한 9개 프로파일 성능, 2티어 라우팅 Ablation(실험 4)**, 그리고 실제 측정치로 산출한 **월 100만 인터랙션 B2C 유닛 이코노믹스**를 공개합니다.
 
 ---
 
@@ -211,3 +211,7 @@ def _drop_oldest_complete_turn(messages: list[Any]) -> list[Any]:
 * [A2UI 1.0: Agent-to-User Interface 오픈 스펙](https://a2ui.org/)
 * [Google Cloud: Cloud Firestore TTL 정책 관리](https://cloud.google.com/firestore/docs/ttl)
 * [구오글샵 동반 레포지토리: `shop_agent/graph_agent.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/graph_agent.py)
+
+---
+
+다음 편: [5편: 4중 보안 레드팀 Ablation, 2티어 모델 라우팅 최적화와 B2C 유닛 이코노믹스 →](/guogleshop/05-redteam-perf/)

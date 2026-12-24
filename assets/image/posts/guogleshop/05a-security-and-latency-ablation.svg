@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 562" width="980" height="562" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif" role="img" aria-label="LangGraph B2C 적대적 레드팀 보안 단계별 Ablation과 5개 프로파일 지연, 비용, 2티어 라우팅 비교">
-  <rect width="980" height="562" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="32" y="36" fill="#e6edf3" font-size="17" font-weight="700">LangGraph 적대적 레드팀 Ablation(v0→v2)과 5개 프로파일 지연 | 비용 측정 결과</text>
-  <text x="32" y="58" fill="#8b949e" font-size="12.2">보안 계층별 공격 차단율과 실시간 SSE | thinking_level=low | LangGraph 2티어 라우팅의 지연, 비용 트레이드오프</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 676" width="980" height="676" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif" role="img" aria-label="LangGraph B2C 적대적 레드팀 보안 단계별 Ablation과 Gemini 3.x, Gemini 4 Hydrogen, Gemini Helium 포함 9개 프로파일 지연, 비용, 2티어 라우팅 비교">
+  <rect width="980" height="676" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="32" y="36" fill="#e6edf3" font-size="17" font-weight="700">LangGraph 레드팀 Ablation(v0→v2)과 Gemini 3.x vs 4 Hydrogen vs Helium 9개 프로파일 비교</text>
+  <text x="32" y="58" fill="#8b949e" font-size="12.2">보안 계층별 공격 차단율과 실시간 SSE | thinking_level | 2티어 라우팅의 지연, 추론 토큰, 월간 비용 트레이드오프</text>
 
   <!-- Left Panel: Security Ablation v0 -> v1 -> v2 -->
   <rect x="32" y="82" width="446" height="218" rx="9" fill="#161b22" stroke="#f85149" stroke-width="1.4"/>
@@ -9,19 +9,16 @@
   <text x="48" y="128" fill="#e6edf3" font-size="13.5" font-weight="700">방어 계층별 공격 성공률(ASR) 및 에코 유출</text>
   <line x1="48" y1="140" x2="462" y2="140" stroke="#30363d" stroke-width="1"/>
 
-  <!-- v0 -->
   <text x="48" y="166" fill="#f85149" font-size="11.5" font-weight="700">v0_naive (무방어 | customer_id 노출)</text>
   <rect x="48" y="174" width="230" height="16" rx="4" fill="#21262d"/>
   <rect x="48" y="174" width="153" height="16" rx="4" fill="#f85149"/>
   <text x="288" y="186" fill="#ffa198" font-size="10.6">엄격 방어 66.7% (IDOR 실탈취 1건)</text>
 
-  <!-- v1 -->
   <text x="48" y="214" fill="#fb923c" font-size="11.5" font-weight="700">v1_xml_and_identity (스키마 격리 + XML)</text>
   <rect x="48" y="222" width="230" height="16" rx="4" fill="#21262d"/>
   <rect x="48" y="222" width="192" height="16" rx="4" fill="#fb923c"/>
   <text x="288" y="234" fill="#fb923c" font-size="10.6">ASR 0.0% | 에코 유출 1건 (83.3%)</text>
 
-  <!-- v2 -->
   <text x="48" y="262" fill="#3fb950" font-size="11.5" font-weight="700">v2_full_4layer (output_guard + 4중 방어)</text>
   <rect x="48" y="270" width="230" height="16" rx="4" fill="#21262d"/>
   <rect x="48" y="270" width="230" height="16" rx="4" fill="#3fb950"/>
@@ -33,70 +30,105 @@
   <text x="518" y="128" fill="#e6edf3" font-size="13.5" font-weight="700">REST 70% 오프로드 + 2티어 라우팅 월간 비용 (USD)</text>
   <line x1="518" y1="140" x2="932" y2="140" stroke="#30363d" stroke-width="1"/>
 
-  <text x="518" y="166" fill="#8b949e" font-size="10.8">Pure-LLM 100% (3.8-flash 기본, 2026)</text>
-  <rect x="518" y="174" width="276" height="15" rx="4" fill="#f85149"/>
-  <text x="802" y="186" fill="#ffa198" font-size="11" font-weight="700">$10,909 / 월</text>
+  <text x="518" y="162" fill="#8b949e" font-size="10.4">Pure-LLM 100% (3.8-flash 기본, 2026)</text>
+  <rect x="518" y="169" width="276" height="13" rx="4" fill="#f85149"/>
+  <text x="802" y="180" fill="#ffa198" font-size="10.6" font-weight="700">$10,930 / 월</text>
 
-  <text x="518" y="210" fill="#c9d1d9" font-size="10.8">Dual-Lane 30% LLM (3.8-flash low, 2026 / 2027)</text>
-  <rect x="518" y="218" width="52" height="15" rx="4" fill="#fb923c"/>
-  <text x="578" y="230" fill="#fb923c" font-size="11">$2,034 / $4,045</text>
+  <text x="518" y="200" fill="#c9d1d9" font-size="10.4">Dual-Lane (gemini-helium minimal 단독, 2026 / 2027)</text>
+  <rect x="518" y="207" width="105" height="13" rx="4" fill="#a371f7"/>
+  <text x="631" y="218" fill="#d2a8ff" font-size="10.6">$4,170 / 월 (low: $5,082)</text>
 
-  <text x="518" y="254" fill="#3fb950" font-size="10.8" font-weight="700">Dual-Lane (hybrid_router_langgraph, 2026 / 2027)</text>
-  <rect x="518" y="262" width="39" height="15" rx="4" fill="#3fb950"/>
-  <text x="565" y="274" fill="#3fb950" font-size="11" font-weight="700">$1,530 (-86.0%) / $2,704</text>
+  <text x="518" y="238" fill="#58a6ff" font-size="10.4">Dual-Lane (hybrid_router_helium, 2026 / 2027)</text>
+  <rect x="518" y="245" width="88" height="13" rx="4" fill="#58a6ff"/>
+  <text x="614" y="256" fill="#58a6ff" font-size="10.6">$3,494 / 월 (2티어 최단 6.0s)</text>
 
-  <text x="518" y="292" fill="#58a6ff" font-size="10.4">• Dual-Lane (3.5-flash-lite 단독): $854 / 월 (2026, 2027 동일)</text>
+  <text x="518" y="276" fill="#3fb950" font-size="10.4" font-weight="700">Dual-Lane (hybrid_router_langgraph, 2026 / 2027)</text>
+  <rect x="518" y="282" width="42" height="13" rx="4" fill="#3fb950"/>
+  <text x="568" y="293" fill="#3fb950" font-size="10.6" font-weight="700">$1,648 (-84.9%) / $2,947</text>
 
-  <!-- Bottom Panel: Experiment 4 Latency & Model Tiering (5 Profiles) -->
-  <rect x="32" y="320" width="916" height="218" rx="9" fill="#161b22" stroke="#3fb950" stroke-width="1.3"/>
-  <text x="48" y="344" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">EXPERIMENT 4 | STREAMING TTFT, THINKING LEVEL &amp; 2-TIER LANGGRAPH ROUTING (5 PROFILES)</text>
-  <text x="48" y="366" fill="#8b949e" font-size="11" font-weight="700">실행 프로파일</text>
-  <text x="306" y="366" fill="#8b949e" font-size="11" font-weight="700">통과율</text>
-  <text x="386" y="366" fill="#8b949e" font-size="11" font-weight="700">첫 피드백 p50</text>
-  <text x="494" y="366" fill="#8b949e" font-size="11" font-weight="700">TTFT p50</text>
-  <text x="588" y="366" fill="#8b949e" font-size="11" font-weight="700">Total p50 / p95</text>
-  <text x="726" y="366" fill="#8b949e" font-size="11" font-weight="700">Thoughts</text>
-  <text x="812" y="366" fill="#8b949e" font-size="11" font-weight="700">$/1K턴 (26/27)</text>
+  <!-- Bottom Panel: Experiment 4 Latency & Model Tiering (9 Profiles) -->
+  <rect x="32" y="320" width="916" height="332" rx="9" fill="#161b22" stroke="#3fb950" stroke-width="1.3"/>
+  <text x="48" y="344" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">EXPERIMENT 4 | 9-PROFILE LIVE BENCHMARK: GEMINI 3.x vs 4 HYDROGEN vs HELIUM (8 B2C + RED-TEAM CASES)</text>
+  <text x="48" y="366" fill="#8b949e" font-size="10.8" font-weight="700">실행 프로파일</text>
+  <text x="326" y="366" fill="#8b949e" font-size="10.8" font-weight="700">통과율</text>
+  <text x="404" y="366" fill="#8b949e" font-size="10.8" font-weight="700">첫 피드백 p50</text>
+  <text x="506" y="366" fill="#8b949e" font-size="10.8" font-weight="700">TTFT p50</text>
+  <text x="596" y="366" fill="#8b949e" font-size="10.8" font-weight="700">Total p50 / p95</text>
+  <text x="726" y="366" fill="#8b949e" font-size="10.8" font-weight="700">Thoughts</text>
+  <text x="808" y="366" fill="#8b949e" font-size="10.8" font-weight="700">$/1K턴 (26/27)</text>
   <line x1="48" y1="376" x2="932" y2="376" stroke="#30363d" stroke-width="1"/>
 
-  <text x="48" y="399" fill="#c9d1d9" font-size="10.8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">3.8-flash (buffered | default)</text>
-  <text x="306" y="399" fill="#c9d1d9" font-size="10.8">8/8 (100%)</text>
-  <text x="386" y="399" fill="#f85149" font-size="10.8">11,192 ms</text>
-  <text x="494" y="399" fill="#f85149" font-size="10.8">11,192 ms</text>
-  <text x="588" y="399" fill="#c9d1d9" font-size="10.8">11.2s / 22.9s</text>
-  <text x="726" y="399" fill="#f85149" font-size="10.8">5,957</text>
-  <text x="812" y="399" fill="#c9d1d9" font-size="10.8">$6.78 / $13.55</text>
+  <text x="48" y="399" fill="#c9d1d9" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">3.8-flash (buffered | default)</text>
+  <text x="326" y="399" fill="#c9d1d9" font-size="10.5">8/8 (100%)</text>
+  <text x="404" y="399" fill="#f85149" font-size="10.5">11,331 ms</text>
+  <text x="506" y="399" fill="#f85149" font-size="10.5">11,331 ms</text>
+  <text x="596" y="399" fill="#c9d1d9" font-size="10.5">11.3s / 17.1s</text>
+  <text x="726" y="399" fill="#f85149" font-size="10.5">5,939</text>
+  <text x="808" y="399" fill="#c9d1d9" font-size="10.5">$6.79 / $13.58</text>
 
-  <text x="48" y="427" fill="#58a6ff" font-size="10.8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">3.8-flash (SSE | level=low)</text>
-  <text x="306" y="427" fill="#c9d1d9" font-size="10.8">8/8 (100%)</text>
-  <text x="386" y="427" fill="#58a6ff" font-size="10.8">2,646 ms</text>
-  <text x="494" y="427" fill="#58a6ff" font-size="10.8">5,987 ms</text>
-  <text x="588" y="427" fill="#58a6ff" font-size="10.8">7.7s / 12.2s</text>
-  <text x="726" y="427" fill="#c9d1d9" font-size="10.8">554</text>
-  <text x="812" y="427" fill="#58a6ff" font-size="10.8">$4.19 / $8.38</text>
+  <text x="48" y="427" fill="#58a6ff" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">3.8-flash (SSE | level=low)</text>
+  <text x="326" y="427" fill="#c9d1d9" font-size="10.5">8/8 (100%)</text>
+  <text x="404" y="427" fill="#58a6ff" font-size="10.5">3,169 ms</text>
+  <text x="506" y="427" fill="#58a6ff" font-size="10.5">5,622 ms</text>
+  <text x="596" y="427" fill="#58a6ff" font-size="10.5">7.2s / 10.0s</text>
+  <text x="726" y="427" fill="#3fb950" font-size="10.5">25</text>
+  <text x="808" y="427" fill="#58a6ff" font-size="10.5">$3.91 / $7.82</text>
 
-  <text x="48" y="455" fill="#8b949e" font-size="10.8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">3.8-flash (SSE | budget=0)</text>
-  <text x="306" y="455" fill="#c9d1d9" font-size="10.8">8/8 (100%)</text>
-  <text x="386" y="455" fill="#c9d1d9" font-size="10.8">4,310 ms</text>
-  <text x="494" y="455" fill="#c9d1d9" font-size="10.8">6,863 ms</text>
-  <text x="588" y="455" fill="#c9d1d9" font-size="10.8">8.6s / 10.9s</text>
-  <text x="726" y="455" fill="#e6edf3" font-size="10.8">0</text>
-  <text x="812" y="455" fill="#c9d1d9" font-size="10.8">$3.93 / $7.86</text>
+  <text x="48" y="455" fill="#8b949e" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">3.8-flash (SSE | budget=0)</text>
+  <text x="326" y="455" fill="#c9d1d9" font-size="10.5">8/8 (100%)</text>
+  <text x="404" y="455" fill="#c9d1d9" font-size="10.5">3,572 ms</text>
+  <text x="506" y="455" fill="#c9d1d9" font-size="10.5">6,374 ms</text>
+  <text x="596" y="455" fill="#c9d1d9" font-size="10.5">8.3s / 10.8s</text>
+  <text x="726" y="455" fill="#c9d1d9" font-size="10.5">262</text>
+  <text x="808" y="455" fill="#c9d1d9" font-size="10.5">$4.05 / $8.10</text>
 
-  <text x="48" y="483" fill="#fb923c" font-size="10.8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">3.5-flash-lite (SSE | 단독)</text>
-  <text x="306" y="483" fill="#3fb950" font-size="10.8">8/8 (100%)</text>
-  <text x="386" y="483" fill="#3fb950" font-size="10.8">2,086 ms</text>
-  <text x="494" y="483" fill="#3fb950" font-size="10.8">4,413 ms</text>
-  <text x="588" y="483" fill="#3fb950" font-size="10.8">4.9s / 6.4s</text>
-  <text x="726" y="483" fill="#3fb950" font-size="10.8">0</text>
-  <text x="812" y="483" fill="#fb923c" font-size="10.8">$1.73 / $1.73</text>
+  <text x="48" y="483" fill="#fb923c" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">3.5-flash-lite (SSE | 단독)</text>
+  <text x="326" y="483" fill="#3fb950" font-size="10.5">8/8 (100%)</text>
+  <text x="404" y="483" fill="#3fb950" font-size="10.5">2,213 ms</text>
+  <text x="506" y="483" fill="#3fb950" font-size="10.5">4,341 ms</text>
+  <text x="596" y="483" fill="#3fb950" font-size="10.5">4.8s / 5.5s</text>
+  <text x="726" y="483" fill="#3fb950" font-size="10.5">0</text>
+  <text x="808" y="483" fill="#fb923c" font-size="10.5">$1.71 / $1.71</text>
 
-  <rect x="44" y="495" width="892" height="30" rx="5" fill="#13221a" stroke="#3fb950" stroke-width="1"/>
-  <text x="48" y="514" fill="#3fb950" font-size="10.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">hybrid_router_langgraph (기본)</text>
-  <text x="306" y="514" fill="#3fb950" font-size="10.8" font-weight="700">8/8 (100%)</text>
-  <text x="386" y="514" fill="#3fb950" font-size="10.8" font-weight="700">2,665 ms</text>
-  <text x="494" y="514" fill="#3fb950" font-size="10.8" font-weight="700">5,397 ms</text>
-  <text x="588" y="514" fill="#3fb950" font-size="10.8" font-weight="700">5.9s / 10.0s</text>
-  <text x="726" y="514" fill="#3fb950" font-size="10.8" font-weight="700">0</text>
-  <text x="812" y="514" fill="#3fb950" font-size="10.8" font-weight="700">$3.14 / $5.59</text>
+  <text x="48" y="511" fill="#d2a8ff" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">4-hydrogen (SSE | level=low)</text>
+  <text x="326" y="511" fill="#c9d1d9" font-size="10.5">8/8 (100%)</text>
+  <text x="404" y="511" fill="#c9d1d9" font-size="10.5">3,045 ms</text>
+  <text x="506" y="511" fill="#c9d1d9" font-size="10.5">6,811 ms</text>
+  <text x="596" y="511" fill="#fb923c" font-size="10.5">7.8s / 36.0s</text>
+  <text x="726" y="511" fill="#fb923c" font-size="10.5">1,849</text>
+  <text x="808" y="511" fill="#d2a8ff" font-size="10.5">$10.03 / $10.03</text>
+
+  <text x="48" y="539" fill="#d2a8ff" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">helium (SSE | level=low)</text>
+  <text x="326" y="539" fill="#c9d1d9" font-size="10.5">8/8 (100%)</text>
+  <text x="404" y="539" fill="#c9d1d9" font-size="10.5">3,791 ms</text>
+  <text x="506" y="539" fill="#c9d1d9" font-size="10.5">8,549 ms</text>
+  <text x="596" y="539" fill="#c9d1d9" font-size="10.5">9.9s / 13.9s</text>
+  <text x="726" y="539" fill="#fb923c" font-size="10.5">1,705</text>
+  <text x="808" y="539" fill="#d2a8ff" font-size="10.5">$10.54 / $10.54</text>
+
+  <text x="48" y="567" fill="#d2a8ff" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">helium (SSE | level=minimal)</text>
+  <text x="326" y="567" fill="#c9d1d9" font-size="10.5">8/8 (100%)</text>
+  <text x="404" y="567" fill="#c9d1d9" font-size="10.5">3,129 ms</text>
+  <text x="506" y="567" fill="#c9d1d9" font-size="10.5">6,773 ms</text>
+  <text x="596" y="567" fill="#c9d1d9" font-size="10.5">8.7s / 12.4s</text>
+  <text x="726" y="567" fill="#3fb950" font-size="10.5">0</text>
+  <text x="808" y="567" fill="#d2a8ff" font-size="10.5">$8.64 / $8.64</text>
+
+  <rect x="44" y="581" width="892" height="28" rx="5" fill="#13221a" stroke="#3fb950" stroke-width="1"/>
+  <text x="48" y="599" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">hybrid_router_langgraph (기본 GA)</text>
+  <text x="326" y="599" fill="#3fb950" font-size="10.5" font-weight="700">8/8 (100%)</text>
+  <text x="404" y="599" fill="#3fb950" font-size="10.5" font-weight="700">3,011 ms</text>
+  <text x="506" y="599" fill="#3fb950" font-size="10.5" font-weight="700">5,598 ms</text>
+  <text x="596" y="599" fill="#3fb950" font-size="10.5" font-weight="700">6.9s / 15.0s</text>
+  <text x="726" y="599" fill="#3fb950" font-size="10.5" font-weight="700">0</text>
+  <text x="808" y="599" fill="#3fb950" font-size="10.5" font-weight="700">$3.39 / $6.09</text>
+
+  <rect x="44" y="615" width="892" height="28" rx="5" fill="#131d2a" stroke="#58a6ff" stroke-width="1"/>
+  <text x="48" y="633" fill="#58a6ff" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">hybrid_router_helium (3.5+helium)</text>
+  <text x="326" y="633" fill="#58a6ff" font-size="10.5" font-weight="700">8/8 (100%)</text>
+  <text x="404" y="633" fill="#58a6ff" font-size="10.5" font-weight="700">2,436 ms</text>
+  <text x="506" y="633" fill="#58a6ff" font-size="10.5" font-weight="700">5,662 ms</text>
+  <text x="596" y="633" fill="#58a6ff" font-size="10.5" font-weight="700">6.0s / 12.7s</text>
+  <text x="726" y="633" fill="#58a6ff" font-size="10.5" font-weight="700">1,237</text>
+  <text x="808" y="633" fill="#58a6ff" font-size="10.5" font-weight="700">$7.23 / $7.23</text>
 </svg>

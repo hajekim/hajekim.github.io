@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "구오글샵(GuogleShop) B2C 쇼핑 에이전트 6편: 서울 Cloud Run 서버리스 배포, 18항목 검증과 B2E+B2C 통합 리테일 AI 참조 아키텍처"
+title: "구오글샵 B2C 쇼핑 에이전트 6편: 서울 Cloud Run 서버리스 배포, 18항목 검증과 B2E+B2C 통합 리테일 AI 참조 아키텍처"
 date: 2026-12-23 14:00:00 +0900
 categories: data
 tags: ["Google Cloud", "Cloud Run", Firestore, "Vertex AI", LangGraph, "Reference Architecture", "Enterprise Retail", "B2E and B2C"]
@@ -178,7 +178,7 @@ gcloud run deploy gougle-shop \
 
 * **데이터와 권한 경계는 프롬프트가 아니라 물리 구조와 코드로 지킵니다.** B2E→B2C Allowlist 프로젝션으로 원가 300개 필드를 물리 절단하고, 도구 스키마에서 `customer_id`를 제거하자 사회공학 IDOR 공격 성공률이 `16.7%`에서 `0.0%`로 떨어졌으며, LangGraph `output_guard` 노드가 최종 유출 차단을 결정론적으로 보강합니다.
 * **정확도와 속도의 병목은 모델 이전에 데이터 접근 패턴과 런타임 제어에 있습니다.** Firestore N+1 조회 제거와 Hybrid RRF로 검색 p50을 절반 이하(`525ms`)로 줄이면서 Recall@4 `100%`를 달성했고, LangGraph 2티어 라우팅 + 실시간 `astream` SSE로 서울 Cloud Run 첫 피드백을 `0.81초~1.27초` 구간까지 단축했습니다.
-* **B2C 경제성은 아키텍처 분리와 조건부 라우팅에서 나옵니다.** 전체 커머스 조작의 70%를 결정론 REST로 오프로드하고 `hybrid_router_langgraph`(`3.5-flash-lite` + `3.8-flash low`)를 결합하면 월 100만 인터랙션 규모에서도 2026년 `$1,530/월`(2027년 표준가 `$2,704/월`)로 Pure-LLM 기본 구성 대비 `86.0%` 절감된 단가를 확보할 수 있습니다.
+* **B2C 경제성은 아키텍처 분리와 조건부 라우팅에서 나옵니다.** 전체 커머스 조작의 70%를 결정론 REST로 오프로드하고 `hybrid_router_langgraph`(`3.5-flash-lite` + `3.8-flash low`)를 결합하면 월 100만 인터랙션 규모에서도 2026년 `$1,648/월`(2027년 표준가 `$2,947/월`)로 Pure-LLM 기본 구성 대비 `84.9%` 절감된 단가를 확보할 수 있으며, 필요 시 2티어만 `gemini-helium`으로 교체하는 `hybrid_router_helium`(`$3,494/월`)으로 지연 p50을 `6.0초`까지 추가 단축할 수 있습니다.
 
 전체 코드, 20개 통합, 보안, 상태 머신, LangGraph 테스트, 4종 통제 실험 러너, 그리고 코딩 에이전트용 안내서([`AGENTS.md`](https://github.com/hajekim/gougle-shop/blob/main/AGENTS.md))는 [`github.com/hajekim/gougle-shop`](https://github.com/hajekim/gougle-shop)에 공개되어 있습니다. 로컬 SQLite 모드에서 3분 만에 클론해 직접 실행하고 각 조직의 리테일 요건에 맞게 확장해 보시기 바랍니다.
 
@@ -192,3 +192,7 @@ gcloud run deploy gougle-shop \
 * [Google Cloud: Vertex AI Vector Search 2.0 공식 문서](https://cloud.google.com/vertex-ai/docs/vector-search/overview)
 * [구오글스토어 B2E 7편: 범용 엔터프라이즈 AI 에이전트 참조 아키텍처 총정리](/guoglestore/07-arch/)
 * [구오글샵 Cloud Run 18항목 검증 결과: `eval/results/cloudrun_smoke.json`](https://github.com/hajekim/gougle-shop/blob/main/eval/results/cloudrun_smoke.json)
+
+---
+
+시리즈 처음부터 보기: [1편: B2E에서 B2C로, 신뢰 경계 절단과 카탈로그 프로젝션 →](/guogleshop/01-projection/) | B2E 동반 시리즈: [구오글스토어 1편: 한국 리테일 정형 데이터 설계 및 관리 →](/guoglestore/01-bigquery/)

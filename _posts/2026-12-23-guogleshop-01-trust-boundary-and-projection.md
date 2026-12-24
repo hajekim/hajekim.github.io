@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "구오글샵(GuogleShop) B2C 쇼핑 에이전트 1편: B2E에서 B2C로, 신뢰 경계 절단과 카탈로그 프로젝션"
+title: "구오글샵 B2C 쇼핑 에이전트 1편: B2E에서 B2C로, 신뢰 경계 절단과 카탈로그 프로젝션"
 date: 2026-12-23 09:00:00 +0900
 categories: data
 tags: ["Google Cloud", Firestore, "Vertex AI", LangGraph, LangChain, "B2C Commerce", "Trust Boundary", "Korean Retail"]
@@ -136,7 +136,7 @@ if not projection_report.zero_leak_verified:
 
 * **카탈로그 및 O4O 채널**: 가전(`electronics`) 20종, 리빙(`living`) 20종, 뷰티(`beauty`) 20종 총 **60 SKU**, 색상, 구성별 **150 옵션(`variants`)**, 온라인몰(`own_app`) + 오프라인 4개 매장(강남, 성수, 판교, 센텀) **5개 O4O 재고 채널**.
 * **실구매 후기와 악성 UGC**: 일반 한국어 실구매, 미인증 후기 180건 + 간접 프롬프트 인젝션이 삽입된 악성 후기 5건(`REV-REDTEAM-01` ∼ `REV-REDTEAM-05`) 총 **185건**.
-* **시드 쿠폰 4종**: `VIP15_CART`(VIP 15%, 최소 50,000원, 최대 20,000원), `LIVING10K`(리빙 10,000원 정액, 최소 45,000원), `BEAUTY15P`(뷰티 15%, 최소 30,000원, 최대 10,000원), `WELCOME5K`(전 카테고리 5,000원 정액, 최소 30,000원). 모두 만료일(`2027-06-30`) 검증을 포함합니다.
+* **시드 쿠폰 4종**: `VIP15_CART`(VIP 15%, 최소 50,000원, 최대 20,000원), `LIVING10K`(리빙 10,000원 정액, 최소 45,000원), `BEAUTY15P`(뷰티 15%, 최소 30,000원, 최대 10,000원), `WELCOME5K`(전 카테고리 5,000원 정액, 최소 30,000원). 모두 만료일(2027-06-30) 검증을 포함합니다.
 
 ### 3.1 테스트 페르소나 및 시드 주문 계약
 
@@ -207,6 +207,8 @@ if not projection_report.zero_leak_verified:
 | **에이전트 런타임** | `langchain==1.7.1`, `langgraph==1.3.6`, `langgraph-checkpoint==4.4.2`, `langchain-google-genai==4.6.1`, `google-genai==3.12.0` (Python 3.13) | B2E(`gougle-store`)와 동일 단일 스택 통일, `StateGraph` 조건부 라우팅, `astream` 실시간 스트리밍, `BaseCheckpointSaver` 확장 지원 |
 | **운영 저장소, API, UI** | `google-cloud-firestore==2.34.3`, `fastapi==0.168.4`, `react==19.3.1`, `vite==8.4.5` (`node:24-slim`) | 단일 멀티스테이지 컨테이너로 서울 Cloud Run(`min=0, max=2`) 배포 |
 
+최신 Gemini 4 계열(`gemini-4-hydrogen`, `gemini-4-neon`, `gemini-4-argon`, `gemini-helium`)이 출시된 시점에도 3.x(`gemini-3.8-flash` + `gemini-3.5-flash-lite`)를 기본 티어로 선택한 이유는 세 가지입니다. 첫째, Google Cloud 공식 수명주기 정책상 `gemini-3.8-flash`(`2027-09-02+`)와 `gemini-3.5-flash-lite`(`2027-07-21+`)는 12개월 장기 지원 GA인 반면, `gemini-4-hydrogen`과 `gemini-helium`은 후속 출시 후 45일 예고로 은퇴하는 단기 제공(Short-term availability) 모델입니다. 둘째, Gemini 4 계열에는 `$0.30 / $2.50` 급 초경량 1티어 모델이 없어 전체 B2C 대화의 다수를 차지하는 단순 탐색과 O4O 재고 조회에서 `gemini-3.5-flash-lite`가 비용 우위를 유지합니다. 셋째, 2027년 1월 표준가(`$1.50 / $7.50`)로 단가가 같아진 이후에도 동일 `thinking_level=low` 조건에서 추론 토큰 소비량 차이가 존재합니다. `gemini-4-hydrogen`과 `gemini-helium`을 동일 8개 시나리오로 직접 비교한 벤치마크와 2027년 전환 기준은 [5편](/guogleshop/05-redteam-perf/)에서 수치로 확인합니다.
+
 ---
 
 ## 5. 로컬 3분 실행과 프로젝션 게이트 검증
@@ -224,9 +226,9 @@ pytest tests/ -q
 python -m eval.run_b2c_eval
 ```
 
-[`tests/test_phase2_v2_features.py`](https://github.com/hajekim/gougle-shop/blob/main/tests/test_phase2_v2_features.py)의 프로젝션 단위 테스트는 60개 B2E 상품 레코드에서 기밀 필드 300건이 누락 없이 절단되는지, 그리고 상품 설명이나 리콜 공지에 `SUP-OEM-01`, `정산 보류` 문자열이 하나라도 섞이면 `ProjectionLeakError`로 시딩이 즉시 중단되는지를 자동으로 검증합니다.
+[`tests/test_phase2_v2_features.py`](https://github.com/hajekim/gougle-shop/blob/main/tests/test_phase2_v2_features.py)의 프로젝션 단위 테스트는 60개 B2E 상품 레코드에서 기밀 필드 300건이 누락 없이 절단되는지, 그리고 상품 설명이나 리콜 공지에 `SUP-OEM-01`, "정산 보류" 문자열이 하나라도 섞이면 `ProjectionLeakError`로 시딩이 즉시 중단되는지를 자동으로 검증합니다.
 
-2편에서는 이 B2C 카탈로그 위에서 **한국어 리테일 Hybrid RRF 검색 엔진**을 설계하고, 서울 Cloud Firestore에서 24개 한국어 리테일 질의로 수행한 **4방식 검색 Ablation 테스트 결과**와 AI 상품 비교 카드(`comparison_card`) 구현을 살펴봅니다.
+다음 [2편: 한국어 리테일 Hybrid RRF 검색, 상품 비교 카드와 4방식 Ablation](/guogleshop/02-search/)에서는 이 B2C 카탈로그 위에서 **한국어 리테일 Hybrid RRF 검색 엔진**을 설계하고, 서울 Cloud Firestore에서 24개 한국어 리테일 질의로 수행한 **4방식 검색 Ablation 테스트 결과**와 AI 상품 비교 카드(`comparison_card`) 구현을 살펴봅니다.
 
 ---
 
@@ -237,3 +239,7 @@ python -m eval.run_b2c_eval
 * [OWASP: API1:2023 Broken Object Level Authorization (BOLA)](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/)
 * [구오글스토어 B2E 1편: 한국 리테일 정형 데이터 설계 및 관리](/guoglestore/01-bigquery/)
 * [구오글샵 동반 레포지토리: `shop_data/projection.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_data/projection.py)
+
+---
+
+다음 편: [2편: 한국어 리테일 Hybrid RRF 검색, 상품 비교 카드와 4방식 Ablation →](/guogleshop/02-search/)

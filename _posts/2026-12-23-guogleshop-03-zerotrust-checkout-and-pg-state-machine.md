@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "구오글샵(GuogleShop) B2C 쇼핑 에이전트 3편: Zero-Trust 가격, 부분반품, PG 비동기 상태 머신과 Firestore 핫 SKU 경합 테스트"
+title: "구오글샵 B2C 쇼핑 에이전트 3편: Zero-Trust 가격, 부분반품, PG 비동기 상태 머신과 Firestore 핫 SKU 경합 테스트"
 date: 2026-12-23 11:00:00 +0900
 categories: data
 tags: ["Google Cloud", Firestore, "Zero Trust", "Payment Webhook", "State Machine", "Korean Retail", Concurrency]
@@ -200,7 +200,7 @@ Firestore는 읽기 확장성과 768d 벡터 검색, 서버리스 `$0 Idle` 과�
 
 3편에서는 LLM을 결제, 가격 계산에서 완전히 격리하고, 한국 이커머스 실무 규칙(무료배송 채우기 번들, 연속 부분반품 중복 차감 방지, 카테고리 쿠폰 회수, 리콜 무상 처리)을 결정론적 서버 코드로 구현했습니다. 또한 2단계 PG 비동기 상태 머신과 서울 Firestore 동시성 경합 테스트를 통해 Firestore가 안전하게 버틸 수 있는 정확도 경계(과판매 0건)와 처리량 천장(단일 문서 약 2 TPS)을 수치로 확인했습니다.
 
-4편에서는 사용자가 체감하는 응답 속도를 결정하는 **LangGraph 2티어 라우팅, 실시간 스트리밍과 멀티턴 체크포인터**로 넘어갑니다. 기존 버퍼링 SSE의 `11.2초` 빈 화면 문제를 LangGraph `astream(stream_mode=["messages", "updates"])`와 선행 `ui_card` 방출로 `2.6초`대로 끌어내린 구조, Cloud Run 멀티 인스턴스 확장을 버티는 `FirestoreCheckpointSaver(BaseCheckpointSaver)` 구현(및 `durability="exit"`로 Firestore 1쓰기/초 경합을 해소한 실전 교훈), 그리고 **A2UI 1.0** 표준과의 객관적 비교를 다룹니다.
+다음 [4편: LangGraph 2티어 라우팅, 실시간 SSE GenUI와 멀티 인스턴스 Firestore 체크포인터](/guogleshop/04-streaming/)에서는 사용자가 체감하는 응답 속도를 결정하는 **LangGraph 2티어 라우팅, 실시간 스트리밍과 멀티턴 체크포인터**로 넘어갑니다. 기존 버퍼링 SSE의 `11.3초` 빈 화면 문제를 LangGraph `astream(stream_mode=["messages", "updates"])`와 선행 `ui_card` 방출로 `2.4~3.0초`대로 끌어내린 구조, Cloud Run 멀티 인스턴스 확장을 버티는 `FirestoreCheckpointSaver(BaseCheckpointSaver)` 구현(및 `durability="exit"`로 Firestore 1쓰기/초 경합을 해소한 실전 교훈), 그리고 **A2UI 1.0** 표준과의 객관적 비교를 다룹니다.
 
 ---
 
@@ -211,3 +211,7 @@ Firestore는 읽기 확장성과 768d 벡터 검색, 서버리스 `$0 Idle` 과�
 * [Stripe Engineering: Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency)
 * [구오글샵 동반 레포지토리: `shop_core/pricing.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/pricing.py)
 * [구오글샵 실험 2 결과: `eval/results/exp2_hot_sku_concurrency.md`](https://github.com/hajekim/gougle-shop/blob/main/eval/results/exp2_hot_sku_concurrency.md)
+
+---
+
+다음 편: [4편: LangGraph 2티어 라우팅, 실시간 SSE GenUI와 멀티 인스턴스 Firestore 체크포인터 →](/guogleshop/04-streaming/)
