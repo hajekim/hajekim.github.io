@@ -18,7 +18,7 @@
   <text x="60" y="284" fill="#c9d1d9" font-size="10.8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">• variant_picker (O4O)</text>
   <text x="60" y="304" fill="#c9d1d9" font-size="10.8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">• checkout_confirm_card</text>
   <text x="60" y="324" fill="#c9d1d9" font-size="10.8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">• recall_guide_card</text>
-  <text x="60" y="352" fill="#fb923c" font-size="10.5" font-weight="700">[결제 확정] 버튼 -&gt; REST 직행</text>
+  <text x="60" y="352" fill="#fb923c" font-size="10.5" font-weight="700">[결제 확정]·[리콜 접수] → REST 직행</text>
 
   <!-- Two Horizontal Paths -->
   <line x1="300" y1="180" x2="389" y2="180" stroke="#58a6ff" stroke-width="2"/>
@@ -35,7 +35,7 @@
   <rect x="402" y="84" width="526" height="136" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.4"/>
   <text x="420" y="108" fill="#58a6ff" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">DETERMINISTIC STATE LANE · FASTAPI REST (NO LLM IN LOOP)</text>
   <text x="420" y="130" fill="#e6edf3" font-size="13.5" font-weight="700">상태 변경 및 결제 전용 엔드포인트</text>
-  <text x="420" y="156" fill="#c9d1d9" font-size="11.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">POST /api/auth/login   POST /api/cart/items   POST /api/checkout</text>
+  <text x="420" y="156" fill="#c9d1d9" font-size="10.4" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">POST /api/auth/login · /api/cart/items · /api/checkout · /api/returns/request</text>
   <text x="420" y="178" fill="#c9d1d9" font-size="11.2">• HMAC 세션 토큰에서 customer_id 서버 강제 주입 (BOLA 차단)</text>
   <text x="420" y="200" fill="#8b949e" font-size="10.8">• 수량 +/- 및 결제 확정에 LLM 토큰 비용과 추론 지연 없음</text>
 
@@ -50,6 +50,6 @@
   <!-- Bottom Trade-off Banner -->
   <rect x="32" y="406" width="896" height="84" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.2"/>
   <text x="50" y="430" fill="#fb923c" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">TRADE-OFF · TYPED SSE VS A2UI v0.9 FOR B2C COMMERCE</text>
-  <text x="50" y="454" fill="#c9d1d9" font-size="11.5">• A2UI v0.9: 동적 폼에 유리하나 버튼 클릭마다 LLM 턴을 재호출해 결제·수량에 지연</text>
+  <text x="50" y="454" fill="#c9d1d9" font-size="11.5">• A2UI v0.9: 동적 폼에 유리하나 기본 userAction 루프에서 버튼마다 LLM 턴 개입</text>
   <text x="50" y="476" fill="#c9d1d9" font-size="11.5">• Typed SSE + REST: 추천·비교는 생성형 카드로, 담기·결제는 LLM 없는 REST 분리</text>
 </svg>
