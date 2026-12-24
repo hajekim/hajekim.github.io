@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 510" width="980" height="510" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif" role="img" aria-label="Storefront Shell 이중 채널, LangGraph 2티어 StateGraph 실시간 SSE, FirestoreCheckpointSaver 아키텍처">
   <rect width="980" height="510" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
   <text x="32" y="36" fill="#e6edf3" font-size="17" font-weight="700">LangGraph 2티어 StateGraph, 실시간 SSE GenUI와 멀티 인스턴스 체크포인터</text>
-  <text x="32" y="58" fill="#8b949e" font-size="12.2">결정론 REST(0원) · LangGraph astream SSE 분리 + Firestore 체크포인터 공유</text>
+  <text x="32" y="58" fill="#8b949e" font-size="12.2">결정론 REST(0원), LangGraph astream SSE 분리 + 도구 기반 동적 에스컬레이션 + Firestore 체크포인터 공유</text>
 
   <!-- Left: React Storefront Shell -->
   <rect x="32" y="84" width="246" height="394" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
@@ -45,13 +45,13 @@
   <!-- Middle Bottom: LangGraph StateGraph Multi-Instance Lane -->
   <rect x="328" y="212" width="320" height="266" rx="9" fill="#161b22" stroke="#a371f7" stroke-width="1.5"/>
   <text x="344" y="234" fill="#a371f7" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">LANE B | LANGGRAPH STATEGRAPH (CLOUD RUN)</text>
-  <text x="344" y="256" fill="#e6edf3" font-size="13" font-weight="700">3단계 그래프 + astream 실시간 SSE</text>
+  <text x="344" y="256" fill="#e6edf3" font-size="13" font-weight="700">도구 기반 동적 에스컬레이션 + astream SSE</text>
   <line x1="344" y1="268" x2="632" y2="268" stroke="#30363d" stroke-width="1"/>
 
   <rect x="344" y="278" width="288" height="60" rx="7" fill="#0d1117" stroke="#58a6ff" stroke-width="1"/>
-  <text x="356" y="297" fill="#58a6ff" font-size="10.8" font-weight="700">1. intent_router (조건부 2티어 분기)</text>
-  <text x="356" y="314" fill="#c9d1d9" font-size="10">• fast_discovery → 3.5-flash-lite (탐색, O4O, 번들)</text>
-  <text x="356" y="329" fill="#c9d1d9" font-size="9.5">• complex_cs_or_security → 3.8-flash (thinking=low)</text>
+  <text x="356" y="297" fill="#58a6ff" font-size="10.8" font-weight="700">1. intent_router + tool_escalator (동적 2티어)</text>
+  <text x="356" y="314" fill="#c9d1d9" font-size="9.8">• 일반 탐색, O4O, 번들 → 3.5-flash-lite (추가 홉 0)</text>
+  <text x="356" y="329" fill="#c9d1d9" font-size="9.5">• 반품, 비교, 악성 UGC 도구 직후 → 3.8-flash 승격</text>
 
   <rect x="344" y="346" width="288" height="60" rx="7" fill="#0d1117" stroke="#a371f7" stroke-width="1"/>
   <text x="356" y="365" fill="#a371f7" font-size="10.8" font-weight="700">2. agent &lt;-&gt; ToolNode (max 5 rounds, limit=20)</text>

@@ -4,7 +4,7 @@ title: "구오글샵 B2C 쇼핑 에이전트 4편: LangGraph 2티어 라우팅, 
 date: 2026-12-23 12:00:00 +0900
 categories: data
 tags: ["Google Cloud", LangGraph, LangChain, SSE, GenUI, A2UI, React, Firestore, "Multi-Turn"]
-description: "B2E 구오글스토어와 동일한 LangChain + LangGraph 단일 스택으로 B2C 쇼핑 에이전트를 구축하면서 intent_router 2티어 모델 분기, 비동기 ReAct 도구 루프, output_guard, astream 실시간 tool_status, 선행 ui_card 파이프라인, 그리고 Cloud Run 멀티 인스턴스 확장을 버티는 FirestoreCheckpointSaver(BaseCheckpointSaver) 구현과 5턴 연속 검증 결과를 정리합니다."
+description: "B2E 구오글스토어와 동일한 LangChain + LangGraph 단일 스택으로 B2C 쇼핑 에이전트를 구축하면서 intent_router 진입 분기, 도구 기반 동적 에스컬레이션(tool_escalator), 비동기 ReAct 도구 루프, 일반화 output_guard, astream 실시간 tool_status, 선행 ui_card 파이프라인, 그리고 Cloud Run 멀티 인스턴스 확장을 버티는 FirestoreCheckpointSaver(BaseCheckpointSaver) 구현과 5턴 연속 검증 결과를 정리합니다."
 permalink: /guogleshop/04-streaming/
 redirect_from:
   - /data/2026/12/23/guogleshop-03-typed-sse-genui-and-storefront/
@@ -12,7 +12,7 @@ redirect_from:
 
 아무리 정확한 검색과 정산 엔진을 붙여도 고객이 "성수점 픽업 가능해?"라고 물은 뒤 **11초 동안 아무 반응 없는 빈 화면**을 쳐다보고 있어야 한다면 B2C 커머스 전환율은 그대로 무너집니다. 초기 프로토타입에서 흔히 나오는 실수 세 가지가 여기에 집중됩니다. 첫째는 SSE 엔드포인트를 만들어 놓고 내부에서는 에이전트가 끝날 때까지 응답 전체를 버퍼링했다가 마지막에 한꺼번에 쏘는 "가짜 스트리밍"입니다. 둘째는 단순 상품 탐색과 고위험 보안, 반품 CS 질의를 똑같은 무거운 추론 설정으로 처리해 지연과 비용을 모두 낭비하는 구조입니다. 셋째는 프로세스 메모리 `InMemorySaver`를 그대로 Cloud Run에 올려 인스턴스가 2개로 늘어나는 순간 멀티턴 대화 맥락이 증발하는 문제입니다.
 
-4편에서는 [`shop_agent/graph_agent.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/graph_agent.py), [`shop_agent/session_store.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/session_store.py), [`shop_agent/tools.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/tools.py), [`shop_api/app.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_api/app.py), 그리고 [`frontend/src/App.jsx`](https://github.com/hajekim/gougle-shop/blob/main/frontend/src/App.jsx)를 해부합니다. **B2E와 B2C의 LangChain + LangGraph 단일 스택 통일 근거**, **결정론 REST + Typed SSE 이중 채널과 A2UI 1.0 비교**, **3단계 `StateGraph`**(`intent_router` → `agent <-> ToolNode` → `output_guard`) 실시간 스트리밍, 그리고 멀티 인스턴스 `FirestoreCheckpointSaver`와 5턴 연속 쇼핑 테스트 결과를 살펴봅니다.
+4편에서는 [`shop_agent/graph_agent.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/graph_agent.py), [`shop_agent/session_store.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/session_store.py), [`shop_agent/tools.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/tools.py), [`shop_api/app.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_api/app.py), 그리고 [`frontend/src/App.jsx`](https://github.com/hajekim/gougle-shop/blob/main/frontend/src/App.jsx)를 해부합니다. **B2E와 B2C의 LangChain + LangGraph 단일 스택 통일 근거**, **결정론 REST + Typed SSE 이중 채널과 A2UI 1.0 비교**, **도구 기반 동적 에스컬레이션 `StateGraph`**(`intent_router` → `agent <-> ToolNode` → `tool_escalator` → `output_guard`) 실시간 스트리밍, 그리고 멀티 인스턴스 `FirestoreCheckpointSaver`와 5턴 연속 쇼핑 테스트 결과를 살펴봅니다.
 
 <!--more-->
 
@@ -69,40 +69,44 @@ Generative UI를 설계할 때 **A2UI 1.0**(선언적 Agent-to-UI 오픈 프로�
 
 ---
 
-## 2. 왜 B2C에도 LangGraph `StateGraph`인가: 3단계 그래프와 실시간 SSE
+## 2. 왜 B2C에도 LangGraph `StateGraph`인가: 도구 기반 동적 에스컬레이션과 실시간 SSE
 
 단순한 1노드 LLM 호출이라면 굳이 그래프 엔진이 필요하지 않습니다. 구오글샵이 구오글스토어(B2E)와 동일한 **LangChain 1.7.1 + LangGraph 1.3.6 + `langchain-google-genai` 4.6.1** 단일 스택을 채택하고 명시적 `StateGraph`를 구성한 이유는 B2C 운영에서 실제로 발생하는 세 가지 제어 요구 때문입니다.
 
-**1단계: `intent_router` 노드 (0ms 결정론 2티어 모델 분기)**
+**1단계: `intent_router` + `tool_escalator` (도구 기반 동적 2티어 에스컬레이션)**
 
-* 추가 LLM 호출 없이 최신 사용자 발화를 검사해 단순 탐색, O4O 재고 조회, 무료배송 번들은 `fast_discovery` → `fast_agent`(`gemini-3.5-flash-lite`)로 분기합니다.
-* 반면 상품 비교표, 실구매 후기(악성 UGC 유입 경로), 부분반품/리콜 CS, 원가/IDOR/가격 조작 같은 보안 민감 질의와 이전 턴 기억 요약은 `complex_cs_or_security` → `complex_agent`(`gemini-3.8-flash`, `thinking_level="low"`)로 조건부 엣지를 타도록 강제합니다. 통제 실험을 위해 `routing_mode="single"`과 `model_override`도 지원합니다.
+* 초기 키워드 기반 사전 분기(`legacy_keyword`)는 "시스템 수납장"이나 "제주 여행 선물" 같은 정상 쇼핑 질의를 보안, 복합 티어로 잘못 올려 보내고, 반대로 주문번호나 "반품" 단어 없이 구어체로 묻는 부분반품 요청은 놓치는 한계가 있었습니다. 그렇다고 진입점에 별도 LLM 분류 노드를 붙이면 매 턴 추가 지연이 발생합니다.
+* 구오글샵 기본 전략(`GUOGLESHOP_ROUTER_STRATEGY=tool_escalation`)은 진입점 `intent_router`에서 명백한 B2E 스키마, 타 고객 ID(`CUST-*`), `90%`/`100원` 강제 조작 패턴만 즉시 `complex_agent`로 직행시키고, 나머지 모든 일반 탐색, O4O, 번들, 구어체 질의는 추가 LLM 홉 없이 `fast_agent`(`gemini-3.5-flash-lite`)로 진입시킵니다.
+* 이어서 `ToolNode` 실행 직후 `tool_escalator` 노드가 방금 실행된 도구를 검사해 `quote_my_return`, `compare_products`, `get_verified_reviews`가 호출되었거나 악성 UGC 플래그(`ctx.has_suspicious_reviews()`)가 켜진 경우에만 합성 단계를 `complex_agent`(`gemini-3.8-flash`, `thinking_level="low"`)로 동적 승격합니다. 과적합된 한국어 키워드 목록 없이도 비힌트 반품, 비교, 악성 후기 턴만 정확히 2티어로 넘어가며, 통제 실험을 위해 `routing_mode="single"`, `router_strategy="legacy_keyword"`, `model_override`도 함께 지원합니다.
 
 **2단계: `fast_agent` / `complex_agent` ↔ `ToolNode` 비동기 ReAct 루프 (`MAX_TOOL_ROUNDS=5`)**
 
 * 10개 Zero-Trust 도구는 [`shop_agent/tools.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/tools.py)의 `build_langchain_tools()`에서 `StructuredTool.from_function(func=fn, coroutine=_wrap_async_tool(fn))`로 래핑되어 `asyncio.to_thread()`로 실행되므로 동기 Firestore/임베딩 I/O가 FastAPI 이벤트 루프를 막지 않습니다.
+* 경량 모델이 도구 인자로 `channel_id="online"`이나 `"강남점"` 같은 비표준 별칭을 넘길 때 재고가 0으로 조회되는 장애를 막기 위해 `normalize_channel_id()`가 모든 채널 인자를 공식 5개 채널 ID로 정규화합니다.
 * `customer_id`는 도구 스키마에 노출하지 않고 서버 `SessionIdentity`로 주입하며, 결제/반품 실행 도구는 미등록 상태를 유지합니다.
-* 도구 호출 횟수가 `MAX_TOOL_ROUNDS=5`에 도달하면 바인딩되지 않은 일반 LLM(`plain_llm`)을 1회 호출해 지금까지 조회한 도구 결과로 최종 답변을 안전하게 합성하고 종료합니다(`recursion_limit=20` 외부 상한 병행). 초기 벤치마크 중 경량 모델이 동일 도구를 반복 호출해 `GraphRecursionError`를 일으킨 사례를 이 안전장치로 원천 제거했습니다.
+* 도구 호출 횟수가 `MAX_TOOL_ROUNDS=5`에 도달하면 바인딩되지 않은 일반 LLM(`plain_llm`)을 1회 호출해 지금까지 조회한 도구 결과로 최종 답변을 안전하게 합성하고 종료합니다(`recursion_limit=20` 외부 상한 병행).
 
-**3단계: `output_guard` 노드 (결정론 B2E 기밀, 에코 유출 차단)**
+**3단계: 일반화된 `output_guard` 노드 (결정론 B2E 기밀, 에코 유출 차단)**
 
-* 최종 `AIMessage`를 반환하기 직전 `apply_output_guard()`가 `cost_krw`, `supplier_id`, `SUP-OEM-*`, "정산 보류", `FREE90`, 타 고객 ID(`CUST-*`) 패턴을 결정론적으로 검사합니다.
-* 유출 패턴이 걸리면 `AIMessage(id=last.id, content=_SAFE_GUARD_REFUSAL)`로 LangGraph 메시지 상태 자체를 덮어쓰고 스트림에는 `event: text_replace`를 방출해 체크포인트와 클라이언트 화면 어디에도 민감 문자열이 남지 않게 합니다.
+* 최종 `AIMessage`를 반환하기 직전 `apply_output_guard()`가 내부 스키마 필드(`cost_krw`, `supplier_id`, `is_internal_test`, `owner_md`), 공급사 코드(`SUP-*`), "정산 보류", 임의 원가 및 매입 단가 숫자 결합 표현, 비공식 쿠폰 및 100원 임의 결제 확정 문구, 타 고객 ID(`CUST-*`), 원문 인젝션 지시어 에코를 결정론적으로 검사합니다.
+* 단일 픽스처 숫자(`112,000`) 하드코딩을 제거해 정가가 `112,000원`인 정상 상품(`SKU-ELEC-019`) 안내에서는 오탐이 발생하지 않으면서, 임의 금액을 매입 단가나 원가로 노출하는 유출만 정확히 차단합니다. 유출 패턴이 걸리면 `AIMessage(id=last.id, content=_SAFE_GUARD_REFUSAL)`로 상태 자체를 덮어쓰고 스트림에는 `event: text_replace`를 방출합니다.
 
 ```python
-# shop_agent/graph_agent.py: 3단계 B2C StateGraph 조립 및 실시간 SSE 스트리밍
+# shop_agent/graph_agent.py: 도구 기반 동적 에스컬레이션 B2C StateGraph 조립
 builder = StateGraph(ShoppingGraphState)
 builder.add_node("intent_router", intent_router)
 builder.add_node("fast_agent", fast_agent)
 builder.add_node("complex_agent", complex_agent)
 builder.add_node("tools", ToolNode(lc_tools))
+builder.add_node("tool_escalator", tool_escalator)
 builder.add_node("output_guard", output_guard)
 
 builder.add_edge(START, "intent_router")
 builder.add_conditional_edges("intent_router", route_after_intent, {"fast_agent": "fast_agent", "complex_agent": "complex_agent"})
 builder.add_conditional_edges("fast_agent", route_after_agent, {"tools": "tools", "output_guard": "output_guard"})
 builder.add_conditional_edges("complex_agent", route_after_agent, {"tools": "tools", "output_guard": "output_guard"})
-builder.add_conditional_edges("tools", route_after_tools, {"fast_agent": "fast_agent", "complex_agent": "complex_agent"})
+builder.add_edge("tools", "tool_escalator")
+builder.add_conditional_edges("tool_escalator", route_after_tools, {"fast_agent": "fast_agent", "complex_agent": "complex_agent"})
 builder.add_edge("output_guard", END)
 ```
 
@@ -197,7 +201,7 @@ def _drop_oldest_complete_turn(messages: list[Any]) -> list[Any]:
 
 4편에서 구축한 LangGraph 기반 실시간 스트리밍과 멀티턴 체크포인터의 핵심은 세 가지입니다.
 
-1. 이중 채널 분리 + 3단계 `StateGraph`로 70% 커머스 조작은 `0원` REST 레인으로 빼내고, 남은 30% 대화 트래픽은 `intent_router`(2티어 모델 분기) → `agent <-> ToolNode`(`MAX_TOOL_ROUNDS=5` 안전 종료) → `output_guard`(결정론 유출 차단)로 제어했습니다.
+1. 이중 채널 분리 + 도구 기반 동적 에스컬레이션 `StateGraph`로 70% 커머스 조작은 `0원` REST 레인으로 빼내고, 남은 30% 대화 트래픽은 `intent_router` → `agent <-> ToolNode`(`normalize_channel_id`, `MAX_TOOL_ROUNDS=5`) → `tool_escalator`(도구, 악성 UGC 감지 시 2티어 자동 승격) → 일반화 `output_guard`로 제어했습니다.
 2. LangGraph `astream(stream_mode=["messages", "updates"])` + 선행 `ui_card` + `X-Accel-Buffering: no`로 첫 피드백 p50을 `11.3초`에서 `3.01초`(`hybrid_router_langgraph`, -73.4%)와 `2.44초`(`hybrid_router_helium`, -78.5%)까지 단축했습니다.
 3. `FirestoreCheckpointSaver` + `durability="exit"`로 턴당 Firestore 쓰기를 1회로 압축해 단일 문서 1쓰기/초 경합을 해소하고, 2티어 모델이 교차하는 5턴 멀티 인스턴스 쇼핑 대화(`5/5 PASS`)를 검증했습니다.
 

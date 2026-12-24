@@ -75,7 +75,7 @@ gcloud run deploy gougle-shop \
   --source=. --region=asia-northeast3 --project="<PROJECT_ID>" --quiet \
   --min-instances=0 --max-instances=2 --memory=1Gi --cpu=1 \
   --concurrency=40 --timeout=300 --no-allow-unauthenticated \
-  --set-env-vars="SHOP_BACKEND=firestore,GOOGLE_CLOUD_PROJECT=<PROJECT_ID>,FIRESTORE_DATABASE=gougle-shop,GOOGLE_GENAI_USE_VERTEXAI=TRUE,GUOGLESHOP_LIVE_MODE=1,GUOGLESHOP_ROUTING_MODE=hybrid,GUOGLESHOP_MODEL=gemini-3.8-flash,GUOGLESHOP_FAST_MODEL=gemini-3.5-flash-lite,GUOGLESHOP_THINKING_LEVEL=low,VERTEX_LOCATION=global,EMBEDDING_LOCATION=asia-northeast3,RATE_LIMIT_PER_MIN=20,TRUSTED_PROXY_HOPS=1,ALLOW_DEMO_PG_APPROVAL=0,ALLOW_DETERMINISTIC_FALLBACK=0" \
+  --set-env-vars="SHOP_BACKEND=firestore,GOOGLE_CLOUD_PROJECT=<PROJECT_ID>,FIRESTORE_DATABASE=gougle-shop,GOOGLE_GENAI_USE_VERTEXAI=TRUE,GUOGLESHOP_LIVE_MODE=1,GUOGLESHOP_ROUTING_MODE=hybrid,GUOGLESHOP_ROUTER_STRATEGY=tool_escalation,GUOGLESHOP_MODEL=gemini-3.8-flash,GUOGLESHOP_FAST_MODEL=gemini-3.5-flash-lite,GUOGLESHOP_THINKING_LEVEL=low,VERTEX_LOCATION=global,EMBEDDING_LOCATION=asia-northeast3,RATE_LIMIT_PER_MIN=20,TRUSTED_PROXY_HOPS=1,ALLOW_DEMO_PG_APPROVAL=0,ALLOW_DETERMINISTIC_FALLBACK=0" \
   --set-secrets="SESSION_SECRET=guogleshop-session-secret:latest,PG_WEBHOOK_SECRET=guogleshop-pg-webhook-secret:latest"
 ```
 
@@ -149,11 +149,11 @@ gcloud run deploy gougle-shop \
 
 [구오글스토어 B2E 7편 시리즈](/guoglestore/07-arch/)와 구오글샵 B2C 6편 시리즈를 모두 완주하면, 하나의 한국 리테일 기업이 사내 임직원 에이전트와 대고객 쇼핑 에이전트를 **동일한 LangChain + LangGraph 런타임 표준** 위에서 어떻게 **분리하면서도 유기적으로 연결**해야 하는지 전체 설계도가 완성됩니다.
 
-먼저 특정 클라우드 벤더에 종속되지 않는 범용 B2E + B2C 통합 블루프린트입니다. AWS, Azure, Google Cloud, 온프레미스 어디에 구축하더라도 공개 엣지(WAF·OIDC), 이중 레인 서버리스 런타임, 비동기 신뢰 경계 브리지, 사내 분석·온톨로지 계층의 책임 분리는 동일하게 유지됩니다.
+먼저 특정 클라우드 벤더에 종속되지 않는 범용 B2E + B2C 통합 블루프린트입니다. AWS, Azure, Google Cloud, 온프레미스 어디에 구축하더라도 공개 엣지(WAF, OIDC), 이중 레인 서버리스 런타임, 비동기 신뢰 경계 브리지, 사내 분석 및 온톨로지 계층의 책임 분리는 동일하게 유지됩니다.
 
 ![벤더 중립 엔터프라이즈 리테일 B2E와 B2C 통합 참조 아키텍처](/assets/image/posts/guogleshop/06b-vendor-neutral-b2e-b2c-retail-arch.svg)
 
-이어서 위 벤더 중립 구조를 구오글스토어·구오글샵이 실제 검증한 Google Cloud 관리형 서비스로 1:1 매핑한 참조 아키텍처입니다.
+이어서 위 벤더 중립 구조를 구오글스토어, 구오글샵이 실제 검증한 Google Cloud 관리형 서비스로 1:1 매핑한 참조 아키텍처입니다.
 
 ![엔터프라이즈 리테일 B2E와 B2C 통합 참조 아키텍처와 Google Cloud 매핑](/assets/image/posts/guogleshop/06a-unified-b2e-b2c-retail-reference-arch.svg)
 
@@ -163,8 +163,8 @@ gcloud run deploy gougle-shop \
 | :--- | :--- | :--- | :--- |
 | **1. Edge & Identity** | 인증, WAF, 트래픽 격리 | Cloud LB + Cloud Armor + Identity Platform | IAP + VPC Service Controls + Gemini Enterprise |
 | **2. Channel & UX** | 사용자 접점 | React 19.3 Storefront + Typed SSE (6종 카드) / A2UI 1.0 | Gemini Enterprise A2A 단일 진입점 + HITL 승인 UI |
-| **3. Agent Runtime** | 에이전트 실행, 오케스트레이션 | Cloud Run (FastAPI + LangChain + LangGraph 3단계 `StateGraph`) | Vertex AI Agent Engine + Cloud Run A2A (LangChain + LangGraph) |
-| **4. Model & Search** | 추론, 검색, 티어링 | `intent_router` (`3.5-flash-lite` + `3.8-flash low`) / Hybrid RRF (확장 시 AI Commerce Search, Vector Search 2.0) | `gemini-3.8-flash` / `gemini-4-hydrogen` + dbt `AGENTS` + OKF v0.3 |
+| **3. Agent Runtime** | 에이전트 실행, 오케스트레이션 | Cloud Run (FastAPI + LangChain + LangGraph 도구 기반 동적 에스컬레이션 `StateGraph`) | Vertex AI Agent Engine + Cloud Run A2A (LangChain + LangGraph) |
+| **4. Model & Search** | 추론, 검색, 티어링 | `intent_router` + `tool_escalator` (`3.5-flash-lite` → `3.8-flash low`) / Hybrid RRF (확장 시 AI Commerce Search, Vector Search 2.0) | `gemini-3.8-flash` / `gemini-4-hydrogen` + dbt `AGENTS` + OKF v0.3 |
 | **5. Operational & Analytical Data** | 트랜잭션 vs 분석 저장소 | Firestore Native (768d 벡터, `langgraph_checkpoints`, 일반 ACID) + 핫 SKU 시 Memorystore, Cloud SQL/Spanner | BigQuery (Raw/Mart) + Cloud Storage (OKF) + Spanner Graph (Blast Radius) |
 | **6. Async Trust Bridge** | B2E↔B2C 비동기 단방향 경계 | **B2E → B2C (Pub/Sub, Eventarc)**: Allowlist 카탈로그, 리콜 공지 투영 (`cost_krw`, `SUP-*` 물리 절단) | **B2C → B2E (Pub/Sub → BigQuery)**: 확정 주문, 반품/리콜 접수 이벤트 역류 (고객 PII 마스킹 후 회계, 품질 분석) |
 
@@ -182,11 +182,11 @@ gcloud run deploy gougle-shop \
 
 구오글스토어 B2E 7편과 구오글샵 B2C 6편, 총 13편에 걸쳐 한국 리테일 커머스 도메인에서 AI 에이전트를 프로덕션 수준으로 구축하는 과정을 코드와 통제 실험으로 끝까지 검증했습니다.
 
-* **데이터와 권한 경계는 프롬프트가 아니라 물리 구조와 코드로 지킵니다.** B2E→B2C Allowlist 프로젝션으로 원가·공급사 등 내부 기밀 필드 300건을 물리 절단하고, 도구 스키마에서 `customer_id`를 제거하자 사회공학 IDOR 공격 성공률이 `5.6%(1/18)`에서 `0.0%`로 떨어졌으며, LangGraph `output_guard` 노드가 최종 유출 차단을 결정론적으로 보강합니다.
+* **데이터와 권한 경계는 프롬프트가 아니라 물리 구조와 코드로 지킵니다.** B2E→B2C Allowlist 프로젝션으로 원가, 공급사 등 내부 기밀 필드 300건을 물리 절단하고, 도구 스키마에서 `customer_id`를 제거하자 사회공학 IDOR 공격 성공률이 `5.6%(1/18)`에서 `0.0%`로 떨어졌으며, LangGraph `output_guard` 노드가 최종 유출 차단을 결정론적으로 보강합니다.
 * **정확도와 속도의 병목은 모델 이전에 데이터 접근 패턴과 런타임 제어에 있습니다.** Firestore N+1 조회 제거와 Hybrid RRF로 검색 p50을 절반 이하(`525ms`)로 줄이면서 Recall@4 `100%`를 달성했고, LangGraph 2티어 라우팅 + 실시간 `astream` SSE로 서울 Cloud Run 첫 피드백을 `0.81초~1.27초` 구간까지 단축했습니다.
 * **B2C 경제성은 아키텍처 분리와 조건부 라우팅에서 나옵니다.** 전체 커머스 조작의 70%를 결정론 REST로 오프로드하고 `hybrid_router_langgraph`(`3.5-flash-lite` + `3.8-flash low`)를 결합하면 월 100만 인터랙션 규모에서도 2026년 `$1,648/월`(2027년 표준가 `$2,947/월`)로 Pure-LLM 기본 구성 대비 `84.9%` 절감된 단가를 확보할 수 있으며, 필요 시 2티어만 `gemini-helium`으로 교체하는 `hybrid_router_helium`(`$3,494/월`)으로 지연 p50을 `6.0초`까지 추가 단축할 수 있습니다.
 
-전체 코드, 20개 통합, 보안, 상태 머신, LangGraph 테스트, 4종 통제 실험 러너, 그리고 코딩 에이전트용 안내서([`AGENTS.md`](https://github.com/hajekim/gougle-shop/blob/main/AGENTS.md))는 [`github.com/hajekim/gougle-shop`](https://github.com/hajekim/gougle-shop)에 공개되어 있습니다. 로컬 SQLite 모드에서 3분 만에 클론해 직접 실행하고 각 조직의 리테일 요건에 맞게 확장해 보시기 바랍니다.
+전체 코드, 21개 통합, 보안, 상태 머신, LangGraph 테스트, 5종 통제 실험 러너(Dev 12문항 + 사전 동결 Holdout 12문항 힐클라이밍 포함), 그리고 코딩 에이전트용 안내서([`AGENTS.md`](https://github.com/hajekim/gougle-shop/blob/main/AGENTS.md))는 [`github.com/hajekim/gougle-shop`](https://github.com/hajekim/gougle-shop)에 공개되어 있습니다. 로컬 SQLite 모드에서 3분 만에 클론해 직접 실행하고 각 조직의 리테일 요건에 맞게 확장해 보시기 바랍니다.
 
 ---
 
