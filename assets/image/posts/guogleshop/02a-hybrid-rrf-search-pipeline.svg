@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 510" width="980" height="510" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif" role="img" aria-label="한국어 리테일 Hybrid RRF 검색 파이프라인과 4방식 검색 Ablation 테스트 비교">
   <rect width="980" height="510" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
   <text x="32" y="36" fill="#e6edf3" font-size="17" font-weight="700">한국어 리테일 Hybrid RRF 검색 파이프라인과 4방식 검색 비교</text>
-  <text x="32" y="58" fill="#8b949e" font-size="12.2">Firestore 4종 768d 복합 벡터 인덱스 Pre-filter + 한국어 BM25-lite, 동의어, 정확 SKU RRF 결합 및 LRU 캐시</text>
+  <text x="32" y="58" fill="#8b949e" font-size="12.2">Firestore 768d 벡터 Pre-filter + 한국어 BM25-lite·동의어·정확 SKU RRF 결합 및 캐시</text>
 
   <!-- Top Pipeline -->
   <rect x="32" y="82" width="196" height="172" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.4"/>

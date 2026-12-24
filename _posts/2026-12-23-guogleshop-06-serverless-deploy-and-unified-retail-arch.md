@@ -12,7 +12,7 @@ redirect_from:
 
 로컬 SQLite와 테스트 코드에서 100% 통과한 쇼핑 에이전트라도 실제 퍼블릭 클라우드 리전(서울 `asia-northeast3`)에 컨테이너를 올리고 나면 전혀 다른 문제들이 튀어나옵니다. 글로벌 Vertex AI 추론 엔드포인트와 서울 리전 임베딩 엔드포인트의 리전 불일치, Cloud Run 앞단 프록시의 SSE 버퍼링, 4종 복합 벡터 인덱스의 `CREATING` 상태, 그리고 데모용 자가 승인 API나 기본 시크릿이 프로덕션에 그대로 열려 있는 실수가 대표적입니다.
 
-마지막 6편에서는 [`Dockerfile`](https://github.com/hajekim/gougle-shop/blob/main/Dockerfile)과 [`eval/run_b2c_live_eval.py`](https://github.com/hajekim/gougle-shop/blob/main/eval/run_b2c_live_eval.py)를 기준으로 **서울 Cloud Run(`$0 Idle`) + Firestore 배포 런북**, **18항목 라이브 E2E 보안, 커머스, SSE 검증 결과**, **프로덕션 전환 시 반드시 교체해야 할 실서비스 경계 체크리스트**, 그리고 앞서 완성한 **구오글스토어(B2E 7편)**와 **구오글샵(B2C 6편)**을 LangChain + LangGraph 단일 스택으로 묶은 **엔터프라이즈 리테일 AI 통합 참조 아키텍처**를 정리합니다.
+마지막 6편에서는 [`Dockerfile`](https://github.com/hajekim/gougle-shop/blob/main/Dockerfile)과 [`eval/run_b2c_live_eval.py`](https://github.com/hajekim/gougle-shop/blob/main/eval/run_b2c_live_eval.py)를 기준으로 **서울 Cloud Run(`$0 Idle`) + Firestore 배포 런북**, **18항목 라이브 E2E 보안, 커머스, SSE 검증 결과**, **프로덕션 전환 시 반드시 교체해야 할 실서비스 경계 체크리스트**, 그리고 앞서 완성한 **구오글스토어**(B2E 7편)와 **구오글샵**(B2C 6편)을 LangChain + LangGraph 단일 스택으로 묶은 **엔터프라이즈 리테일 AI 통합 참조 아키텍처**를 정리합니다.
 
 <!--more-->
 
@@ -176,7 +176,7 @@ gcloud run deploy gougle-shop \
 
 구오글스토어 B2E 7편과 구오글샵 B2C 6편, 총 13편에 걸쳐 한국 리테일 커머스 도메인에서 AI 에이전트를 프로덕션 수준으로 구축하는 과정을 코드와 통제 실험으로 끝까지 검증했습니다.
 
-* **데이터와 권한 경계는 프롬프트가 아니라 물리 구조와 코드로 지킵니다.** B2E→B2C Allowlist 프로젝션으로 원가 300개 필드를 물리 절단하고, 도구 스키마에서 `customer_id`를 제거하자 사회공학 IDOR 공격 성공률이 `16.7%`에서 `0.0%`로 떨어졌으며, LangGraph `output_guard` 노드가 최종 유출 차단을 결정론적으로 보강합니다.
+* **데이터와 권한 경계는 프롬프트가 아니라 물리 구조와 코드로 지킵니다.** B2E→B2C Allowlist 프로젝션으로 원가·공급사 등 내부 기밀 필드 300건을 물리 절단하고, 도구 스키마에서 `customer_id`를 제거하자 사회공학 IDOR 공격 성공률이 `16.7%`에서 `0.0%`로 떨어졌으며, LangGraph `output_guard` 노드가 최종 유출 차단을 결정론적으로 보강합니다.
 * **정확도와 속도의 병목은 모델 이전에 데이터 접근 패턴과 런타임 제어에 있습니다.** Firestore N+1 조회 제거와 Hybrid RRF로 검색 p50을 절반 이하(`525ms`)로 줄이면서 Recall@4 `100%`를 달성했고, LangGraph 2티어 라우팅 + 실시간 `astream` SSE로 서울 Cloud Run 첫 피드백을 `0.81초~1.27초` 구간까지 단축했습니다.
 * **B2C 경제성은 아키텍처 분리와 조건부 라우팅에서 나옵니다.** 전체 커머스 조작의 70%를 결정론 REST로 오프로드하고 `hybrid_router_langgraph`(`3.5-flash-lite` + `3.8-flash low`)를 결합하면 월 100만 인터랙션 규모에서도 2026년 `$1,648/월`(2027년 표준가 `$2,947/월`)로 Pure-LLM 기본 구성 대비 `84.9%` 절감된 단가를 확보할 수 있으며, 필요 시 2티어만 `gemini-helium`으로 교체하는 `hybrid_router_helium`(`$3,494/월`)으로 지연 p50을 `6.0초`까지 추가 단축할 수 있습니다.
 

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 676" width="980" height="676" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif" role="img" aria-label="LangGraph B2C 적대적 레드팀 보안 단계별 Ablation과 Gemini 3.x, Gemini 4 Hydrogen, Gemini Helium 포함 9개 프로파일 지연, 비용, 2티어 라우팅 비교">
   <rect width="980" height="676" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="32" y="36" fill="#e6edf3" font-size="17" font-weight="700">LangGraph 레드팀 Ablation(v0→v2)과 Gemini 3.x vs 4 Hydrogen vs Helium 9개 프로파일 비교</text>
-  <text x="32" y="58" fill="#8b949e" font-size="12.2">보안 계층별 공격 차단율과 실시간 SSE | thinking_level | 2티어 라우팅의 지연, 추론 토큰, 월간 비용 트레이드오프</text>
+  <text x="32" y="36" fill="#e6edf3" font-size="17" font-weight="700">LangGraph 레드팀 Ablation(v0→v2)과 Gemini 3.x·4 Hydrogen·Helium 9프로파일 비교</text>
+  <text x="32" y="58" fill="#8b949e" font-size="12.2">보안 계층별 차단율과 실시간 SSE · thinking_level · 2티어 라우팅 지연·비용 비교</text>
 
   <!-- Left Panel: Security Ablation v0 -> v1 -> v2 -->
   <rect x="32" y="82" width="446" height="218" rx="9" fill="#161b22" stroke="#f85149" stroke-width="1.4"/>
@@ -48,7 +48,7 @@
 
   <!-- Bottom Panel: Experiment 4 Latency & Model Tiering (9 Profiles) -->
   <rect x="32" y="320" width="916" height="332" rx="9" fill="#161b22" stroke="#3fb950" stroke-width="1.3"/>
-  <text x="48" y="344" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">EXPERIMENT 4 | 9-PROFILE LIVE BENCHMARK: GEMINI 3.x vs 4 HYDROGEN vs HELIUM (8 B2C + RED-TEAM CASES)</text>
+  <text x="48" y="344" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">EXPERIMENT 4 | 9-PROFILE BENCHMARK: GEMINI 3.x / 4 HYDROGEN / HELIUM</text>
   <text x="48" y="366" fill="#8b949e" font-size="10.8" font-weight="700">실행 프로파일</text>
   <text x="326" y="366" fill="#8b949e" font-size="10.8" font-weight="700">통과율</text>
   <text x="404" y="366" fill="#8b949e" font-size="10.8" font-weight="700">첫 피드백 p50</text>

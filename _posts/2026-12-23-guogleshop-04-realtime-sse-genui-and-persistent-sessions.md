@@ -12,7 +12,7 @@ redirect_from:
 
 아무리 정확한 검색과 정산 엔진을 붙여도 고객이 "성수점 픽업 가능해?"라고 물은 뒤 **11초 동안 아무 반응 없는 빈 화면**을 쳐다보고 있어야 한다면 B2C 커머스 전환율은 그대로 무너집니다. 초기 프로토타입에서 흔히 나오는 실수 세 가지가 여기에 집중됩니다. 첫째는 SSE 엔드포인트를 만들어 놓고 내부에서는 에이전트가 끝날 때까지 응답 전체를 버퍼링했다가 마지막에 한꺼번에 쏘는 "가짜 스트리밍"입니다. 둘째는 단순 상품 탐색과 고위험 보안, 반품 CS 질의를 똑같은 무거운 추론 설정으로 처리해 지연과 비용을 모두 낭비하는 구조입니다. 셋째는 프로세스 메모리 `InMemorySaver`를 그대로 Cloud Run에 올려 인스턴스가 2개로 늘어나는 순간 멀티턴 대화 맥락이 증발하는 문제입니다.
 
-4편에서는 [`shop_agent/graph_agent.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/graph_agent.py), [`shop_agent/session_store.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/session_store.py), [`shop_agent/tools.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/tools.py), [`shop_api/app.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_api/app.py), 그리고 [`frontend/src/App.jsx`](https://github.com/hajekim/gougle-shop/blob/main/frontend/src/App.jsx)를 해부합니다. **B2E와 B2C의 LangChain + LangGraph 단일 스택 통일 근거**, **결정론 REST + Typed SSE 이중 채널과 A2UI 1.0 비교**, **3단계 `StateGraph`(`intent_router` → `agent <-> ToolNode` → `output_guard`) 실시간 스트리밍**, 그리고 **멀티 인스턴스 `FirestoreCheckpointSaver`**와 5턴 연속 쇼핑 테스트 결과를 살펴봅니다.
+4편에서는 [`shop_agent/graph_agent.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/graph_agent.py), [`shop_agent/session_store.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/session_store.py), [`shop_agent/tools.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/tools.py), [`shop_api/app.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_api/app.py), 그리고 [`frontend/src/App.jsx`](https://github.com/hajekim/gougle-shop/blob/main/frontend/src/App.jsx)를 해부합니다. **B2E와 B2C의 LangChain + LangGraph 단일 스택 통일 근거**, **결정론 REST + Typed SSE 이중 채널과 A2UI 1.0 비교**, **3단계 `StateGraph`**(`intent_router` → `agent <-> ToolNode` → `output_guard`) 실시간 스트리밍, 그리고 멀티 인스턴스 `FirestoreCheckpointSaver`와 5턴 연속 쇼핑 테스트 결과를 살펴봅니다.
 
 <!--more-->
 
@@ -110,12 +110,12 @@ builder.add_edge("output_guard", END)
 
 [`shop_agent/graph_agent.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/graph_agent.py)의 `_stream_live_langgraph()`는 LangGraph의 복합 스트리밍 모드(`stream_mode=["messages", "updates"]`)를 소비해 네 가지 SSE 이벤트를 발생 시점 그대로 플러시합니다.
 
-1. **`event: tool_status`**: `messages` 청크의 `tool_call_chunks`를 감지하는 즉시 `"매장/온라인 재고 확인 중…"`, `"상품 비교표 및 실구매 후기 정리 중…"` 같은 한국어 진행 배지를 보냅니다.
+1. **`event: tool_status`**: `messages` 청크의 `tool_call_chunks`를 감지하는 즉시 `"매장·온라인 재고 확인 중…"`, `"상품 비교표 및 실구매 후기 정리 중…"` 같은 한국어 진행 배지를 보냅니다.
 2. **`event: ui_card` (선행 렌더링)**: `ShopToolContext.on_card` 큐를 매 스트림 스텝마다 비워, 도구 실행 완료 직후 LLM의 최종 문장 생성을 기다리지 않고 6종 UI 카드를 먼저 화면에 띄웁니다.
 3. **`event: text_delta` (비사고 토큰만 분리)**: `_extract_visible_text()`가 `type == "thinking"` 또는 `thought=True` 블록을 엄격히 제외하고 순수 고객 응답 텍스트 청크만 전송합니다. 보안 민감 질의나 악성 후기가 주입된 턴에서는 `tool_status`와 `ui_card`만 즉시 스트리밍하고 최종 텍스트는 `output_guard` 검증 완료 후 전송해 미검증 토큰이 네트워크를 타지 않도록 차단합니다.
 4. **`event: done`**: `runtime: "langgraph"`, `route_tier`, `routed_model`, `first_feedback_ms`, `ttft_ms`, `total_ms`, `session_store`를 포함합니다. (`langchain-google-genai==4.6.1`은 `usage_metadata.output_tokens`에 `output_token_details.reasoning`을 이미 합산하므로 `_record_usage()`에서 가시 출력과 추론 토큰을 분리 집계해 비용 중복 산정을 방지했습니다. 또한 Gemini 3.x 고정 샘플링 정책에 맞춰 `temperature=None`으로 호출해 SDK 경고를 없앴습니다.)
 
-FastAPI 응답 헤더에는 `"Cache-Control": "no-cache"`와 **`"X-Accel-Buffering": "no"`**를 명시하고, 라이브 모드에서는 `ALLOW_DETERMINISTIC_FALLBACK=0`을 기본값으로 두어 Vertex AI 장애 시 로컬 키워드 매칭으로 우회하지 않고 `event: error`를 명시 전송합니다.
+FastAPI 응답 헤더에는 `"Cache-Control": "no-cache"`와 `"X-Accel-Buffering": "no"`를 명시하고, 라이브 모드에서는 `ALLOW_DETERMINISTIC_FALLBACK=0`을 기본값으로 두어 Vertex AI 장애 시 로컬 키워드 매칭으로 우회하지 않고 `event: error`를 명시 전송합니다.
 
 ### 2.2 체감 지연 Before → After 측정 결과 (서울 Firestore + LangGraph)
 
@@ -142,7 +142,7 @@ Cloud Run은 동시 요청이 몰리면 컨테이너를 2개 이상으로 수평
 
 **2. `durability="exit"` + 문서 단위 락 및 지수 백오프 (Firestore 1쓰기/초 한계 해결)**
 
-* 초기 라이브 5턴 테스트에서 LangGraph 기본 체크포인트 모드(`durability="async"`)로 실행했을 때, 한 턴 안의 모든 슈퍼스텝(`intent_router`, `agent`, `tools`, `output_guard`)마다 동일 문서에 10회 이상 연속 `put()`/`put_writes()`가 몰리며 Firestore의 **단일 문서 1쓰기/초 경합(`StatusCode.ABORTED` / `RESOURCE_EXHAUSTED`)**이 실제로 발생했습니다.
+* 초기 라이브 5턴 테스트에서 LangGraph 기본 체크포인트 모드(`durability="async"`)로 실행했을 때, 한 턴 안의 모든 슈퍼스텝(`intent_router`, `agent`, `tools`, `output_guard`)마다 동일 문서에 10회 이상 연속 `put()`/`put_writes()`가 몰리며 Firestore의 **단일 문서 1쓰기/초 경합**(`StatusCode.ABORTED` / `RESOURCE_EXHAUSTED`)이 실제로 발생했습니다.
 * `graph.astream(..., durability="exit")`로 전환해 턴 완료 시점의 최종 체크포인트를 **1회 트랜잭션으로 커밋**하도록 바꾸어 Firestore 쓰기량을 90% 이상 줄였고, `FirestoreCheckpointSaver` 내부에도 문서 단위 `threading.Lock`과 최대 5회 지수 백오프 재시도를 결합해 경합 오류를 0건으로 해소했습니다.
 
 **3. 700KB 문서 한도 및 `AIMessage(tool_calls)` / `ToolMessage` 쌍 보존 트리밍**
@@ -195,11 +195,11 @@ def _drop_oldest_complete_turn(messages: list[Any]) -> list[Any]:
 
 4편에서 구축한 LangGraph 기반 실시간 스트리밍과 멀티턴 체크포인터의 핵심은 세 가지입니다.
 
-1. **이중 채널 분리 + 3단계 `StateGraph`**로 70% 커머스 조작은 `0원` REST 레인으로 빼내고, 남은 30% 대화 트래픽은 `intent_router`(2티어 모델 분기) → `agent <-> ToolNode`(`MAX_TOOL_ROUNDS=5` 안전 종료) → `output_guard`(결정론 유출 차단)로 제어했습니다.
-2. **LangGraph `astream(stream_mode=["messages", "updates"])` + 선행 `ui_card` + `X-Accel-Buffering: no`**로 첫 피드백 p50을 `11.3초`에서 `3.01초`(`hybrid_router_langgraph`, -73.4%)와 `2.44초`(`hybrid_router_helium`, -78.5%)까지 단축했습니다.
-3. **`FirestoreCheckpointSaver` + `durability="exit"`**로 턴당 Firestore 쓰기를 1회로 압축해 단일 문서 1쓰기/초 경합을 해소하고, 2티어 모델이 교차하는 5턴 멀티 인스턴스 쇼핑 대화(`5/5 PASS`)를 검증했습니다.
+1. 이중 채널 분리 + 3단계 `StateGraph`로 70% 커머스 조작은 `0원` REST 레인으로 빼내고, 남은 30% 대화 트래픽은 `intent_router`(2티어 모델 분기) → `agent <-> ToolNode`(`MAX_TOOL_ROUNDS=5` 안전 종료) → `output_guard`(결정론 유출 차단)로 제어했습니다.
+2. LangGraph `astream(stream_mode=["messages", "updates"])` + 선행 `ui_card` + `X-Accel-Buffering: no`로 첫 피드백 p50을 `11.3초`에서 `3.01초`(`hybrid_router_langgraph`, -73.4%)와 `2.44초`(`hybrid_router_helium`, -78.5%)까지 단축했습니다.
+3. `FirestoreCheckpointSaver` + `durability="exit"`로 턴당 Firestore 쓰기를 1회로 압축해 단일 문서 1쓰기/초 경합을 해소하고, 2티어 모델이 교차하는 5턴 멀티 인스턴스 쇼핑 대화(`5/5 PASS`)를 검증했습니다.
 
-다음 [5편: 4중 보안 레드팀 Ablation, 2티어 모델 라우팅 최적화와 B2C 유닛 이코노믹스](/guogleshop/05-redteam-perf/)에서는 이 LangGraph 런타임 위에서 수행한 **적대적 레드팀 보안 방어 Ablation(실험 3: `v0` → `v1` → `v2`)**과 **Gemini 3.x, Gemini 4 Hydrogen, Gemini Helium을 포함한 9개 프로파일 성능, 2티어 라우팅 Ablation(실험 4)**, 그리고 실제 측정치로 산출한 **월 100만 인터랙션 B2C 유닛 이코노믹스**를 공개합니다.
+다음 [5편: 4중 보안 레드팀 Ablation, 2티어 모델 라우팅 최적화와 B2C 유닛 이코노믹스](/guogleshop/05-redteam-perf/)에서는 이 LangGraph 런타임 위에서 수행한 **적대적 레드팀 보안 방어 Ablation**(실험 3: `v0` → `v1` → `v2`)과 **Gemini 3.x, Gemini 4 Hydrogen, Gemini Helium을 포함한 9개 프로파일 성능, 2티어 라우팅 Ablation**(실험 4), 그리고 실제 측정치로 산출한 **월 100만 인터랙션 B2C 유닛 이코노믹스**를 공개합니다.
 
 ---
 

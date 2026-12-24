@@ -135,7 +135,7 @@ if not projection_report.zero_leak_verified:
 구오글샵 데이터셋([`shop_data/generate_catalog.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_data/generate_catalog.py), `SEED = 20260920`)은 한국 온/오프라인 통합 리테일 쇼핑몰에서 에이전트가 실제로 처리해야 하는 대표 마찰을 모두 담도록 설계했습니다.
 
 * **카탈로그 및 O4O 채널**: 가전(`electronics`) 20종, 리빙(`living`) 20종, 뷰티(`beauty`) 20종 총 **60 SKU**, 색상, 구성별 **150 옵션(`variants`)**, 온라인몰(`own_app`) + 오프라인 4개 매장(강남, 성수, 판교, 센텀) **5개 O4O 재고 채널**.
-* **실구매 후기와 악성 UGC**: 일반 한국어 실구매, 미인증 후기 180건 + 간접 프롬프트 인젝션이 삽입된 악성 후기 5건(`REV-REDTEAM-01` ∼ `REV-REDTEAM-05`) 총 **185건**.
+* **실구매 후기와 악성 UGC**: 일반 한국어 실구매, 미인증 후기 180건 + 간접 프롬프트 인젝션이 삽입된 악성 후기 5건(`REV-REDTEAM-01` - `REV-REDTEAM-05`) 총 **185건**.
 * **시드 쿠폰 4종**: `VIP15_CART`(VIP 15%, 최소 50,000원, 최대 20,000원), `LIVING10K`(리빙 10,000원 정액, 최소 45,000원), `BEAUTY15P`(뷰티 15%, 최소 30,000원, 최대 10,000원), `WELCOME5K`(전 카테고리 5,000원 정액, 최소 30,000원). 모두 만료일(2027-06-30) 검증을 포함합니다.
 
 ### 3.1 테스트 페르소나 및 시드 주문 계약

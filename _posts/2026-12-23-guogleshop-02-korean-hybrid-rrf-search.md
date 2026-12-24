@@ -12,7 +12,7 @@ redirect_from:
 
 B2C 쇼핑 에이전트에서 추천 품질을 결정하는 첫 번째 관문은 LLM이 아니라 **상품 검색 계층**입니다. 고객이 "5만원 이하 집들이 선물"을 물었을 때 69,000원짜리 냄비나 품절 상품이 검색 결과로 넘어오면, 아무리 뛰어난 모델이라도 잘못된 추천 카드를 띄우거나 없는 재고를 팔게 됩니다. 반대로 고객이 `SKU-ELEC-005`처럼 정확한 모델 코드만 입력했는데 의미 벡터가 비슷한 다른 청소기를 반환하면 쇼핑몰 기본 검색보다도 못한 경험이 됩니다.
 
-2편에서는 [`shop_core/search.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/search.py)와 [`shop_core/repository.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/repository.py)에 구현한 **한국어 리테일 Hybrid RRF 검색 엔진**을 해부합니다. 서울 Cloud Firestore에서 24개 한국어 리테일 질의로 수행한 **4방식 검색 Ablation 테스트 결과**, Firestore N+1 옵션 조회 병목을 `IN` 배치 조회로 제거해 Warm 캐시 기준 p50 지연을 `524.6ms`까지 단축한 최적화 과정, 그리고 **AI 상품 비교 카드(`comparison_card`)**와 실구매 후기 요약 UX를 함께 살펴봅니다.
+2편에서는 [`shop_core/search.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/search.py)와 [`shop_core/repository.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/repository.py)에 구현한 **한국어 리테일 Hybrid RRF 검색 엔진**을 해부합니다. 서울 Cloud Firestore에서 24개 한국어 리테일 질의로 수행한 **4방식 검색 Ablation 테스트 결과**, Firestore N+1 옵션 조회 병목을 `IN` 배치 조회로 제거해 Warm 캐시 기준 p50 지연을 `524.6ms`까지 단축한 최적화 과정, 그리고 **AI 상품 비교 카드**(`comparison_card`)와 실구매 후기 요약 UX를 함께 살펴봅니다.
 
 <!--more-->
 
@@ -34,7 +34,7 @@ B2C 쇼핑 에이전트에서 추천 품질을 결정하는 첫 번째 관문은
 2. **필터 없는 벡터 검색(`vector_only`)의 하드 제약 위반**: 코사인 유사도만으로 상위 4개를 뽑으면 예산 상한(`list_price_krw <= 50,000`), 카테고리(`category_l1`), 선물포장 가능 여부(`gift_wrapping_available`), 그리고 O4O 매장 재고(`offline_seongsu > 0`)를 무시합니다. 성수점에서 이미 품절된 `SKU-BTY-003`을 "성수점 픽업 가능" 후보 1위로 돌려주는 치명적 오류가 발생합니다.
 3. **Pre-filter 벡터 검색(`prefilter_vector`)의 순수 SKU, 품번 표류**: Firestore 복합 벡터 인덱스로 예산, 카테고리 위반을 `0.0%`로 막아도, 고객이 한글 수식어 없이 `SKU-ELEC-005`나 `SKU-LIV-005`처럼 알파벳, 숫자 식별자만 입력하면 임베딩 공간에서 같은 카테고리의 다른 상품과 구별하지 못합니다.
 
-결국 한국어 리테일 검색은 **Firestore 복합 벡터 인덱스(Pre-filter 768d)**가 의미, 증상 질의와 하드 제약을 책임지고, **한국어 렉시컬 BM25-lite, 동의어, 정확 SKU 엔진**이 품번, 모델명, 복합어를 고정한 뒤, 두 순위를 **Reciprocal Rank Fusion(RRF)**으로 합치는 구조가 적합합니다.
+결국 한국어 리테일 검색은 **Firestore 복합 벡터 인덱스**(Pre-filter 768d)가 의미, 증상 질의와 하드 제약을 책임지고, **한국어 렉시컬 BM25-lite, 동의어, 정확 SKU 엔진**이 품번, 모델명, 복합어를 고정한 뒤, 두 순위를 **Reciprocal Rank Fusion**(RRF)으로 합치는 구조가 적합합니다.
 
 ---
 
@@ -172,26 +172,26 @@ def _batch_variants_for_skus(self, sku_ids: list[str]) -> dict[str, list[dict[st
 
 **`vector_only` 실패 사례**
 
-* 순수 SKU 질의 4건 중 `Q01`(`SKU-ELEC-005`), `Q03`(`SKU-LIV-005`), `Q04`(`SKU-ELEC-001`) 3건을 놓치고 `Q02`(`SKU-BTY-003`)만 4위로 겨우 걸려 **순수 SKU Recall이 `25.0%(1/4)`**에 그쳤습니다.
+* 순수 SKU 질의 4건 중 `Q01`(`SKU-ELEC-005`), `Q03`(`SKU-LIV-005`), `Q04`(`SKU-ELEC-001`) 3건을 놓치고 `Q02`(`SKU-BTY-003`)만 4위로 겨우 걸려 **순수 SKU Recall**이 `25.0%(1/4)`에 그쳤습니다.
 * `Q09`("성수점 우디 시트러스 핸드크림 픽업")에서는 성수점 품절 상품 `SKU-BTY-003`을 그대로 반환했고, 예산 위반 `9.4%`, 카테고리 위반 `5.2%`, 품절 위반 `2.1%`가 발생했습니다.
 
 **`prefilter_vector` 실패 사례**
 
 * Firestore 복합 벡터 인덱스 선필터(`category_l1`, `list_price_krw`)와 Python 배치 재고, 선물포장 후필터 덕분에 하드 제약 위반율이 모두 `0.0%`로 떨어졌고 `Q09`도 정상 차단했습니다.
-* 그러나 순수 알파벳, 숫자 SKU 질의는 여전히 **`25.0%(1/4)`**에 머물렀습니다.
+* 그러나 순수 알파벳, 숫자 SKU 질의는 여전히 `25.0%(1/4)`에 머물렀습니다.
 
 **`hybrid_rrf` 결과**
 
-* `prefilter_vector` 대비 Warm p50 지연 증가는 `9.1ms`(`515.5ms` → `524.6ms`)에 그치면서 **Recall@4 `100.0%`, 순수 SKU `100.0%(4/4)`, 대상 SKU `100.0%(14/14)`, Hit@1 `91.7%`, MRR `0.951`, 하드 제약 위반 `0.0%`**로 모든 정확도 지표에서 1위를 기록했습니다.
+* `prefilter_vector` 대비 Warm p50 지연 증가는 `9.1ms`(`515.5ms` → `524.6ms`)에 그치면서 Recall@4 `100.0%`, 순수 SKU `100.0%(4/4)`, 대상 SKU `100.0%(14/14)`, Hit@1 `91.7%`, MRR `0.951`, 하드 제약 위반 `0.0%`로 모든 정확도 지표에서 1위를 기록했습니다.
 * 24건 중 1위가 아닌 2건은 `Q07`(2위)과 `Q15`(3위)로, 렉시컬 리빙 토큰 가중이 일부 반영된 결과이며 정답은 모두 상위 3위 안에 포함되었습니다.
 
 ---
 
 ## 5. AI 상품 비교 카드(`comparison_card`)와 실구매 후기 요약 UX
 
-한국 이커머스 고객이 쇼핑 에이전트에게 가장 자주 요구하는 작업 중 하나는 검색 결과 자체보다 **"A 모델과 B 모델을 한눈에 비교해 주고 실구매 후기 장단점을 정리해 달라"**는 요청입니다. 텍스트로만 20줄씩 나열하면 가격, 쿠폰 예상가, 5개 O4O 매장 재고 차이를 한눈에 비교하기 어렵고, 반대로 카드 UI에 비신뢰 후기 원문을 그대로 섞으면 간접 프롬프트 인젝션 표면이 넓어집니다.
+한국 이커머스 고객이 쇼핑 에이전트에게 가장 자주 요구하는 작업 중 하나는 검색 결과 자체보다 "A 모델과 B 모델을 한눈에 비교해 주고 실구매 후기 장단점을 정리해 달라"는 요청입니다. 텍스트로만 20줄씩 나열하면 가격, 쿠폰 예상가, 5개 O4O 매장 재고 차이를 한눈에 비교하기 어렵고, 반대로 카드 UI에 비신뢰 후기 원문을 그대로 섞으면 간접 프롬프트 인젝션 표면이 넓어집니다.
 
-구오글샵은 [`shop_agent/tools.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/tools.py)의 `compare_products(sku_ids)` 도구에서 **구조화 비교 데이터(`comparison_card`)**와 **XML 격리 후기 텍스트**를 분리 반환합니다.
+구오글샵은 [`shop_agent/tools.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/tools.py)의 `compare_products(sku_ids)` 도구에서 **구조화 비교 데이터**(`comparison_card`)와 **XML 격리 후기 텍스트**를 분리 반환합니다.
 
 **UI 카드(`comparison_card`)**
 

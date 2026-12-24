@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 554" width="980" height="554" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif" role="img" aria-label="엔터프라이즈 리테일 B2E와 B2C 통합 참조 아키텍처와 Google Cloud 매핑">
   <rect width="980" height="554" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
   <text x="32" y="36" fill="#e6edf3" font-size="17" font-weight="700">엔터프라이즈 리테일 B2E + B2C 통합 참조 아키텍처 (Google Cloud 매핑)</text>
-  <text x="32" y="58" fill="#8b949e" font-size="12.2">사내 분석, 운영 에이전트(gougle-store)와 외부 고객 쇼핑 에이전트(gougle-shop)를 비동기 경계로 결합한 전체 토폴로지</text>
+  <text x="32" y="58" fill="#8b949e" font-size="12.2">사내 분석·운영(gougle-store)과 B2C 쇼핑(gougle-shop)을 비동기 경계로 결합한 토폴로지</text>
 
   <!-- Top Row: Edge & Channels -->
   <rect x="32" y="80" width="446" height="84" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.4"/>
@@ -43,7 +43,7 @@
   <!-- Async Sync Bridge between B2C and B2E (2-line stacked to avoid any horizontal overlap) -->
   <rect x="32" y="378" width="916" height="60" rx="7" fill="#1f1b14" stroke="#fb923c" stroke-width="1.2"/>
   <text x="48" y="401" fill="#fb923c" font-size="11.5" font-weight="700">비동기 신뢰 경계 브리지 (Pub/Sub | Eventarc)</text>
-  <text x="48" y="423" fill="#e6edf3" font-size="11">• B2E → B2C: 카탈로그, 리콜 Allowlist 투영 (원가, 공급사 절단)   |   • B2C → B2E: 확정 주문, 반품/리콜 역류 (PII 마스킹)</text>
+  <text x="48" y="423" fill="#e6edf3" font-size="11">• B2E→B2C: 카탈로그·리콜 허용 필드 투영(원가 절단) | • B2C→B2E: 확정 주문·반품 역류(PII 마스킹)</text>
 
   <!-- Bottom Row: Data & Governance Stores -->
   <rect x="32" y="454" width="446" height="76" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.3"/>

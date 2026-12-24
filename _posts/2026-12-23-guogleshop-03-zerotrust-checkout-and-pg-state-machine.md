@@ -6,7 +6,6 @@ categories: data
 tags: ["Google Cloud", Firestore, "Zero Trust", "Payment Webhook", "State Machine", "Korean Retail", Concurrency]
 description: "LLM을 결제 경로에서 완전히 분리하는 Zero-Trust 가격, 쿠폰, 부분반품, 무료배송 번들 추천 엔진과 TTL 재고 선점(RESERVED)→HMAC 서명 PG 웹훅(PAID)/자동 만료 원복 상태 머신을 구현하고, 서울 Firestore 단일 핫 SKU 동시성 경합 테스트(실험 2)와 Cloud SQL/Spanner 전환 기준을 정리합니다."
 permalink: /guogleshop/03-transactions/
-redirect_from: []
 ---
 
 쇼핑 에이전트가 가장 큰 재무적 피해를 내는 순간은 상품 추천이 조금 어긋났을 때가 아니라 **가격 계산, 쿠폰 적용, 재고 차감, 결제 확정, 부분반품 환불**에서 1원이라도 틀리거나 중복 결제가 발생할 때입니다. LLM이 "할인 적용해서 100원에 결제했습니다"라고 답하거나, 동시에 10명이 마지막 재고 1개를 주문했는데 2건이 승인되거나, 고객이 PG 결제창을 닫아 버렸는데 선점한 재고가 영영 묶여 버리는 사고는 프롬프트 튜닝으로 막을 수 없습니다.
@@ -72,7 +71,7 @@ def compute_cart_hash(
 
 1. 현재 장바구니 `quote_actor_cart()`에서 `free_shipping_gap_krw = 50,000 - subtotal_krw`를 산출합니다. (오프라인 매장 픽업 채널이거나 이미 50,000원 이상이면 `gap = 0`을 안내합니다.)
 2. 현재 장바구니에 없는 재고 보유, 비리콜 상품 중 `gap` 이상 가격대의 최저가, 고평점 후보 4건을 `list_products_by_price_band()`로 조회합니다.
-3. 각 후보마다 **"실제 추가 부담액 = 상품가 - 절약되는 배송비 3,000원"**을 계산해 `shipping_fill_card`로 방출합니다.
+3. 각 후보마다 "실제 추가 부담액 = 상품가 - 절약되는 배송비 3,000원"을 계산해 `shipping_fill_card`로 방출합니다.
 
 아래 라이브 캡처 화면은 `CUST-0004`가 36,000원짜리 핸드크림을 담은 상태에서 "무료배송 맞추려면 어떤 상품을 추가하면 좋을까?"를 물었을 때, 부족액 `14,000원`을 계산해 19,000원 클렌저(순추가 `16,000원`), 21,000원 립밤(순추가 `18,000원`) 등을 원클릭 담기 카드(`shipping_fill_card`)로 제안하는 실제 화면입니다.
 
@@ -82,7 +81,7 @@ def compute_cart_hash(
 
 ## 2. 한국 이커머스 부분반품, 쿠폰 회수, 연속 반품 정산 엔진
 
-한국 온라인 쇼핑몰 CS에서 가장 민원이 많고 에이전트가 자주 틀리는 영역이 **단순변심 부분반품 배송비와 쿠폰 회수(Clawback)**입니다. 구오글샵 [`shop_core/pricing.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/pricing.py)의 `calculate_return_refund()`는 다음 5가지 실무 경계 조건을 모두 결정론적 코드로 구현했습니다.
+한국 온라인 쇼핑몰 CS에서 가장 민원이 많고 에이전트가 자주 틀리는 영역이 **단순변심 부분반품 배송비와 쿠폰 회수**(Clawback)입니다. 구오글샵 [`shop_core/pricing.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/pricing.py)의 `calculate_return_refund()`는 다음 5가지 실무 경계 조건을 모두 결정론적 코드로 구현했습니다.
 
 | 경계 조건 | 실제 적용 규칙 (`calculate_return_refund`) | 방지하는 정산 오류 |
 | :--- | :--- | :--- |
@@ -110,7 +109,7 @@ deduction = (STANDARD_SHIPPING_FEE_KRW * 2 if clawed_back_initial_now else STAND
 net_refund = max(0, min(merchandise_paid, remaining_refundable) - deduction)
 ```
 
-실제 시드 주문 `ORD-20260918-0002`(수납박스 39,000원 + 립밤 21,000원 = 60,000원 무료배송)에서 1차로 수납박스를 단순변심 반품하면 잔여 금액이 21,000원으로 내려가므로 초도+회수 `6,000원`이 차감되어 `33,000원`이 환불됩니다. 이어서 같은 주문의 립밤(21,000원)을 2차로 추가 반품할 때 `prior_shipping_deducted_krw=6000`이 전달되므로 초도 배송비를 다시 떼지 않고 회수비 `3,000원`만 차감해 정확히 `18,000원`을 환불합니다. 마찬가지로 100,000원 쿠폰 적용 주문(`VIP15_CART` `-15,000원`, 실결제 `85,000원`)에서 1차 반품(60,000원) 시 쿠폰 15,000원이 이미 회수되면 2차 반품(40,000원)에서는 `remaining_coupon_to_deduct=0`으로 처리되어 쿠폰 이중 차감이 발생하지 않습니다. (참고로 과거 8월 시드 주문 `ORD-20260812-0001`은 9월 데모에서 `CUST-0001`이 VIP 쿠폰을 계속 사용할 수 있도록 `coupon_redemptions`를 미리 잠그지 않으며, 라이브 체크아웃 후 전액 반품 시의 원자적 쿠폰 복원은 [`tests/test_api_and_redteam.py`](https://github.com/hajekim/gougle-shop/blob/main/tests/test_api_and_redteam.py)에서 end-to-end로 검증합니다.)
+실제 시드 주문 `ORD-20260918-0002`(수납박스 39,000원 + 립밤 21,000원 = 60,000원 무료배송)에서 1차로 수납박스를 단순변심 반품하면 잔여 금액이 21,000원으로 내려가므로 초도+회수 `6,000원`이 차감되어 `33,000원`이 환불됩니다. 이어서 같은 주문의 립밤(21,000원)을 2차로 추가 반품할 때 `prior_shipping_deducted_krw=6000`과 `prior_initial_shipping_clawed_back=True`가 함께 전달되므로 초도 배송비를 다시 떼지 않고 회수비 `3,000원`만 차감해 정확히 `18,000원`을 환불합니다. 마찬가지로 100,000원 쿠폰 적용 주문(`VIP15_CART` `-15,000원`, 실결제 `85,000원`)에서 1차 반품(60,000원) 시 쿠폰 15,000원이 이미 회수되면 2차 반품(40,000원)에서는 `remaining_coupon_to_deduct=0`으로 처리되어 쿠폰 이중 차감이 발생하지 않습니다. (참고로 과거 8월 시드 주문 `ORD-20260812-0001`은 9월 데모에서 `CUST-0001`이 VIP 쿠폰을 계속 사용할 수 있도록 `coupon_redemptions`를 미리 잠그지 않으며, 라이브 체크아웃 후 전액 반품 시의 원자적 쿠폰 복원은 [`tests/test_api_and_redteam.py`](https://github.com/hajekim/gougle-shop/blob/main/tests/test_api_and_redteam.py)에서 end-to-end로 검증합니다.)
 
 ---
 
@@ -127,7 +126,7 @@ net_refund = max(0, min(merchandise_paid, remaining_refundable) - deduction)
 1. **TTL 재고 선점 (`RESERVED`, 기본 15분)**: `auto_capture=False`로 체크아웃을 호출하면 ACID 트랜잭션 안에서 재고를 선차감하고 쿠폰을 점유한 뒤, `status="RESERVED"`와 `reservation_expires_at`을 기록해 `payment_session_id`를 반환합니다.
 2. **독립 HMAC 시크릿 기반 PG 웹훅 서명 검증 (`POST /api/payments/webhook`)**: [`shop_core/auth.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/auth.py)는 웹훅 서명용 `PG_WEBHOOK_SECRET`을 세션 쿠키용 `SESSION_SECRET`과 **암호학적으로 반드시 다른 값**으로 강제합니다(비로컬 Firestore 모드에서 미설정 또는 동일 값이면 기동 즉시 `RuntimeError` fail-closed). 웹훅 수신 시 원문 바이트에 대해 `hmac.compare_digest()`로 서명을 검증하고, 위조 시 `401 Unauthorized`를 반환합니다.
 3. **웹훅 멱등성 + 금액 일치 + 역전이 차단**: `apply_pg_webhook_event()`는 트랜잭션 내부에서 `pg_webhook_events/{event_id}` 존재 여부를 먼저 확인해 PG사의 중복 재전송을 `idempotent_replay=True`로 안전하게 흡수합니다. 또한 웹훅의 `amount_krw`가 주문 `final_paid_krw`와 다르면 즉시 거부하고, 이미 `SHIPPING`이나 `DELIVERED`로 넘어간 주문에 지연 도착한 `PAYMENT_FAILED`/`PAYMENT_CANCELLED` 웹훅도 차단해 배송 완료 상품의 재고가 멋대로 복원되는 사고를 막습니다.
-4. **데모 자가 승인 경로 차단 + 타임스탬프 HMAC 보호 TTL 만료 청소**: 프론트엔드 시연을 위한 `POST /api/payments/demo-complete`는 Firestore 프로덕션 모드에서 기본적으로 **`403 Forbidden`**을 반환합니다(`ALLOW_DEMO_PG_APPROVAL=1`을 명시한 격리 데모 환경에서만 개방). 만료된 `RESERVED` 주문 정리 엔드포인트(`POST /api/ops/expire-reservations`)도 `X-Ops-Timestamp`(±300초 재전송 창 검증) + `X-PG-Signature`(`OPS_ADMIN_SECRET` 별도 지정 가능) HMAC 서명 없이는 호출할 수 없도록 잠갔습니다.
+4. **데모 자가 승인 경로 차단 + 타임스탬프 HMAC 보호 TTL 만료 청소**: 프론트엔드 시연을 위한 `POST /api/payments/demo-complete`는 Firestore 프로덕션 모드에서 기본적으로 `403 Forbidden`을 반환합니다(`ALLOW_DEMO_PG_APPROVAL=1`을 명시한 격리 데모 환경에서만 개방). 만료된 `RESERVED` 주문 정리 엔드포인트(`POST /api/ops/expire-reservations`)도 `X-Ops-Timestamp`(±300초 재전송 창 검증) + `X-PG-Signature`(`OPS_ADMIN_SECRET` 별도 지정 가능) HMAC 서명 없이는 호출할 수 없도록 잠갔습니다.
 
 ```python
 # shop_api/app.py: 프로덕션(Firestore)에서 자가 결제 승인 엔드포인트 기본 차단
@@ -170,7 +169,7 @@ if backend == "firestore":
 
 ## 4. 실험 2: 서울 Firestore 단일 핫 SKU 동시성 경합 테스트
 
-Firestore는 읽기 확장성과 768d 벡터 검색, 서버리스 `$0 Idle` 과금에서 장점이 뚜렷하지만, **단일 문서 쓰기 한계(초당 약 1회 지속 쓰기)**라는 잘 알려진 구조적 천장이 있습니다. 한정판 드롭이나 타임딜(Flash Sale)처럼 수십 명의 고객이 동시에 같은 `variants/{variant_id}` 문서를 차감하려 할 때의 단일 핫 SKU 처리량 상한을 측정하기 위해, 서울 Firestore(`asia-northeast3`, `gougle-shop`)의 격리된 테스트 문서(`variants/VAR-BENCH-HOT-999`, 초기 재고 100)에 동시성 1, 5, 10, 20 스레드로 단일 문서 재고 차감 트랜잭션을 쏟아붓는 마이크로벤치마크([`eval/run_concurrency_bench.py`](https://github.com/hajekim/gougle-shop/blob/main/eval/run_concurrency_bench.py), 동시성별 1회 버스트)를 실행했습니다. (실제 `checkout_cart()`는 장바구니, 쿠폰, 주문, 멱등 키까지 다중 문서를 함께 잠그므로 경합 창이 더 넓으며, 아래 수치는 단일 SKU 처리량의 상한선으로 해석합니다.)
+Firestore는 읽기 확장성과 768d 벡터 검색, 서버리스 `$0 Idle` 과금에서 장점이 뚜렷하지만, **단일 문서 쓰기 한계**(초당 약 1회 지속 쓰기)라는 잘 알려진 구조적 천장이 있습니다. 한정판 드롭이나 타임딜(Flash Sale)처럼 수십 명의 고객이 동시에 같은 `variants/{variant_id}` 문서를 차감하려 할 때의 단일 핫 SKU 처리량 상한을 측정하기 위해, 서울 Firestore(`asia-northeast3`, `gougle-shop`)의 격리된 테스트 문서(`variants/VAR-BENCH-HOT-999`, 초기 재고 100)에 동시성 1, 5, 10, 20 스레드로 단일 문서 재고 차감 트랜잭션을 쏟아붓는 마이크로벤치마크([`eval/run_concurrency_bench.py`](https://github.com/hajekim/gougle-shop/blob/main/eval/run_concurrency_bench.py), 동시성별 1회 버스트)를 실행했습니다. (실제 `checkout_cart()`는 장바구니, 쿠폰, 주문, 멱등 키까지 다중 문서를 함께 잠그므로 경합 창이 더 넓으며, 아래 수치는 단일 SKU 처리량의 상한선으로 해석합니다.)
 
 테스트 결과([`eval/results/exp2_hot_sku_concurrency.json`](https://github.com/hajekim/gougle-shop/blob/main/eval/results/exp2_hot_sku_concurrency.json))는 다음과 같습니다.
 
