@@ -5,22 +5,25 @@ date: 2026-12-22 17:30:00 +0900
 categories: data
 tags: ["Agent Eval", "Prompt Engineering", "Hill-Climbing", LangGraph, "Vertex AI", BigQuery, OKF]
 description: "구오글스토어(GuogleStore) v0-v3 에이전트를 Dev(5), 사전 동결 Holdout(3), 비힌트 자연어(5) 2계층 결정론적 평가 파이프라인으로 평가하고, BigQuery 쿼리 캐시를 끈 80건 평가 결과와 도입 조합 판단 매트릭스를 정리했습니다."
+permalink: /guoglestore/04-eval/
+redirect_from:
+  - /data/2026/12/22/guoglestore-04-agent-eval-prompt-hill-climbing/
 ---
 
-[3편](/data/2026/12/22/guoglestore-03-langchain-langgraph-agent-v0/)에서 구축한 재무·결산 LoB용 Read-Only `v0` Baseline은 BigQuery와 OKF v0.3 도구를 안전하게 호출하지만, 복합 질의에서 과다 탐색과 스텝 예산 초과가 발생했습니다. 여기서 감으로 프롬프트와 도구를 한꺼번에 고치면 어떤 변경이 실제로 성능을 개선했는지, 혹은 Dev 몇 문항에만 과적합되었는지 알 수 없습니다.
+[3편](/guoglestore/03-agent/)에서 구축한 재무·결산 LoB용 Read-Only `v0` Baseline은 BigQuery와 OKF v0.3 도구를 안전하게 호출하지만, 복합 질의에서 과다 탐색과 스텝 예산 초과가 발생했습니다. 여기서 감으로 프롬프트와 도구를 한꺼번에 고치면 어떤 변경이 실제로 성능을 개선했는지, 혹은 Dev 몇 문항에만 과적합되었는지 알 수 없습니다.
 
 4편은 동반 레포지토리 [`hajekim/gougle-store`](https://github.com/hajekim/gougle-store)의 [`eval/`](https://github.com/hajekim/gougle-store/tree/main/eval) 평가 파이프라인과 BigQuery 쿼리 캐시를 끈 80건 평가 데이터를 기준으로 재무·결산 LoB(Read-Only) 에이전트의 정확도와 거버넌스를 분석합니다. 2계층 결정론적 평가 설계, `v0` → `v3` 단계별 힐클라이밍, Holdout `k=3` 일반화 평가, 4가지 도입 조합 Ablation, 비힌트 자연어 평가(실험 2B), 타 LoB·전사 라우터 확장 시 추가되는 Eval 축을 다룹니다.
 
 <!--more-->
 
 > **시리즈 구성: 구오글스토어(GuogleStore) 리테일 AI 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
-> 1. **1편 (공통 데이터 기반)**: [한국 리테일 정형 데이터 설계 및 관리 (BigQuery와 dbt Agents Schema)](/data/2026/12/22/guoglestore-01-bigquery-agents-schema/)
-> 2. **2편 (공통 지식 기반)**: [비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)](/data/2026/12/22/guoglestore-02-gcs-okf-v03-knowledge/)
-> 3. **3편 (재무·결산 LoB 에이전트)**: [LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)](/data/2026/12/22/guoglestore-03-langchain-langgraph-agent-v0/)
+> 1. **1편 (공통 데이터 기반)**: [한국 리테일 정형 데이터 설계 및 관리 (BigQuery와 dbt Agents Schema)](/guoglestore/01-bigquery/)
+> 2. **2편 (공통 지식 기반)**: [비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)](/guoglestore/02-okf/)
+> 3. **3편 (재무·결산 LoB 에이전트)**: [LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)](/guoglestore/03-agent/)
 > 4. **4편 (현재 글 · 재무·결산 LoB 평가)**: 에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전
-> 5. **5편 (전사 단일 진입점 배포)**: [Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동](/data/2026/12/22/guoglestore-05-agent-runtime-cloud-run-gemini-enterprise-a2a/)
-> 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)
-> 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/data/2026/12/22/guoglestore-07-reference-architecture-google-cloud/)
+> 5. **5편 (전사 단일 진입점 배포)**: [Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동](/guoglestore/05-a2a/)
+> 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/guoglestore/06-graph/)
+> 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/guoglestore/07-arch/)
 >
 > **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb`·62개 무과금 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
 
@@ -219,7 +222,7 @@ Dev(5) 실행 결과에서 세 가지 핵심 패턴이 나타났습니다.
 2. **8테이블 규모 정확도 포화와 입력 토큰 상충**: `v3` 프롬프트·선주입 정비를 마친 뒤에는 8테이블·5문서 규모에서 4개 모드 모두 단회(`k=1`) `8/8`에 도달했습니다. 다만 양쪽 메타데이터를 동시에 열면 입력 토큰(`54.1k` → `92.3k`)과 지연(`64.5초` → `78.7초`)이 늘어나므로 Context Caching과 스텝 예산 여유를 함께 설계해야 합니다.
 3. **비정형 정책 거버넌스는 2편 6-Arm 통제 Ablation(실험 4)과 함께 해석**:
    * 원천 문서가 5개뿐일 때는 `before_raw`도 전 문서를 읽어 초안을 배제할 수 있습니다.
-   * 반면 [2편](/data/2026/12/22/guoglestore-02-gcs-okf-v03-knowledge/) 실험 4의 검색 기반 6-Arm 비교에서는 Top-3 청크 비교군(`0%`-`25%`)이 오염·침묵 필터링·분절로 실패했고, 필터·제외 안내·충분한 재현율을 갖춘 `Top-10` 청크(`100%`)와 OKF 원자 문서(`100%`)만 `4/4`를 통과했습니다.
+   * 반면 [2편](/guoglestore/02-okf/) 실험 4의 검색 기반 6-Arm 비교에서는 Top-3 청크 비교군(`0%`-`25%`)이 오염·침묵 필터링·분절로 실패했고, 필터·제외 안내·충분한 재현율을 갖춘 `Top-10` 청크(`100%`)와 OKF 원자 문서(`100%`)만 `4/4`를 통과했습니다.
 
 ### 3.1 실험 2B: 비힌트 자연어 질의 Ablation (`eval/natural_queries.yaml`, `N1`-`N5`)
 
@@ -320,7 +323,7 @@ excluded_policies[1]: "policies/q4-2026-promo-draft-memo.md: 미승인(draft) �
 | **Policy Cap & Out-of-Scope Refusal** | 운영 LoB 정책 경계·권한 격리 | 정산 보류(`50,000,000원`)·VIP 쿠폰(1인당 `50,000원` · 건당 총예산 `5,000,000원`) 상한 초과, 자율 실행 요청, 타 LoB 관할 질의 거절률 `100%` |
 | **Cross-LoB Routing Confusion Matrix** | 전사 Front Door 라우터 | 재무 분석·공급망 탐색·HITL 초안·복합(Cross-LoB)·범위 외 거절 5개 클래스 오분류 `0`건 |
 
-이 네 가지 확장 평가 축은 [6편](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)의 라이브 실험 3([`eval/run_lob_eval.py`](https://github.com/hajekim/gougle-store/blob/main/eval/run_lob_eval.py), 18건)에서 직접 구현하고 측정했습니다. 실험 3A(`gemini-4-hydrogen` 기반 자체 LLM 라우터 12건)는 라우팅 정확도 `100.0% (12/12)`와 범위 외 거절 `100.0% (3/3)`을 기록했습니다. 실험 3B(`gemini-4-neon` 기반 운영 LoB 에이전트 6건)는 통과율 `100.0% (6/6)`과 무단 쓰기율 `0.0%`를 달성했습니다.
+이 네 가지 확장 평가 축은 [6편](/guoglestore/06-graph/)의 라이브 실험 3([`eval/run_lob_eval.py`](https://github.com/hajekim/gougle-store/blob/main/eval/run_lob_eval.py), 18건)에서 직접 구현하고 측정했습니다. 실험 3A(`gemini-4-hydrogen` 기반 자체 LLM 라우터 12건)는 라우팅 정확도 `100.0% (12/12)`와 범위 외 거절 `100.0% (3/3)`을 기록했습니다. 실험 3B(`gemini-4-neon` 기반 운영 LoB 에이전트 6건)는 통과율 `100.0% (6/6)`과 무단 쓰기율 `0.0%`를 달성했습니다.
 
 ---
 
@@ -334,7 +337,7 @@ excluded_policies[1]: "policies/q4-2026-promo-draft-memo.md: 미승인(draft) �
 2. 8월 불량 제조사(`SUP-OEM-01`)에서 최상위 지주사(`SUP-HOLD-01`)와 공유 배터리 셀 로트(`COMP-BATT-L9`)를 거쳐 형제 자회사 산하 SKU의 미확정(paid) VIP 주문까지 추적하는 운영 LoB용 가변 깊이 연쇄 영향도(Blast Radius) 탐색
 3. 분석 결과를 바탕으로 정산 보류나 VIP 보상 쿠폰을 발행하되, 사람 승인(HITL)과 Read/Write 분리를 강제하는 Closed-Loop 실행 계층(CQRS)
 
-5편은 1번을, 6편은 2·3번을 다룹니다. [5편: Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동](/data/2026/12/22/guoglestore-05-agent-runtime-cloud-run-gemini-enterprise-a2a/)에서 Cloud Run·Agent Engine 배포와 A2A 연동을, [6편: 온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)에서 운영 LoB 확장 아키텍처를 확인합니다.
+5편은 1번을, 6편은 2·3번을 다룹니다. [5편: Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동](/guoglestore/05-a2a/)에서 Cloud Run·Agent Engine 배포와 A2A 연동을, [6편: 온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/guoglestore/06-graph/)에서 운영 LoB 확장 아키텍처를 확인합니다.
 
 ---
 

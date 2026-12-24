@@ -5,22 +5,25 @@ date: 2026-12-22 17:50:00 +0900
 categories: data
 tags: ["Spanner Graph", "Ontology", "LangGraph", "CQRS", "HITL", "A2A", "Multi-Agent", "Google Cloud"]
 description: "구오글스토어(GuogleStore) 5편의 재무·운영 2개 LoB A2A 배포에 이어, Cloud Spanner Enterprise(100 PU) 라이브 환경에서 확인한 Spanner Graph 양방향 Blast Radius 탐색과 CQRS OLTP ActionProposals, OKF v0.3 운영 정책 상한·승인자 RBAC 기반 HITL 실행 경계, 그리고 LoB별 Eval(실험 3A·3B) 라이브 평가 결과를 정리했습니다."
+permalink: /guoglestore/06-graph/
+redirect_from:
+  - /data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/
 ---
 
-[5편](/data/2026/12/22/guoglestore-05-agent-runtime-cloud-run-gemini-enterprise-a2a/)에서는 [4편](/data/2026/12/22/guoglestore-04-agent-eval-prompt-hill-climbing/)에서 테스트한 재무·결산 LoB의 Read-Only 분석 에이전트(`v3`)와 MD·품질·VIP CS 운영 LoB(이하 운영 LoB) 에이전트를 Cloud Run과 Vertex AI Agent Engine(`A2aAgent`, ADK 미사용)에 각각 배포했습니다. A2A(`v0.3.0 + v1.0`) 프로토콜로 Gemini Enterprise에 두 에이전트를 등록하는 과정까지 마쳤습니다. 5편이 배포·등록 경로를 다뤘다면, 6편은 운영 LoB 에이전트의 내부 설계와 라이브 테스트 결과를 다룹니다. 운영 LoB가 품질 장애에 실시간으로 대응하려면 사후 집계를 넘어 공급망 연쇄 영향 탐색과 승인 기반 실행 경계가 필요합니다.
+[5편](/guoglestore/05-a2a/)에서는 [4편](/guoglestore/04-eval/)에서 테스트한 재무·결산 LoB의 Read-Only 분석 에이전트(`v3`)와 MD·품질·VIP CS 운영 LoB(이하 운영 LoB) 에이전트를 Cloud Run과 Vertex AI Agent Engine(`A2aAgent`, ADK 미사용)에 각각 배포했습니다. A2A(`v0.3.0 + v1.0`) 프로토콜로 Gemini Enterprise에 두 에이전트를 등록하는 과정까지 마쳤습니다. 5편이 배포·등록 경로를 다뤘다면, 6편은 운영 LoB 에이전트의 내부 설계와 라이브 테스트 결과를 다룹니다. 운영 LoB가 품질 장애에 실시간으로 대응하려면 사후 집계를 넘어 공급망 연쇄 영향 탐색과 승인 기반 실행 경계가 필요합니다.
 
 6편은 동반 레포지토리 [`hajekim/gougle-store`](https://github.com/hajekim/gougle-store)의 [`phase3_enterprise/`](https://github.com/hajekim/gougle-store/tree/main/phase3_enterprise)와 [`eval/run_lob_eval.py`](https://github.com/hajekim/gougle-store/blob/main/eval/run_lob_eval.py)를 기준으로 운영 LoB의 두 기능(`supply_blast_radius`, `hitl_action_proposal`)을 Read-Only 재무 계층과 격리해 구축합니다. Cloud Spanner Enterprise(100 PU) 라이브 환경에서 확인한 Spanner Graph 양방향 Blast Radius 탐색과 로컬 `networkx==3.7` 무과금 대체 구성을 다룹니다. OKF v0.3 정책 상한·승인자 RBAC 기반 CQRS HITL 실행 경계와 LoB별 Eval(실험 3A·3B) 라이브 평가 결과까지 함께 정리합니다.
 
 <!--more-->
 
 > **시리즈 구성: 구오글스토어(GuogleStore) 리테일 AI 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
-> 1. **1편 (공통 데이터 기반)**: [한국 리테일 정형 데이터 설계 및 관리 (BigQuery와 dbt Agents Schema)](/data/2026/12/22/guoglestore-01-bigquery-agents-schema/)
-> 2. **2편 (공통 지식 기반)**: [비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)](/data/2026/12/22/guoglestore-02-gcs-okf-v03-knowledge/)
-> 3. **3편 (재무·결산 LoB 에이전트)**: [LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)](/data/2026/12/22/guoglestore-03-langchain-langgraph-agent-v0/)
-> 4. **4편 (재무·결산 LoB 평가)**: [에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전](/data/2026/12/22/guoglestore-04-agent-eval-prompt-hill-climbing/)
-> 5. **5편 (전사 단일 진입점 배포)**: [Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동](/data/2026/12/22/guoglestore-05-agent-runtime-cloud-run-gemini-enterprise-a2a/)
+> 1. **1편 (공통 데이터 기반)**: [한국 리테일 정형 데이터 설계 및 관리 (BigQuery와 dbt Agents Schema)](/guoglestore/01-bigquery/)
+> 2. **2편 (공통 지식 기반)**: [비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)](/guoglestore/02-okf/)
+> 3. **3편 (재무·결산 LoB 에이전트)**: [LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)](/guoglestore/03-agent/)
+> 4. **4편 (재무·결산 LoB 평가)**: [에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전](/guoglestore/04-eval/)
+> 5. **5편 (전사 단일 진입점 배포)**: [Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동](/guoglestore/05-a2a/)
 > 6. **6편 (현재 글 · MD·품질·VIP CS 운영 LoB 확장)**: 온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행
-> 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/data/2026/12/22/guoglestore-07-reference-architecture-google-cloud/)
+> 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/guoglestore/07-arch/)
 >
 > **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb`·62개 무과금 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
 
@@ -386,7 +389,7 @@ def authorize_claims(
 
 재무·결산 LoB(`retail_analytics`)와 운영 LoB(`supply_blast_radius`, `hitl_action_proposal`)를 A2A(`v0.3.0 + v1.0`)로 제공할 때의 핵심 원칙은 **기존 Read-Only 분석 경로, 제안 계층, 실행 계층의 권한을 섞지 않는 것**입니다.
 
-* **운영 LoB Cloud Run 분리 배포 (`guoglestore-ops-a2a`, `LOB_PROFILE=ops`)**: [5편](/data/2026/12/22/guoglestore-05-agent-runtime-cloud-run-gemini-enterprise-a2a/)의 `deploy_cloud_run.sh`로 `guoglestore-ops-a2a`를 `us-central1`에 배포했습니다. `guoglestore-ops-sa`는 DB 단위 Spanner FGAC(`guoglestore_ops_proposer`), `roles/aiplatform.user`, 버킷 단위 `objectViewer`만 보유하며, 라이브 HTTPS 테스트에서 `200 OK`와 `/decision` `403` 차단을 확인했습니다.
+* **운영 LoB Cloud Run 분리 배포 (`guoglestore-ops-a2a`, `LOB_PROFILE=ops`)**: [5편](/guoglestore/05-a2a/)의 `deploy_cloud_run.sh`로 `guoglestore-ops-a2a`를 `us-central1`에 배포했습니다. `guoglestore-ops-sa`는 DB 단위 Spanner FGAC(`guoglestore_ops_proposer`), `roles/aiplatform.user`, 버킷 단위 `objectViewer`만 보유하며, 라이브 HTTPS 테스트에서 `200 OK`와 `/decision` `403` 차단을 확인했습니다.
 * **운영 LoB Vertex AI Agent Engine 호환성 확인 (`guoglestore-ops-a2a-engine`)**: ADK 없는 `A2aAgent` 래퍼로 라이브 Spanner Graph 응답(`200 OK`)을 확인한 뒤, 상시 운영 경로는 Cloud Run(`guoglestore-ops-a2a`)으로 일원화하고 중복 Agent Engine 리소스를 정리했습니다.
 * **Gemini Enterprise `GuogleStore Ops Agent` 등록 및 라이브 호출**: `register_gemini_enterprise.py --lob-profile ops`로 `GuogleStore Ops Agent`(`A2A (Custom)`, `ENABLED`, 기본 공유 범위 `SPECIFIC_USERS`)를 등록했습니다.
 * **라이브 UI 호출 화면 및 정합화 안내**:
@@ -473,7 +476,7 @@ CI 단계([`.github/workflows/ci.yml`](https://github.com/hajekim/gougle-store/b
 
 공통 데이터·지식 기반(`AGENTS` + `OKF v0.3`), 결정론적 평가(Eval), 표준 런타임과 단일 진입점(Cloud Run·Agent Engine·A2A·Gemini Enterprise) 위에 LoB별 권한 실행 경계(Spanner Graph + CQRS HITL)를 얹었습니다.
 
-다음 [7편: 범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/data/2026/12/22/guoglestore-07-reference-architecture-google-cloud/)에서는 1-6편 구성을 벤더 중립 참조 아키텍처와 Google Cloud 핵심 9개 영역(10개 서비스) 매핑, 시스템 인스트럭션·코드·IAM 책임 경계, 조직 규모별 도입 로드맵으로 총정리합니다.
+다음 [7편: 범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/guoglestore/07-arch/)에서는 1-6편 구성을 벤더 중립 참조 아키텍처와 Google Cloud 핵심 9개 영역(10개 서비스) 매핑, 시스템 인스트럭션·코드·IAM 책임 경계, 조직 규모별 도입 로드맵으로 총정리합니다.
 
 ---
 

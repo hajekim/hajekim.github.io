@@ -5,6 +5,9 @@ date: 2026-12-22 17:00:00 +0900
 categories: data
 tags: [BigQuery, "Google Cloud", dbt, "Agents Schema", "Data Modeling", "Korean Retail", "Context Engineering"]
 description: "한국 온·오프라인 리테일 시나리오 구오글스토어(GuogleStore)를 기준으로 BigQuery 원천·마트 스키마와 dbt Agents Schema(AGENTS 5개 테이블)를 설계하고, 부가가치세법 제29조 제3·5항 및 제30조 공급가액 공식·사내 인식 시점 분리와 Local-First 테스트에서 Google Cloud 배포까지 정리했습니다."
+permalink: /guoglestore/01-bigquery/
+redirect_from:
+  - /data/2026/12/22/guoglestore-01-bigquery-agents-schema/
 ---
 
 기업 데이터 웨어하우스 위에 AI 분석 에이전트를 올릴 때 가장 먼저 부딪히는 벽은 LLM 성능이 아니라 **정형 데이터와 메타데이터의 설계 상태**입니다. 원천 테이블에 결제 웹훅 중복이 섞여 있거나, 부가가치세와 쿠폰 차감 규칙이 SQL 바깥의 구두 관행으로만 남아 있으면 어떤 최신 모델을 붙여도 매출 숫자가 틀어집니다.
@@ -17,12 +20,12 @@ description: "한국 온·오프라인 리테일 시나리오 구오글스토어
 
 > **시리즈 구성: 구오글스토어(GuogleStore) 리테일 AI 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
 > 1. **1편 (현재 글 · 공통 데이터 기반)**: 한국 리테일 정형 데이터 설계 및 관리 (BigQuery와 dbt Agents Schema)
-> 2. **2편 (공통 지식 기반)**: [비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)](/data/2026/12/22/guoglestore-02-gcs-okf-v03-knowledge/)
-> 3. **3편 (재무·결산 LoB 에이전트)**: [LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)](/data/2026/12/22/guoglestore-03-langchain-langgraph-agent-v0/)
-> 4. **4편 (재무·결산 LoB 평가)**: [에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전](/data/2026/12/22/guoglestore-04-agent-eval-prompt-hill-climbing/)
-> 5. **5편 (전사 단일 진입점 배포)**: [Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동](/data/2026/12/22/guoglestore-05-agent-runtime-cloud-run-gemini-enterprise-a2a/)
-> 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/)
-> 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/data/2026/12/22/guoglestore-07-reference-architecture-google-cloud/)
+> 2. **2편 (공통 지식 기반)**: [비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)](/guoglestore/02-okf/)
+> 3. **3편 (재무·결산 LoB 에이전트)**: [LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)](/guoglestore/03-agent/)
+> 4. **4편 (재무·결산 LoB 평가)**: [에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전](/guoglestore/04-eval/)
+> 5. **5편 (전사 단일 진입점 배포)**: [Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동](/guoglestore/05-a2a/)
+> 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/guoglestore/06-graph/)
+> 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/guoglestore/07-arch/)
 >
 > **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb`·62개 무과금 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
 
@@ -366,7 +369,7 @@ export GUOGLESTORE_BUCKET=<BUCKET>
 
 정형 데이터 계층에서 `raw`와 `mart`의 회계 계약을 명확히 세우고, `dbt-labs/agents_schema`로 스키마·그레인·계보·enum·SQL 스킬을 BigQuery `AGENTS` 데이터셋으로 표준화했습니다.
 
-하지만 정형 카탈로그만으로는 비정형 정책의 생명주기와 신뢰 등급을 표현하기 어렵습니다. 예를 들어 "2025년 구정책은 폐기되었고 2026년 현행 정책을 써야 한다"거나 "Q4 프로모션 메모는 재무총괄 미승인 초안이므로 배제해야 한다"는 판단이 대표적입니다. 다음 [2편: 비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)](/data/2026/12/22/guoglestore-02-gcs-okf-v03-knowledge/)에서는 Cloud Storage 위에 OKF v0.3 번들을 구성하고, CI 검증과 `okf_manifest.json` 정적 인덱스로 비정형 도메인 지식을 관리하는 방법을 다룹니다.
+하지만 정형 카탈로그만으로는 비정형 정책의 생명주기와 신뢰 등급을 표현하기 어렵습니다. 예를 들어 "2025년 구정책은 폐기되었고 2026년 현행 정책을 써야 한다"거나 "Q4 프로모션 메모는 재무총괄 미승인 초안이므로 배제해야 한다"는 판단이 대표적입니다. 다음 [2편: 비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)](/guoglestore/02-okf/)에서는 Cloud Storage 위에 OKF v0.3 번들을 구성하고, CI 검증과 `okf_manifest.json` 정적 인덱스로 비정형 도메인 지식을 관리하는 방법을 다룹니다.
 
 ---
 

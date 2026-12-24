@@ -111,6 +111,7 @@ plugins:
   - jekyll-gist
   - jekyll-paginate
   - jekyll-seo-tag
+  - jekyll-redirect-from
   - jemoji
   - webrick
   - jekyll-github-metadata

@@ -5,6 +5,9 @@ date: 2026-12-23 18:20:00 +0900
 categories: data
 tags: ["Google ADK", "Generative UI", SSE, React, FastAPI, "B2C Commerce", "Customer-in-the-Loop"]
 description: "B2C 쇼핑몰에서 채팅 전용 UI 대신 Storefront Shell + 결정론 REST + Typed SSE Generative UI 이중 채널을 선택한 이유(A2UI v0.9와의 트레이드오프 포함)와 Customer-in-the-Loop 결제 구현을 정리했습니다."
+permalink: /guogleshop/03-genui/
+redirect_from:
+  - /data/2026/12/23/guogleshop-03-typed-sse-genui-and-storefront/
 ---
 
 쇼핑 에이전트를 만들 때 자주 빠지는 함정은 **모든 쇼핑 경험을 채팅창 안에 억지로 밀어 넣는 설계**입니다. 고객은 "5만원 이하 집들이 선물 추천해줘"처럼 조건이 모호한 탐색은 대화로 해결하고 싶어 하지만, 상품 수량을 `+1`로 바꾸거나 옵션을 고르고 결제 버튼을 누르는 동작까지 매번 LLM 추론 왕복을 기다리고 싶어 하지는 않습니다.
@@ -14,10 +17,10 @@ description: "B2C 쇼핑몰에서 채팅 전용 UI 대신 Storefront Shell + 결
 <!--more-->
 
 > **시리즈 구성: 구오글샵(GuogleShop) B2C 리테일 AI 쇼핑 에이전트 (4편 완결)**
-> 1. **1편 (신뢰 경계와 데이터 설계)**: [B2E에서 B2C로의 신뢰 경계 분리와 카탈로그·이중 저장소 설계](/data/2026/12/23/guogleshop-01-b2c-trust-boundary-and-catalog/)
-> 2. **2편 (검색과 결제 무결성)**: [Pre-filter 768d 벡터 검색과 Zero-Trust 커머스 트랜잭션 엔진](/data/2026/12/23/guogleshop-02-hybrid-search-and-zerotrust-checkout/)
+> 1. **1편 (신뢰 경계와 데이터 설계)**: [B2E에서 B2C로의 신뢰 경계 분리와 카탈로그·이중 저장소 설계](/guogleshop/01-catalog/)
+> 2. **2편 (검색과 결제 무결성)**: [Pre-filter 768d 벡터 검색과 Zero-Trust 커머스 트랜잭션 엔진](/guogleshop/02-checkout/)
 > 3. **3편 (현재 글 · 스토어프런트와 생성형 UI)**: Storefront Shell과 Typed SSE Generative UI, Customer-in-the-Loop 결제
-> 4. **4편 (레드팀 평가와 서버리스 배포)**: [B2C 적대적 레드팀 평가와 무유휴 과금 Cloud Run 배포](/data/2026/12/23/guogleshop-04-b2c-redteam-eval-and-cloudrun-deploy/)
+> 4. **4편 (레드팀 평가와 서버리스 배포)**: [B2C 적대적 레드팀 평가와 무유휴 과금 Cloud Run 배포](/guogleshop/04-redteam/)
 >
 > **동반 코드 레포**: [`hajekim/gougle-shop`](https://github.com/hajekim/gougle-shop)
 
@@ -90,4 +93,4 @@ B2C 쇼핑 에이전트에서 **결제 실행 도구(`checkout`)는 아예 LLM �
 
 마지막 4편에서는 퍼블릭 B2C 서비스에서 반드시 검증해야 하는 **4중 적대적 레드팀 방어**(UGC 간접 프롬프트 인젝션, BOLA/IDOR, 429/413 과금 폭탄 방어), B2C 자동화 Eval 결과, 그리고 서울 리전(`asia-northeast3`) Cloud Run + Cloud Firestore + Vertex AI 라이브 배포 및 엔터프라이즈 IAM 운영 제약을 정리합니다.
 
-* **다음 글**: [구오글스토어 B2C 쇼핑 에이전트 4편: B2C 적대적 레드팀 평가와 무유휴 과금 Cloud Run 배포](/data/2026/12/23/guogleshop-04-b2c-redteam-eval-and-cloudrun-deploy/)
+* **다음 글**: [구오글스토어 B2C 쇼핑 에이전트 4편: B2C 적대적 레드팀 평가와 무유휴 과금 Cloud Run 배포](/guogleshop/04-redteam/)

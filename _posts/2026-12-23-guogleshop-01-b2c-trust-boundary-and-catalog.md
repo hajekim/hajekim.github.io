@@ -5,11 +5,14 @@ date: 2026-12-23 18:00:00 +0900
 categories: data
 tags: ["Google Cloud", Firestore, "AI Agent", "Google ADK", "Korean Retail", "Zero-Trust", "B2C Commerce"]
 description: "사내 분석용 구오글스토어(GuogleStore) 도메인을 고객 대상 쇼핑 에이전트 구오글샵(GuogleShop)으로 확장하면서, B2E 기밀 필드 차단, 한국 리테일 6대 B2C 시나리오, 60 SKU·150 옵션·185 후기 카탈로그, SQLite와 Cloud Firestore 이중 저장소 설계를 정리했습니다."
+permalink: /guogleshop/01-catalog/
+redirect_from:
+  - /data/2026/12/23/guogleshop-01-b2c-trust-boundary-and-catalog/
 ---
 
 사내 임직원용 데이터 분석 에이전트(B2E)와 불특정 외부 고객이 접속하는 쇼핑 에이전트(B2C)는 같은 리테일 도메인을 다루더라도 **신뢰 경계**(Trust Boundary)와 장애 파급 범위가 다릅니다. 사내 분석 에이전트가 숫자를 틀리면 담당자가 대시보드를 보고 교정할 수 있지만, 쇼핑 에이전트가 쿠폰을 중복 적용하거나 품절 상품을 결제하거나 내부 매입 원가(`cost_krw`)를 응답에 노출하면 즉시 금전 손실과 보안 사고로 이어집니다.
 
-앞서 정리한 7편의 [구오글스토어(GuogleStore) 리테일 AI 에이전트 시리즈](/data/2026/12/22/guoglestore-01-bigquery-agents-schema/)가 BigQuery, Cloud Storage, Spanner 위에 재무·운영 LoB 에이전트를 올리는 B2E 아키텍처였다면, 이번 4편 시리즈는 같은 리테일 세계관을 고객(엔드유저) 대상 온라인몰 **구오글샵**(GuogleShop)으로 확장한 B2C 쇼핑 에이전트 구현 기록입니다.
+앞서 정리한 7편의 [구오글스토어(GuogleStore) 리테일 AI 에이전트 시리즈](/guoglestore/01-bigquery/)가 BigQuery, Cloud Storage, Spanner 위에 재무·운영 LoB 에이전트를 올리는 B2E 아키텍처였다면, 이번 4편 시리즈는 같은 리테일 세계관을 고객(엔드유저) 대상 온라인몰 **구오글샵**(GuogleShop)으로 확장한 B2C 쇼핑 에이전트 구현 기록입니다.
 
 1편에서는 왜 기존 B2E 데이터를 그대로 쓸 수 없는지부터 출발해, 한국 리테일 현실을 반영한 6대 쇼핑 시나리오, 내부 기밀을 원천 차단한 고객 전용 카탈로그·OKF 정책 설계, 그리고 로컬 무과금 SQLite와 라이브 Cloud Firestore를 단일 계약으로 묶는 이중 저장소 아키텍처를 다룹니다.
 
@@ -17,9 +20,9 @@ description: "사내 분석용 구오글스토어(GuogleStore) 도메인을 고�
 
 > **시리즈 구성: 구오글샵(GuogleShop) B2C 리테일 AI 쇼핑 에이전트 (4편 완결)**
 > 1. **1편 (현재 글 · 신뢰 경계와 데이터 설계)**: B2E에서 B2C로의 신뢰 경계 분리와 카탈로그·이중 저장소 설계
-> 2. **2편 (검색과 결제 무결성)**: [Pre-filter 768d 벡터 검색과 Zero-Trust 커머스 트랜잭션 엔진](/data/2026/12/23/guogleshop-02-hybrid-search-and-zerotrust-checkout/)
-> 3. **3편 (스토어프런트와 생성형 UI)**: [Storefront Shell과 Typed SSE Generative UI, Customer-in-the-Loop 결제](/data/2026/12/23/guogleshop-03-typed-sse-genui-and-storefront/)
-> 4. **4편 (레드팀 평가와 서버리스 배포)**: [B2C 적대적 레드팀 평가와 무유휴 과금 Cloud Run 배포](/data/2026/12/23/guogleshop-04-b2c-redteam-eval-and-cloudrun-deploy/)
+> 2. **2편 (검색과 결제 무결성)**: [Pre-filter 768d 벡터 검색과 Zero-Trust 커머스 트랜잭션 엔진](/guogleshop/02-checkout/)
+> 3. **3편 (스토어프런트와 생성형 UI)**: [Storefront Shell과 Typed SSE Generative UI, Customer-in-the-Loop 결제](/guogleshop/03-genui/)
+> 4. **4편 (레드팀 평가와 서버리스 배포)**: [B2C 적대적 레드팀 평가와 무유휴 과금 Cloud Run 배포](/guogleshop/04-redteam/)
 >
 > **동반 코드 레포**: [`hajekim/gougle-shop`](https://github.com/hajekim/gougle-shop)에 코딩 에이전트 안내서(`AGENTS.md`), SQLite 무과금 테스트, B2C 레드팀 Eval, 단일 컨테이너 `Dockerfile`을 함께 담았습니다. 클라우드 과금 없이 로컬에서 바로 클론해 재현할 수 있습니다.
 
@@ -113,4 +116,4 @@ python -m shop_data.validate_customer_okf okf_customer_bundle \
 
 다음 2편에서는 이 저장소 위에 `gemini-embedding-001(768d)` Pre-filter 벡터 검색과 LLM이 절대 가격·쿠폰을 건드릴 수 없는 Zero-Trust 커머스 트랜잭션 엔진(`cart_hash` TOCTOU 잠금, 10스레드 동시성, 부분반품 6,000원/9,000원 정산)을 구현한 내용을 다룹니다.
 
-* **다음 글**: [구오글스토어 B2C 쇼핑 에이전트 2편: Pre-filter 768d 벡터 검색과 Zero-Trust 커머스 트랜잭션 엔진](/data/2026/12/23/guogleshop-02-hybrid-search-and-zerotrust-checkout/)
+* **다음 글**: [구오글스토어 B2C 쇼핑 에이전트 2편: Pre-filter 768d 벡터 검색과 Zero-Trust 커머스 트랜잭션 엔진](/guogleshop/02-checkout/)

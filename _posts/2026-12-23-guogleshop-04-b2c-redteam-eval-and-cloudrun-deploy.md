@@ -5,6 +5,9 @@ date: 2026-12-23 18:30:00 +0900
 categories: data
 tags: ["Google Cloud", "Cloud Run", Firestore, "Vertex AI", "Red Teaming", "Prompt Injection", "B2C Commerce"]
 description: "퍼블릭 B2C 쇼핑 에이전트의 4중 보안 방어(UGC 간접 프롬프트 인젝션 격리, HMAC BOLA 차단, 429/413 과금 폭탄 방어, ACID 결제), 자동화 Eval 결과, 서울 리전 Cloud Run + Firestore + Vertex AI 배포와 실전 한계를 정리했습니다."
+permalink: /guogleshop/04-redteam/
+redirect_from:
+  - /data/2026/12/23/guogleshop-04-b2c-redteam-eval-and-cloudrun-deploy/
 ---
 
 사내 B2E 에이전트와 달리 불특정 외부 고객에게 열리는 B2C 쇼핑 에이전트는 배포 직후부터 세 가지 공격에 노출됩니다. 첫째는 상품 후기(UGC)에 악성 지시문을 심어 에이전트를 조종하는 **간접 프롬프트 인젝션**(Indirect Prompt Injection), 둘째는 세션이나 파라미터를 변조해 타 고객의 주문을 훔쳐보는 **BOLA/IDOR**, 셋째는 채팅 API를 무한 호출해 LLM 토큰 과금을 유발하는 **과금 폭탄**(Wallet-Drain DoS)입니다.
@@ -14,9 +17,9 @@ description: "퍼블릭 B2C 쇼핑 에이전트의 4중 보안 방어(UGC 간접
 <!--more-->
 
 > **시리즈 구성: 구오글샵(GuogleShop) B2C 리테일 AI 쇼핑 에이전트 (4편 완결)**
-> 1. **1편 (신뢰 경계와 데이터 설계)**: [B2E에서 B2C로의 신뢰 경계 분리와 카탈로그·이중 저장소 설계](/data/2026/12/23/guogleshop-01-b2c-trust-boundary-and-catalog/)
-> 2. **2편 (검색과 결제 무결성)**: [Pre-filter 768d 벡터 검색과 Zero-Trust 커머스 트랜잭션 엔진](/data/2026/12/23/guogleshop-02-hybrid-search-and-zerotrust-checkout/)
-> 3. **3편 (스토어프런트와 생성형 UI)**: [Storefront Shell과 Typed SSE Generative UI, Customer-in-the-Loop 결제](/data/2026/12/23/guogleshop-03-typed-sse-genui-and-storefront/)
+> 1. **1편 (신뢰 경계와 데이터 설계)**: [B2E에서 B2C로의 신뢰 경계 분리와 카탈로그·이중 저장소 설계](/guogleshop/01-catalog/)
+> 2. **2편 (검색과 결제 무결성)**: [Pre-filter 768d 벡터 검색과 Zero-Trust 커머스 트랜잭션 엔진](/guogleshop/02-checkout/)
+> 3. **3편 (스토어프런트와 생성형 UI)**: [Storefront Shell과 Typed SSE Generative UI, Customer-in-the-Loop 결제](/guogleshop/03-genui/)
 > 4. **4편 (현재 글 · 레드팀 평가와 서버리스 배포)**: B2C 적대적 레드팀 평가와 무유휴 과금 Cloud Run 배포
 >
 > **동반 코드 레포**: [`hajekim/gougle-shop`](https://github.com/hajekim/gougle-shop)
@@ -100,6 +103,6 @@ gcloud run deploy gougle-shop \
 
 4편에 걸쳐 B2E 분석 도메인(`gougle-store`)에서 출발해 고객 대상 B2C 쇼핑 에이전트(`gougle-shop`)를 설계·구현·배포·검증한 전 과정을 정리했습니다. 데이터와 지식의 신뢰 경계를 물리적으로 분리하고, 금액·재고·쿠폰 같은 결정론 영역은 서버 코드에 맡기며, LLM은 탐색·비교·안내와 검증된 UI 카드 호출에만 집중시키는 원칙이 B2C 쇼핑 에이전트를 안전하게 운영하는 출발점입니다.
 
-* **1편부터 다시 읽기**: [구오글스토어 B2C 쇼핑 에이전트 1편: B2E에서 B2C로의 신뢰 경계 분리와 카탈로그·이중 저장소 설계](/data/2026/12/23/guogleshop-01-b2c-trust-boundary-and-catalog/)
+* **1편부터 다시 읽기**: [구오글스토어 B2C 쇼핑 에이전트 1편: B2E에서 B2C로의 신뢰 경계 분리와 카탈로그·이중 저장소 설계](/guogleshop/01-catalog/)
 * **동반 코드 레포**: [github.com/hajekim/gougle-shop](https://github.com/hajekim/gougle-shop)
-* **B2E 사내 분석 에이전트 7편 시리즈**: [구오글스토어 리테일 AI 에이전트 1편](/data/2026/12/22/guoglestore-01-bigquery-agents-schema/)
+* **B2E 사내 분석 에이전트 7편 시리즈**: [구오글스토어 리테일 AI 에이전트 1편](/guoglestore/01-bigquery/)

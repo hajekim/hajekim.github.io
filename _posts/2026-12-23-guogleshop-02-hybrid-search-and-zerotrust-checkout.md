@@ -5,6 +5,9 @@ date: 2026-12-23 18:10:00 +0900
 categories: data
 tags: ["Google Cloud", Firestore, "Vector Search", "Zero-Trust", "Concurrency", "Korean Retail", "Transactions"]
 description: "Cloud Firestore의 2,048차원 제약을 고려한 gemini-embedding-001(768d) Pre-filter 벡터 검색 설계와, LLM의 가격·쿠폰 계산을 배제한 Zero-Trust 결제 엔진(cart_hash TOCTOU 잠금, 10스레드 동시성, 부분반품 6,000원·9,000원 정산)을 정리했습니다."
+permalink: /guogleshop/02-checkout/
+redirect_from:
+  - /data/2026/12/23/guogleshop-02-hybrid-search-and-zerotrust-checkout/
 ---
 
 B2C 쇼핑 에이전트에서 가장 자주 발생하는 장애는 "그럴듯한 거짓말"과 "동시성 정합성 붕괴"입니다. LLM에게 장바구니 금액과 쿠폰 할인을 직접 암산시키면 50,000원 무료배송 경계나 제주 도서산간 추가 배송비에서 오차가 생기고, 품절 직전 상품에 여러 고객이 동시에 결제를 누르면 마이너스 재고(과판매)나 1회용 쿠폰 중복 사용이 발생합니다.
@@ -14,10 +17,10 @@ B2C 쇼핑 에이전트에서 가장 자주 발생하는 장애는 "그럴듯한
 <!--more-->
 
 > **시리즈 구성: 구오글샵(GuogleShop) B2C 리테일 AI 쇼핑 에이전트 (4편 완결)**
-> 1. **1편 (신뢰 경계와 데이터 설계)**: [B2E에서 B2C로의 신뢰 경계 분리와 카탈로그·이중 저장소 설계](/data/2026/12/23/guogleshop-01-b2c-trust-boundary-and-catalog/)
+> 1. **1편 (신뢰 경계와 데이터 설계)**: [B2E에서 B2C로의 신뢰 경계 분리와 카탈로그·이중 저장소 설계](/guogleshop/01-catalog/)
 > 2. **2편 (현재 글 · 검색과 결제 무결성)**: Pre-filter 768d 벡터 검색과 Zero-Trust 커머스 트랜잭션 엔진
-> 3. **3편 (스토어프런트와 생성형 UI)**: [Storefront Shell과 Typed SSE Generative UI, Customer-in-the-Loop 결제](/data/2026/12/23/guogleshop-03-typed-sse-genui-and-storefront/)
-> 4. **4편 (레드팀 평가와 서버리스 배포)**: [B2C 적대적 레드팀 평가와 무유휴 과금 Cloud Run 배포](/data/2026/12/23/guogleshop-04-b2c-redteam-eval-and-cloudrun-deploy/)
+> 3. **3편 (스토어프런트와 생성형 UI)**: [Storefront Shell과 Typed SSE Generative UI, Customer-in-the-Loop 결제](/guogleshop/03-genui/)
+> 4. **4편 (레드팀 평가와 서버리스 배포)**: [B2C 적대적 레드팀 평가와 무유휴 과금 Cloud Run 배포](/guogleshop/04-redteam/)
 >
 > **동반 코드 레포**: [`hajekim/gougle-shop`](https://github.com/hajekim/gougle-shop)
 
@@ -118,4 +121,4 @@ cart_hash = hashlib.sha256(json.dumps(canonical, sort_keys=True, separators=(","
 
 다음 3편에서는 이 백엔드 위에 React(Vite) 스토어프런트와 Google ADK **Typed SSE Generative UI**를 결합한 방식, 그리고 왜 B2C 쇼핑 UI에서 A2UI v0.9 대신 `결정론 REST + Typed SSE` 이중 채널을 선택했는지 실제 화면 캡처와 함께 정리합니다.
 
-* **다음 글**: [구오글스토어 B2C 쇼핑 에이전트 3편: Storefront Shell과 Typed SSE Generative UI, Customer-in-the-Loop 결제](/data/2026/12/23/guogleshop-03-typed-sse-genui-and-storefront/)
+* **다음 글**: [구오글스토어 B2C 쇼핑 에이전트 3편: Storefront Shell과 Typed SSE Generative UI, Customer-in-the-Loop 결제](/guogleshop/03-genui/)
