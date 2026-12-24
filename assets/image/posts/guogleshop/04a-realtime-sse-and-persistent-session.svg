@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 510" width="980" height="510" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif" role="img" aria-label="Storefront Shell 이중 채널, LangGraph 2티어 StateGraph 실시간 SSE, FirestoreCheckpointSaver 아키텍처">
   <rect width="980" height="510" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
   <text x="32" y="36" fill="#e6edf3" font-size="17" font-weight="700">LangGraph 2티어 StateGraph, 실시간 SSE GenUI와 멀티 인스턴스 체크포인터</text>
-  <text x="32" y="58" fill="#8b949e" font-size="12.2">결정론 REST(0원), LangGraph astream SSE 분리 + 도구 기반 동적 에스컬레이션 + Firestore 체크포인터 공유</text>
+  <text x="32" y="58" fill="#8b949e" font-size="12.2">결정론 REST(0원), LangGraph SSE + 도구 기반 에스컬레이션 + Firestore 체크포인터</text>
 
   <!-- Left: React Storefront Shell -->
   <rect x="32" y="84" width="246" height="394" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
