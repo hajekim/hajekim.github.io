@@ -3,7 +3,7 @@ layout: post
 title: "구오글샵(GuogleShop) B2C 쇼핑 에이전트 1편: B2E에서 B2C로, 신뢰 경계 절단과 카탈로그 프로젝션"
 date: 2026-12-23 09:00:00 +0900
 categories: data
-tags: ["Google Cloud", Firestore, "Vertex AI", ADK, "B2C Commerce", "Trust Boundary", "Korean Retail"]
+tags: ["Google Cloud", Firestore, "Vertex AI", LangGraph, LangChain, "B2C Commerce", "Trust Boundary", "Korean Retail"]
 description: "사내 임직원용 B2E 분석 에이전트(구오글스토어)를 외부 고객용 B2C 쇼핑 에이전트(구오글샵)로 전환할 때 바뀌는 5가지 아키텍처 축과 B2E→B2C Allowlist 카탈로그, 리콜 프로젝션 파이프라인, 한국 리테일 7대 시나리오, SQLite, Firestore 이중 저장소 구조를 정리합니다."
 permalink: /guogleshop/01-projection/
 redirect_from:
@@ -20,11 +20,11 @@ redirect_from:
 > 1. **1편 (현재 글, 신뢰 경계와 데이터 프로젝션)**: B2E에서 B2C로, 신뢰 경계 절단과 카탈로그 프로젝션
 > 2. **2편 (한국어 검색과 비교 UX)**: [한국어 리테일 Hybrid RRF 검색, 상품 비교 카드와 4방식 Ablation](/guogleshop/02-search/)
 > 3. **3편 (결제, 재고, 정산 엔진)**: [Zero-Trust 가격, 부분반품, PG 비동기 상태 머신과 Firestore 핫 SKU 경합 테스트](/guogleshop/03-transactions/)
-> 4. **4편 (실시간 스트리밍과 멀티턴)**: [ADK 실시간 SSE 스트리밍, Typed GenUI와 멀티 인스턴스 Firestore 영속 세션](/guogleshop/04-streaming/)
-> 5. **5편 (보안, 성능, 유닛 이코노믹스)**: [4중 보안 레드팀 Ablation, Thinking, 모델 티어링 최적화와 B2C 유닛 이코노믹스](/guogleshop/05-redteam-perf/)
+> 4. **4편 (실시간 스트리밍과 멀티턴)**: [LangGraph 2티어 라우팅, 실시간 SSE GenUI와 멀티 인스턴스 Firestore 체크포인터](/guogleshop/04-streaming/)
+> 5. **5편 (보안, 성능, 유닛 이코노믹스)**: [4중 보안 레드팀 Ablation, 2티어 모델 라우팅 최적화와 B2C 유닛 이코노믹스](/guogleshop/05-redteam-perf/)
 > 6. **6편 (서버리스 배포와 통합 참조 아키텍처)**: [서울 Cloud Run 서버리스 배포, 18항목 검증과 B2E+B2C 통합 리테일 AI 참조 아키텍처](/guogleshop/06-architecture/)
 >
-> **동반 코드, 실습 레포**: [github.com/hajekim/gougle-shop](https://github.com/hajekim/gougle-shop)에 60 SKU, 150 옵션, 185 후기 데이터셋, FastAPI + React 19 스토어프런트, Google ADK 에이전트, 4종 라이브 실험 러너, 코딩 에이전트 안내서([AGENTS.md](https://github.com/hajekim/gougle-shop/blob/main/AGENTS.md))를 함께 담았습니다. 로컬에서는 SQLite 모드로 과금 없이 전체 테스트와 데모를 재현할 수 있습니다.
+> **동반 코드, 실습 레포**: [github.com/hajekim/gougle-shop](https://github.com/hajekim/gougle-shop)에 60 SKU, 150 옵션, 185 후기 데이터셋, FastAPI + React 19 스토어프런트, B2E와 동일한 LangChain + LangGraph 에이전트 런타임, 4종 라이브 실험 러너, 코딩 에이전트 안내서([AGENTS.md](https://github.com/hajekim/gougle-shop/blob/main/AGENTS.md))를 함께 담았습니다. 로컬에서는 SQLite 모드로 과금 없이 전체 테스트와 데모를 재현할 수 있습니다.
 
 ---
 
@@ -157,7 +157,7 @@ if not projection_report.zero_leak_verified:
 | **S4. O4O 매장 당일 픽업** | "우디 시트러스 핸드크림 성수점 오늘 픽업 가능해?" | 성수점 품절 즉시 감지 → 강남, 판교, 센텀 재고 매장 대안 `variant_picker` | 2편, 4편 |
 | **S5. Zero-Trust 장바구니, PG 결제** | 장바구니 추가 → 결제 예약 → PG 승인 웹훅 확정 | `cart_hash` TOCTOU 차단, `RESERVED`(TTL) → HMAC 서명 `PAID`/만료 원복 | 3편 |
 | **S6. 부분반품, 리콜 셀프 CS** | `ORD-20260918-0002` 부분반품 / `SKU-ELEC-001` 리콜 | 초도+회수 6,000원 및 제주 +3,000원 계산, 연속 부분반품 중복 차감 방지, `recall_guide_card` | 3편, 5편 |
-| **S7. 5턴 멀티턴, 보안 방어** | 추천 → 비교 → 담기 → 무료배송 → 요약 / 원가, IDOR 공격 | 멀티 인스턴스 `FirestoreSessionService` 영속 세션 + 4중 보안 경계 | 4편, 5편 |
+| **S7. 5턴 멀티턴, 보안 방어** | 추천 → 비교 → 담기 → 무료배송 → 요약 / 원가, IDOR 공격 | 멀티 인스턴스 `FirestoreCheckpointSaver` 체크포인터 + 4중 보안 경계 | 4편, 5편 |
 
 ---
 
@@ -174,7 +174,7 @@ if not projection_report.zero_leak_verified:
 | **옵션, 재고 조회** | SKU별 로컬 SQLite 인덱스 조회 | Firestore `where("sku_id", "in", chunk)` 30건 청크 배치 + `db.get_all()` |
 | **체크아웃 ACID** | `BEGIN IMMEDIATE` 트랜잭션 + `RLock` | `@firestore.transactional` 낙관적 동시성 제어(최대 5회 재시도) |
 | **멱등성 격리** | `(customer_id, idempotency_key)` 복합 키 체크 | `idempotency_keys/{customer_id}_{sha256[:32]}` 문서 격리 |
-| **멀티턴 세션** | 프로세스 내 `InMemorySessionService` | `FirestoreSessionService` (`adk_sessions` 컬렉션 + UTC TTL) |
+| **멀티턴 체크포인터** | 프로세스 내 `InMemorySaver` | `FirestoreCheckpointSaver` (`langgraph_checkpoints` 컬렉션 + UTC TTL) |
 
 ### 4.1 Cloud Firestore 컬렉션 설계 요약
 
@@ -192,24 +192,26 @@ if not projection_report.zero_leak_verified:
 | `coupon_redemptions` | `{customer_id}_{coupon_code}` | 동시 결제 시 동일 쿠폰 중복 사용 차단, 전액 반품, PG 취소 시 원자적 삭제 복원 |
 | `pg_webhook_events` | `{event_id}` | PG 웹훅 중복 수신 멱등 처리 및 감사 기록 |
 | `return_requests` | `{customer_id}_{order_id}_{order_item_id}` | 반품/리콜 중복 접수 방지 및 연속 부분반품 기차감 배송비, 쿠폰 추적 |
-| `adk_sessions` | `sha256(f"{app}:{user}:{session}")[:32]` | Cloud Run 멀티 인스턴스 간 공유되는 ADK 대화 상태 + 네이티브 TTL `expires_at` |
+| `langgraph_checkpoints` | `sha256(f"{app}\|{user}\|{tid}\|{ns}")[:32]` | Cloud Run 멀티 인스턴스 간 공유되는 LangGraph 체크포인트 상태 + 네이티브 TTL `expires_at` |
 
-### 4.2 2026년 12월 기준 최신 기술 스택 확인
+### 4.2 B2E와 B2C를 LangChain + LangGraph 단일 스택으로 통일한 이유와 최신 버전 확인
 
-라이브 배포에 앞서 모델, SDK, 인프라 버전을 2026년 12월 기준으로 직접 확인해 은퇴 모델과 구형 인터페이스를 모두 제거했습니다.
+구오글스토어(B2E)와 구오글샵(B2C)은 데이터 경계와 실행 권한을 물리적으로 절단하지만, 에이전트 프레임워크까지 이원화하면 도구 래핑, 스트리밍 파서, 체크포인터, 평가 하네스를 두 팀이 따로 유지보수하는 부담이 커집니다. 양쪽 모두 **LangChain 1.7 + LangGraph 1.3 + `langchain-google-genai` 4.6** 단일 스택으로 통일하면 `StructuredTool`, `ChatGoogleGenerativeAI(vertexai=True)`, `BaseCheckpointSaver` 계약을 공통 자산으로 재사용할 수 있습니다. 특히 B2C에서는 단순 1노드 래핑이 아니라 `intent_router`(단순 탐색 `3.5-flash-lite` vs 비교, CS, 보안 `3.8-flash` 조건부 분기), 비동기 ReAct 루프(`MAX_TOOL_ROUNDS=5`, `recursion_limit=20`), 결정론 `output_guard` 노드를 하나의 `StateGraph`로 명시 제어할 수 있다는 실무 명분이 분명합니다.
+
+라이브 배포에 앞서 모델, SDK, 인프라 버전을 2026년 12월 기준으로 직접 확인해 은퇴 모델과 구형 패키지를 모두 제거했습니다.
 
 | 구성 요소 | 채택 버전 및 리전 | 확인 사항 |
 | :--- | :--- | :--- |
-| **추론 LLM** | `gemini-3.8-flash` (`global`), 보조 티어 `gemini-3.5-flash-lite` (`global`) | `gemini-2.5-*` 계열은 2026-10-20 은퇴(404)로 완전 제거, 기본 `GUOGLESHOP_THINKING_LEVEL=LOW` 채택 |
+| **추론 LLM** | `gemini-3.8-flash` (`global`, `thinking_level=low`), 보조 티어 `gemini-3.5-flash-lite` (`global`) | `gemini-2.5-*` 계열은 2026-10-20 은퇴(404)로 완전 제거, LangGraph `intent_router`로 2티어 자동 분기 |
 | **임베딩 모델** | `gemini-embedding-001` (`asia-northeast3`, MRL `768d`) | 3072d 원본을 Matryoshka 768d로 축소해 Firestore 2048d 벡터 한계와 스토리지 비용을 함께 최적화 |
-| **에이전트 런타임** | `google-adk==2.17.1`, `google-genai==3.12.0` (Python 3.13) | `StreamingMode.SSE` 실시간 청크 방출, `BaseSessionService` 영속 세션 커스터마이징 지원 |
-| **운영 저장소, API** | `google-cloud-firestore==2.34.3`, `fastapi==0.168.4`, `react==19.3.1` | 단일 멀티스테이지 컨테이너로 서울 Cloud Run(`min=0, max=2`) 배포 |
+| **에이전트 런타임** | `langchain==1.7.1`, `langgraph==1.3.6`, `langgraph-checkpoint==4.4.2`, `langchain-google-genai==4.6.1`, `google-genai==3.12.0` (Python 3.13) | B2E(`gougle-store`)와 동일 단일 스택 통일, `StateGraph` 조건부 라우팅, `astream` 실시간 스트리밍, `BaseCheckpointSaver` 확장 지원 |
+| **운영 저장소, API, UI** | `google-cloud-firestore==2.34.3`, `fastapi==0.168.4`, `react==19.3.1`, `vite==8.4.5` (`node:24-slim`) | 단일 멀티스테이지 컨테이너로 서울 Cloud Run(`min=0, max=2`) 배포 |
 
 ---
 
 ## 5. 로컬 3분 실행과 프로젝션 게이트 검증
 
-클라우드 프로젝트나 API 키 없이도 로컬 환경에서 B2E→B2C 프로젝션 누출 차단, 17개 통합 테스트, 10개 결정론적 시나리오 평가를 바로 실행할 수 있습니다.
+클라우드 프로젝트나 API 키 없이도 로컬 환경에서 B2E→B2C 프로젝션 누출 차단, 20개 통합 테스트, 10개 결정론적 시나리오 평가를 바로 실행할 수 있습니다.
 
 ```bash
 git clone https://github.com/hajekim/gougle-shop.git
@@ -217,7 +219,7 @@ cd gougle-shop
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
 
-# 17개 통합·보안·상태 머신·프로젝션 테스트 + 10개 로컬 결정론적 평가
+# 20개 통합, 보안, 상태 머신, LangGraph, 프로젝션 테스트 + 10개 로컬 결정론적 평가
 pytest tests/ -q
 python -m eval.run_b2c_eval
 ```

@@ -49,11 +49,11 @@
   <line x1="734" y1="196" x2="764" y2="196" stroke="#f85149" stroke-width="2"/>
   <polygon points="774,196 764,191 764,201" fill="#f85149"/>
 
-  <rect x="776" y="166" width="172" height="76" rx="8" fill="#211619" stroke="#f85149" stroke-width="1.4"/>
+  <rect x="776" y="166" width="172" height="80" rx="8" fill="#211619" stroke="#f85149" stroke-width="1.4"/>
   <text x="790" y="188" fill="#f85149" font-size="11.5" font-weight="700">CANCELLED / EXPIRED</text>
   <text x="790" y="207" fill="#c9d1d9" font-size="10.2">• 취소, 실패, TTL 만료 시</text>
   <text x="790" y="224" fill="#c9d1d9" font-size="10.2">• 재고/쿠폰 원자 복원</text>
-  <text x="790" y="238" fill="#8b949e" font-size="9.5">• 지연 승인 → 자동 환불 플래그</text>
+  <text x="790" y="240" fill="#8b949e" font-size="9.5">• 지연 승인 → 자동 환불 플래그</text>
 
   <!-- Bottom Left: Return & Refund Reconciliation -->
   <rect x="32" y="264" width="448" height="204" rx="9" fill="#161b22" stroke="#3fb950" stroke-width="1.3"/>
@@ -61,7 +61,7 @@
   <text x="48" y="310" fill="#e6edf3" font-size="13.5" font-weight="700">부분반품 배송비 역전 | 쿠폰 안분 | 자발적 리콜 정산</text>
   <line x1="48" y1="322" x2="464" y2="322" stroke="#30363d" stroke-width="1"/>
   <text x="48" y="344" fill="#c9d1d9" font-size="11.2">• 단순변심 부분반품 (잔여 &lt; 5만원): 초도 3,000 + 회수 3,000 = 6,000원 차감</text>
-  <text x="48" y="366" fill="#c9d1d9" font-size="11.2">• 제주/도서산간 (63xxx): 회수 도서산간 추가 +3,000원 → 총 9,000원 차감</text>
+  <text x="48" y="366" fill="#c9d1d9" font-size="11.2">• 제주/도서산간 (63, 402, 231, 588): 회수 추가 +3,000원 → 총 9,000원 차감</text>
   <text x="48" y="388" fill="#c9d1d9" font-size="11.2">• 카테고리 쿠폰 부분반품: 잔여 품목 최소주문액 미달 시 할인 환수(Clawback)</text>
   <text x="48" y="410" fill="#c9d1d9" font-size="11.2">• 실결제액 상한 보호: net_refund_krw ≤ final_paid_krw 절대 초과 불가</text>
   <text x="48" y="432" fill="#3fb950" font-size="11.2">• 자발적 리콜 (is_recalled=True): 배송비 0원 + DB 쿠폰 잠금 실제 해제</text>
@@ -72,10 +72,10 @@
   <text x="516" y="288" fill="#fb923c" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">HOT-SKU CONCURRENCY BOUNDARY</text>
   <text x="516" y="310" fill="#e6edf3" font-size="13.5" font-weight="700">단일 핫 SKU 경합 한계와 스토리지 분기 기준</text>
   <line x1="516" y1="322" x2="932" y2="322" stroke="#30363d" stroke-width="1"/>
-  <text x="516" y="344" fill="#c9d1d9" font-size="11.2">• 일반 카탈로그 (≤ 2 TPS/SKU): Firestore ACID 트랜잭션 (과판매 0건, $0 Idle)</text>
+  <text x="516" y="344" fill="#c9d1d9" font-size="11.0">• 일반 카탈로그 (&lt; 1 TPS 지속, 최대 2 TPS): Firestore ACID (과판매 0건)</text>
   <text x="516" y="366" fill="#c9d1d9" font-size="11.2">• 서울 테스트 결과: 동시성 10 → 50% 경합 실패, 동시성 20 → 65% 경합 실패</text>
   <text x="516" y="388" fill="#c9d1d9" font-size="11.2">• 단일 문서 실효 처리량 상한: 약 1.7 ∼ 2.0 TPS (ValueError, 5회 재시도 초과)</text>
-  <text x="516" y="410" fill="#fb923c" font-size="11.2">• 타임세일, 한정판 분기: 샤드 재고 버킷 / Memorystore Lua / Cloud SQL, Spanner</text>
+  <text x="516" y="410" fill="#fb923c" font-size="10.8">• 타임세일 분기: 샤드 재고 버킷 / Memorystore Lua / Cloud SQL, Spanner</text>
   <text x="516" y="432" fill="#c9d1d9" font-size="11.2">• 모든 경합 구간에서 stock_after == stock_before - success (정합성 100%)</text>
   <text x="516" y="454" fill="#8b949e" font-size="10">정확성(Zero Oversell)은 유지되나 처리량 포화 시 아키텍처 분리 필요</text>
 </svg>

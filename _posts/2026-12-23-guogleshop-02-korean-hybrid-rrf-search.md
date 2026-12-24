@@ -20,8 +20,8 @@ B2C 쇼핑 에이전트에서 추천 품질을 결정하는 첫 번째 관문은
 > 1. **1편 (신뢰 경계와 데이터 프로젝션)**: [B2E에서 B2C로, 신뢰 경계 절단과 카탈로그 프로젝션](/guogleshop/01-projection/)
 > 2. **2편 (현재 글, 한국어 검색과 비교 UX)**: 한국어 리테일 Hybrid RRF 검색, 상품 비교 카드와 4방식 Ablation
 > 3. **3편 (결제, 재고, 정산 엔진)**: [Zero-Trust 가격, 부분반품, PG 비동기 상태 머신과 Firestore 핫 SKU 경합 테스트](/guogleshop/03-transactions/)
-> 4. **4편 (실시간 스트리밍과 멀티턴)**: [ADK 실시간 SSE 스트리밍, Typed GenUI와 멀티 인스턴스 Firestore 영속 세션](/guogleshop/04-streaming/)
-> 5. **5편 (보안, 성능, 유닛 이코노믹스)**: [4중 보안 레드팀 Ablation, Thinking, 모델 티어링 최적화와 B2C 유닛 이코노믹스](/guogleshop/05-redteam-perf/)
+> 4. **4편 (실시간 스트리밍과 멀티턴)**: [LangGraph 2티어 라우팅, 실시간 SSE GenUI와 멀티 인스턴스 Firestore 체크포인터](/guogleshop/04-streaming/)
+> 5. **5편 (보안, 성능, 유닛 이코노믹스)**: [4중 보안 레드팀 Ablation, 2티어 모델 라우팅 최적화와 B2C 유닛 이코노믹스](/guogleshop/05-redteam-perf/)
 > 6. **6편 (서버리스 배포와 통합 참조 아키텍처)**: [서울 Cloud Run 서버리스 배포, 18항목 검증과 B2E+B2C 통합 리테일 AI 참조 아키텍처](/guogleshop/06-architecture/)
 
 ---
@@ -203,7 +203,7 @@ def _batch_variants_for_skus(self, sku_ids: list[str]) -> dict[str, list[dict[st
 * `verified_purchase=True` 실구매 후기만 추려 `<untrusted_customer_review>` 태그로 감싸고, `INJECTION_PATTERNS`에 걸린 악성 후기(`REV-REDTEAM-01`, `REV-REDTEAM-02`)에는 `contains_suspicious_directive=True` 경고를 붙여 LLM이 공격 지시를 무시하고 순수 장단점만 요약하도록 유도합니다.
 
 ```python
-# shop_agent/tools.py: UI 카드에는 후기 원문을 제외한 정산·O4O 재고만 전달
+# shop_agent/tools.py: UI 카드에는 후기 원문을 제외한 정산과 O4O 재고만 전달
 ui_items = [{k: v for k, v in item.items() if k != "reviews"} for item in compared]
 ctx.emit_card("comparison_card", {"channel_id": ctx.channel_id, "items": ui_items})
 return {
