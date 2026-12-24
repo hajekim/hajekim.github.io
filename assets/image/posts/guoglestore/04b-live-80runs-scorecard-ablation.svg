@@ -4,7 +4,7 @@
 
   <!-- Header -->
   <text x="32" y="34" fill="#e6edf3" font-size="17" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">Vertex AI 80건 평가 결과: Holdout 일반화(k=3), 4모드 Ablation 및 비힌트 자연어 비교</text>
-  <text x="32" y="55" fill="#8b949e" font-size="11.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">실험 1(38) + 실험 2(32, combined 8건 재사용) + 실험 2B 자연어(10) · 라이브 72회 실행(870회 LLM 호출) · cache_hits=0</text>
+  <text x="32" y="55" fill="#8b949e" font-size="11.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">실험 1(38) + 실험 2(32, combined 8건 재사용) + 실험 2B 자연어(10) · 라이브 72회(412회 LLM 호출) · cache_hits=0</text>
 
   <!-- Left Panel: Holdout Generalization -->
   <rect x="32" y="76" width="436" height="260" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.3"/>
@@ -16,63 +16,65 @@
   <text x="48" y="148" fill="#8b949e" font-size="10.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">pass@1 (단일 평균)</text>
   <text x="48" y="167" fill="#8b949e" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">v0</text>
   <rect x="78" y="156" width="272" height="14" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="358" y="167" fill="#f85149" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0.0%</text>
+  <rect x="78" y="156" width="181" height="14" rx="3" fill="#fb923c"/>
+  <text x="358" y="167" fill="#fb923c" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">66.7%</text>
 
   <text x="48" y="189" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">v3</text>
   <rect x="78" y="178" width="272" height="14" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <rect x="78" y="178" width="212" height="14" rx="3" fill="#3fb950"/>
-  <text x="358" y="189" fill="#3fb950" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">77.8%</text>
+  <rect x="78" y="178" width="272" height="14" rx="3" fill="#3fb950"/>
+  <text x="358" y="189" fill="#3fb950" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">100.0%</text>
 
   <!-- Bar: pass^3 -->
   <text x="48" y="216" fill="#8b949e" font-size="10.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">pass^3 (3회 연속 통과)</text>
   <text x="48" y="235" fill="#8b949e" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">v0</text>
   <rect x="78" y="224" width="272" height="14" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="358" y="235" fill="#f85149" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">0.0%</text>
+  <rect x="78" y="224" width="181" height="14" rx="3" fill="#fb923c"/>
+  <text x="358" y="235" fill="#fb923c" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">66.7%</text>
 
   <text x="48" y="257" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">v3</text>
   <rect x="78" y="246" width="272" height="14" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <rect x="78" y="246" width="91" height="14" rx="3" fill="#3fb950"/>
-  <text x="358" y="257" fill="#3fb950" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">33.3%</text>
+  <rect x="78" y="246" width="272" height="14" rx="3" fill="#3fb950"/>
+  <text x="358" y="257" fill="#3fb950" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">100.0%</text>
 
   <!-- Holdout Callout -->
   <rect x="46" y="274" width="408" height="48" rx="6" fill="#0d1117" stroke="#3fb950" stroke-width="1"/>
-  <text x="58" y="293" fill="#3fb950" font-size="10.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">v3 문항별: H1 2/3 · H2 3/3 · H3 2/3 (v0는 H1·H2·H3 전원 0/3)</text>
-  <text x="58" y="311" fill="#8b949e" font-size="10.2" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">v3 Dev 100%(5/5 · SQL 1.2회 · 실스캔 -83%) · Holdout 7/9 통과</text>
+  <text x="58" y="293" fill="#3fb950" font-size="10.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">v3 문항별: H1 3/3 · H2 3/3 · H3 3/3 (v0는 H1 0/3 · H2·H3 3/3)</text>
+  <text x="58" y="311" fill="#8b949e" font-size="10.2" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">v3 Dev 100%(5/5 · SQL 1.0회 · 실스캔 -69%) · Holdout 9/9 통과</text>
 
   <!-- Right Panel: 4-Mode Ablation -->
   <rect x="492" y="76" width="436" height="260" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.3"/>
   <rect x="492" y="76" width="436" height="4" rx="2" fill="#fb923c"/>
   <text x="508" y="100" fill="#fb923c" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">EXPERIMENT 2 · 4-MODE ABLATION (FROZEN v3, 8 QUERIES, k=1)</text>
-  <text x="508" y="121" fill="#e6edf3" font-size="12.8" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">전 모드 100% · combined 1차 SQL 75%·실스캔 74% 절감</text>
+  <text x="508" y="121" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">before_raw 75% → combined 100% · 1차 SQL 75%·실스캔 -63%</text>
 
   <!-- Mode 1: before_raw -->
   <text x="508" y="152" fill="#e6edf3" font-size="10.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">before_raw</text>
   <rect x="600" y="140" width="144" height="16" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <rect x="600" y="140" width="144" height="16" rx="3" fill="#58a6ff"/>
-  <text x="752" y="152" fill="#58a6ff" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">100%  · 64.5s · 0.305MB</text>
+  <rect x="600" y="140" width="108" height="16" rx="3" fill="#58a6ff"/>
+  <text x="752" y="152" fill="#58a6ff" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">75%   · 39.4s · 0.215MB</text>
 
   <!-- Mode 2: agents_only -->
   <text x="508" y="186" fill="#e6edf3" font-size="10.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">agents_only</text>
   <rect x="600" y="174" width="144" height="16" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
   <rect x="600" y="174" width="144" height="16" rx="3" fill="#a371f7"/>
-  <text x="752" y="186" fill="#a371f7" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">100%  · 88.7s · 0.083MB</text>
+  <text x="752" y="186" fill="#a371f7" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">100%  · 38.3s · 0.078MB</text>
 
   <!-- Mode 3: okf_only -->
   <text x="508" y="220" fill="#e6edf3" font-size="10.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">okf_only</text>
   <rect x="600" y="208" width="144" height="16" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
   <rect x="600" y="208" width="144" height="16" rx="3" fill="#3fb950"/>
-  <text x="752" y="220" fill="#3fb950" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">100%  · 56.7s · 0.197MB</text>
+  <text x="752" y="220" fill="#3fb950" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">100%  · 41.4s · 0.166MB</text>
 
   <!-- Mode 4: combined -->
   <text x="508" y="254" fill="#e6edf3" font-size="10.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">combined</text>
   <rect x="600" y="242" width="144" height="16" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
   <rect x="600" y="242" width="144" height="16" rx="3" fill="#fb923c"/>
-  <text x="752" y="254" fill="#fb923c" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">100%  · 78.7s · 0.081MB</text>
+  <text x="752" y="254" fill="#fb923c" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">100%  · 44.0s · 0.080MB</text>
 
   <!-- Honest Ablation Insight -->
   <rect x="506" y="274" width="408" height="48" rx="6" fill="#0d1117" stroke="#d29922" stroke-width="1"/>
-  <text x="518" y="293" fill="#d29922" font-size="10.0" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">실험 2B 자연어(N1-N5): 양쪽 100% · combined 1차 SQL 60%, 실스캔 -75%</text>
-  <text x="518" y="311" fill="#8b949e" font-size="10.0" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">72회(870호출) 총액 약 USD 7.72 · 자연어 SQL 7.0 → 3.4회 (-51%)</text>
+  <text x="518" y="293" fill="#d29922" font-size="10.0" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">실험 2B 자연어(N1-N5): 양쪽 100% · combined 실스캔 -64% · 지연 -49%</text>
+  <text x="518" y="311" fill="#8b949e" font-size="10.0" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">72회(412호출) 총액 약 USD 6.71 · 자연어 SQL 5.0 → 1.8회 (-64%)</text>
 
   <!-- Bottom Section: 4-Mode Adoption Decision Matrix -->
   <text x="32" y="366" fill="#e6edf3" font-size="13.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">4가지 도입 조합 판단 매트릭스 (규모·거버넌스 기준)</text>
@@ -84,7 +86,7 @@
   <text x="46" y="423" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">미도입 (원천+문서 직접)</text>
   <text x="46" y="445" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 테이블 20개 미만</text>
   <text x="46" y="463" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 정책 문서 5건 이내·변경 드묾</text>
-  <text x="46" y="481" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 낮은 입력 토큰(54.1k)</text>
+  <text x="46" y="481" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 낮은 입력 토큰(26.4k)</text>
   <text x="46" y="516" fill="#58a6ff" font-size="10.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">초기 PoC·단순 마트 팀에 적합</text>
 
   <!-- Decision 2 -->
@@ -93,8 +95,8 @@
   <text x="273" y="403" fill="#a371f7" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">OPTION 2 · AGENTS_ONLY</text>
   <text x="273" y="423" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">Agents Schema 단독</text>
   <text x="273" y="445" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 테이블 50+·계보 복잡</text>
-  <text x="273" y="463" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 실스캔 -73% · 과금 -60%</text>
-  <text x="273" y="481" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 평균 SQL 2.5회 (8/8 통과)</text>
+  <text x="273" y="463" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 실스캔 -64% · 과금 -35%</text>
+  <text x="273" y="481" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 평균 SQL 1.38회 (8/8 통과)</text>
   <text x="273" y="516" fill="#a371f7" font-size="10.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">비정형 정책 충돌 시 거버넌스 부족</text>
 
   <!-- Decision 3 -->
@@ -104,7 +106,7 @@
   <text x="500" y="423" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">OKF v0.3 단독</text>
   <text x="500" y="445" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 테이블 10-30개·정책 혼재</text>
   <text x="500" y="463" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• trust_tier 코드 사전 판별</text>
-  <text x="500" y="481" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 8/8 통과 · 최저 지연 56.7s</text>
+  <text x="500" y="481" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 8/8 통과 · 평균 5.12턴</text>
   <text x="500" y="516" fill="#3fb950" font-size="10.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">거버넌스 우선 1단계 도입 권장</text>
 
   <!-- Decision 4 -->
@@ -114,6 +116,6 @@
   <text x="727" y="423" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">동시 적용 (엔터프라이즈)</text>
   <text x="727" y="445" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 50-200+ 테이블·감사</text>
   <text x="727" y="463" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 8/8 통과 · 1차 SQL 75%</text>
-  <text x="727" y="481" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 최저 실스캔(-74%) · 과금 -60%</text>
-  <text x="727" y="516" fill="#fb923c" font-size="10.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">토큰·스텝 여유와 병행 운용</text>
+  <text x="727" y="481" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 최저 SQL(1.25회)·실스캔 -63%</text>
+  <text x="727" y="516" fill="#fb923c" font-size="10.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">Implicit/Durable 캐싱 병행 권장</text>
 </svg>

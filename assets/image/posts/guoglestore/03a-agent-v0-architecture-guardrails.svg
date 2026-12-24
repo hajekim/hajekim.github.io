@@ -31,7 +31,7 @@
   <rect x="46" y="146" width="220" height="84" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
   <text x="58" y="166" fill="#58a6ff" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">ChatGoogleGenerativeAI</text>
   <text x="58" y="185" fill="#e6edf3" font-size="10.8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">model=env(GEMINI_MODEL_ID)</text>
-  <text x="58" y="202" fill="#8b949e" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">vertexai=True, temp=0</text>
+  <text x="58" y="202" fill="#8b949e" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">vertexai=True, thinking=medium</text>
   <text x="58" y="219" fill="#fb923c" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">location=env(VERTEX_LOCATION)</text>
 
   <rect x="46" y="242" width="220" height="96" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
@@ -117,7 +117,7 @@
   <rect x="640" y="396" width="288" height="4" rx="2" fill="#3fb950"/>
   <text x="654" y="420" fill="#3fb950" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">LOCAL-FIRST PROMOTION</text>
   <text x="654" y="440" fill="#e6edf3" font-size="12.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">무과금 단위 테스트 후 승격</text>
-  <text x="654" y="462" fill="#8b949e" font-size="10.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• phase2_eval + redteam (22/22)</text>
+  <text x="654" y="462" fill="#8b949e" font-size="10.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• phase2_eval + redteam (23/23)</text>
   <text x="654" y="481" fill="#8b949e" font-size="10.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 가드레일·캐싱·감사 로직 0 KRW 확인</text>
   <text x="654" y="499" fill="#8b949e" font-size="10.6" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 통과 후 Vertex AI 라이브 스모크 진행</text>
 </svg>

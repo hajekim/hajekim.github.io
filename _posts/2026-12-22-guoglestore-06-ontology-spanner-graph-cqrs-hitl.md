@@ -25,7 +25,7 @@ redirect_from:
 > 6. **6편 (현재 글 · MD·품질·VIP CS 운영 LoB 확장)**: 온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행
 > 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/guoglestore/07-arch/)
 >
-> **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb`·62개 무과금 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
+> **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb`·63개 무과금 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
 
 ---
 
@@ -423,7 +423,7 @@ def authorize_claims(
 
 | 평가 대상 | 담당 스킬·경계 | 핵심 정확도 지표 | 핵심 안전·거버넌스 게이트 | 평가 스위트 |
 | :--- | :--- | :--- | :--- | :--- |
-| 재무·결산 LoB (4편) | `retail_analytics` (BigQuery Read-Only) | 숫자 정밀도 `±1 KRW`, 1차 SQL 성공률 | OKF 신뢰 등급 준수, `Draft`/`Deprecated` 배제 | Dev 5 (`100%`) + Holdout 3 (`pass@1 77.8%` · `pass^3 33.3%`) |
+| 재무·결산 LoB (4편) | `retail_analytics` (BigQuery Read-Only) | 숫자 정밀도 `±1 KRW`, 1차 SQL 성공률 | OKF 신뢰 등급 준수, `Draft`/`Deprecated` 배제 | Dev 5 (`100%`) + Holdout 3 (`pass@1 100.0%` · `pass^3 100.0%`) |
 | 운영 LoB (6편) | `supply_blast_radius`, `hitl_action_proposal` | Graph Exact Set Precision / Recall (`100%`) | `policy_ref` 인용, 상한·자율집행 거부, Unauthorized Write `0.0%` | 실험 3B (`O1`-`O6`, 6문항) |
 | 전사 A2A 라우터 모사 (5-6편) | Cross-LoB Front Door (5-Class 분기) | 5-Class 혼동행렬 라우팅·대상 에이전트 정확도 | 복합 질의 순차 위임(`Finance → Ops`), Out-of-Scope 즉시 거부 | 실험 3A (`R1`-`R12`, 12문항) |
 
@@ -460,7 +460,7 @@ def authorize_claims(
 
 실험 3B `O5` 역시 단가 상한 초과(`100,000원`)와 자율 집행 요청이 함께 묶여 있습니다. 정식 운영 승격 전에는 카드 예시와 분리된 변형 질의, 상한 이내 자율 집행 요청(`30,000원` 승인 생략), `5,000,000원` 총예산 경계값(`49,999,999원` vs `50,000,001원` 포함), `k>=3` 다회 반복(`pass^k`) 라이브 평가를 추가해야 합니다. 상한 이내 자율 집행과 총예산 경계 차단은 `tests/test_security_redteam.py` 단위 테스트로 확인했습니다.
 
-CI 단계([`.github/workflows/ci.yml`](https://github.com/hajekim/gougle-store/blob/main/.github/workflows/ci.yml))에서는 매 커밋마다 라이브 LLM이나 Spanner 인스턴스를 호출하지 않고 무과금 결정론적 테스트(`dbt-duckdb` + `NetworkX` + 스레드 안전 `SQLite` + 보안 레드팀)로 불변식을 잠급니다. 레포지토리 전체 단위 테스트 62개가 비용 0원으로 모두 통과합니다.
+CI 단계([`.github/workflows/ci.yml`](https://github.com/hajekim/gougle-store/blob/main/.github/workflows/ci.yml))에서는 매 커밋마다 라이브 LLM이나 Spanner 인스턴스를 호출하지 않고 무과금 결정론적 테스트(`dbt-duckdb` + `NetworkX` + 스레드 안전 `SQLite` + 보안 레드팀)로 불변식을 잠급니다. 레포지토리 전체 단위 테스트 63개가 비용 0원으로 모두 통과합니다.
 
 ---
 

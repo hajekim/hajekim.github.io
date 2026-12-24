@@ -74,8 +74,8 @@
 <path d="M 394 392 Q 394 382 404 382 L 796 382 Q 806 382 806 392 L 806 414 L 394 414 Z" fill="#E9D2FD"/>
 <use href="#icon-vertex-ai" x="408" y="387" width="22" height="22"/>
 <text x="438" y="402.8" font-size="13.5" font-weight="700" fill="#7627BB" data-owner="card_9">Vertex AI</text>
-<text x="408" y="430" font-size="11.5" font-weight="600" fill="#3C1E5E" data-owner="card_9">3-Tier Gemini + gemini-embedding-001</text>
-<text x="408" y="448" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_9">• Router: gemini-4-hydrogen · Finance: gemini-3.8-flash</text>
+<text x="408" y="430" font-size="11.5" font-weight="600" fill="#3C1E5E" data-owner="card_9">3-Tier Gemini 4 + gemini-embedding-001</text>
+<text x="408" y="448" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_9">• Router: gemini-4-hydrogen (운영 LOW) · Finance: MEDIUM</text>
 <text x="408" y="467" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_9">• Ops: gemini-4-neon · Embedding: gemini-embedding-001</text>
 <rect x="394" y="522" width="198" height="78" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" data-box="card" data-box-id="card_10"/>
 <use href="#icon-cloud-build" x="408" y="535" width="28" height="28"/>

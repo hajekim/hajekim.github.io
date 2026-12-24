@@ -74,25 +74,25 @@
   <text x="104" y="370" fill="#8b949e" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">(4/5 통과)</text>
   <line x1="46" y1="384" x2="224" y2="384" stroke="#30363d" stroke-width="1"/>
   <text x="46" y="404" fill="#e6edf3" font-size="10.6" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">일반 SQL + 프롬프트 힌트</text>
-  <text x="46" y="425" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• Tier1 80% · Any 80%</text>
-  <text x="46" y="443" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 평균 13.6턴 · 112.4k tok</text>
-  <text x="46" y="461" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• SQL 9.2회 · 실스캔 0.339MB</text>
-  <text x="46" y="492" fill="#f85149" font-size="10.0" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">실패: D3 한도 초과 · Holdout 0.0%</text>
+  <text x="46" y="425" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• Tier1 80% · Any 100%</text>
+  <text x="46" y="443" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 평균 5.2턴 · 38.2k tok</text>
+  <text x="46" y="461" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• SQL 4.2회 · 실스캔 0.181MB</text>
+  <text x="46" y="492" fill="#f85149" font-size="10.0" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">실패: D3 후행 SQL · Holdout 66.7%</text>
 
   <line x1="240" y1="418" x2="258" y2="418" stroke="#8b949e" stroke-width="1.6" marker-end="url(#arr-m)"/>
 
   <!-- v1 -->
-  <rect x="262" y="320" width="206" height="198" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.3"/>
-  <rect x="262" y="320" width="206" height="4" rx="2" fill="#58a6ff"/>
-  <text x="276" y="344" fill="#58a6ff" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">v1 · +AGENTS TOOLS</text>
-  <text x="276" y="370" fill="#58a6ff" font-size="24" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">80%</text>
-  <text x="334" y="370" fill="#8b949e" font-size="11" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">(4/5 정체)</text>
+  <rect x="262" y="320" width="206" height="198" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.3"/>
+  <rect x="262" y="320" width="206" height="4" rx="2" fill="#fb923c"/>
+  <text x="276" y="344" fill="#fb923c" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">v1 · +AGENTS TOOLS</text>
+  <text x="276" y="370" fill="#fb923c" font-size="24" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">60%</text>
+  <text x="334" y="370" fill="#fb923c" font-size="11" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">(비단조 회귀)</text>
   <line x1="276" y1="384" x2="454" y2="384" stroke="#30363d" stroke-width="1"/>
   <text x="276" y="404" fill="#e6edf3" font-size="10.6" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">+ 전용 AGENTS 도구 2개</text>
-  <text x="276" y="425" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• Tier1 80% · Any/T2 80%</text>
-  <text x="276" y="443" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 평균 13.0턴 · 118.6k tok</text>
-  <text x="276" y="461" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• SQL 9.2회 · 실스캔 0.328MB</text>
-  <text x="276" y="492" fill="#fb923c" font-size="10.0" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">한계: D3 한도 초과 · 턴 정체</text>
+  <text x="276" y="425" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• Tier1 60% · Any 100%</text>
+  <text x="276" y="443" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 평균 5.4턴 · 43.4k tok</text>
+  <text x="276" y="461" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• SQL 4.4회 · 실스캔 0.192MB</text>
+  <text x="276" y="492" fill="#fb923c" font-size="10.0" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">원인: D2·D5 후행 진단 SQL</text>
 
   <line x1="470" y1="418" x2="488" y2="418" stroke="#8b949e" stroke-width="1.6" marker-end="url(#arr-m)"/>
 
@@ -100,14 +100,14 @@
   <rect x="492" y="320" width="206" height="198" rx="8" fill="#161b22" stroke="#f85149" stroke-width="1.3"/>
   <rect x="492" y="320" width="206" height="4" rx="2" fill="#f85149"/>
   <text x="506" y="344" fill="#f85149" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">v2 · +PRELOAD NODE</text>
-  <text x="506" y="370" fill="#f85149" font-size="24" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">20%</text>
-  <text x="564" y="370" fill="#f85149" font-size="11" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">(비단조 회귀)</text>
+  <text x="506" y="370" fill="#f85149" font-size="24" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">60%</text>
+  <text x="564" y="370" fill="#f85149" font-size="11" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">(후행 SQL 잔존)</text>
   <line x1="506" y1="384" x2="684" y2="384" stroke="#30363d" stroke-width="1"/>
   <text x="506" y="404" fill="#e6edf3" font-size="10.6" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">+ LangGraph ROOT 선주입</text>
-  <text x="506" y="425" fill="#8b949e" font-size="10.2" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• Tier1 40% · Any 100%/T2 60%</text>
-  <text x="506" y="443" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 평균 14.6턴 · 123.2k tok</text>
-  <text x="506" y="461" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• SQL 8.0회 · 실스캔 0.326MB</text>
-  <text x="506" y="492" fill="#f85149" font-size="10.0" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">원인: D2·D4·D5 후행 SQL·D3 한도</text>
+  <text x="506" y="425" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• Tier1 60% · Any 100%</text>
+  <text x="506" y="443" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 평균 5.2턴 · 41.7k tok</text>
+  <text x="506" y="461" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• SQL 3.2회 · 실스캔 0.143MB</text>
+  <text x="506" y="492" fill="#f85149" font-size="10.0" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">원인: D2·D3 후행 진단 SQL</text>
 
   <line x1="700" y1="418" x2="718" y2="418" stroke="#3fb950" stroke-width="1.6" marker-end="url(#arr-g)"/>
 
@@ -116,11 +116,11 @@
   <rect x="722" y="320" width="206" height="4" rx="2" fill="#3fb950"/>
   <text x="736" y="344" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">v3 · +REFINEMENT</text>
   <text x="736" y="370" fill="#3fb950" font-size="22" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">100%</text>
-  <text x="798" y="370" fill="#3fb950" font-size="10.8" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">(Holdout 77.8%)</text>
+  <text x="798" y="370" fill="#3fb950" font-size="10.8" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">(Holdout 100%)</text>
   <line x1="736" y1="384" x2="914" y2="384" stroke="#30363d" stroke-width="1"/>
   <text x="736" y="404" fill="#e6edf3" font-size="10.6" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">+ 실패 트레이스 기반 규약</text>
   <text x="736" y="425" fill="#8b949e" font-size="10.4" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• D1-D5 전원 통과 (5/5)</text>
-  <text x="736" y="443" fill="#3fb950" font-size="10.4" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 평균 8.0턴 · SQL 1.2회</text>
-  <text x="736" y="461" fill="#3fb950" font-size="10.4" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 실스캔 0.057MB (-83%)</text>
-  <text x="736" y="492" fill="#3fb950" font-size="10.2" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">후행 SQL 해소 · Holdout 7/9</text>
+  <text x="736" y="443" fill="#3fb950" font-size="10.4" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 평균 4.8턴 · SQL 1.0회</text>
+  <text x="736" y="461" fill="#3fb950" font-size="10.4" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 실스캔 0.056MB (-69%)</text>
+  <text x="736" y="492" fill="#3fb950" font-size="10.2" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">후행 SQL 해소 · Holdout 9/9</text>
 </svg>

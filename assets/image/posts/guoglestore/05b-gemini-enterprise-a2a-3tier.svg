@@ -88,19 +88,19 @@
   <!-- Model Card 1: Hydrogen -->
   <rect x="32" y="454" width="214" height="118" rx="7" fill="#161b22" stroke="#58a6ff" stroke-width="1.2"/>
   <rect x="32" y="454" width="214" height="4" rx="2" fill="#58a6ff"/>
-  <text x="46" y="477" fill="#58a6ff" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">ROUTER · EVAL</text>
+  <text x="46" y="477" fill="#58a6ff" font-size="9.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">ROUTER · FRONT DOOR</text>
   <text x="46" y="498" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">gemini-4-hydrogen</text>
   <rect x="168" y="465" width="68" height="16" rx="8" fill="#132944" stroke="#58a6ff" stroke-width="0.9"/>
   <text x="202" y="476" text-anchor="middle" fill="#58a6ff" font-size="9" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">라우터 평가</text>
   <text x="46" y="520" fill="#8b949e" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 경량 의도 분류 · Cross-LoB</text>
-  <text x="46" y="539" fill="#8b949e" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 5-Class 라우팅 12/12 · 저지연</text>
+  <text x="46" y="539" fill="#8b949e" font-size="10.5" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• 5-Class 12/12 · 운영 LOW 권장</text>
   <text x="46" y="559" fill="#58a6ff" font-size="10.2" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">경량 라우팅 · 저지연 분류</text>
 
-  <!-- Model Card 2: 3.8 Flash -->
+  <!-- Model Card 2: Finance Hydrogen (MEDIUM) -->
   <rect x="259" y="454" width="214" height="118" rx="7" fill="#161b22" stroke="#3fb950" stroke-width="1.2"/>
   <rect x="259" y="454" width="214" height="4" rx="2" fill="#3fb950"/>
-  <text x="273" y="477" fill="#3fb950" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">FINANCE LoB (GA)</text>
-  <text x="273" y="498" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">gemini-3.8-flash</text>
+  <text x="273" y="477" fill="#3fb950" font-size="9.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">FINANCE · MEDIUM</text>
+  <text x="273" y="498" fill="#e6edf3" font-size="12.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">gemini-4-hydrogen</text>
   <rect x="411" y="465" width="52" height="16" rx="8" fill="#1b3a24" stroke="#3fb950" stroke-width="0.9"/>
   <text x="437" y="476" text-anchor="middle" fill="#3fb950" font-size="9" font-weight="700" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">배포</text>
   <text x="273" y="520" fill="#8b949e" font-size="10.8" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">• guoglestore-finance-a2a</text>
