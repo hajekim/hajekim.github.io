@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 500" width="980" height="500" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif" role="img" aria-label="Storefront Shell 이중 채널, ADK 실시간 SSE 스트리밍, Firestore 멀티 인스턴스 영속 세션 아키텍처">
+  <rect width="980" height="500" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="32" y="36" fill="#e6edf3" font-size="17" font-weight="700">실시간 Typed SSE 스트리밍 UX와 멀티 인스턴스 영속 세션 아키텍처</text>
+  <text x="32" y="58" fill="#8b949e" font-size="12.2">결정론 REST 레인(0원, &lt;50ms)과 ADK StreamingMode.SSE 레인 분리 + FirestoreSessionService 인스턴스 간 세션 공유</text>
+
+  <!-- Left: React Storefront Shell -->
+  <rect x="32" y="84" width="246" height="384" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="48" y="108" fill="#58a6ff" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">CLIENT | REACT 19 + VITE 6</text>
+  <text x="48" y="130" fill="#e6edf3" font-size="14" font-weight="700">Storefront Shell UI</text>
+  <line x1="48" y1="142" x2="262" y2="142" stroke="#30363d" stroke-width="1"/>
+
+  <rect x="48" y="156" width="214" height="114" rx="7" fill="#0d1117" stroke="#3fb950" stroke-width="1.1"/>
+  <text x="60" y="177" fill="#3fb950" font-size="11.2" font-weight="700">결정론 커머스 조작 (70%)</text>
+  <text x="60" y="197" fill="#c9d1d9" font-size="10.5">• 상품 그리드 | 카테고리 | 채널 전환</text>
+  <text x="60" y="215" fill="#c9d1d9" font-size="10.5">• 담기 | 수량 +/- | 쿠폰 선택</text>
+  <text x="60" y="233" fill="#c9d1d9" font-size="10.5">• [결제 확정] | [재고 선점] | 리콜 접수</text>
+  <text x="60" y="254" fill="#8b949e" font-size="9.8">LLM 미경유 → 토큰 비용 0원</text>
+
+  <rect x="48" y="284" width="214" height="168" rx="7" fill="#0d1117" stroke="#a371f7" stroke-width="1.1"/>
+  <text x="60" y="305" fill="#a371f7" font-size="11.2" font-weight="700">코파일럿 Typed SSE (30%)</text>
+  <text x="60" y="325" fill="#c9d1d9" font-size="10.5">• tool_status 실시간 진행 배지</text>
+  <text x="60" y="343" fill="#c9d1d9" font-size="10.5">• ui_card 도구 완료 즉시 선행 렌더</text>
+  <text x="60" y="361" fill="#c9d1d9" font-size="10.5">• text_delta 토큰 점진 스트리밍</text>
+  <line x1="60" y1="373" x2="250" y2="373" stroke="#30363d" stroke-width="1"/>
+  <text x="60" y="391" fill="#8b949e" font-size="10">렌더링 카드 6종 (고정 스키마)</text>
+  <text x="60" y="408" fill="#c9d1d9" font-size="9.8">product_carousel | comparison_card</text>
+  <text x="60" y="424" fill="#c9d1d9" font-size="9.8">variant_picker | shipping_fill_card</text>
+  <text x="60" y="440" fill="#c9d1d9" font-size="9.8">checkout_confirm | recall_guide</text>
+
+  <!-- Arrows from Client to Lanes -->
+  <line x1="278" y1="210" x2="318" y2="150" stroke="#3fb950" stroke-width="2"/>
+  <polygon points="325,142 313,147 321,155" fill="#3fb950"/>
+
+  <line x1="278" y1="360" x2="318" y2="335" stroke="#a371f7" stroke-width="2"/>
+  <polygon points="326,330 314,331 320,340" fill="#a371f7"/>
+
+  <!-- Middle Top: FastAPI Deterministic REST Lane -->
+  <rect x="328" y="84" width="320" height="122" rx="9" fill="#161b22" stroke="#3fb950" stroke-width="1.4"/>
+  <text x="344" y="106" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">LANE A | DETERMINISTIC REST</text>
+  <text x="344" y="128" fill="#e6edf3" font-size="13" font-weight="700">FastAPI 직행 트랜잭션 API</text>
+  <text x="344" y="150" fill="#c9d1d9" font-size="10.2">• /api/cart/items, /api/checkout, /api/payments/webhook</text>
+  <text x="344" y="168" fill="#c9d1d9" font-size="10.8">• /api/returns/request | /api/auth/login (장바구니 병합)</text>
+  <text x="344" y="190" fill="#8b949e" font-size="10">Customer-in-the-Loop: 에이전트는 checkout 도구 보유 불가</text>
+
+  <!-- Middle Bottom: ADK StreamingMode.SSE Multi-Instance Lane -->
+  <rect x="328" y="222" width="320" height="246" rx="9" fill="#161b22" stroke="#a371f7" stroke-width="1.5"/>
+  <text x="344" y="244" fill="#a371f7" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">LANE B | REALTIME ADK SSE (CLOUD RUN)</text>
+  <text x="344" y="266" fill="#e6edf3" font-size="13" font-weight="700">컨테이너 인스턴스 #1 / #2 (Stateless)</text>
+  <line x1="344" y1="278" x2="632" y2="278" stroke="#30363d" stroke-width="1"/>
+
+  <rect x="344" y="290" width="288" height="84" rx="7" fill="#0d1117" stroke="#a371f7" stroke-width="1"/>
+  <text x="356" y="310" fill="#a371f7" font-size="11" font-weight="700">ADK StreamingMode.SSE 파이프라인</text>
+  <text x="356" y="328" fill="#c9d1d9" font-size="10.4">1. function_call → tool_status 즉시 전송</text>
+  <text x="356" y="345" fill="#c9d1d9" font-size="10.4">2. on_card 콜백 → ui_card 즉시 플러시</text>
+  <text x="356" y="362" fill="#c9d1d9" font-size="10.4">3. partial=True(non-thought) → text_delta</text>
+
+  <rect x="344" y="386" width="288" height="68" rx="7" fill="#0d1117" stroke="#58a6ff" stroke-width="1"/>
+  <text x="356" y="406" fill="#58a6ff" font-size="11" font-weight="700">성능, 지연 제어 헤더 &amp; 상한</text>
+  <text x="356" y="424" fill="#c9d1d9" font-size="10.4">• X-Accel-Buffering: no | Cache-Control: no-cache</text>
+  <text x="356" y="441" fill="#c9d1d9" font-size="10.4">• RunConfig(max_llm_calls=8) + ThinkingConfig</text>
+
+  <!-- Right: Shared Persistent State (Firestore) -->
+  <line x1="648" y1="145" x2="684" y2="145" stroke="#3fb950" stroke-width="2"/>
+  <polygon points="694,145 684,140 684,150" fill="#3fb950"/>
+
+  <line x1="648" y1="345" x2="684" y2="345" stroke="#fb923c" stroke-width="2"/>
+  <polygon points="694,345 684,340 684,350" fill="#fb923c"/>
+
+  <rect x="696" y="84" width="252" height="162" rx="9" fill="#161b22" stroke="#3fb950" stroke-width="1.3"/>
+  <text x="712" y="106" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">COMMERCE STATE</text>
+  <text x="712" y="128" fill="#e6edf3" font-size="13" font-weight="700">Firestore 커머스 원장</text>
+  <text x="712" y="152" fill="#c9d1d9" font-size="10.6">• carts / orders / variants</text>
+  <text x="712" y="170" fill="#c9d1d9" font-size="10.6">• coupon_redemptions</text>
+  <text x="712" y="188" fill="#c9d1d9" font-size="10.6">• pg_webhook_events</text>
+  <text x="712" y="206" fill="#c9d1d9" font-size="10.6">• return_requests</text>
+  <text x="712" y="230" fill="#8b949e" font-size="10">모든 인스턴스가 동일 원장 참조</text>
+
+  <rect x="696" y="262" width="252" height="206" rx="9" fill="#161b22" stroke="#fb923c" stroke-width="1.5"/>
+  <text x="712" y="284" fill="#fb923c" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">PERSISTENT SESSION STORE</text>
+  <text x="712" y="306" fill="#e6edf3" font-size="13" font-weight="700">FirestoreSessionService</text>
+  <line x1="712" y1="318" x2="932" y2="318" stroke="#30363d" stroke-width="1"/>
+  <text x="712" y="340" fill="#c9d1d9" font-size="10.6">• BaseSessionService 직접 구현</text>
+  <text x="712" y="358" fill="#c9d1d9" font-size="10.6">• 키: sha256(app:user_id:sid)</text>
+  <text x="712" y="376" fill="#c9d1d9" font-size="10.6">• 최근 40개 비부분 이벤트 저장</text>
+  <text x="712" y="394" fill="#c9d1d9" font-size="10.6">• 24h TTL 만료 | asyncio.to_thread</text>
+  <text x="712" y="418" fill="#fb923c" font-size="10.6">• Turn 1(인스턴스 A) → Turn 5(인스턴스 B)</text>
+  <text x="712" y="438" fill="#8b949e" font-size="10">Cloud Run 오토스케일링에도 대화 유지</text>
+  <text x="712" y="454" fill="#8b949e" font-size="10">타 고객 user_id 접근 시 None 반환</text>
+</svg>

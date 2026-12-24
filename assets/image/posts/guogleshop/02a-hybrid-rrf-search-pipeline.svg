@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 510" width="980" height="510" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif" role="img" aria-label="한국어 리테일 Hybrid RRF 검색 파이프라인과 4방식 검색 Ablation 테스트 비교">
+  <rect width="980" height="510" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="32" y="36" fill="#e6edf3" font-size="17" font-weight="700">한국어 리테일 Hybrid RRF 검색 파이프라인과 4방식 검색 비교</text>
+  <text x="32" y="58" fill="#8b949e" font-size="12.2">Firestore 4종 768d 복합 벡터 인덱스 Pre-filter + 한국어 BM25-lite, 동의어, 정확 SKU RRF 결합 및 LRU 캐시</text>
+
+  <!-- Top Pipeline -->
+  <rect x="32" y="82" width="196" height="172" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.4"/>
+  <text x="46" y="105" fill="#58a6ff" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">1. QUERY NORMALIZE</text>
+  <text x="46" y="126" fill="#e6edf3" font-size="12.5" font-weight="700">한국어 질의 분해</text>
+  <line x1="46" y1="138" x2="214" y2="138" stroke="#30363d" stroke-width="1"/>
+  <text x="46" y="158" fill="#c9d1d9" font-size="10.6">• 정확 SKU 정규식 추출</text>
+  <text x="46" y="176" fill="#c9d1d9" font-size="10.6">• 한국어 조사 제거, 토큰화</text>
+  <text x="46" y="194" fill="#c9d1d9" font-size="10.6">• 리테일 동의어 사전 확장</text>
+  <text x="46" y="214" fill="#3fb950" font-size="10.4">• Embedding TTL LRU 캐시</text>
+  <text x="46" y="234" fill="#8b949e" font-size="9.8">Cold 447ms → Warm 0.049ms</text>
+
+  <!-- Branch Arrows -->
+  <line x1="228" y1="130" x2="264" y2="120" stroke="#fb923c" stroke-width="2"/>
+  <polygon points="274,117 262,115 265,125" fill="#fb923c"/>
+  <line x1="228" y1="205" x2="264" y2="215" stroke="#a371f7" stroke-width="2"/>
+  <polygon points="274,218 265,210 262,220" fill="#a371f7"/>
+
+  <!-- Branch A: Dense Pre-filter Vector -->
+  <rect x="276" y="82" width="276" height="80" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.4"/>
+  <text x="290" y="103" fill="#fb923c" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">2A. PRE-FILTER 768d VECTOR (w=1.5)</text>
+  <text x="290" y="123" fill="#c9d1d9" font-size="10.8">• Firestore 4종 복합 벡터 인덱스 (COSINE)</text>
+  <text x="290" y="141" fill="#c9d1d9" font-size="10.8">• category_l1 / list_price_krw ≤ 예산 선필터</text>
+  <text x="290" y="156" fill="#8b949e" font-size="9.8">의미 패러프레이즈("편백향→히노끼") 포착</text>
+
+  <!-- Branch B: Korean Lexical BM25-lite -->
+  <rect x="276" y="174" width="276" height="80" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.4"/>
+  <text x="290" y="195" fill="#a371f7" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">2B. KOREAN LEXICAL BM25-LITE (w=0.45)</text>
+  <text x="290" y="215" fill="#c9d1d9" font-size="10.8">• 60초 TTL 메타데이터 캐시 기반 IDF 스코어링</text>
+  <text x="290" y="233" fill="#c9d1d9" font-size="10.8">• 정확 SKU 일치 시 +1.0 하드 앵커링</text>
+  <text x="290" y="248" fill="#8b949e" font-size="9.8">모델명, 품번, 선물포장 플래그 정밀 제어</text>
+
+  <!-- Converge to RRF -->
+  <line x1="552" y1="122" x2="588" y2="152" stroke="#fb923c" stroke-width="2"/>
+  <line x1="552" y1="214" x2="588" y2="184" stroke="#a371f7" stroke-width="2"/>
+  <polygon points="596,168 585,162 585,174" fill="#3fb950"/>
+
+  <!-- Stage 3: RRF + Live Stock Hydration -->
+  <rect x="598" y="82" width="350" height="172" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="614" y="105" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">3. RRF FUSION (k=60) + BATCH STOCK GATE</text>
+  <text x="614" y="126" fill="#e6edf3" font-size="12.5" font-weight="700">순위 통합 | 배치 O4O 재고 필터 | 비교 카드</text>
+  <line x1="614" y1="138" x2="932" y2="138" stroke="#30363d" stroke-width="1"/>
+  <text x="614" y="158" fill="#c9d1d9" font-size="10.8">• score(d) = 1.5/(60+r_vec) + 0.45/(60+r_lex) + exact</text>
+  <text x="614" y="178" fill="#c9d1d9" font-size="10.8">• variants IN 배치 조회(N+1 제거) → 품절 제외</text>
+  <text x="614" y="198" fill="#c9d1d9" font-size="10.8">• 최적 쿠폰, 배송비 반영 예상 결제액 서버 산출</text>
+  <text x="614" y="218" fill="#3fb950" font-size="10.8">• product_carousel / comparison_card 즉시 방출</text>
+  <text x="614" y="238" fill="#8b949e" font-size="9.8">예산, 카테고리, 재고, 선물포장 제약 위반 0.0%</text>
+
+  <!-- Bottom: 24-Query Ablation Chart -->
+  <rect x="32" y="276" width="916" height="206" rx="9" fill="#161b22" stroke="#30363d" stroke-width="1.3"/>
+  <text x="48" y="300" fill="#e6edf3" font-size="13.5" font-weight="700">서울 Firestore 24개 한국어 질의 4방식 비교 (Warm 임베딩 캐시 기준 | Cold 임베딩 +447ms)</text>
+
+  <!-- Table Header -->
+  <text x="48" y="328" fill="#8b949e" font-size="11" font-weight="700">검색 방식</text>
+  <text x="215" y="328" fill="#8b949e" font-size="11" font-weight="700">Recall@4</text>
+  <text x="302" y="328" fill="#8b949e" font-size="11" font-weight="700">Hit@1</text>
+  <text x="378" y="328" fill="#8b949e" font-size="11" font-weight="700">순수SKU(4)</text>
+  <text x="468" y="328" fill="#8b949e" font-size="11" font-weight="700">MRR</text>
+  <text x="536" y="328" fill="#8b949e" font-size="11" font-weight="700">예산 위반</text>
+  <text x="622" y="328" fill="#8b949e" font-size="11" font-weight="700">카테고리/재고 위반</text>
+  <text x="762" y="328" fill="#8b949e" font-size="11" font-weight="700">p50(Warm)</text>
+  <text x="854" y="328" fill="#8b949e" font-size="11" font-weight="700">특징</text>
+  <line x1="48" y1="338" x2="932" y2="338" stroke="#30363d" stroke-width="1"/>
+
+  <!-- Row 1: keyword_only -->
+  <text x="48" y="362" fill="#c9d1d9" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">keyword_only</text>
+  <text x="215" y="362" fill="#c9d1d9" font-size="11.5">95.8%</text>
+  <text x="302" y="362" fill="#c9d1d9" font-size="11.5">87.5%</text>
+  <text x="378" y="362" fill="#3fb950" font-size="11.5">100.0%</text>
+  <text x="468" y="362" fill="#c9d1d9" font-size="11.5">0.899</text>
+  <text x="536" y="362" fill="#3fb950" font-size="11.5">0.0%</text>
+  <text x="622" y="362" fill="#3fb950" font-size="11.5">0.0% / 0.0%</text>
+  <text x="762" y="362" fill="#c9d1d9" font-size="11.5">211ms</text>
+  <text x="854" y="362" fill="#8b949e" font-size="10.5">의미 질의 누락</text>
+
+  <!-- Row 2: vector_only -->
+  <text x="48" y="394" fill="#f85149" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">vector_only</text>
+  <text x="215" y="394" fill="#c9d1d9" font-size="11.5">83.3%</text>
+  <text x="302" y="394" fill="#c9d1d9" font-size="11.5">75.0%</text>
+  <text x="378" y="394" fill="#f85149" font-size="11.5" font-weight="700">25.0%</text>
+  <text x="468" y="394" fill="#c9d1d9" font-size="11.5">0.781</text>
+  <text x="536" y="394" fill="#f85149" font-size="11.5" font-weight="700">9.4%</text>
+  <text x="622" y="394" fill="#f85149" font-size="11.5" font-weight="700">5.2% / 2.1%</text>
+  <text x="762" y="394" fill="#c9d1d9" font-size="11.5">533ms</text>
+  <text x="854" y="394" fill="#f85149" font-size="10.5">제약, SKU 누락</text>
+
+  <!-- Row 3: prefilter_vector -->
+  <text x="48" y="426" fill="#58a6ff" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">prefilter_vector</text>
+  <text x="215" y="426" fill="#c9d1d9" font-size="11.5">87.5%</text>
+  <text x="302" y="426" fill="#c9d1d9" font-size="11.5">79.2%</text>
+  <text x="378" y="426" fill="#f85149" font-size="11.5" font-weight="700">25.0%</text>
+  <text x="468" y="426" fill="#c9d1d9" font-size="11.5">0.823</text>
+  <text x="536" y="426" fill="#3fb950" font-size="11.5">0.0%</text>
+  <text x="622" y="426" fill="#3fb950" font-size="11.5">0.0% / 0.0%</text>
+  <text x="762" y="426" fill="#c9d1d9" font-size="11.5">516ms</text>
+  <text x="854" y="426" fill="#58a6ff" font-size="10.5">순수 SKU 누락</text>
+
+  <!-- Row 4: hybrid_rrf -->
+  <rect x="44" y="438" width="892" height="32" rx="6" fill="#13221a" stroke="#3fb950" stroke-width="1"/>
+  <text x="48" y="458" fill="#3fb950" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">hybrid_rrf (채택)</text>
+  <text x="215" y="458" fill="#3fb950" font-size="11.5" font-weight="700">100.0%</text>
+  <text x="302" y="458" fill="#3fb950" font-size="11.5" font-weight="700">91.7%</text>
+  <text x="378" y="458" fill="#3fb950" font-size="11.5" font-weight="700">100.0%</text>
+  <text x="468" y="458" fill="#3fb950" font-size="11.5" font-weight="700">0.951</text>
+  <text x="536" y="458" fill="#3fb950" font-size="11.5" font-weight="700">0.0%</text>
+  <text x="622" y="458" fill="#3fb950" font-size="11.5" font-weight="700">0.0% / 0.0%</text>
+  <text x="762" y="458" fill="#3fb950" font-size="11.5" font-weight="700">525ms</text>
+  <text x="854" y="458" fill="#3fb950" font-size="10.5" font-weight="700">전 지표 최고</text>
+</svg>

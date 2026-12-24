@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 554" width="980" height="554" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif" role="img" aria-label="엔터프라이즈 리테일 B2E와 B2C 통합 참조 아키텍처와 Google Cloud 매핑">
+  <rect width="980" height="554" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="32" y="36" fill="#e6edf3" font-size="17" font-weight="700">엔터프라이즈 리테일 B2E + B2C 통합 참조 아키텍처 (Google Cloud 매핑)</text>
+  <text x="32" y="58" fill="#8b949e" font-size="12.2">사내 분석, 운영 에이전트(gougle-store)와 외부 고객 쇼핑 에이전트(gougle-shop)를 비동기 경계로 결합한 전체 토폴로지</text>
+
+  <!-- Top Row: Edge & Channels -->
+  <rect x="32" y="80" width="446" height="84" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.4"/>
+  <text x="48" y="102" fill="#58a6ff" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">B2C PUBLIC EDGE | 불특정 외부 고객</text>
+  <text x="48" y="123" fill="#e6edf3" font-size="12.5" font-weight="700">Cloud Load Balancer + Cloud Armor (WAF | IP 레이트 리밋)</text>
+  <text x="48" y="143" fill="#c9d1d9" font-size="10.8">Identity Platform (OIDC/소셜 로그인) → React Storefront + Typed SSE</text>
+
+  <rect x="502" y="80" width="446" height="84" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.4"/>
+  <text x="518" y="102" fill="#a371f7" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">B2E CORPORATE EDGE | 임직원 전용</text>
+  <text x="518" y="123" fill="#e6edf3" font-size="12.5" font-weight="700">IAP + VPC Service Controls + Gemini Enterprise (A2A)</text>
+  <text x="518" y="143" fill="#c9d1d9" font-size="10.8">조직 SSO | RBAC 기반 LoB별 분석, 운영 에이전트 라우팅</text>
+
+  <!-- Arrows down -->
+  <line x1="255" y1="164" x2="255" y2="190" stroke="#58a6ff" stroke-width="2"/>
+  <polygon points="255,198 250,188 260,188" fill="#58a6ff"/>
+
+  <line x1="725" y1="164" x2="725" y2="190" stroke="#a371f7" stroke-width="2"/>
+  <polygon points="725,198 720,188 730,188" fill="#a371f7"/>
+
+  <!-- Middle Row: Runtime & Intelligence Planes -->
+  <rect x="32" y="200" width="446" height="162" rx="9" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="48" y="222" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">B2C SERVING PLANE | gougle-shop (서울)</text>
+  <text x="48" y="244" fill="#e6edf3" font-size="13" font-weight="700">Cloud Run (FastAPI + Google ADK | min=0)</text>
+  <text x="48" y="266" fill="#c9d1d9" font-size="10.8">• 실시간 StreamingMode.SSE + 결정론 REST 이중 레인</text>
+  <text x="48" y="286" fill="#c9d1d9" font-size="10.8">• Vertex AI (Gemini 3.8 Flash / 3.5 Flash-Lite 라우팅)</text>
+  <text x="48" y="306" fill="#c9d1d9" font-size="10.8">• Zero-Trust 가격, 쿠폰, PG 웹훅, 반품/리콜 엔진</text>
+  <text x="48" y="326" fill="#c9d1d9" font-size="10.8">• Secret Manager (SESSION_SECRET | PG_WEBHOOK_SECRET)</text>
+  <text x="48" y="346" fill="#8b949e" font-size="10">대규모 카탈로그 확장: AI Commerce Search / Vector Search 2.0</text>
+
+  <rect x="502" y="200" width="446" height="162" rx="9" fill="#161b22" stroke="#fb923c" stroke-width="1.5"/>
+  <text x="518" y="222" fill="#fb923c" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">B2E ANALYTICAL &amp; OPS PLANE | gougle-store</text>
+  <text x="518" y="244" fill="#e6edf3" font-size="13" font-weight="700">Vertex AI Agent Engine + Cloud Run A2A</text>
+  <text x="518" y="266" fill="#c9d1d9" font-size="10.8">• LangGraph + ADK 래핑 (재무, MD, SCM, CS LoB 분화)</text>
+  <text x="518" y="286" fill="#c9d1d9" font-size="10.8">• CQRS Read Plane vs HITL Write Plane 승인 실행</text>
+  <text x="518" y="306" fill="#c9d1d9" font-size="10.8">• 사내 원가, 마진, 공급사 정산, 리콜 영향도 분석</text>
+  <text x="518" y="326" fill="#c9d1d9" font-size="10.8">• 자동화 Eval 게이트 + Cloud Monitoring / Trace</text>
+  <text x="518" y="346" fill="#8b949e" font-size="10">민감 내부 정책(OKF)과 고객 정책 번들 완전 분리 관리</text>
+
+  <!-- Async Sync Bridge between B2C and B2E (2-line stacked to avoid any horizontal overlap) -->
+  <rect x="32" y="378" width="916" height="60" rx="7" fill="#1f1b14" stroke="#fb923c" stroke-width="1.2"/>
+  <text x="48" y="401" fill="#fb923c" font-size="11.5" font-weight="700">비동기 신뢰 경계 브리지 (Pub/Sub | Eventarc)</text>
+  <text x="48" y="423" fill="#e6edf3" font-size="11">• B2E → B2C: 카탈로그, 리콜 Allowlist 투영 (원가, 공급사 절단)   |   • B2C → B2E: 확정 주문, 반품/리콜 역류 (PII 마스킹)</text>
+
+  <!-- Bottom Row: Data & Governance Stores -->
+  <rect x="32" y="454" width="446" height="76" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.3"/>
+  <text x="48" y="476" fill="#3fb950" font-size="11" font-weight="700">B2C 운영 데이터 계층</text>
+  <text x="48" y="496" fill="#c9d1d9" font-size="10.6">• Firestore Native (768d 벡터, 영속 세션, 일반 SKU ACID)</text>
+  <text x="48" y="514" fill="#c9d1d9" font-size="10.6">• 핫 SKU 확장: Memorystore(Redis) | Cloud SQL / Spanner</text>
+
+  <rect x="502" y="454" width="446" height="76" rx="8" fill="#161b22" stroke="#fb923c" stroke-width="1.3"/>
+  <text x="518" y="476" fill="#fb923c" font-size="11" font-weight="700">B2E 분석, 온톨로지 데이터 계층</text>
+  <text x="518" y="496" fill="#c9d1d9" font-size="10.6">• BigQuery (Raw/Mart + dbt Agents Schema) | Cloud Storage (OKF)</text>
+  <text x="518" y="514" fill="#c9d1d9" font-size="10.6">• Spanner Graph (공급망, 리콜 Blast Radius 온톨로지)</text>
+</svg>

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 500" width="980" height="500" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif" role="img" aria-label="B2E 분석 원장에서 B2C 서빙 스토어로의 신뢰 경계 절단 및 카탈로그 프로젝션 파이프라인">
+  <rect width="980" height="500" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="32" y="36" fill="#e6edf3" font-size="17" font-weight="700">B2E 원장에서 B2C 서빙으로: 신뢰 경계 절단과 카탈로그, 정책 프로젝션</text>
+  <text x="32" y="58" fill="#8b949e" font-size="12.2">내부 원가, 공급사, 정산 원장을 Allowlist 프로젝션 게이트에서 물리 절단한 뒤 B2C 저장소로 단방향 투영</text>
+
+  <!-- Left: B2E Zone -->
+  <rect x="32" y="84" width="278" height="384" rx="10" fill="#161b22" stroke="#f85149" stroke-width="1.5"/>
+  <text x="48" y="108" fill="#f85149" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">B2E INTERNAL ZONE | gougle-store</text>
+  <text x="48" y="130" fill="#e6edf3" font-size="14" font-weight="700">사내 분석 | 운영 원장 (비공개)</text>
+  <line x1="48" y1="142" x2="294" y2="142" stroke="#30363d" stroke-width="1"/>
+
+  <rect x="48" y="156" width="246" height="92" rx="7" fill="#0d1117" stroke="#f85149" stroke-width="1"/>
+  <text x="62" y="177" fill="#f85149" font-size="11.5" font-weight="700">절단 대상 대외비 컬럼 (B2C 금지)</text>
+  <text x="62" y="198" fill="#c9d1d9" font-size="10.8">• cost_krw (매입 원가)</text>
+  <text x="62" y="216" fill="#c9d1d9" font-size="10.8">• supplier_id | wholesale_margin_pct</text>
+  <text x="62" y="234" fill="#c9d1d9" font-size="10.8">• internal_settlement_note (정산 보류)</text>
+
+  <rect x="48" y="262" width="246" height="86" rx="7" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="62" y="283" fill="#e6edf3" font-size="11.5" font-weight="700">원천 저장소 및 운영 데이터</text>
+  <text x="62" y="304" fill="#c9d1d9" font-size="10.8">• BigQuery 마트 + Spanner Graph</text>
+  <text x="62" y="322" fill="#c9d1d9" font-size="10.8">• 사내 OKF 장애, 리콜, 정산 런북</text>
+  <text x="62" y="340" fill="#8b949e" font-size="10.2">• 임직원 SSO | VPC-SC 경계 내부</text>
+
+  <rect x="48" y="362" width="246" height="88" rx="7" fill="#211619" stroke="#f85149" stroke-width="1"/>
+  <text x="62" y="383" fill="#ffa198" font-size="11" font-weight="700">원칙: B2C 런타임 직접 쿼리 금지</text>
+  <text x="62" y="403" fill="#c9d1d9" font-size="10.5">프롬프트 지시만으로는 대외비 유출 방지 불가</text>
+  <text x="62" y="421" fill="#c9d1d9" font-size="10.5">물리적 데이터셋, 서비스 계정 분리 필수</text>
+  <text x="62" y="439" fill="#8b949e" font-size="10">IAM 권한 자체가 없는 원천은 탈옥해도 불가</text>
+
+  <!-- Center: Projection Gate -->
+  <line x1="310" y1="240" x2="348" y2="240" stroke="#fb923c" stroke-width="2.2"/>
+  <polygon points="358,240 348,234 348,246" fill="#fb923c"/>
+
+  <rect x="360" y="106" width="244" height="340" rx="10" fill="#161b22" stroke="#fb923c" stroke-width="1.6"/>
+  <text x="376" y="130" fill="#fb923c" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">TRUST BOUNDARY GATE</text>
+  <text x="376" y="152" fill="#e6edf3" font-size="13.5" font-weight="700">단방향 프로젝션 파이프라인</text>
+  <line x1="376" y1="164" x2="588" y2="164" stroke="#30363d" stroke-width="1"/>
+
+  <rect x="376" y="178" width="212" height="78" rx="7" fill="#0d1117" stroke="#fb923c" stroke-width="1"/>
+  <text x="388" y="198" fill="#fb923c" font-size="11" font-weight="700">1. Allowlist 컬럼 투영</text>
+  <text x="388" y="217" fill="#c9d1d9" font-size="10.4">• PUBLIC_PRODUCT_ALLOWLIST</text>
+  <text x="388" y="234" fill="#c9d1d9" font-size="10.4">• 60 SKU × 5개 대외비 컬럼 절단</text>
+  <text x="388" y="249" fill="#8b949e" font-size="9.8">• 총 300개 민감 필드 자동 제거</text>
+
+  <rect x="376" y="268" width="212" height="78" rx="7" fill="#0d1117" stroke="#fb923c" stroke-width="1"/>
+  <text x="388" y="288" fill="#fb923c" font-size="11" font-weight="700">2. Fail-Fast 누출 검증</text>
+  <text x="388" y="307" fill="#c9d1d9" font-size="10.4">• 텍스트, 태그, 리콜 공지 정규식 검사</text>
+  <text x="388" y="324" fill="#c9d1d9" font-size="10.4">• 위반 감지 시 ProjectionLeakError</text>
+  <text x="388" y="340" fill="#8b949e" font-size="9.8">• SHA-256 스냅샷 무결성 해시 발급</text>
+
+  <rect x="376" y="358" width="212" height="74" rx="7" fill="#0d1117" stroke="#58a6ff" stroke-width="1"/>
+  <text x="388" y="378" fill="#58a6ff" font-size="11" font-weight="700">3. 768d 임베딩 &amp; OKF 분리</text>
+  <text x="388" y="397" fill="#c9d1d9" font-size="10.4">• gemini-embedding-001 (MRL 768d)</text>
+  <text x="388" y="414" fill="#c9d1d9" font-size="10.4">• 고객 전용 okf_customer_bundle 검증</text>
+
+  <!-- Right: B2C Zone -->
+  <line x1="604" y1="240" x2="642" y2="240" stroke="#3fb950" stroke-width="2.2"/>
+  <polygon points="652,240 642,234 642,246" fill="#3fb950"/>
+
+  <rect x="654" y="84" width="294" height="384" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="670" y="108" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">B2C SERVING ZONE | gougle-shop</text>
+  <text x="670" y="130" fill="#e6edf3" font-size="14" font-weight="700">고객 공개 카탈로그 | 커머스 원장</text>
+  <line x1="670" y1="142" x2="932" y2="142" stroke="#30363d" stroke-width="1"/>
+
+  <rect x="670" y="156" width="262" height="106" rx="7" fill="#0d1117" stroke="#3fb950" stroke-width="1.1"/>
+  <text x="684" y="177" fill="#3fb950" font-size="11.5" font-weight="700">Cloud Firestore (Native | 서울)</text>
+  <text x="684" y="198" fill="#c9d1d9" font-size="10.6">• products (60 SKU + 768d 벡터)</text>
+  <text x="684" y="216" fill="#c9d1d9" font-size="10.6">• variants (150 옵션 × 5개 O4O 채널)</text>
+  <text x="684" y="234" fill="#c9d1d9" font-size="10.6">• reviews (185 후기) | orders | carts</text>
+  <text x="684" y="251" fill="#8b949e" font-size="10">• adk_sessions | pg_webhook_events</text>
+
+  <rect x="670" y="274" width="262" height="82" rx="7" fill="#0d1117" stroke="#58a6ff" stroke-width="1.1"/>
+  <text x="684" y="295" fill="#58a6ff" font-size="11.5" font-weight="700">SQLite 패리티 저장소 (로컬/CI $0)</text>
+  <text x="684" y="315" fill="#c9d1d9" font-size="10.6">• 동일 CommerceRepository Protocol</text>
+  <text x="684" y="333" fill="#c9d1d9" font-size="10.6">• BEGIN IMMEDIATE ACID | RRF 검색</text>
+  <text x="684" y="348" fill="#8b949e" font-size="10">• 외부 API, 과금 없이 17개 회귀 검증</text>
+
+  <rect x="670" y="368" width="262" height="82" rx="7" fill="#0d1117" stroke="#a371f7" stroke-width="1.1"/>
+  <text x="684" y="389" fill="#a371f7" font-size="11.5" font-weight="700">B2C→B2E 역방향 환류 (비동기)</text>
+  <text x="684" y="409" fill="#c9d1d9" font-size="10.6">• 확정 주문, 반품/리콜 이벤트만 발행</text>
+  <text x="684" y="427" fill="#c9d1d9" font-size="10.6">• Eventarc / Pub/Sub → BigQuery 적재</text>
+  <text x="684" y="443" fill="#8b949e" font-size="10">• PII 마스킹 후 사내 B2E 매출 집계</text>
+</svg>
