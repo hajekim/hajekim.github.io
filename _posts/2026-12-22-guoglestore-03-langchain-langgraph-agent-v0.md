@@ -1,9 +1,9 @@
 ---
 layout: post
-title: "구오글스토어 리테일 AI 에이전트 3편: LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)"
+title: "구오글스토어 B2E 리테일 에이전트 3편: LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)"
 date: 2026-12-22 17:20:00 +0900
 categories: data
-tags: [LangChain, LangGraph, "Vertex AI", Gemini, BigQuery, "Cloud Storage", "AI Agent"]
+tags: [LangChain, LangGraph, "Vertex AI", Gemini, BigQuery, "Cloud Storage", B2E, "AI Agent"]
 description: "구오글스토어(GuogleStore)의 정형 BigQuery AGENTS와 비정형 OKF v0.3 계층 위에 LangChain 1.7.1, LangGraph 1.3.5, Vertex AI gemini-4-hydrogen 기반 v0 Baseline 에이전트를 구축하고, 모델·스택·오케스트레이션 선택 기준과 다층 가드레일을 정리했습니다."
 permalink: /guoglestore/03-agent/
 redirect_from:
@@ -16,7 +16,7 @@ redirect_from:
 
 <!--more-->
 
-> **시리즈 구성: 구오글스토어(GuogleStore) 리테일 AI 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
+> **시리즈 구성: 구오글스토어(GuogleStore) B2E(사내 임직원용) 리테일 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
 > 1. **1편 (공통 데이터 기반)**: [한국 리테일 정형 데이터 설계 및 관리 (BigQuery와 dbt Agents Schema)](/guoglestore/01-bigquery/)
 > 2. **2편 (공통 지식 기반)**: [비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)](/guoglestore/02-okf/)
 > 3. **3편 (현재 글 · 재무·결산 LoB 에이전트)**: LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)

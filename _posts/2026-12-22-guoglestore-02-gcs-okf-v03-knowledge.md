@@ -1,9 +1,9 @@
 ---
 layout: post
-title: "구오글스토어 리테일 AI 에이전트 2편: 비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)"
+title: "구오글스토어 B2E 리테일 에이전트 2편: 비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)"
 date: 2026-12-22 17:10:00 +0900
 categories: data
-tags: ["Cloud Storage", "Google Cloud", OKF, "Knowledge Management", "Context Engineering", Governance, "AI Agent"]
+tags: ["Cloud Storage", "Google Cloud", OKF, "Knowledge Management", "Context Engineering", Governance, B2E, "AI Agent"]
 description: "구오글스토어(GuogleStore)의 회계 정책, 장애 사후보고서, 미승인 초안 문서를 Cloud Storage와 OKF v0.3 규격으로 구조화하고, validate_okf.py CI 검증과 okf_manifest.json 정적 인덱스 생성으로 큐레이션 손실과 N+1 다운로드 병목을 막는 방법을 정리했습니다."
 permalink: /guoglestore/02-okf/
 redirect_from:
@@ -18,7 +18,7 @@ redirect_from:
 
 <!--more-->
 
-> **시리즈 구성: 구오글스토어(GuogleStore) 리테일 AI 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
+> **시리즈 구성: 구오글스토어(GuogleStore) B2E(사내 임직원용) 리테일 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
 > 1. **1편 (공통 데이터 기반)**: [한국 리테일 정형 데이터 설계 및 관리 (BigQuery와 dbt Agents Schema)](/guoglestore/01-bigquery/)
 > 2. **2편 (현재 글 · 공통 지식 기반)**: 비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)
 > 3. **3편 (재무·결산 LoB 에이전트)**: [LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)](/guoglestore/03-agent/)

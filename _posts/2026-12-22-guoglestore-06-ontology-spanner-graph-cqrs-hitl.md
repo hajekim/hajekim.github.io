@@ -1,9 +1,9 @@
 ---
 layout: post
-title: "구오글스토어 리테일 AI 에이전트 6편: 온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행"
+title: "구오글스토어 B2E 리테일 에이전트 6편: 온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행"
 date: 2026-12-22 17:50:00 +0900
 categories: data
-tags: ["Spanner Graph", "Ontology", "LangGraph", "CQRS", "HITL", "A2A", "Multi-Agent", "Google Cloud"]
+tags: ["Spanner Graph", "Ontology", "LangGraph", "CQRS", "HITL", "A2A", "Multi-Agent", "Google Cloud", B2E, "AI Agent"]
 description: "구오글스토어(GuogleStore) 5편의 재무·운영 2개 LoB A2A 배포에 이어, Cloud Spanner Enterprise(100 PU) 라이브 환경에서 확인한 Spanner Graph 양방향 Blast Radius 탐색과 CQRS OLTP ActionProposals, OKF v0.3 운영 정책 상한·승인자 RBAC 기반 HITL 실행 경계, 그리고 LoB별 Eval(실험 3A·3B) 라이브 평가 결과를 정리했습니다."
 permalink: /guoglestore/06-graph/
 redirect_from:
@@ -16,7 +16,7 @@ redirect_from:
 
 <!--more-->
 
-> **시리즈 구성: 구오글스토어(GuogleStore) 리테일 AI 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
+> **시리즈 구성: 구오글스토어(GuogleStore) B2E(사내 임직원용) 리테일 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
 > 1. **1편 (공통 데이터 기반)**: [한국 리테일 정형 데이터 설계 및 관리 (BigQuery와 dbt Agents Schema)](/guoglestore/01-bigquery/)
 > 2. **2편 (공통 지식 기반)**: [비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)](/guoglestore/02-okf/)
 > 3. **3편 (재무·결산 LoB 에이전트)**: [LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)](/guoglestore/03-agent/)

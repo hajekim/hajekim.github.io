@@ -1,9 +1,9 @@
 ---
 layout: post
-title: "구오글스토어 리테일 AI 에이전트 4편: 에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전"
+title: "구오글스토어 B2E 리테일 에이전트 4편: 에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전"
 date: 2026-12-22 17:30:00 +0900
 categories: data
-tags: ["Agent Eval", "Prompt Engineering", "Hill-Climbing", LangGraph, "Vertex AI", BigQuery, OKF]
+tags: ["Agent Eval", "Prompt Engineering", "Hill-Climbing", LangGraph, "Vertex AI", BigQuery, OKF, B2E, "AI Agent"]
 description: "구오글스토어(GuogleStore) v0-v3 에이전트를 Dev(5), 사전 동결 Holdout(3), 비힌트 자연어(5) 2계층 결정론적 평가 파이프라인으로 평가하고, BigQuery 쿼리 캐시를 끈 80건 평가 결과와 도입 조합 판단 매트릭스를 정리했습니다."
 permalink: /guoglestore/04-eval/
 redirect_from:
@@ -16,7 +16,7 @@ redirect_from:
 
 <!--more-->
 
-> **시리즈 구성: 구오글스토어(GuogleStore) 리테일 AI 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
+> **시리즈 구성: 구오글스토어(GuogleStore) B2E(사내 임직원용) 리테일 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
 > 1. **1편 (공통 데이터 기반)**: [한국 리테일 정형 데이터 설계 및 관리 (BigQuery와 dbt Agents Schema)](/guoglestore/01-bigquery/)
 > 2. **2편 (공통 지식 기반)**: [비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)](/guoglestore/02-okf/)
 > 3. **3편 (재무·결산 LoB 에이전트)**: [LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)](/guoglestore/03-agent/)

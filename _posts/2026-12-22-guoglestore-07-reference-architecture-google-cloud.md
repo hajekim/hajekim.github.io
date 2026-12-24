@@ -1,9 +1,9 @@
 ---
 layout: post
-title: "구오글스토어 리테일 AI 에이전트 7편: 범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리"
+title: "구오글스토어 B2E 리테일 에이전트 7편: 범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리"
 date: 2026-12-22 18:00:00 +0900
 categories: data
-tags: ["Reference Architecture", "Google Cloud", BigQuery, "Cloud Storage", "Vertex AI", "Cloud Run", "Gemini Enterprise", Spanner, A2A, IAM]
+tags: ["Reference Architecture", "Google Cloud", BigQuery, "Cloud Storage", "Vertex AI", "Cloud Run", "Gemini Enterprise", Spanner, A2A, IAM, B2E, "AI Agent"]
 description: "구오글스토어(GuogleStore) 1-6편에서 코드와 라이브 배포로 확인한 패턴을 벤더 중립 범용 엔터프라이즈 AI 에이전트 참조 아키텍처(5계층)로 일반화하고, Google Cloud 핵심 9개 영역(10개 서비스) 매핑, 시스템 인스트럭션·코드·IAM 책임 경계, 3티어 모델 배치, 조직 규모별 도입 로드맵과 운영·비용 체크리스트를 총정리했습니다."
 permalink: /guoglestore/07-arch/
 redirect_from:
@@ -16,7 +16,7 @@ redirect_from:
 
 <!--more-->
 
-> **시리즈 구성: 구오글스토어(GuogleStore) 리테일 AI 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
+> **시리즈 구성: 구오글스토어(GuogleStore) B2E(사내 임직원용) 리테일 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
 > 1. **1편 (공통 데이터 기반)**: [한국 리테일 정형 데이터 설계 및 관리 (BigQuery와 dbt Agents Schema)](/guoglestore/01-bigquery/)
 > 2. **2편 (공통 지식 기반)**: [비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)](/guoglestore/02-okf/)
 > 3. **3편 (재무·결산 LoB 에이전트)**: [LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)](/guoglestore/03-agent/)

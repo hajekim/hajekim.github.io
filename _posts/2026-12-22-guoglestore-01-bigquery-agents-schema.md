@@ -1,9 +1,9 @@
 ---
 layout: post
-title: "구오글스토어 리테일 AI 에이전트 1편: 한국 리테일 정형 데이터 설계 및 관리 (BigQuery와 dbt Agents Schema)"
+title: "구오글스토어 B2E 리테일 에이전트 1편: 한국 리테일 정형 데이터 설계 및 관리 (BigQuery와 dbt Agents Schema)"
 date: 2026-12-22 17:00:00 +0900
 categories: data
-tags: [BigQuery, "Google Cloud", dbt, "Agents Schema", "Data Modeling", "Korean Retail", "Context Engineering"]
+tags: [BigQuery, "Google Cloud", dbt, "Agents Schema", "Data Modeling", "Korean Retail", "Context Engineering", B2E, "AI Agent"]
 description: "한국 온·오프라인 리테일 시나리오 구오글스토어(GuogleStore)를 기준으로 BigQuery 원천·마트 스키마와 dbt Agents Schema(AGENTS 5개 테이블)를 설계하고, 부가가치세법 제29조 제3·5항 및 제30조 공급가액 공식·사내 인식 시점 분리와 Local-First 테스트에서 Google Cloud 배포까지 정리했습니다."
 permalink: /guoglestore/01-bigquery/
 redirect_from:
@@ -18,7 +18,7 @@ redirect_from:
 
 <!--more-->
 
-> **시리즈 구성: 구오글스토어(GuogleStore) 리테일 AI 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
+> **시리즈 구성: 구오글스토어(GuogleStore) B2E(사내 임직원용) 리테일 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
 > 1. **1편 (현재 글 · 공통 데이터 기반)**: 한국 리테일 정형 데이터 설계 및 관리 (BigQuery와 dbt Agents Schema)
 > 2. **2편 (공통 지식 기반)**: [비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)](/guoglestore/02-okf/)
 > 3. **3편 (재무·결산 LoB 에이전트)**: [LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)](/guoglestore/03-agent/)

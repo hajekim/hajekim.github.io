@@ -1,9 +1,9 @@
 ---
 layout: post
-title: "구오글스토어 리테일 AI 에이전트 5편: Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동"
+title: "구오글스토어 B2E 리테일 에이전트 5편: Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동"
 date: 2026-12-22 17:40:00 +0900
 categories: data
-tags: ["Cloud Run", "Agent Engine", "Vertex AI", "Gemini Enterprise", "A2A", "LangGraph", "ADK", "Google Cloud"]
+tags: ["Cloud Run", "Agent Engine", "Vertex AI", "Gemini Enterprise", "A2A", "LangGraph", "ADK", "Google Cloud", B2E, "AI Agent"]
 description: "구오글스토어(GuogleStore) 재무·결산 LoB(gemini-4-hydrogen)와 MD·품질·VIP CS 운영 LoB(gemini-4-neon + Spanner Graph) 에이전트를 LoB별 커스텀 서비스 계정으로 Cloud Run과 Vertex AI Agent Engine(A2aAgent)에 모두 배포하고, Gemini Enterprise A2A 등록과 3계층 클라이언트 확장 구조를 정리했습니다."
 permalink: /guoglestore/05-a2a/
 redirect_from:
@@ -18,7 +18,7 @@ redirect_from:
 
 <!--more-->
 
-> **시리즈 구성: 구오글스토어(GuogleStore) 리테일 AI 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
+> **시리즈 구성: 구오글스토어(GuogleStore) B2E(사내 임직원용) 리테일 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
 > 1. **1편 (공통 데이터 기반)**: [한국 리테일 정형 데이터 설계 및 관리 (BigQuery와 dbt Agents Schema)](/guoglestore/01-bigquery/)
 > 2. **2편 (공통 지식 기반)**: [비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)](/guoglestore/02-okf/)
 > 3. **3편 (재무·결산 LoB 에이전트)**: [LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)](/guoglestore/03-agent/)
