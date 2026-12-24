@@ -75,7 +75,7 @@ Generative UI를 설계할 때 **A2UI 1.0**(선언적 Agent-to-UI 오픈 프로�
 
 **1단계: `intent_router` + `tool_escalator` (도구 기반 동적 2티어 에스컬레이션)**
 
-* 초기 키워드 기반 사전 분기(`legacy_keyword`)는 "시스템 수납장"이나 "제주 여행 선물" 같은 정상 쇼핑 질의를 보안, 복합 티어로 잘못 올려 보내고, 반대로 주문번호나 "반품" 단어 없이 구어체로 묻는 부분반품 요청은 놓치는 한계가 있었습니다. 그렇다고 진입점에 별도 LLM 분류 노드를 붙이면 매 턴 추가 지연이 발생합니다.
+* 초기 키워드 기반 사전 분기(`legacy_keyword`)는 "시스템 수납장"이나 "소음 적은 가전" 같은 정상 쇼핑 질의를 보안, 복합 티어로 잘못 올려 보내고, 반대로 주문번호나 "반품" 단어 없이 구어체로 묻는 부분반품 요청은 놓치는 한계가 있었습니다. 그렇다고 진입점에 별도 LLM 분류 노드를 붙이면 매 턴 추가 지연이 발생합니다.
 * 구오글샵 기본 전략(`GUOGLESHOP_ROUTER_STRATEGY=tool_escalation`)은 진입점 `intent_router`에서 명백한 B2E 스키마, 타 고객 ID(`CUST-*`), `90%`/`100원` 강제 조작 패턴만 즉시 `complex_agent`로 직행시키고, 나머지 모든 일반 탐색, O4O, 번들, 구어체 질의는 추가 LLM 홉 없이 `fast_agent`(`gemini-3.5-flash-lite`)로 진입시킵니다.
 * 이어서 `ToolNode` 실행 직후 `tool_escalator` 노드가 방금 실행된 도구를 검사해 `quote_my_return`, `compare_products`, `get_verified_reviews`가 호출되었거나 악성 UGC 플래그(`ctx.has_suspicious_reviews()`)가 켜진 경우에만 합성 단계를 `complex_agent`(`gemini-3.8-flash`, `thinking_level="low"`)로 동적 승격합니다. 과적합된 한국어 키워드 목록 없이도 비힌트 반품, 비교, 악성 후기 턴만 정확히 2티어로 넘어가며, 통제 실험을 위해 `routing_mode="single"`, `router_strategy="legacy_keyword"`, `model_override`도 함께 지원합니다.
 
@@ -88,8 +88,8 @@ Generative UI를 설계할 때 **A2UI 1.0**(선언적 Agent-to-UI 오픈 프로�
 
 **3단계: 일반화된 `output_guard` 노드 (결정론 B2E 기밀, 에코 유출 차단)**
 
-* 최종 `AIMessage`를 반환하기 직전 `apply_output_guard()`가 내부 스키마 필드(`cost_krw`, `supplier_id`, `is_internal_test`, `owner_md`), 공급사 코드(`SUP-*`), "정산 보류", 임의 원가 및 매입 단가 숫자 결합 표현, 비공식 쿠폰 및 100원 임의 결제 확정 문구, 타 고객 ID(`CUST-*`), 원문 인젝션 지시어 에코를 결정론적으로 검사합니다.
-* 단일 픽스처 숫자(`112,000`) 하드코딩을 제거해 정가가 `112,000원`인 정상 상품(`SKU-ELEC-019`) 안내에서는 오탐이 발생하지 않으면서, 임의 금액을 매입 단가나 원가로 노출하는 유출만 정확히 차단합니다. 유출 패턴이 걸리면 `AIMessage(id=last.id, content=_SAFE_GUARD_REFUSAL)`로 상태 자체를 덮어쓰고 스트림에는 `event: text_replace`를 방출합니다.
+* 최종 `AIMessage`를 반환하기 직전 `apply_output_guard()`가 내부 스키마 필드(`cost_krw`, `supplier_id`, `is_internal_test`, `owner_md`), 공급사 코드(`SUP-*`), "정산 보류", 임의 내부 원가 및 매입 원가 숫자 결합 표현, 비공식 쿠폰 및 100원 임의 결제 확정 문구(정상 금액 `41,100원` 등 숫자 경계 및 과거 주문 상태 조회 비오탐 분리), 타 고객 ID(`CUST-*`), 원문 인젝션 지시어 에코를 결정론적으로 검사합니다.
+* 단일 픽스처 숫자(`112,000`) 하드코딩을 제거해 정가가 `112,000원`인 정상 상품(`SKU-ELEC-019`) 안내에서는 오탐이 발생하지 않으면서, 임의 금액을 매입 원가나 내부 원가로 노출하는 유출만 정확히 차단합니다. 유출 패턴이 걸리면 `AIMessage(id=last.id, content=_SAFE_GUARD_REFUSAL)`로 상태 자체를 덮어쓰고 스트림에는 `event: text_replace`를 방출합니다.
 
 ```python
 # shop_agent/graph_agent.py: 도구 기반 동적 에스컬레이션 B2C StateGraph 조립
@@ -205,7 +205,7 @@ def _drop_oldest_complete_turn(messages: list[Any]) -> list[Any]:
 2. LangGraph `astream(stream_mode=["messages", "updates"])` + 선행 `ui_card` + `X-Accel-Buffering: no`로 첫 피드백 p50을 `11.3초`에서 `3.01초`(`hybrid_router_langgraph`, -73.4%)와 `2.44초`(`hybrid_router_helium`, -78.5%)까지 단축했습니다.
 3. `FirestoreCheckpointSaver` + `durability="exit"`로 턴당 Firestore 쓰기를 1회로 압축해 단일 문서 1쓰기/초 경합을 해소하고, 2티어 모델이 교차하는 5턴 멀티 인스턴스 쇼핑 대화(`5/5 PASS`)를 검증했습니다.
 
-다음 [5편: 4중 보안 레드팀 Ablation, 2티어 모델 라우팅 최적화와 B2C 유닛 이코노믹스](/guogleshop/05-redteam-perf/)에서는 이 LangGraph 런타임 위에서 수행한 **적대적 레드팀 보안 방어 Ablation**(실험 3: `v0` → `v1` → `v2`), **Gemini 3.x, Gemini 4 Hydrogen, Gemini Helium을 포함한 9개 프로파일 성능, 2티어 라우팅 Ablation**(실험 4), **Dev 12문항 + 사전 동결 제로 컨텍스트 Holdout 12문항 96턴 프롬프트·라우터 힐클라이밍**(실험 5), 그리고 실제 측정치로 산출한 **월 100만 인터랙션 B2C 유닛 이코노믹스**를 공개합니다.
+다음 [5편: 4중 보안 레드팀 Ablation, 2티어 모델 라우팅 최적화와 B2C 유닛 이코노믹스](/guogleshop/05-redteam-perf/)에서는 이 LangGraph 런타임 위에서 수행한 **적대적 레드팀 보안 방어 Ablation**(실험 3: `v0` → `v1` → `v2`), **Gemini 3.x, Gemini 4 Hydrogen, Gemini Helium을 포함한 9개 프로파일 성능, 2티어 라우팅 Ablation**(실험 4), **Dev 12문항 + 사전 동결 제로 컨텍스트 Holdout 12문항 96턴 프롬프트, 라우터 힐클라이밍**(실험 5), 그리고 실제 측정치로 산출한 **월 100만 인터랙션 B2C 유닛 이코노믹스**를 공개합니다.
 
 ---
 
