@@ -125,6 +125,8 @@ FastAPI 응답 헤더에는 `"Cache-Control": "no-cache"`와 `"X-Accel-Buffering
 | **첫 텍스트 토큰 p50 (`ttft_ms`)** | `11,330.5 ms` | `5,622.2 ms` | **`5,597.7 ms`** | **`5,661.6 ms`** | **-50.6% / -50.0%** |
 | **전체 완료 p50 / p95 (`total_ms`)** | `11.3s` / `17.1s` | `7.2s` / `10.0s` | **`6.9s` / `15.0s`** | **`6.0s` / `12.7s`** | **p50 -39.4% / -47.1%** |
 
+![실시간 SSE 체감 지연 타임라인 비교와 Cloud Run 멀티 인스턴스 5턴 체크포인터 시퀀스](/assets/image/posts/guogleshop/04c-sse-timeline-and-cross-instance-seq.svg)
+
 ---
 
 ## 3. Cloud Run 멀티 인스턴스 영속 체크포인터: `FirestoreCheckpointSaver`

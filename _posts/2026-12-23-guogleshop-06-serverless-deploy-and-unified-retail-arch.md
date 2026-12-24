@@ -149,6 +149,12 @@ gcloud run deploy gougle-shop \
 
 [구오글스토어 B2E 7편 시리즈](/guoglestore/07-arch/)와 구오글샵 B2C 6편 시리즈를 모두 완주하면, 하나의 한국 리테일 기업이 사내 임직원 에이전트와 대고객 쇼핑 에이전트를 **동일한 LangChain + LangGraph 런타임 표준** 위에서 어떻게 **분리하면서도 유기적으로 연결**해야 하는지 전체 설계도가 완성됩니다.
 
+먼저 특정 클라우드 벤더에 종속되지 않는 범용 B2E + B2C 통합 블루프린트입니다. AWS, Azure, Google Cloud, 온프레미스 어디에 구축하더라도 공개 엣지(WAF·OIDC), 이중 레인 서버리스 런타임, 비동기 신뢰 경계 브리지, 사내 분석·온톨로지 계층의 책임 분리는 동일하게 유지됩니다.
+
+![벤더 중립 엔터프라이즈 리테일 B2E와 B2C 통합 참조 아키텍처](/assets/image/posts/guogleshop/06b-vendor-neutral-b2e-b2c-retail-arch.svg)
+
+이어서 위 벤더 중립 구조를 구오글스토어·구오글샵이 실제 검증한 Google Cloud 관리형 서비스로 1:1 매핑한 참조 아키텍처입니다.
+
 ![엔터프라이즈 리테일 B2E와 B2C 통합 참조 아키텍처와 Google Cloud 매핑](/assets/image/posts/guogleshop/06a-unified-b2e-b2c-retail-reference-arch.svg)
 
 ### 4.1 6계층 벤더 중립 구조 및 Google Cloud 매핑

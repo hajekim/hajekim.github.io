@@ -167,6 +167,8 @@ if not projection_report.zero_leak_verified:
 
 구오글샵은 [`shop_core/repository.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/repository.py)에서 `CommerceRepository` 프로토콜을 공통 인터페이스로 고정하고, 두 구현체가 동일한 비즈니스 계약과 테스트 스위트를 통과하도록 설계했습니다.
 
+![CommerceRepository 이중 저장소 계약과 Cloud Firestore 12개 컬렉션 격리 구조](/assets/image/posts/guogleshop/01b-dual-repo-and-firestore-schema.svg)
+
 | 기능 영역 | `SQLiteCommerceRepository` (로컬, CI) | `FirestoreCommerceRepository` (서울 `asia-northeast3`) |
 | :--- | :--- | :--- |
 | **768d 벡터 검색** | `numpy` 코사인 유사도 + SQL `WHERE` 선필터 | `find_nearest(COSINE)` + 4종 복합 벡터 인덱스 Pre-filter |

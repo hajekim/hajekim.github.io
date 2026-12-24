@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 896" font-family="&#x27;Pretendard&#x27;, -apple-system, BlinkMacSystemFont, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Malgun Gothic&#x27;, &#x27;Segoe UI&#x27;, sans-serif">
+<defs>
+<pattern id="bg-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.1" fill="#CBD5E1" opacity="0.6"/></pattern>
+<filter id="shadow-sm" x="-4%" y="-4%" width="108%" height="112%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0F172A" flood-opacity="0.06"/></filter>
+<filter id="shadow-md" x="-4%" y="-4%" width="108%" height="114%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.08"/></filter>
+<symbol id="icon-mat-person-1967d2" viewBox="0 -960 960 960" data-sha256="eadb05617bc97a98"><path d="M367-527q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm296.5-343.5Q560-607 560-640t-23.5-56.5Q513-720 480-720t-56.5 23.5Q400-673 400-640t23.5 56.5Q447-560 480-560t56.5-23.5ZM480-640Zm0 400Z" fill="#1967d2" /></symbol>
+<symbol id="icon-mat-groups-7627bb" viewBox="0 -960 960 960" data-sha256="501f61808f0327a5"><path d="M0-240v-63q0-43 44-70t116-27q13 0 25 .5t23 2.5q-14 21-21 44t-7 48v65H0Zm240 0v-65q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v65H240Zm540 0v-65q0-26-6.5-49T754-397q11-2 22.5-2.5t23.5-.5q72 0 116 26.5t44 70.5v63H780Zm-455-80h311q-10-20-55.5-35T480-370q-55 0-100.5 15T325-320ZM160-440q-33 0-56.5-23.5T80-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T160-440Zm640 0q-33 0-56.5-23.5T720-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T800-440Zm-320-40q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm0-80q17 0 28.5-11.5T520-600q0-17-11.5-28.5T480-640q-17 0-28.5 11.5T440-600q0 17 11.5 28.5T480-560Zm1 240Zm-1-280Z" fill="#7627bb" /></symbol>
+<symbol id="icon-generic-cloud" viewBox="0 0 24 24" data-sha256="bd3a1e0f10528a82"><path fill="#4285F4" d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z" /></symbol>
+<symbol id="icon-mat-shield-202124" viewBox="0 -960 960 960" data-sha256="286d279b2375a275"><path d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Zm0-84q104-33 172-132t68-220v-189l-240-90-240 90v189q0 121 68 220t172 132Zm0-316Z" fill="#202124" /></symbol>
+<symbol id="icon-generic-service" viewBox="0 0 24 24" data-sha256="71c418c08140631f"><rect x="3" y="3" width="18" height="18" rx="4" fill="#4285F4" /><path fill="#FFFFFF" d="M8 9h8v2H8zm0 4h5v2H8z" /></symbol>
+<symbol id="icon-mat-hub-137333" viewBox="0 -960 960 960" data-sha256="cae7671638ead0a0"><path d="M155-75q-35-35-35-85t35-85q35-35 85-35 14 0 26 3t23 8l57-71q-28-31-39-70t-5-78l-81-27q-17 25-43 40t-58 15q-50 0-85-35T0-580q0-50 35-85t85-35q50 0 85 35t35 85v8l81 28q20-36 53.5-61t75.5-32v-87q-39-11-64.5-42.5T360-840q0-50 35-85t85-35q50 0 85 35t35 85q0 42-26 73.5T510-724v87q42 7 75.5 32t53.5 61l81-28v-8q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35q-32 0-58.5-15T739-515l-81 27q6 39-5 77.5T614-340l57 70q11-5 23-7.5t26-2.5q50 0 85 35t35 85q0 50-35 85t-85 35q-50 0-85-35t-35-85q0-20 6.5-38.5T624-232l-57-71q-41 23-87.5 23T392-303l-56 71q11 15 17.5 33.5T360-160q0 50-35 85t-85 35q-50 0-85-35Zm-35-465q17 0 28.5-11.5T160-580q0-17-11.5-28.5T120-620q-17 0-28.5 11.5T80-580q0 17 11.5 28.5T120-540Zm148.5 408.5Q280-143 280-160t-11.5-28.5Q257-200 240-200t-28.5 11.5Q200-177 200-160t11.5 28.5Q223-120 240-120t28.5-11.5Zm240-680Q520-823 520-840t-11.5-28.5Q497-880 480-880t-28.5 11.5Q440-857 440-840t11.5 28.5Q463-800 480-800t28.5-11.5ZM480-360q42 0 71-29t29-71q0-42-29-71t-71-29q-42 0-71 29t-29 71q0 42 29 71t71 29Zm268.5 228.5Q760-143 760-160t-11.5-28.5Q737-200 720-200t-28.5 11.5Q680-177 680-160t11.5 28.5Q703-120 720-120t28.5-11.5Zm120-420Q880-563 880-580t-11.5-28.5Q857-620 840-620t-28.5 11.5Q800-597 800-580t11.5 28.5Q823-540 840-540t28.5-11.5ZM480-840ZM120-580Zm360 120Zm360-120ZM240-160Zm480 0Z" fill="#137333" /></symbol>
+<symbol id="icon-generic-db" viewBox="0 0 24 24" data-sha256="55b18156d6975d18"><ellipse cx="12" cy="5.5" rx="8" ry="3" fill="#4285F4" /><path fill="#669DF6" d="M4 5.5v5.5c0 1.66 3.58 3 8 3s8-1.34 8-3V5.5c0 1.66-3.58 3-8 3s-8-1.34-8-3z" /><path fill="#AECBFA" d="M4 11v6.5c0 1.66 3.58 3 8 3s8-1.34 8-3V11c0 1.66-3.58 3-8 3s-8-1.34-8-3z" /></symbol>
+<symbol id="icon-mat-policy-b06000" viewBox="0 -960 960 960" data-sha256="7de59e712a5a1e0b"><path d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 85-29 163.5T688-214L560-342q-18 11-38.5 16.5T480-320q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 22-5.5 42.5T618-398l60 60q20-41 31-86t11-92v-189l-240-90-240 90v189q0 121 68 220t172 132q26-8 49.5-20.5T576-214l56 56q-33 27-71.5 47T480-80Zm56.5-343.5Q560-447 560-480t-23.5-56.5Q513-560 480-560t-56.5 23.5Q400-513 400-480t23.5 56.5Q447-400 480-400t56.5-23.5ZM488-477Z" fill="#b06000" /></symbol>
+<symbol id="icon-mat-lock-202124" viewBox="0 -960 960 960" data-sha256="1d86bb2659795e39"><path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm0-80h480v-400H240v400Zm296.5-143.5Q560-327 560-360t-23.5-56.5Q513-440 480-440t-56.5 23.5Q400-393 400-360t23.5 56.5Q447-280 480-280t56.5-23.5ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80ZM240-160v-400 400Z" fill="#202124" /></symbol>
+<symbol id="icon-generic-doc" viewBox="0 0 24 24" data-sha256="34e05f26ba844e1a"><path fill="#5F6368" d="M6 2h9l5 5v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" /><path fill="#FFFFFF" d="M8 11h8v1.6H8zm0 3.5h8v1.6H8zm0 3.5h5v1.6H8z" /></symbol>
+</defs>
+<rect width="1680" height="896" fill="#F8FAFC"/>
+<rect width="1680" height="896" fill="url(#bg-grid)"/>
+<text x="28" y="36" font-size="20" font-weight="700" fill="#191F28">벤더 중립 엔터프라이즈 리테일 B2E + B2C 통합 참조 아키텍처</text>
+<text x="28" y="58" font-size="12.5" font-weight="400" fill="#5F6368">특정 클라우드에 종속되지 않는 B2C 쇼핑 서빙과 B2E 분석·운영의 비동기 신뢰 경계 블루프린트</text>
+<rect x="24" y="80" width="224" height="742" rx="12" fill="#F1F3F4" stroke="#9AA0A6" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_1"/>
+<path d="M 24 92 Q 24 80 36 80 L 236 80 Q 248 80 248 92 L 248 114 L 24 114 Z" fill="#E8EAED"/>
+<text x="38" y="102.1" font-size="13.5" font-weight="700" fill="#3C4043" data-owner="zone_1">사용자 및 진입 채널</text>
+<rect x="40" y="152" width="192" height="168" rx="10" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_2"/>
+<use href="#icon-mat-person-1967d2" x="54" y="165" width="28" height="28"/>
+<text x="92" y="178" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="card_2">외부 고객 (B2C)</text>
+<text x="92" y="195" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_2">Storefront Web / App</text>
+<text x="54" y="212" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_2">• 불특정 다수 고객</text>
+<text x="54" y="231" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_2">• REST 70% + SSE 30%</text>
+<text x="54" y="250" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_2">• 비회원 · 회원 세션</text>
+<rect x="54" y="284" width="164" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_2_footer"/>
+<text x="136" y="301" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_2_footer">Public Internet</text>
+<rect x="40" y="560" width="192" height="168" rx="10" fill="#F3E8FD" stroke="#9334E6" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_3"/>
+<use href="#icon-mat-groups-7627bb" x="54" y="573" width="28" height="28"/>
+<text x="92" y="586" font-size="13.5" font-weight="700" fill="#7627BB" data-owner="card_3">임직원 LoB (B2E)</text>
+<text x="92" y="603" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_3">Enterprise AI Portal</text>
+<text x="54" y="620" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_3">• 재무·결산 담당자</text>
+<text x="54" y="639" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_3">• MD·품질·CS 운영팀</text>
+<text x="54" y="658" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_3">• 사내 SSO · RBAC</text>
+<rect x="54" y="692" width="164" height="26" rx="6" fill="#F3E8FD" stroke="#9334E6" stroke-width="1" data-box="pill" data-box-id="card_3_footer"/>
+<text x="136" y="709" font-size="10.5" font-weight="600" fill="#7627BB" text-anchor="middle" data-owner="card_3_footer">Corporate Network</text>
+<rect x="284" y="80" width="1372" height="742" rx="12" fill="#F1F3F4" stroke="#9AA0A6" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_4"/>
+<path d="M 284 92 Q 284 80 296 80 L 1644 80 Q 1656 80 1656 92 L 1656 114 L 284 114 Z" fill="#E8EAED"/>
+<use href="#icon-generic-cloud" x="298" y="86" width="22" height="22"/>
+<text x="328" y="102.1" font-size="13.5" font-weight="700" fill="#3C4043" data-owner="zone_4">Cloud / Hybrid Platform (Vendor-Neutral Reference Blueprint)</text>
+<rect x="306" y="128" width="1328" height="270" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6" stroke-dasharray="6 4" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_5"/>
+<path d="M 306 140 Q 306 128 318 128 L 1622 128 Q 1634 128 1634 140 L 1634 162 L 306 162 Z" fill="#D2E3FC"/>
+<text x="320" y="150.1" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="zone_5">B2C Public Serving Plane (Customer-Facing Commerce)</text>
+<rect x="326" y="174" width="240" height="204" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_6"/>
+<use href="#icon-mat-shield-202124" x="340" y="187" width="28" height="28"/>
+<text x="378" y="200" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_6">API Gateway &amp; WAF</text>
+<text x="378" y="217" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_6">L7 LB · Auth / OIDC</text>
+<text x="340" y="234" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_6">• IP·세션 레이트 리밋(429)</text>
+<text x="340" y="253" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_6">• 요청 크기 제한(413)</text>
+<text x="340" y="272" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_6">• OIDC · 소셜 인증 검증</text>
+<rect x="340" y="342" width="212" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_6_footer"/>
+<text x="446" y="359" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_6_footer">Public Edge</text>
+<rect x="620" y="174" width="304" height="204" rx="10" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_7"/>
+<path d="M 620 184 Q 620 174 630 174 L 914 174 Q 924 174 924 184 L 924 210 L 620 210 Z" fill="#E8F0FE"/>
+<use href="#icon-generic-service" x="634" y="181" width="22" height="22"/>
+<text x="664" y="197.4" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="card_7">Serverless App Runtime</text>
+<text x="634" y="226" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_7">REST API + Graph Orchestrator</text>
+<text x="634" y="244" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_7">• 이중 레인(결정론 REST / SSE)</text>
+<text x="634" y="263" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_7">• 의도 라우터 + 도구 루프 상한</text>
+<text x="634" y="282" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_7">• 결정론 output_guard 유출 차단</text>
+<text x="634" y="301" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_7">• Zero-Trust 가격·쿠폰·PG 웹훅</text>
+<rect x="634" y="342" width="276" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_7_footer"/>
+<text x="772" y="359" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_7_footer">Stateless Container</text>
+<rect x="984" y="174" width="286" height="204" rx="10" fill="#F3FBF5" stroke="#34A853" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_8"/>
+<path d="M 984 184 Q 984 174 994 174 L 1260 174 Q 1270 174 1270 184 L 1270 210 L 984 210 Z" fill="#CEEAD6"/>
+<use href="#icon-mat-hub-137333" x="998" y="181" width="22" height="22"/>
+<text x="1028" y="197.4" font-size="13.5" font-weight="700" fill="#137333" data-owner="card_8">Tiered LLM &amp; Embedding</text>
+<text x="998" y="226" font-size="11.5" font-weight="600" fill="#202124" data-owner="card_8">Fast / Reasoning + Vector</text>
+<text x="998" y="244" font-size="11" font-weight="400" fill="#202124" data-owner="card_8">• 1티어 경량 모델 (단순 탐색)</text>
+<text x="998" y="263" font-size="11" font-weight="400" fill="#202124" data-owner="card_8">• 2티어 추론 모델 (비교·CS·보안)</text>
+<text x="998" y="282" font-size="11" font-weight="400" fill="#202124" data-owner="card_8">• 768d 밀집 임베딩 + 캐싱</text>
+<text x="998" y="301" font-size="11" font-weight="400" fill="#202124" data-owner="card_8">• 실시간 토큰 스트리밍 추론</text>
+<rect x="998" y="342" width="258" height="26" rx="6" fill="#E6F4EA" stroke="#34A853" stroke-width="1" data-box="pill" data-box-id="card_8_footer"/>
+<text x="1127" y="359" font-size="10.5" font-weight="600" fill="#137333" text-anchor="middle" data-owner="card_8_footer">Model Serving Layer</text>
+<rect x="1326" y="174" width="288" height="204" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_9"/>
+<path d="M 1326 184 Q 1326 174 1336 174 L 1604 174 Q 1614 174 1614 184 L 1614 210 L 1326 210 Z" fill="#F8F9FA"/>
+<use href="#icon-generic-db" x="1340" y="181" width="22" height="22"/>
+<text x="1370" y="197.4" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_9">Operational &amp; Vector DB</text>
+<text x="1340" y="226" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_9">OLTP + Pre-filter Vector + KMS</text>
+<text x="1340" y="244" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_9">• 공개 카탈로그 + 768d 벡터 색인</text>
+<text x="1340" y="263" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_9">• 멀티 인스턴스 대화 체크포인터</text>
+<text x="1340" y="282" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_9">• ACID 재고·쿠폰·멱등 원장</text>
+<text x="1340" y="301" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_9">• 핫 SKU 확장: Redis / 분산 RDB</text>
+<rect x="1340" y="342" width="260" height="26" rx="6" fill="#FEF7E0" stroke="#F9AB00" stroke-width="1" data-box="pill" data-box-id="card_9_footer"/>
+<text x="1470" y="359" font-size="10.5" font-weight="600" fill="#B06000" text-anchor="middle" data-owner="card_9_footer">B2C Operational Store</text>
+<rect x="326" y="416" width="1288" height="92" rx="10" fill="#FFFBF0" stroke="#F9AB00" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_10"/>
+<use href="#icon-mat-policy-b06000" x="340" y="429" width="28" height="28"/>
+<text x="378" y="442" font-size="13.5" font-weight="700" fill="#B06000" data-owner="card_10">비동기 신뢰 경계 브리지 (Message Queue · Event Bus)</text>
+<text x="378" y="459" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_10">B2E ↔ B2C 물리적 데이터 격리 · 단방향 허용 필드 투영</text>
+<text x="340" y="476" font-size="11" font-weight="400" fill="#202124" data-owner="card_10">• B2E → B2C 투영: 허용 필드 카탈로그·리콜 공지만 배포 (원가·공급사·정산 보류 물리 절단)</text>
+<text x="340" y="495" font-size="11" font-weight="400" fill="#202124" data-owner="card_10">• B2C → B2E 역류: 확정 주문·부분반품·리콜 이벤트만 분석 DW로 비동기 적재 (PII 마스킹)</text>
+<rect x="306" y="526" width="1328" height="276" rx="12" fill="#F3E8FD" stroke="#9334E6" stroke-width="1.6" stroke-dasharray="6 4" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_11"/>
+<path d="M 306 538 Q 306 526 318 526 L 1622 526 Q 1634 526 1634 538 L 1634 560 L 306 560 Z" fill="#E9D2FD"/>
+<text x="320" y="548.1" font-size="13.5" font-weight="700" fill="#7627BB" data-owner="zone_11">B2E Corporate Analytical &amp; Ops Plane (Internal LoB)</text>
+<rect x="326" y="572" width="240" height="210" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_12"/>
+<use href="#icon-mat-lock-202124" x="340" y="585" width="28" height="28"/>
+<text x="378" y="598" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_12">Zero-Trust Proxy &amp; A2A</text>
+<text x="378" y="615" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_12">Corporate SSO · Perimeter</text>
+<text x="340" y="632" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_12">• 사내 SSO · 최소 권한 RBAC</text>
+<text x="340" y="651" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_12">• 표준 A2A 에이전트 디스커버리</text>
+<text x="340" y="670" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_12">• 외부 비인증 접근 원천 차단</text>
+<rect x="340" y="746" width="212" height="26" rx="6" fill="#F3E8FD" stroke="#9334E6" stroke-width="1" data-box="pill" data-box-id="card_12_footer"/>
+<text x="446" y="763" font-size="10.5" font-weight="600" fill="#7627BB" text-anchor="middle" data-owner="card_12_footer">Corporate Edge</text>
+<rect x="620" y="572" width="304" height="210" rx="10" fill="#F3E8FD" stroke="#9334E6" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_13"/>
+<path d="M 620 582 Q 620 572 630 572 L 914 572 Q 924 572 924 582 L 924 608 L 620 608 Z" fill="#E9D2FD"/>
+<use href="#icon-generic-service" x="634" y="579" width="22" height="22"/>
+<text x="664" y="595.4" font-size="13.5" font-weight="700" fill="#7627BB" data-owner="card_13">Managed Agent Runtime</text>
+<text x="634" y="624" font-size="11.5" font-weight="600" fill="#3C1E5E" data-owner="card_13">LoB Agents + CQRS / HITL</text>
+<text x="634" y="642" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_13">• 재무·결산 LoB (Read-Only)</text>
+<text x="634" y="661" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_13">• 운영·품질 LoB (제안 전용)</text>
+<text x="634" y="680" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_13">• CQRS Read vs HITL 승인 실행</text>
+<text x="634" y="699" font-size="11" font-weight="400" fill="#3C1E5E" data-owner="card_13">• OpenTelemetry 트레이스·관측</text>
+<rect x="634" y="746" width="276" height="26" rx="6" fill="#F3E8FD" stroke="#9334E6" stroke-width="1" data-box="pill" data-box-id="card_13_footer"/>
+<text x="772" y="763" font-size="10.5" font-weight="600" fill="#7627BB" text-anchor="middle" data-owner="card_13_footer">Internal Agent Plane</text>
+<rect x="984" y="572" width="286" height="210" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_14"/>
+<path d="M 984 582 Q 984 572 994 572 L 1260 572 Q 1270 572 1270 582 L 1270 608 L 984 608 Z" fill="#F8F9FA"/>
+<use href="#icon-generic-doc" x="998" y="579" width="22" height="22"/>
+<text x="1028" y="595.4" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_14">Analytical DW &amp; Object</text>
+<text x="998" y="624" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_14">Semantic Catalog + OKF Docs</text>
+<text x="998" y="642" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_14">• Raw · Mart · Semantic Metadata</text>
+<text x="998" y="661" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_14">• BI / SQL 메타데이터 자동 동기화</text>
+<text x="998" y="680" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_14">• 버전·승인 관리형 정책 문서 번들</text>
+<text x="998" y="699" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_14">• 원가·마진·회계 SSOT 격리 보관</text>
+<rect x="998" y="746" width="258" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_14_footer"/>
+<text x="1127" y="763" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_14_footer">B2E Context SSOT</text>
+<rect x="1326" y="572" width="288" height="210" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_15"/>
+<path d="M 1326 582 Q 1326 572 1336 572 L 1604 572 Q 1614 572 1614 582 L 1614 608 L 1326 608 Z" fill="#F8F9FA"/>
+<use href="#icon-generic-db" x="1340" y="579" width="22" height="22"/>
+<text x="1370" y="595.4" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_15">Graph DB &amp; Eval Gate</text>
+<text x="1340" y="624" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_15">Supply Chain Ontology · CI</text>
+<text x="1340" y="642" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_15">• 다단계 공급망·부품 계보 그래프</text>
+<text x="1340" y="661" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_15">• 리콜 영향 범위(Blast Radius) 탐색</text>
+<text x="1340" y="680" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_15">• 정산 보류·대체품 승인 실행 원장</text>
+<text x="1340" y="699" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_15">• CI/CD 자동화 회귀 Eval 게이트</text>
+<rect x="1340" y="746" width="260" height="26" rx="6" fill="#E6F4EA" stroke="#34A853" stroke-width="1" data-box="pill" data-box-id="card_15_footer"/>
+<text x="1470" y="763" font-size="10.5" font-weight="600" fill="#137333" text-anchor="middle" data-owner="card_15_footer">Ontology &amp; Governance</text>
+<rect x="24" y="840" width="1632" height="38" rx="8" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.2" data-box="legend" data-box-id="legend_28"/>
+<text x="40" y="863" font-size="11.5" font-weight="700" fill="#3C4043" data-owner="legend_28">범례</text>
+<line x1="80.5" y1="859" x2="106.5" y2="859" stroke="#1A73E8" stroke-width="2"/>
+<polygon points="112.5,859 105.5,855.5 105.5,862.5" fill="#1A73E8"/>
+<text x="118.5" y="863" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_28">실선: B2C/B2E 실시간 요청·데이터 흐름</text>
+<line x1="344" y1="859" x2="370" y2="859" stroke="#E37400" stroke-width="2" stroke-dasharray="5 3"/>
+<polygon points="376,859 369,855.5 369,862.5" fill="#E37400"/>
+<text x="382" y="863" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_28">점선: 비동기 신뢰 경계 (Allowlist 투영 · PII 마스킹)</text>
+<rect x="672.4" y="852" width="16" height="14" rx="3" fill="#F1F3F4" stroke="#9AA0A6" stroke-width="1.4"/>
+<text x="694.4" y="863" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_28">벤더 중립 플랫폼 경계 (AWS · Azure · GCP · On-Prem 매핑 가능)</text>
+<rect x="1363.1" y="846" width="282.9" height="26" rx="8" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="pill_29"/>
+<text x="1504.5" y="862.8" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="pill_29">벤더 중립 B2E + B2C 통합 리테일 AI 참조 아키텍처</text>
+<path d="M 232 236 C 279 236, 279 276, 319 276" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_16"/>
+<polygon points="326,276 316.5,280.5 316.5,271.5" fill="#1A73E8"/>
+<rect x="233.8" y="245" width="90.5" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_16_label"/>
+<text x="279" y="259.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_16_label">HTTPS / SSE</text>
+<line x1="566" y1="276" x2="613" y2="276" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_17"/>
+<polygon points="620,276 610.5,280.5 610.5,271.5" fill="#1A73E8"/>
+<rect x="560.4" y="265" width="65.2" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_17_label"/>
+<text x="593" y="279.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_17_label">인증·필터</text>
+<line x1="924" y1="276" x2="977" y2="276" fill="none" stroke="#1E8E3E" stroke-width="2" data-role="arrow" data-arrow-id="arrow_18"/>
+<polygon points="984,276 974.5,280.5 974.5,271.5" fill="#1E8E3E"/>
+<rect x="916.2" y="265" width="75.5" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_18_label"/>
+<text x="954" y="279.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_18_label">추론·임베딩</text>
+<line x1="1270" y1="276" x2="1319" y2="276" fill="none" stroke="#E37400" stroke-width="2" data-role="arrow" data-arrow-id="arrow_19"/>
+<polygon points="1326,276 1316.5,280.5 1316.5,271.5" fill="#E37400"/>
+<rect x="1262.8" y="265" width="70.5" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_19_label"/>
+<text x="1298" y="279.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_19_label">벡터·ACID</text>
+<path d="M 232 644 C 279 644, 279 677, 319 677" fill="none" stroke="#7B1FA2" stroke-width="2" data-role="arrow" data-arrow-id="arrow_20"/>
+<polygon points="326,677 316.5,681.5 316.5,672.5" fill="#7B1FA2"/>
+<rect x="241.8" y="649.5" width="74.5" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_20_label"/>
+<text x="279" y="664.3" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_20_label">SSO / A2A</text>
+<line x1="566" y1="677" x2="613" y2="677" fill="none" stroke="#7B1FA2" stroke-width="2" data-role="arrow" data-arrow-id="arrow_21"/>
+<polygon points="620,677 610.5,681.5 610.5,672.5" fill="#7B1FA2"/>
+<rect x="556.3" y="666" width="73.4" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_21_label"/>
+<text x="593" y="680.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_21_label">LoB 라우팅</text>
+<line x1="924" y1="677" x2="977" y2="677" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_22"/>
+<polygon points="984,677 974.5,681.5 974.5,672.5" fill="#1A73E8"/>
+<rect x="916.9" y="666" width="74.3" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_22_label"/>
+<text x="954" y="680.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_22_label">SQL · 정책</text>
+<line x1="1270" y1="677" x2="1319" y2="677" fill="none" stroke="#1E8E3E" stroke-width="2" data-role="arrow" data-arrow-id="arrow_23"/>
+<polygon points="1326,677 1316.5,681.5 1316.5,672.5" fill="#1E8E3E"/>
+<rect x="1260.2" y="666" width="75.5" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_23_label"/>
+<text x="1298" y="680.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_23_label">그래프·관측</text>
+<line x1="1127" y1="572" x2="1127" y2="515" fill="none" stroke="#E37400" stroke-width="2" stroke-dasharray="6 4" data-role="arrow" data-arrow-id="arrow_24"/>
+<polygon points="1127,508 1131.5,517.5 1122.5,517.5" fill="#E37400"/>
+<rect x="1027.3" y="529" width="87.3" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_24_label"/>
+<text x="1071" y="543.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_24_label">허용 필드 투영</text>
+<line x1="1470" y1="416" x2="1470" y2="385" fill="none" stroke="#E37400" stroke-width="2" stroke-dasharray="6 4" data-role="arrow" data-arrow-id="arrow_25"/>
+<polygon points="1470,378 1474.5,387.5 1465.5,387.5" fill="#E37400"/>
+<rect x="1346.9" y="386" width="110.2" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_25_label"/>
+<text x="1402" y="400.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_25_label">카탈로그·리콜 배포</text>
+<line x1="772" y1="378" x2="772" y2="409" fill="none" stroke="#1A73E8" stroke-width="2" stroke-dasharray="6 4" data-role="arrow" data-arrow-id="arrow_26"/>
+<polygon points="772,416 767.5,406.5 776.5,406.5" fill="#1A73E8"/>
+<rect x="675.2" y="386" width="89.6" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_26_label"/>
+<text x="720" y="400.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_26_label">확정 주문·반품</text>
+<line x1="772" y1="508" x2="772" y2="565" fill="none" stroke="#1A73E8" stroke-width="2" stroke-dasharray="6 4" data-role="arrow" data-arrow-id="arrow_27"/>
+<polygon points="772,572 767.5,562.5 776.5,562.5" fill="#1A73E8"/>
+<rect x="790" y="529" width="91.9" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_27_label"/>
+<text x="836" y="543.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_27_label">PII 마스킹 적재</text>
+</svg>

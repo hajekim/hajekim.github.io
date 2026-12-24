@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 516" width="980" height="516" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif" role="img" aria-label="CommerceRepository 이중 저장소 계약과 Cloud Firestore 12개 컬렉션 격리 구조">
+  <rect width="980" height="516" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="32" y="36" fill="#e6edf3" font-size="17" font-weight="700">CommerceRepository 이중 저장소와 Firestore 12개 컬렉션 격리 구조</text>
+  <text x="32" y="58" fill="#8b949e" font-size="12.2">로컬 무과금 SQLite와 서울 Firestore가 동일 계약을 공유하며 고객별 문서를 물리 격리</text>
+
+  <!-- Left: Protocol + Dual Adapters -->
+  <rect x="32" y="80" width="316" height="404" rx="9" fill="#161b22" stroke="#58a6ff" stroke-width="1.4"/>
+  <text x="48" y="104" fill="#58a6ff" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">DUAL STORAGE CONTRACT</text>
+  <text x="48" y="126" fill="#e6edf3" font-size="13.5" font-weight="700">CommerceRepository Protocol</text>
+  <line x1="48" y1="138" x2="332" y2="138" stroke="#30363d" stroke-width="1"/>
+
+  <rect x="48" y="152" width="284" height="146" rx="7" fill="#0d1117" stroke="#58a6ff" stroke-width="1.1"/>
+  <text x="62" y="174" fill="#58a6ff" font-size="11.5" font-weight="700">SQLiteCommerceRepository (로컬/CI)</text>
+  <text x="62" y="196" fill="#c9d1d9" font-size="10.8">• BEGIN IMMEDIATE + RLock 직렬화</text>
+  <text x="62" y="216" fill="#c9d1d9" font-size="10.8">• 결정론 768d 코사인 + 한국어 BM25-lite</text>
+  <text x="62" y="236" fill="#c9d1d9" font-size="10.8">• 20개 pytest 회귀 · 10스레드 레이스 검증</text>
+  <text x="62" y="256" fill="#8b949e" font-size="10.2">• 클라우드 과금 $0 (외부 API 키 불필요)</text>
+  <text x="62" y="280" fill="#58a6ff" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">SHOP_BACKEND=sqlite</text>
+
+  <rect x="48" y="314" width="284" height="154" rx="7" fill="#0d1117" stroke="#3fb950" stroke-width="1.1"/>
+  <text x="62" y="336" fill="#3fb950" font-size="11.5" font-weight="700">FirestoreCommerceRepository (서울)</text>
+  <text x="62" y="358" fill="#c9d1d9" font-size="10.8">• 4종 768d 복합 벡터 Pre-filter 인덱스</text>
+  <text x="62" y="378" fill="#c9d1d9" font-size="10.8">• @firestore.transactional 선읽기-후쓰기</text>
+  <text x="62" y="398" fill="#c9d1d9" font-size="10.8">• IN 30-청크 옵션 배치 조회(N+1 제거)</text>
+  <text x="62" y="418" fill="#8b949e" font-size="10.2">• min-instances=0 무유휴 과금 ($0 Idle)</text>
+  <text x="62" y="444" fill="#3fb950" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">SHOP_BACKEND=firestore</text>
+
+  <line x1="348" y1="280" x2="375" y2="280" stroke="#3fb950" stroke-width="2"/>
+  <polygon points="384,280 375,275 375,285" fill="#3fb950"/>
+
+  <!-- Right: 12 Collections grouped into 3 domains -->
+  <rect x="388" y="80" width="560" height="404" rx="9" fill="#161b22" stroke="#3fb950" stroke-width="1.4"/>
+  <text x="404" y="104" fill="#3fb950" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">CLOUD FIRESTORE (NATIVE · 12 COLLECTIONS)</text>
+  <text x="404" y="126" fill="#e6edf3" font-size="13.5" font-weight="700">공개 카탈로그 · 고객 격리 트랜잭션 · 세션/운영 컬렉션</text>
+  <line x1="404" y1="138" x2="932" y2="138" stroke="#30363d" stroke-width="1"/>
+
+  <!-- Group 1: Public Catalog -->
+  <rect x="404" y="152" width="528" height="96" rx="7" fill="#0d1117" stroke="#58a6ff" stroke-width="1"/>
+  <text x="418" y="173" fill="#58a6ff" font-size="11" font-weight="700">1. 공개 카탈로그 &amp; 프로모션 (4개 · Allowlist 17필드 투영)</text>
+  <text x="418" y="195" fill="#e6edf3" font-size="10.6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">products (60 + 768d)   |   variants (150 · 5채널 O4O 재고)</text>
+  <text x="418" y="216" fill="#e6edf3" font-size="10.6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">reviews (185 · UGC 격리) |   coupons (4 · 등급·만료 검증)</text>
+  <text x="418" y="236" fill="#8b949e" font-size="10">내부 원가(cost_krw), 공급사(SUP-OEM-*) 컬럼 물리적 미존재</text>
+
+  <!-- Group 2: Customer-Scoped ACID Transactions -->
+  <rect x="404" y="262" width="528" height="106" rx="7" fill="#0d1117" stroke="#fb923c" stroke-width="1"/>
+  <text x="418" y="283" fill="#fb923c" font-size="11" font-weight="700">2. 고객 범위 ACID 커머스 원장 (5개 · BOLA 원천 차단 키)</text>
+  <text x="418" y="305" fill="#e6edf3" font-size="10.6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">customers (4)  |  carts/{actor_id}  |  orders/{order_id}</text>
+  <text x="418" y="326" fill="#e6edf3" font-size="10.6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">coupon_redemptions/{cid}_{code}  |  return_requests</text>
+  <text x="418" y="348" fill="#8b949e" font-size="10">모든 조회·수정 API는 HMAC 세션의 customer_id와 문서 소유자 일치 필수</text>
+
+  <!-- Group 3: Idempotency, Webhooks & Multi-Turn Checkpoints -->
+  <rect x="404" y="382" width="528" height="86" rx="7" fill="#0d1117" stroke="#a371f7" stroke-width="1"/>
+  <text x="418" y="403" fill="#a371f7" font-size="11" font-weight="700">3. 멱등성 · PG 웹훅 · 멀티턴 체크포인터 (3개 · 멀티 인스턴스 공유)</text>
+  <text x="418" y="425" fill="#e6edf3" font-size="10.6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">idempotency_keys/{cid}_{sha}  |  pg_webhook_events/{eid}</text>
+  <text x="418" y="448" fill="#e6edf3" font-size="10.6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">langgraph_checkpoints/{sha256(app|uid|tid|ns)} (24h TTL)</text>
+</svg>
