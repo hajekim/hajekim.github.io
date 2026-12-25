@@ -7,17 +7,17 @@ tags: [BigQuery, Oracle, Spanner, PostgreSQL, MySQL, Presto, Trino, "소수점 �
 ---
 
 ## 1. 도입
-기업 환경에서 라이선스 비용이나 클라우드 도입을 위해 불가피하게 오라클 데이터베이스에서 다른 데이터베이스로 전환해야 하는 일을 겪게 됩니다. 오라클은 좋은 데이터베이스이며 오랫동안 잘 사용해왔다면 오라클과 다른 데이터베이스의 차이점과 특징을 간과하여 슬픈 현실들을 마주하게 됩니다.
+기업 환경에서 라이선스 비용이나 클라우드 전환을 위해 Oracle에서 다른 데이터베이스로 이행하는 경우가 많습니다. 이때 Oracle 고유의 수치 연산 방식을 간과하면 예상치 못한 정산 오차가 발생합니다.
 
-여기 수년간 잘 돌아가던 대출 이자 산출 쿼리가 있습니다. 문법만 바꿔서 여러 데이터베이스에서 돌려봤습니다. 그런데 오라클과 1원의 차이가 발생합니다. 같은 쿼리인데 말이죠. 특히나 금융 환경 같은 경우는 1원의 오차를 그냥 넘어갈 수 없습니다. 허용 오차는 0입니다.
+여기 수년간 잘 돌아가던 대출 이자 산출 쿼리가 있습니다. 문법만 바꿔서 여러 데이터베이스에서 돌려봤더니 Oracle 결과와 1원 차이가 났습니다. 금융 정산 환경에서는 1원의 오차도 허용되지 않습니다.
 
-이 포스트에서 그 1원의 오차가 왜 생기는지 정리해보았습니다. 원인은 생각보다 깊은 곳에 있었고, 해결책은 두 가지였습니다. **후순위 나눗셈**과 **명시적 형변환**이었습니다. BigQuery, Spanner, PostgreSQL, MySQL, Presto, Trino 6종의 데이터베이스를 테스트해보았습니다.
+이 글에서 그 1원 오차의 원인과 두 가지 해결책(**후순위 나눗셈**, **명시적 형변환**)을 정리했습니다. BigQuery, Spanner, PostgreSQL, MySQL, Presto, Trino 6종 데이터베이스를 대상으로 테스트했습니다.
 
 ## 2. 테스트 환경
 
 - **원천 환경**: Oracle Database 21c (대출 이자 산출 쿼리, 100,000건 데이터)
 - **테스트 대상**: Google BigQuery, Google Spanner, PostgreSQL, MySQL, Presto, Trino 총 6종
-- **테스트 목표**: Oracle 결과와 동일하게 1원도 오차가 발생하지 않도록
+- **테스트 목표**: Oracle 기준값과 전건 일치(오차 0원) 달성
 
 ### 종합 테스트 결과 요약
 
@@ -162,7 +162,7 @@ SELECT N10.약정금리
 
 ## 4. 문제 발견: 그대로 번역한 쿼리에서 1원 오차 발생
 
-Oracle 원천 SQL을 각 데이터베이스 문법에 맞게 번역하여 실행했습니다. 여기서는 BigQuery를 예시로 설명합니다.
+Oracle 원천 SQL을 각 데이터베이스 문법에 맞게 번역해 실행했습니다. 아래는 BigQuery 번역 쿼리입니다.
 
 **번역 쿼리**:
 
@@ -184,20 +184,20 @@ SELECT 대출관리번호
 
 | 데이터베이스 | 조건 | Oracle 기준값 | 번역 쿼리 결과 | 오차 |
 | :--- | :--- | :---: | :---: | :---: |
-| **BigQuery** | 잔액 2,184,500원 / 금리 8.5% / 52일 | 76,551원 | 76,550원 | -1원 |
-| **Spanner** | 잔액 2,193,667원 / 금리 17.1% / 67일 | 73,217원 | 73,218원 | +1원 |
-| **PostgreSQL** | 10만 건 전건 | — | 오차 없음 | 0원 |
-| **MySQL** | 잔액 3,550,720원 / 금리 7.5% / 55일 | 139,992원 | 139,991원 | -1원 |
-| **Trino** | 10만 건 중 18,232건 오차 (81.77%) | — | 대규모 오차 | — |
-| **Presto** | 10만 건 중 95,416건 오차 (95.42%) | — | 대규모 오차 | — |
+| **BigQuery** | 잔액 3,650,000원 / 금리 20.0% / 35일 | 130,000원 | 129,999원 | -1원 |
+| **Spanner** | 잔액 2,003,264원 / 금리 17.1% / 67일 | 91,035원 | 91,036원 | +1원 |
+| **PostgreSQL** | 10만 건 전건 | - | 오차 없음 | 0원 |
+| **MySQL** | 잔액 1,022,000원 / 금리 7.5% / 23일 | 11,130원 | 11,129원 | -1원 |
+| **Trino** | 10만 건 중 18,232건 오차 (오차율 18.23%) | - | 대규모 오차 | - |
+| **Presto** | 10만 건 중 95,416건 오차 (오차율 95.42%) | - | 대규모 오차 | - |
 
 Spanner는 `ROUND_HALF_UP` 정책 특성상 +1원 상향 오차도 발생합니다. Presto와 Trino는 나눗셈 스케일 규칙이 엄격해 거의 대부분의 케이스에서 오차가 발생합니다.
 
 ### 4.2 오차가 집중되는 케이스만 골라 테스트
 
-BigQuery `BIGNUMERIC`의 scale=38 반올림을 Python으로 에뮬레이션하여, 참값이 정수 경계에 정확히 걸리는 케이스만 추출해 5,003건을 테스트한 결과:
+BigQuery `BIGNUMERIC`의 scale=38 반올림을 Python으로 에뮬레이션하여, 참값이 정수 경계에 정확히 걸리는 케이스만 추출해 5,014건(`verify.py` 기준)을 테스트한 결과입니다.
 
-- **번역 쿼리 오차율**: **47.43%** (5,003건 중 2,373건에서 1원 하향 오차)
+- **번역 쿼리 오차율**: **26.39%** (5,014건 중 1,323건에서 1원 하향 오차)
 - **최적화 쿼리 오차율**: **0.00%** (0건 오차, 전건 정합)
 
 중간 나눗셈의 반올림 오차가 누적되어 최종값이 정수 경계 아래로 내려갈 때 TRUNC가 1원 하향 오차를 만들어냅니다.
@@ -233,7 +233,7 @@ Oracle은 연산 단계마다 결과를 고정 스케일로 강제 정규화하�
 `BIGNUMERIC`은 소수점 이하 38자리 고정 소수점입니다. 연산 단계마다 결과를 38자리로 강제 정규화합니다:
 
 $$
-\frac{30}{365} \xrightarrow{\text{scale=38 반올림}} 0.08219178082191780821917808219178082191
+\frac{30}{365} \xrightarrow{\text{scale=38 반올림}} 0.08219178082191780821917808219178082192
 $$
 
 참값이 정수 경계에 걸릴 때, 중간 단계의 반올림 오차가 누적되어 최종값이 진짜 정수보다 미세하게 낮아지면 TRUNC에서 1원 하향 오차가 됩니다.
@@ -279,7 +279,7 @@ graph TD
     DecimalPhys --> Premature["사칙연산 단계별 강제 스케일 정제"]
 
     Software --> OracleResult["중간 자릿수 유실 없는 정합성 보존"]
-    FPU --> BinaryResult["2진 무한소수화 — 가수부 누적 오차"]
+    FPU --> BinaryResult["2진 무한소수화 (가수부 누적 오차)"]
     Premature --> DecimalResult["나눗셈 중간 연산 시 소수 하위 잘림"]
 ```
 
@@ -287,13 +287,13 @@ graph TD
 
 지금까지 각 데이터베이스가 소수를 서로 다른 방식으로 처리한다는 것을 봤습니다. 이 오차를 짚어볼 때 컴퓨터 과학에서 가장 많이 인용되는 논문 하나를 빼놓을 수 없습니다.
 
-> Goldberg, D. (1991). *What Every Computer Scientist Should Know About Floating-Point Arithmetic*. ACM Computing Surveys, 23(1), 5–48.  
+> Goldberg, D. (1991). *What Every Computer Scientist Should Know About Floating-Point Arithmetic*. ACM Computing Surveys, 23(1), 5-48.  
 > [DOI: 10.1145/103162.103163](https://dl.acm.org/doi/10.1145/103162.103163)  
 > [전문 보기](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html)
 
 Goldberg의 1991년 논문은 IEEE 754 이진 부동소수점 연산의 수학적 토대를 제시합니다. 반올림 오차(Rounding Error), 가드 디지트(Guard Digits), 유효자리 소실(Catastrophic Cancellation)을 단일 코어 직렬 FPU 환경에서 정밀하게 증명했습니다.
 
-`FLOAT64` 타입으로 연산할 때 발생하는 오차는 이 이론으로 직접 설명됩니다. `0.5`나 `14.6` 같은 십진 소수는 이진수로 정확하게 표현할 수 없어 미세한 근사 오차가 생기고, 연산이 누적될수록 커집니다. 5.3절에서 다루는 **UNION ALL 정밀도 손실**가 대표적입니다 — 고정소수점 컬럼이 `FLOAT64`로 강제 변환되는 순간, 바로 이 이진 근사 오차가 개입합니다.
+`FLOAT64` 타입으로 연산할 때 발생하는 오차는 이 이론으로 직접 설명됩니다. `0.1`이나 `14.6` 같은 십진 소수는 이진수로 정확하게 표현할 수 없어 미세한 근사 오차가 생기고, 연산이 누적될수록 커집니다. 5.3절에서 다루는 **UNION ALL 정밀도 손실**이 대표적입니다. 고정소수점 컬럼이 `FLOAT64`로 강제 변환되는 순간, 바로 이 이진 근사 오차가 개입합니다.
 
 그런데 우리가 마주친 주요 오차는 `FLOAT64`가 아니라 `BIGNUMERIC`이나 `NUMERIC` 같은 **고정소수점 타입**에서 발생했습니다. 이 타입들은 이진 부동소수점을 쓰지 않으므로 Goldberg 이론의 적용 범위 밖입니다. 우리가 테스트한 환경은 Goldberg가 상정한 환경과 구조적으로 다릅니다:
 
@@ -308,17 +308,17 @@ Goldberg 이론은 FLOAT64 오차를 설명하는 데 유효합니다. 다만 �
 
 고정소수점과 부동소수점을 `UNION ALL`로 합치면 부동소수점이 공통 상위 타입이 됩니다. BigQuery를 예시로 들면, `BIGNUMERIC`과 `FLOAT64`를 병합할 때 표현 범위가 넓은 `FLOAT64`를 슈퍼타입으로 결정합니다.
 
-SQL 표준은 `UNION ALL` 결과 타입을 "공통 상위 타입(Supertype)"으로 결정하도록 규정합니다. 대부분의 데이터베이스는 표현 정밀도보다 표현 범위를 우선하기 때문에, 고정소수점과 부동소수점이 섞이면 부동소수점이 슈퍼타입이 됩니다. Oracle의 `FLOAT` 타입이 유일한 예외입니다 — `FLOAT`은 NUMBER의 서브타입이라 정밀도 손실이 발생하지 않습니다. 단, Oracle에도 진짜 IEEE 754 타입인 `BINARY_DOUBLE`이 있으며, 이 경우 다른 DB와 동일하게 정밀도가 손실됩니다.
+SQL 표준은 `UNION ALL` 결과 타입을 "공통 상위 타입(Supertype)"으로 결정하도록 규정합니다. 대부분의 데이터베이스는 표현 정밀도보다 표현 범위를 우선하기 때문에, 고정소수점과 부동소수점이 섞이면 부동소수점이 슈퍼타입이 됩니다. Oracle의 `FLOAT` 타입이 유일한 예외입니다. `FLOAT`은 NUMBER의 서브타입이라 정밀도 손실이 발생하지 않습니다. 단, Oracle에도 진짜 IEEE 754 타입인 `BINARY_DOUBLE`이 있으며, 이 경우 다른 DB와 동일하게 정밀도가 손실됩니다.
 
-Oracle이 이런 동작을 보이는 근본 이유 중 하나는 **숫자 리터럴의 기본 타입**입니다. Oracle은 정수든 소수든 모든 숫자 리터럴을 `NUMBER`로 처리합니다. 반면 다른 DB들은 소수 리터럴을 이진 부동소수점으로 파싱합니다.
+Oracle이 이런 동작을 보이는 근본 이유 중 하나는 **숫자 리터럴의 기본 타입**입니다. Oracle은 정수든 소수든 모든 숫자 리터럴을 `NUMBER`로 처리합니다. 반면 BigQuery처럼 소수 리터럴을 이진 부동소수점(`FLOAT64`)으로 파싱하는 DB도 있고, MySQL 8.0이나 Trino처럼 `1.0`은 `DECIMAL`로 파싱하되 `1.0e0` 같은 지수 리터럴이나 부동소수점 컬럼 혼합 시 `DOUBLE`로 승격하는 DB도 있습니다.
 
-| DB | 정수 리터럴 `1` | 소수 리터럴 `1.0` |
-| :--- | :---: | :---: |
-| **Oracle** | `NUMBER` | `NUMBER` |
-| **PostgreSQL** | `INTEGER` | `NUMERIC` |
-| **BigQuery** | `INT64` | `FLOAT64` |
-| **MySQL** | `BIGINT` | `DOUBLE` |
-| **Presto / Trino** | `INTEGER` | `DOUBLE` |
+| DB | 정수 리터럴 `1` | 소수 리터럴 `1.0` | 지수 리터럴 `1.0e0` |
+| :--- | :---: | :---: | :---: |
+| **Oracle** | `NUMBER` | `NUMBER` | `NUMBER` (`1.0d`만 `BINARY_DOUBLE`) |
+| **PostgreSQL** | `INTEGER` | `NUMERIC` | `NUMERIC` |
+| **BigQuery** | `INT64` | `FLOAT64` | `FLOAT64` |
+| **MySQL** | `BIGINT` | `DECIMAL` | `DOUBLE` |
+| **Presto / Trino** | `INTEGER` | `DECIMAL` | `DOUBLE` |
 
 Oracle에서는 어떤 숫자 리터럴을 써도 NUMBER 계열이라 UNION ALL에서 정밀도가 유지됩니다. BigQuery에서 `1.0`을 명시적 캐스팅 없이 쓰면 FLOAT64가 개입해 정밀도가 손실되는 것과 대조됩니다.
 
@@ -339,7 +339,7 @@ Oracle에서는 어떤 숫자 리터럴을 써도 NUMBER 계열이라 UNION ALL�
 >
 > > *"The `FLOAT` data type is a subtype of the `NUMBER` data type."*  
 > > *"A `FLOAT` value is represented internally as `NUMBER`."*  
-> > — [Oracle Database SQL Language Reference](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Data-Types.html)
+> > 출처: [Oracle Database SQL Language Reference](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Data-Types.html)
 >
 > 즉, Oracle `FLOAT`는 IEEE 754 이진 부동소수점이 아니라 **NUMBER의 서브타입**으로, 내부적으로 NUMBER와 동일한 십진수 방식으로 저장됩니다. 범위도 NUMBER와 같아 사실상 같은 계열이기 때문에 UNION ALL 시 NUMBER로 유지됩니다.
 >
@@ -372,9 +372,9 @@ Oracle에서는 어떤 숫자 리터럴을 써도 NUMBER 계열이라 UNION ALL�
 
 실무에서 이 문제가 자주 발생하는 세 가지 상황:
 
-1. **UNION ALL로 브랜치 병합**: 한 브랜치에 소수 리터럴(`1.0`, `0.5` 등)이 포함되면 그 브랜치 전체가 `FLOAT64`로 추론됩니다. `UNION ALL`로 합쳐지는 순간 나머지 브랜치의 `BIGNUMERIC` 컬럼도 `FLOAT64`로 강제 정밀도가 손실됩니다.
+1. **UNION ALL로 브랜치 병합**: 한 브랜치에 소수 리터럴(`1.0`, `0.5` 등)이 포함되면 BigQuery에서는 그 브랜치 전체가 `FLOAT64`로 추론됩니다. `UNION ALL`로 합쳐지는 순간 나머지 브랜치의 `BIGNUMERIC` 컬럼도 `FLOAT64`로 강제 변환되어 정밀도가 손실됩니다.
 2. **CTE 타입 추론**: `WITH temp AS (SELECT 대출잔액 / 365.0 + 0.5 AS ratio ...)`  소수 리터럴이 섞인 CTE는 결과 타입이 `FLOAT64`로 추론되어, 이후 이 CTE를 참조하는 모든 연산이 부동소수점 영역에서 진행됩니다.
-3. **혼합 타입 산술**: `BIGNUMERIC` 컬럼에 명시적 `CAST` 없이 소수 리터럴을 더하거나 곱하면 BigQuery는 컴파일 오류(`No matching signature for operator`)를 내거나, 조용히 `FLOAT64`로 변환합니다.
+3. **혼합 타입 산술**: `BIGNUMERIC` 컬럼에 명시적 `CAST` 없이 소수 리터럴을 더하거나 곱하면 BigQuery는 별도 컴파일 오류 없이 전체 식을 `FLOAT64`로 암묵적 승격(implicit coercion)해 정밀도를 손실시킵니다.
 
 모든 경우의 해결책은 같습니다. 수식에 등장하는 모든 수치 요소를 동일한 고정소수점 타입으로 명시적으로 캐스팅합니다.
 
@@ -386,11 +386,11 @@ SELECT CAST(1.0 AS BIGNUMERIC) AS val;
 -- 결과: 123456789012345.6789012345678901234567 (100% 보존)
 ```
 
-#### DB별 실증 쿼리
+#### DB별 테스트 쿼리
 
 각 데이터베이스에서 정밀도 손실을 직접 확인하고 해결하는 방법입니다.
 
-**BigQuery : 쿼리 실행 결과로 정밀도 손실 확인**
+**BigQuery: 쿼리 실행 결과로 정밀도 손실 확인**
 
 ```sql
 -- 정밀도 손실: BIGNUMERIC + FLOAT64 → FLOAT64
@@ -422,7 +422,7 @@ SELECT CAST(1.0 AS BIGNUMERIC) AS val;
 +----------------------------------------+
 ```
 
-**PostgreSQL : `pg_typeof()`로 타입 확인**
+**PostgreSQL: `pg_typeof()`로 타입 확인**
 
 ```sql
 -- 정밀도 손실: NUMERIC + DOUBLE PRECISION → DOUBLE PRECISION
@@ -453,10 +453,10 @@ FROM (
  pg_typeof |                  val
 -----------+----------------------------------------
  numeric   | 123456789012345.6789012345678901234567  ← 100% 보존
- numeric   |           1.00000000000000000000
+ numeric   |           1.0000000000000000000000
 ```
 
-**MySQL : `DESCRIBE`로 임시 테이블 스키마 확인**
+**MySQL: `DESCRIBE`로 임시 테이블 스키마 확인**
 
 ```sql
 -- 정밀도 손실: DECIMAL + DOUBLE → DOUBLE
@@ -492,7 +492,7 @@ DESCRIBE temp_union_safe;
 +-------+----------------+------+
 ```
 
-**Presto / Trino : `typeof()`로 결과 타입 확인**
+**Presto / Trino: `typeof()`로 결과 타입 확인**
 
 ```sql
 -- 정밀도 손실: DECIMAL + DOUBLE → DOUBLE
@@ -526,7 +526,7 @@ FROM (
  decimal(38,22) | 1.0000000000000000000000
 ```
 
-**Oracle : `BINARY_DOUBLE`(IEEE 754)과 병합 시 정밀도 손실**
+**Oracle: `BINARY_DOUBLE`(IEEE 754)과 병합 시 정밀도 손실**
 
 Oracle `FLOAT`은 NUMBER 서브타입이라 정밀도 손실이 없지만, 진짜 IEEE 754 타입인 `BINARY_DOUBLE`과 병합하면 동일하게 정밀도가 손실됩니다. 아래 두 쿼리를 비교하면 차이가 명확합니다.
 
@@ -559,7 +559,7 @@ SELECT TO_CHAR(val) FROM (
 1.0E+000
 ```
 
-`1.2345678900000001E+004`는 실제 값 `12345.6789`가 IEEE 754 이진수로 저장되면서 `12345.6789000000001...`로 변환된 결과입니다. `12345.6789`는 이진수로 정확하게 표현할 수 없어 끝 자리에 미세한 오차가 붙습니다.
+`1.2345678900000001E+004`는 실제 값 `12345.6789`가 IEEE 754 이진수로 저장되면서 `12345.67890000000079...`로 근사되고, 유효숫자 17자리 출력 시 `12345.678900000001`로 반올림된 결과입니다. `12345.6789`는 이진수로 정확하게 표현할 수 없어 끝 자리에 미세한 오차가 붙습니다.
 
 ```sql
 -- 해결: BINARY_DOUBLE 대신 NUMBER 계열로 통일
@@ -585,7 +585,7 @@ Oracle이 슈퍼타입 결정에서 예외로 불리는 이유는 `FLOAT`이 NUM
 | 연산 중 소수점 유실 | 나눗셈 중간 단계에서 스케일 정규화 | 후순위 나눗셈 |
 | 묵시적 정밀도 손실 | 혼합 타입 연산 시 고정소수점이 부동소수점으로 수렴 | 명시적 형변환(CAST) |
 
-두 문제는 독립적으로 발생합니다. 후순위 나눗셈만 적용해도 UNION ALL에서 타입이 정밀도가 손실되면 다시 오차가 생깁니다. 두 기법을 함께 써야 완전히 방어됩니다.
+두 문제는 독립적으로 발생합니다. 후순위 나눗셈만 적용해도 UNION ALL에서 타입이 변환되어 정밀도가 손실되면 다시 오차가 생깁니다. 두 기법을 함께 써야 완전히 방어됩니다.
 
 ### 6.1 후순위 나눗셈: 연산 중 소수점 유실 방지
 
@@ -599,7 +599,7 @@ $$
 \text{이자}_{\text{번역}} = \text{TRUNC}\!\left(\text{잔액} \times \frac{\text{금리}}{100} \times \left(\frac{D}{365} + \frac{30}{365}\right),\ 0\right)
 $$
 
-대수적 통분 : 나눗셈을 마지막으로 후순위 배치:
+대수적 통분(나눗셈을 마지막으로 후순위 배치):
 
 $$
 = \text{TRUNC}\!\left(\text{잔액} \times \frac{\text{금리}}{100} \times \frac{D + 30}{365},\ 0\right)
@@ -616,7 +616,7 @@ $$
 #### BigQuery 적용 SQL
 
 ```sql
--- optimized: 후순위 나눗셈 — 나눗셈 1회, TRUNC 직전 최종 단계에서만
+-- optimized: 후순위 나눗셈 (나눗셈 1회, TRUNC 직전 최종 단계에서만)
 SELECT 대출관리번호
      , TRUNC(
          (CAST(대출잔액 AS BIGNUMERIC)
@@ -631,24 +631,18 @@ SELECT 대출관리번호
 
 ### 6.2 명시적 형변환: 타입 안전성 보장
 
-올바른 수식 설계만으로는 충분하지 않습니다. SQL에서 리터럴 상수, 함수 반환값, UNION ALL 브랜치의 타입이 하나라도 `FLOAT64`나 `DOUBLE`이면 전체 연산 결과가 부동소수점으로 수렴합니다. 수식이 아무리 정교해도 타입이 정밀도가 손실되는 순간 오차가 다시 생깁니다.
+올바른 수식 설계만으로는 충분하지 않습니다. SQL에서 리터럴 상수, 함수 반환값, UNION ALL 브랜치의 타입이 하나라도 `FLOAT64`나 `DOUBLE`이면 전체 연산 결과가 부동소수점으로 수렴합니다. 수식이 아무리 정교해도 타입 변환으로 정밀도가 손실되는 순간 오차가 다시 생깁니다.
 
 #### 리터럴 상수 처리
 
-BigQuery SQL에서 `30`이나 `36500` 같은 정수 리터럴은 `INT64`로, 소수 리터럴 `0.5`는 `FLOAT64`로 자동 추론됩니다. `BIGNUMERIC` 컬럼과 다른 타입 리터럴을 섞어서 산술 연산하면 컴파일 타임에 이런 오류가 납니다:
-
-```
-No matching signature for operator * for argument types: BIGNUMERIC, FLOAT64
-```
-
-오류를 마주한 개발자가 빠지기 쉬운 함정이 있습니다. 오류 메시지를 없애려고 컬럼을 반대 방향으로 낮추는 것입니다.
+BigQuery SQL에서 `30`이나 `36500` 같은 정수 리터럴은 `INT64`로, 소수 리터럴 `30.0`이나 `0.5`는 `FLOAT64`로 자동 추론됩니다. `BIGNUMERIC` 컬럼과 소수 리터럴(`FLOAT64`)을 섞어 산술 연산하면 컴파일 오류 없이 전체 식이 `FLOAT64`로 암묵적 승격되어 정밀도가 조용히 손실됩니다. 또한 `STRING` 리터럴이나 엄격한 함수 시그니처에 혼합 타입을 넘겨 타입 불일치 오류가 날 때, 오류를 없애려고 컬럼을 반대 방향으로 낮추는 함정도 자주 발생합니다.
 
 ```sql
--- 잘못된 해결: BIGNUMERIC을 FLOAT64로 낮춰서 오류를 없앰
+-- 잘못된 패턴: 소수 리터럴 혼합 또는 BIGNUMERIC을 FLOAT64로 낮춤
 CAST(대출잔액 AS FLOAT64) * 약정금리 * (경과일수 + 30.0) / 36500.0
 ```
 
-오류는 사라지지만 결과가 더 나빠집니다. `FLOAT64`는 IEEE 754 이진 부동소수점이라 십진 소수를 정확하게 표현하지 못합니다. `30.0`이나 `36500.0`처럼 단순해 보이는 값도 내부적으로 근사치로 저장됩니다. 이 상태에서 계산을 이어가면 오차가 연산마다 누적되어 최종 결과에서 원치 않는 차이가 발생합니다.
+쿼리는 실행되지만 결과가 부정확해집니다. `FLOAT64`는 IEEE 754 이진 부동소수점이라 `0.1`, `17.1` 같은 십진 소수나 `/ 36500.0` 나눗셈 결과를 정확하게 표현하지 못합니다. 이 상태에서 계산을 이어가면 이진 근사 오차가 연산마다 누적되어 최종 결과에서 원치 않는 차이가 발생합니다.
 
 올바른 방향은 반대입니다. 리터럴을 `BIGNUMERIC`으로 올려서 수식 전체를 고정소수점 영역에서 유지합니다.
 
@@ -665,25 +659,25 @@ CAST(대출잔액 AS BIGNUMERIC) * CAST(약정금리 AS BIGNUMERIC)
 
 Oracle에서 이식한 쿼리에 `UNION ALL`이 포함된 경우, 브랜치 하나의 타입 실수가 전체 결과셋을 망칩니다. 아래 4단계를 적용합니다.
 
-**Tier 1 : 모든 브랜치 수치 컬럼 명시적 형변환**:
+**Tier 1: 모든 브랜치 수치 컬럼 명시적 형변환**
 ```sql
 SELECT CAST(대출잔액 AS BIGNUMERIC) AS 총액 FROM 대출_브랜치A
 UNION ALL
 SELECT CAST(대출잔액 AS BIGNUMERIC) AS 총액 FROM 대출_브랜치B
 ```
 
-**Tier 2 : 리터럴 상수 BIGNUMERIC 기입**:
+**Tier 2: 리터럴 상수 BIGNUMERIC 기입**
 ```sql
 SELECT BIGNUMERIC '30' AS 기산가산일수
 ```
 
-**Tier 3 : 수식 피연산자 사전 업캐스팅**:
+**Tier 3: 수식 피연산자 사전 업캐스팅**
 ```sql
 SELECT CAST(DATE_DIFF(이자계산기준일, 대출실행일자, DAY) AS BIGNUMERIC)
        / CAST(365 AS BIGNUMERIC) AS 일수비율
 ```
 
-**Tier 4 : 마이그레이션 린터**: `UNION ALL` 구조가 있는 쿼리는 빌드 파이프라인에서 수치 컬럼 타입을 전수 테스트합니다. 배포 전에 타입 불일치를 잡아내는 게 운영 중에 오차를 발견하는 것보다 훨씬 낫습니다.
+**Tier 4: 마이그레이션 린터**: `UNION ALL` 구조가 있는 쿼리는 빌드 파이프라인에서 수치 컬럼 타입을 전수 테스트합니다. 배포 전에 타입 불일치를 잡아내는 게 운영 중에 오차를 발견하는 것보다 훨씬 낫습니다.
 
 ## 7. 6종 데이터베이스 교차 테스트 결과
 
@@ -693,6 +687,7 @@ SELECT CAST(DATE_DIFF(이자계산기준일, 대출실행일자, DAY) AS BIGNUME
 
 ```python
 import csv, subprocess, json, os
+from decimal import Decimal
 
 def run_bq_query(query):
     temp_file = "temp_query.sql"
@@ -739,9 +734,9 @@ def main():
     """
 
     print("Running naive query...")
-    res_naive = {r['대출관리번호']: int(float(r['이자금액_naive'])) for r in run_bq_query(query_naive)}
+    res_naive = {r['대출관리번호']: int(Decimal(str(r['이자금액_naive']))) for r in run_bq_query(query_naive)}
     print("Running optimized query...")
-    res_opt = {r['대출관리번호']: int(float(r['이자금액_optimized'])) for r in run_bq_query(query_optimized)}
+    res_opt = {r['대출관리번호']: int(Decimal(str(r['이자금액_optimized']))) for r in run_bq_query(query_optimized)}
 
     diff_naive = diff_opt = 0
     for lid, data in oracle_rows.items():
@@ -818,7 +813,7 @@ if __name__ == "__main__":
 
 | 대출관리번호 | 조회 정보 | Oracle 기준값 | 번역 쿼리 결과 | 최적화 쿼리 결과 |
 | :--- | :--- | :---: | :---: | :---: |
-| `LOAN043217` | 잔액 2,184,500원 / 금리 8.5% / 52일 | **76,551원** | `76,550원` (-1원) | **76,551원** ✅ |
+| `LOAN043217` | 잔액 3,650,000원 / 금리 20.0% / 35일 | **130,000원** | `129,999원` (-1원) | **130,000원** ✅ |
 
 ### 7.3 Spanner 10만 건 테스트 결과
 
@@ -832,19 +827,19 @@ Spanner는 `ROUND_HALF_UP` 정책으로 오차가 +1원 또는 -1원 양방향�
 ```sql
 -- Spanner naive SQL
 SELECT TRUNC(
-  (CAST(2193667 AS NUMERIC) * (CAST(17.1 AS NUMERIC) / CAST(100 AS NUMERIC)))
+  (CAST(2003264 AS NUMERIC) * (CAST(17.1 AS NUMERIC) / CAST(100 AS NUMERIC)))
   * ((CAST(67 AS NUMERIC) / CAST(365 AS NUMERIC)) + CAST(30 AS NUMERIC) / CAST(365 AS NUMERIC))
 )
--- 결과: 73,218원 (Oracle: 73,217원, +1원 격차)
+-- 결과: 91,036원 (Oracle: 91,035원, +1원 격차)
 ```
 
 ```sql
 -- Spanner optimized SQL (후순위 나눗셈)
 SELECT TRUNC(
-  CAST(2193667 AS NUMERIC) * CAST(17.1 AS NUMERIC) * (CAST(67 AS NUMERIC) + CAST(30 AS NUMERIC))
+  CAST(2003264 AS NUMERIC) * CAST(17.1 AS NUMERIC) * (CAST(67 AS NUMERIC) + CAST(30 AS NUMERIC))
   / CAST(36500 AS NUMERIC)
 )
--- 결과: 73,217원 ✅ (정합)
+-- 결과: 91,035원 ✅ (정합)
 ```
 
 ### 7.4 MySQL / Presto / Trino 결과 요약
@@ -869,23 +864,23 @@ Presto와 Trino는 번역 쿼리에서 `max(s1,s2)` 나눗셈 스케일 규칙�
 | **Trino** | `DECIMAL` | 18,232건 (81.7680%) | **0건** ✅ |
 | **Presto** | `DECIMAL` | 95,416건 (4.5840%) | **0건** ✅ |
 
-후순위 나눗셈과 명시적 형변환을 적용한 최적화 쿼리는 Oracle을 포함한 7종 데이터베이스 전체에서 단 1건의 오차도 없이 100% 정합성을 달성했습니다.
+후순위 나눗셈과 명시적 형변환을 적용한 최적화 쿼리는 기준인 Oracle과 테스트 대상 6종 데이터베이스 전체에서 단 1건의 오차도 없이 100% 정합성을 달성했습니다.
 
 ## 8. 프로덕션 방어 수칙
 
 Oracle에서 이식한 정산 쿼리를 분산 데이터베이스 환경에서 안전하게 운영하기 위한 필수 체크리스트입니다.
 
-**후순위 나눗셈 : 연산 중 소수점 유실 방지**
-- [ ] 나눗셈은 항상 마지막 단계로 배치 : `TRUNC` 직전 단 1회만 수행
+**후순위 나눗셈: 연산 중 소수점 유실 방지**
+- [ ] 나눗셈은 항상 마지막 단계로 배치(`TRUNC` 직전 단 1회만 수행)
 - [ ] 중간 나눗셈이 불가피한 경우: 분자·분모를 먼저 곱셈으로 통합 후 단일 나눗셈으로 대체
 
-**명시적 형변환 : 정밀도 손실 방지**
+**명시적 형변환: 정밀도 손실 방지**
 - [ ] 모든 수치 컬럼에 명시적 `CAST(col AS BIGNUMERIC)` 선언
-- [ ] 소수 리터럴은 `BIGNUMERIC '30'` 프리픽스 또는 `CAST(30 AS BIGNUMERIC)` 형태로 기입
+- [ ] 수치 리터럴은 `BIGNUMERIC '30'`(소수 리터럴은 `BIGNUMERIC '0.5'`) 프리픽스 또는 `CAST(... AS BIGNUMERIC)` 형태로 기입
 - [ ] `FLOAT64` / `DOUBLE` 타입과의 혼합 연산 금지
 - [ ] CTE 내 중간 결과 컬럼에도 타입 명시 (`FLOAT64`로 추론되지 않도록)
 
-**UNION ALL : 슈퍼정밀도 손실 방지**
+**UNION ALL: 슈퍼타입 변환으로 인한 정밀도 손실 방지**
 - [ ] 모든 브랜치의 수치 컬럼 타입을 동일한 고정소수점 타입으로 명시적 통일 (Tier 1)
 - [ ] 상수 리터럴 브랜치도 예외 없이 타입 프리픽스 적용 (Tier 2)
 - [ ] 수식 피연산자 사전 업캐스팅 (Tier 3)
@@ -904,7 +899,7 @@ Oracle에서 이식한 정산 쿼리를 분산 데이터베이스 환경에서 �
 
 > **수학적으로 동치인 수식이라도, 연산 순서와 타입 관리가 정밀도를 결정한다.**
 
-Oracle에서 오차가 발생하지 않았던 이유는 운이 아닙니다. Oracle `NUMBER` 타입이 연산 단계마다 소수 자릿수를 고정 스케일로 강제 정규화하지 않기 때문입니다.  
-반면 BigQuery, Spanner, MySQL, Presto, Trino는 연산 단계마다 고정 스케일 정규화를 강제 적용하므로, 중간 나눗셈이 있는 수식은 정수 경계 케이스에서 오차를 유발합니다. 여기에 UNION ALL이나 소수 리터럴이 섞이면 타입이 조용히 정밀도가 손실되어 오차가 재발합니다.
+Oracle에서 오차가 발생하지 않은 이유는 `NUMBER` 타입이 연산 단계마다 소수 자릿수를 고정 스케일로 강제 정규화하지 않기 때문입니다.  
+반면 BigQuery, Spanner, MySQL, Presto, Trino는 연산 단계마다 고정 스케일 정규화를 강제 적용하므로, 중간 나눗셈이 있는 수식은 정수 경계 케이스에서 오차를 유발합니다. 여기에 UNION ALL이나 소수 리터럴이 섞이면 타입의 정밀도가 조용히 손실되어 오차가 재발합니다.
 
-플랫폼을 바꿀 때는 수식과 타입을 함께 검토해야 합니다. `/ 365`, `/ 12`, `/ 100`처럼 무한 순환소수를 만드는 나눗셈이 수식 중간에 있다면 후순위 나눗셈을 적용하고, 모든 수치 컬럼과 리터럴에 명시적 CAST를 선언해야 합니다. 어느 하나만으로는 절반만 방어한 겁니다.
+플랫폼을 바꿀 때는 수식과 타입을 함께 검토해야 합니다. `/ 365`, `/ 12`, `/ 100`처럼 무한 순환소수를 만드는 나눗셈이 수식 중간에 있다면 후순위 나눗셈을 적용하고, 모든 수치 컬럼과 리터럴에 명시적 CAST를 선언해야 정합성을 유지할 수 있습니다.

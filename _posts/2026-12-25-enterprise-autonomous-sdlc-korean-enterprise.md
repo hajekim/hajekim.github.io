@@ -90,7 +90,7 @@ Anthropic의 공개 엔지니어링 아티클(2024-2026)과 업계 사례(Stripe
 ![End-to-End 실행 및 검증 워크플로우 시퀀스](/assets/image/posts/enterprise-autonomous-sdlc/02-e2e-workflow.png)
 
 1. **Intake 및 멱등성·권한 검증**: SSO 사번 RBAC와 웹훅 HMAC-SHA256 서명을 확인하고, `delivery_id` 유니크 키로 중복 이벤트를 제거합니다. 외부 포크 PR을 차단하고 숨겨진 HTML 주석을 제거한 뒤 `<untrusted_input>` 경계 태그로 감싸 제어면에 전달합니다.
-2. **Gate 1-2 (결정론적 레일 & Zero-Secret CI)**: Control-side `PreToolUse` 훅이 `.git/`, CI 설정, `AGENTS.md` 접근을 막고, Gate 2는 시크릿 제로·읽기 전용 캐시 격리 러너에서 Python·Java/Spring·TypeScript/JavaScript SAST, 시크릿 스캔, 오픈소스 라이선스(GPL/AGPL 차단)·CycloneDX SBOM 검사, Test-Diff 정책 검사를 수행합니다.
+2. **Gate 1-2 (결정론적 레일 & Zero-Secret CI)**: Control-side `PreToolUse` 훅이 `.git/`, CI 설정, `AGENTS.md` 접근을 차단합니다. 이어서 Gate 2는 시크릿 제로·읽기 전용 캐시 격리 러너에서 다국어 SAST(Python·Java/Spring·TypeScript/JavaScript), 시크릿 스캔, 오픈소스 라이선스(GPL/AGPL 차단)·CycloneDX SBOM 검사, Test-Diff 정책 검사를 수행합니다.
 3. **Gate 3 (독립 병렬 평가기 + 2차 오탐 필터)**: Code Reviewer, Security Auditor(CWE/OWASP), Privacy·PIPA Evaluator(`PrivacyPipaEvaluator`, 주민번호·전화·계좌 평문 로깅 및 국외 전송 탐지) 3개 독립 평가기가 병렬로 실행되고, 2차 그라운딩 필터가 오탐을 걸러낸 뒤 3-SHA가 바인딩된 `GateVerdict`를 반환합니다. Gate 4는 스테이징 DAST·성능 테스트 등 조직별 선택적 동적 검증 계층으로 예약하고, 정책·결재 판정 게이트를 Gate 5로 분리했습니다.
 4. **Gate 5 (`main` 기준 정책 엔진 + 전이적 역참조 검사 + ITSM)**: 사내 비핵심 경로(`internal/`) 파일이 수정되더라도, Python AST와 TypeScript/JavaScript BFS 역참조 그래프 검사에서 `auth/` 같은 Tier 2 보호 모듈이 해당 유틸리티를 직·간접적으로 임포트하고 있다면 즉시 `TIER_2`로 자동 승격합니다. 대외 프로덕션(Tier 1-2)은 ITSM 변경 티켓 결재 상태를 API로 확인해야만 Merge Queue에 진입할 수 있습니다.
 5. **30초 내 1% → 0% 즉시 롤백 및 WORM 감사 로그**: 카나리 1% 구간에서 5xx 에러율이 임계치를 넘으면, 느린 Revert PR 빌드를 기다리지 않고 트래픽 라우터에서 즉시 0%로 아티팩트 롤백을 수행한 뒤 비동기로 `main` 정리용 Revert MR/PR을 생성합니다. 모든 이벤트는 PII 마스킹 후 SHA-256 해시 체인 WORM 스토리지에 기록합니다.
@@ -104,6 +104,65 @@ Anthropic의 공개 엔지니어링 아티클(2024-2026)과 업계 사례(Stripe
 * **4-Plane 오프라인 E2E 실행기 및 CLI**: `SdlcPipelineRunner`가 실제 로컬 Git 저장소와 `LocalZeroSecretSandboxProvider` 위에서 Intake → AgentHost → Gate 2/3/5 → Merge → WORM Audit → Canary Rollback 전 구간을 실행합니다. 오케스트레이터 저장소(`OrchestratorStore`)는 로컬 무의존 실행을 위해 SQLite로 구현했고, 멀티 워커 운영 전환용 PostgreSQL `FOR UPDATE SKIP LOCKED` 쿼리 다이얼렉트(`POSTGRES_CLAIM_NEXT_SQL`)를 함께 제공합니다.
 * **동시성 풀링 및 비개발자·운영 포털**: 20개 동시 스레드 부하와 장애 주입 상황에서도 교착 상태와 고아 샌드박스 0건을 확인한 `WarmSandboxPool`, 비개발자가 코드 편집 없이 사내 Tier 0 스테이징 앱에 기능을 요청하는 `NonDevRequestForm`, 사번별 성공률·MR당 합산 비용·게이트별 차단 사유·일일 예산 80% 경보를 집계하는 `OperationsDashboard`를 구현했습니다.
 * **온프레미스 K8s 및 Google Cloud 참조 인프라**: 사내 폐쇄망용 K8s `RuntimeClass`·`NetworkPolicy`·Zero-Secret CI 템플릿(GitLab CI / GitHub Actions)과 함께, 서울 리전(`asia-northeast3`) 기준 Private GKE Autopilot, Cloud Storage WORM Object Lock 버킷, 내부 Cloud Run v2 Terraform 및 읽기 전용 사전 점검 스크립트(`verify_gcp_prereqs.sh`)를 구성했습니다.
+
+프롬프트가 아니라 제어면 코드에서 강제하는 두 가지 핵심 보안 경계는 다음과 같이 구현했습니다. 먼저 `DataClassificationRouter`(`src/sdlc/adapters/llm/gateway.py`)는 `PUBLIC` 외 등급의 작업이 외부 엔드포인트, ZDR 미지원 엔드포인트, 또는 국외 리전으로 나가는 순간 즉시 예외를 발생시킵니다.
+
+```python
+class DataClassificationRouter:
+    def validate_endpoint(
+        self,
+        endpoint: LlmEndpointConfig,
+        classification: DataClassification,
+    ) -> None:
+        if classification == DataClassification.PUBLIC:
+            return
+        if endpoint.is_external:
+            raise PolicyViolationError(
+                f"{classification.value} task blocked from external endpoint {endpoint.name!r}"
+            )
+        if endpoint.is_onprem:
+            return
+        if not endpoint.zdr_enabled:
+            raise PolicyViolationError(
+                f"{classification.value} task requires ZDR-enabled endpoint, got {endpoint.name!r}"
+            )
+        if endpoint.region.lower() not in DOMESTIC_KR_REGIONS:
+            raise PolicyViolationError(
+                f"{classification.value} task blocked from cross-border region {endpoint.region!r}"
+            )
+```
+
+다음으로 `ReleaseArbiter._classify_risk_tier()`(`src/sdlc/control_plane/policy_engine/arbiter.py`)는 단순 경로 매칭에 그치지 않고 경로 탈출, 심볼릭 링크·바이너리·실행 권한 변경, 보호 경로, 그리고 Python AST 전이적 역참조(`get_transitive_importers`)를 순차 검사해 Tier 0 우회를 차단합니다.
+
+```python
+for changed in changed_files:
+    norm_path = posixpath.normpath(changed.path).lstrip("/")
+    if norm_path == ".." or norm_path.startswith("../"):
+        raise PolicyViolationError(f"path traversal in changed file: {changed.path}")
+
+    if changed.is_symlink or changed.is_binary or changed.mode_changed_executable:
+        highest_tier = RiskTier.TIER_2
+        reasons.append(f"Tier 2 enforced for special file attribute change: {norm_path}")
+        continue
+
+    if _is_tier_2_path(norm_path, policy):
+        highest_tier = RiskTier.TIER_2
+        reasons.append(f"Tier 2 protected path/file modified: {norm_path}")
+        continue
+
+    if graph is not None and norm_path.endswith(".py"):
+        importers = graph.get_transitive_importers(norm_path)
+        tier2_importers = sorted(
+            imp for imp in importers if _is_tier_2_path(imp, policy)
+        )
+        if tier2_importers:
+            highest_tier = RiskTier.TIER_2
+            reasons.append(
+                f"AST reverse-import escalation to Tier 2: {norm_path} "
+                f"imported by {', '.join(tier2_importers)}"
+            )
+            continue
+```
 
 실제 오프라인 데모 CLI를 `-W error::RuntimeWarning` 옵션과 함께 실행하면 경고 없이 전체 4-Plane 파이프라인이 완주되며, `sort_keys=True` 단일 행 JSON(총 17개 키)을 반환합니다. 아래는 실제 실행 출력을 가독성을 위해 줄바꿈 정리한 전체 결과입니다(커밋 SHA는 로컬 실행 예시 값).
 
@@ -147,7 +206,7 @@ PYTHONPATH=src python3 -W error::RuntimeWarning \
 | **사전 환경 점검** | `infra/gcp/verify_gcp_prereqs.sh` | `asia-northeast3` 리전 `UP` 상태 및 4개 필수 API(`container`, `run`, `storage`, `aiplatform`) 활성화 확인 |
 | **Vertex AI SDK 호출** | `google-genai==3.12.0`, `gemini-4-hydrogen` (`location="global"`) | 정상 응답(`SDK_OK`) |
 | **이종 모델 4-Plane 라이브 E2E** | Vertex AI OpenAI 호환 엔드포인트: 생성기 `google/gemini-4-hydrogen` + 독립 Gate 3 평가기 3종 `google/gemini-4-neon` | 21초 완주, `final_state=DEPLOYED`, `risk_tier=TIER_0`, `merge_status=MERGED`, Gate 2·3 전원 `PASS`, `audit_chain_valid=true`, 기록 비용 `USD 0.005954` |
-| **서울 리전 Cloud Storage WORM** | `asia-northeast3` 임시 버킷(`retention-period=5s`, UBLA, 공개 접근 차단) + `google-cloud-storage==3.18.2` | 주민번호·전화번호 `[REDACTED:KR_RRN]`·`[REDACTED:KR_PHONE]` 마스킹 저장, 보존 기간 내 조기 삭제 HTTP 403 차단, 2개 프로세스 재시작 후 3건 해시 체인 무결성 통과, 만료 후 임시 버킷 정리 완료 |
+| **서울 리전 Cloud Storage WORM** | `asia-northeast3` 임시 버킷(`retention-period=5s`, UBLA, 공개 차단) + `google-cloud-storage==3.18.2` | PII 마스킹(`[REDACTED:KR_RRN]`·`[REDACTED:KR_PHONE]`), 조기 삭제 HTTP 403 차단, 재시작 후 해시 체인 3건 검증 통과 (테스트 후 버킷 정리) |
 
 라이브 테스트에서 리전 제약도 하나 확인했습니다. 최신 `gemini-4-hydrogen`, `gemini-4-neon`과 Gemini 3.x 계열 모델은 `location="global"` 엔드포인트에서는 정상 응답했지만, `location="asia-northeast3"` 지정 시 `HTTP 404`를 반환했습니다. 반면 Cloud Storage WORM, Cloud Run, GKE Autopilot은 서울 리전(`asia-northeast3`)에서 정상 동작합니다. 따라서 금융권·PIPA 규정상 추론 트래픽까지 국내 물리 리전 고정이 필수인 `CONFIDENTIAL` 저장소는 `DataClassificationRouter`를 통해 온프레미스 오픈웨이트(vLLM/SGLang)로 라우팅하고, Cloud Storage WORM·컨테이너 런타임은 서울 리전에 배치하는 하이브리드 구조가 현실적입니다.
 
