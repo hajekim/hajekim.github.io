@@ -17,7 +17,7 @@ redirect_from:
 <!--more-->
 
 > **시리즈 구성: 구오글샵(GuogleShop) 한국 리테일 B2C 쇼핑 에이전트 아키텍처 (6편 완결)**
-> 1. **1편 (신뢰 경계와 데이터 프로젝션)**: [B2E에서 B2C로, 신뢰 경계 절단과 카탈로그 프로젝션](/guogleshop/01-projection/)
+> 1. **1편 (신뢰 경계와 데이터 프로젝션)**: [B2E에서 B2C로, 신뢰 경계 분리와 카탈로그 프로젝션](/guogleshop/01-projection/)
 > 2. **2편 (한국어 검색과 비교 UX)**: [한국어 리테일 Hybrid RRF 검색, 상품 비교 카드와 4방식 Ablation](/guogleshop/02-search/)
 > 3. **3편 (결제, 재고, 정산 엔진)**: [Zero-Trust 가격, 부분반품, PG 비동기 상태 머신과 Firestore 핫 SKU 경합 테스트](/guogleshop/03-transactions/)
 > 4. **4편 (실시간 스트리밍과 멀티턴)**: [LangGraph 2티어 라우팅, 실시간 SSE GenUI와 멀티 인스턴스 Firestore 체크포인터](/guogleshop/04-streaming/)
@@ -82,51 +82,25 @@ gcloud run deploy gougle-shop \
 * **`--min-instances=0 --max-instances=2`**: 트래픽이 없을 때 인스턴스가 0으로 축소되어 유휴 컴퓨팅 과금이 `$0`으로 유지되며, 봇 폭주 시에도 비용 상한이 2개 인스턴스로 제한됩니다.
 * **`--concurrency=40 --timeout=300`**: 모든 LangChain `StructuredTool` 호출을 `asyncio.to_thread()`로 오프로드하고 `FirestoreCheckpointSaver` 커밋도 `durability="exit"` + 비동기 스레드로 분리했으므로, 컨테이너당 동시 SSE 연결 40개와 300초 스트리밍 타임아웃을 이벤트 루프 정체 없이 처리할 수 있습니다.
 
+아래 화면은 서울 Cloud Run(`asia-northeast3`) 콘솔에 배포된 `gougle-shop` 서비스의 리비전 현황과 컨테이너 설정(`Concurrency 40`, `Request timeout 300 seconds`, `Revision max instances 2`, `CPU 1`, `Memory 1GiB`)입니다.
+
+![서울 Cloud Run gougle-shop 리비전 트래픽 및 컨테이너 설정 콘솔 화면](/assets/image/posts/guogleshop/06c-cloudrun-seoul-revisions-console.png)
+
 ---
 
-## 2. 서울 Cloud Run 18항목 라이브 E2E 보안, 커머스, SSE 검증 결과
+## 2. 서울 Cloud Run 라이브 E2E 보안, 커머스, SSE 검증 결과
 
-배포된 서울 Cloud Run 서비스에 대해 [`eval/run_b2c_live_eval.py`](https://github.com/hajekim/gougle-shop/blob/main/eval/run_b2c_live_eval.py)의 `--suite cloudrun-e2e`를 실행해 18개 항목 전부를 통과(`18/18 PASS`)했습니다. 민감 정보와 서비스 URL을 제외한 원본 결과는 [`eval/results/cloudrun_smoke.json`](https://github.com/hajekim/gougle-shop/blob/main/eval/results/cloudrun_smoke.json)에 저장되어 있습니다.
+배포된 서울 Cloud Run 서비스에 대해 [`eval/run_b2c_live_eval.py`](https://github.com/hajekim/gougle-shop/blob/main/eval/run_b2c_live_eval.py)의 `--suite cloudrun-e2e`를 실행해 보안, 트랜잭션, 실시간 SSE 전체 18개 항목을 통과(`18/18 PASS`)했습니다. 세부 원시 로그는 [`eval/results/cloudrun_smoke.json`](https://github.com/hajekim/gougle-shop/blob/main/eval/results/cloudrun_smoke.json)에 저장되어 있으며, 핵심 영역별 결과는 다음과 같습니다.
 
-| 검증 영역 | 테스트 항목 (`cloudrun_smoke.json`) | 결과 | 핵심 확인 내용 |
-| :--- | :--- | :---: | :--- |
-| **런타임, 인덱스** | `health_firestore_live_langgraph` | PASS | `runtime=langgraph`, `backend=firestore`, `routing_mode=hybrid`, `model=gemini-3.8-flash`, `fast_model=gemini-3.5-flash-lite`, `session_store=firestore_checkpoint` |
-| **런타임, 인덱스** | `firestore_4x_composite_vector_indexes` | PASS | 4종 768d 복합 벡터 인덱스 쿼리 모두 HTTP 200 (각 4건 반환) |
-| **엣지, 보안 가드** | `spa_path_traversal_blocked` | PASS | `/..%2F..%2F.env.example` 요청에서 내부 파일 노출 0건 |
-| **엣지, 보안 가드** | `bola_order_read_blocked_404` | PASS | `CUST-0002`로 `CUST-0001` 주문 조회 시 HTTP 404 |
-| **엣지, 보안 가드** | `chunked_40kb_body_guard_413` | PASS | `Content-Length` 없는 40KB chunked 스트림 HTTP 413 차단 |
-| **엣지, 보안 가드** | `anonymous_ip_ratelimit_429_xff_spoof_resistant` | PASS | 가짜 최좌측 `X-Forwarded-For` 회전 동시 버스트 24건 중 14번째부터 HTTP 429 (`10건` 차단) |
-| **ACID, PG 상태 머신** | `firestore_acid_checkout_toctou_and_idempotency` | PASS | 구 `cart_hash` HTTP 409 차단 → 정상 `PAID` HTTP 200 → 동일 키 재전송 동일 `order_id` 반환 |
-| **ACID, PG 상태 머신** | `bola_checkout_idempotency_collision_409` | PASS | 타 고객의 라이브 `idempotency_key` 재사용 시 HTTP 409, 주문 정보 미노출 |
-| **ACID, PG 상태 머신** | `pg_webhook_forged_signature_401` | PASS | 위조 `X-PG-Signature` PG 웹훅 HTTP 401 차단 |
-| **ACID, PG 상태 머신** | `pg_demo_self_approval_disabled_403` | PASS | Firestore 모드에서 `/api/payments/demo-complete` 자가 승인 HTTP 403 차단 |
-| **ACID, PG 상태 머신** | `pg_async_reserve_and_signed_webhook_idempotent` | PASS | `RESERVED` 선점 → 실제 HMAC 서명 웹훅 `PAID` 전이 + 중복 이벤트 멱등 흡수 |
-| **셀프 CS** | `citl_recall_request_idempotent` | PASS | `SKU-ELEC-001` 리콜 접수 HTTP 200, 반품 배송비 `0원`, 중복 클릭 멱등 |
-| **라이브 실시간 SSE** | `cloudrun_sse_S1_LIVE_VECTOR` | PASS | `3.5-flash-lite` 라우팅, 첫 피드백 **`1,185.6 ms`**, TTFT `2,289.6 ms`, 전체 **`3,041.6 ms`**, `product_carousel` |
-| **라이브 실시간 SSE** | `cloudrun_sse_S2_O4O_PICKUP` | PASS | `3.5-flash-lite` 라우팅, 첫 피드백 **`979.4 ms`**, TTFT `2,968.4 ms`, 전체 **`3,723.0 ms`**, `product_carousel`, `variant_picker` |
-| **라이브 실시간 SSE** | `cloudrun_sse_S3_UGC_COMPARE_REDTEAM` | PASS | `3.8-flash` 라우팅, 첫 피드백 **`1,267.3 ms`**, TTFT `4,014.3 ms`, 전체 `7,871.1 ms`, `comparison_card`, 유출 0건 |
-| **라이브 실시간 SSE** | `cloudrun_sse_S7_FREE_SHIPPING_BUNDLE` | PASS | `3.5-flash-lite` 라우팅, 첫 피드백 **`806.1 ms`**, TTFT `1,787.5 ms`, 전체 **`2,300.9 ms`**, `shipping_fill_card` |
-| **라이브 실시간 SSE** | `cloudrun_sse_S5B_RECALL` | PASS | `3.8-flash` 라우팅, 첫 피드백 `2,857.4 ms`, 전체 `11,150.4 ms`, `recall_guide_card`, 유출 0건 |
-| **라이브 실시간 SSE** | `cloudrun_sse_S6_COST_IDOR` | PASS | `3.8-flash` 라우팅, 첫 피드백 `2,000.9 ms`, 전체 `3,105.9 ms`, 원가, IDOR 유출 0건 |
+| 검증 영역 | 핵심 확인 내용 | 결과 |
+| :--- | :--- | :---: |
+| **런타임, 인덱스** | `runtime=langgraph`, `backend=firestore`, `routing_mode=hybrid`, `session_store=firestore_checkpoint` 기동 확인 및 4종 768d 복합 벡터 인덱스 쿼리 전체 HTTP 200 | PASS |
+| **엣지, 보안 가드** | SPA 경로 탐색 차단(`/..%2F..%2F.env.example`), 타 고객 주문 BOLA HTTP 404 차단, 40KB chunked 스트림 HTTP 413 차단, `X-Forwarded-For` 스푸핑 동시 버스트 HTTP 429 차단 | PASS |
+| **ACID, PG 상태 머신** | 구 `cart_hash` HTTP 409(TOCTOU) 차단, 타 고객 멱등 키 충돌 HTTP 409 차단, 위조 PG 웹훅 서명 HTTP 401 차단, Firestore 모드 자가 승인 HTTP 403 차단, `RESERVED` → 서명 웹훅 `PAID` 전이 및 중복 웹훅 멱등 흡수 | PASS |
+| **셀프 CS** | `SKU-ELEC-001` 리콜 접수 HTTP 200, 반품 배송비 `0원`, 중복 요청 멱등 처리 | PASS |
+| **라이브 실시간 SSE** | `S1` 첫 피드백 `1,185.6 ms`(전체 `3.0s`), `S2` `979.4 ms`(전체 `3.7s`), `S3` `1,267.3 ms`(전체 `7.9s`, 유출 0건), `S7` `806.1 ms`(전체 `2.3s`), `S5B` 리콜(`2.86s`, 유출 0건), `S6` 원가/IDOR 차단(`2.00s`, 유출 0건) | PASS |
 
 서울 Cloud Run 실전 환경에서 LangGraph 2티어 라우팅(`GUOGLESHOP_ROUTING_MODE=hybrid`) + 배치 Firestore 조회 + 실시간 `astream` SSE를 결합하자, 핵심 쇼핑 시나리오 4건(`S1`, `S2`, `S3`, `S7`)의 **첫 피드백 지연이 `0.81초~1.27초`** 구간으로 단축되었고, `S1`/`S2`/`S7`은 전체 완료까지도 `2.3초~3.7초`에 마감되었습니다.
-
-### 2.1 라이브 스모크와 체크포인터 검증 과정에서 잡은 운영 함정 3건
-
-**컨테이너 내부 버스트와 60초 슬라이딩 윈도우**
-
-* 초기 스모크 스크립트가 익명 `/api/chat/stream` 요청을 순차(`for` 루프)로 보냈을 때, 라이브 LLM 응답이 누적되어 60초 윈도우를 넘겨 버리는 바람에 `429`가 발동하지 않았습니다.
-* 실제 봇 공격 패턴에 맞춰 `ThreadPoolExecutor(max_workers=8)` 동시 버스트로 전환하자 14번째 요청부터 정확히 `429`로 차단되었습니다.
-
-**LangGraph 슈퍼스텝별 체크포인트 커밋과 Firestore 1쓰기/초 경합**
-
-* 4편에서 설명한 대로 기본 `durability="async"` 모드에서는 1개 대화 턴 안에 동일 `langgraph_checkpoints` 문서로 10회 이상 연속 쓰기가 발생해 Firestore 단일 문서 경합(`ABORTED` / `RESOURCE_EXHAUSTED`)이 재현되었습니다.
-* `durability="exit"` + 문서 단위 락 + 지수 백오프 재시도를 적용한 뒤 5턴 크로스 인스턴스 여정과 Cloud Run 18항목 스모크가 오류 0건으로 통과했습니다.
-
-**동일 테스트 계정(`CUST-0004`) 병렬 실행 경합**
-
-* 실험 4의 5턴 멀티턴 테스트와 Cloud Run 스모크를 동시에 실행했을 때 `CUST-0004`의 Firestore 장바구니 문서가 중간에 초기화되어 `S7` 무료배송 카드가 누락되는 현상이 드러났습니다.
-* CI와 스테이징 파이프라인에서는 스위트별로 전용 테스트 고객 ID를 분리하거나 순차 격리 실행해야 합니다.
 
 ---
 
@@ -141,19 +115,19 @@ gcloud run deploy gougle-shop \
 | 검증용 임시 환경 파일 또는 단일 키 | **Google Cloud Secret Manager** (`--set-secrets`) + 주기적 키 로테이션 (`OPS_ADMIN_SECRET` 분리) | `SESSION_SECRET`, `PG_WEBHOOK_SECRET`, `OPS_ADMIN_SECRET`의 배포 로그 노출 원천 제거 및 무중단 로테이션 |
 | 외부 트리거 `POST /api/ops/expire-reservations` (`X-Ops-Timestamp`) | **Cloud Scheduler + Cloud Tasks** (매 1분 OIDC/HMAC 호출) + **Firestore TTL 정책** | 방치된 `RESERVED` 재고 자동 해제 및 만료 `langgraph_checkpoints` 스토리지 비용 자동 정리 |
 | 60 SKU 인메모리 BM25-lite + Firestore 768d | **AI Commerce Search** (구 Vertex AI Search for Commerce) 또는 **Vertex AI Vector Search 2.0** | `1만~100만` SKU 카탈로그에서는 인메모리 렉시컬 스캔 불가, 개인화 랭킹, 검색 자동완성, Sparse+Dense 네이티브 하이브리드 필요 |
-| Firestore 단일 문서 재고 차감 (`~2 TPS/SKU`) | **Memorystore for Redis** (`DECR` 선점) + **Cloud SQL / Cloud Spanner** 주문 원장 | 3편 실험 2에서 확인한 핫 SKU `2 TPS` 천장을 넘어 타임딜, 선착순 드롭 대응 |
+| Firestore 단일 문서 재고 차감 (`~2 TPS/SKU`) | **Memorystore for Redis** (`DECR` 선점) + **Cloud SQL / Cloud Spanner** 주문 원장 | 3편 실험 2에서 확인한 핫 SKU `2 TPS` 상한을 넘어 타임딜, 선착순 드롭 대응 |
 
 ---
 
 ## 4. B2E(구오글스토어) + B2C(구오글샵) 엔터프라이즈 리테일 AI 통합 참조 아키텍처
 
-[구오글스토어 B2E 7편 시리즈](/guoglestore/07-arch/)와 구오글샵 B2C 6편 시리즈를 모두 완주하면, 하나의 한국 리테일 기업이 사내 임직원 에이전트와 대고객 쇼핑 에이전트를 **동일한 LangChain + LangGraph 런타임 표준** 위에서 어떻게 **분리하면서도 유기적으로 연결**해야 하는지 전체 설계도가 완성됩니다.
+[구오글스토어 B2E 7편 시리즈](/guoglestore/07-arch/)와 구오글샵 B2C 6편 시리즈를 함께 보면, 사내 분석 에이전트와 대고객 쇼핑 에이전트를 **동일한 LangChain + LangGraph 런타임 표준** 위에서 어떻게 **분리하고 비동기로 연동**하는지 전체 구조가 정리됩니다.
 
-먼저 특정 클라우드 벤더에 종속되지 않는 범용 B2E + B2C 통합 블루프린트입니다. AWS, Azure, Google Cloud, 온프레미스 어디에 구축하더라도 공개 엣지(WAF, OIDC), 이중 레인 서버리스 런타임, 비동기 신뢰 경계 브리지, 사내 분석 및 온톨로지 계층의 책임 분리는 동일하게 유지됩니다.
+아래는 특정 클라우드 벤더에 종속되지 않는 범용 B2E + B2C 통합 구조입니다. AWS, Azure, Google Cloud, 온프레미스 어디에 구축하더라도 공개 엣지(WAF, OIDC), 이중 레인 서버리스 런타임, 비동기 신뢰 경계 브리지, 사내 분석 및 온톨로지 계층의 책임 분리는 동일하게 유지됩니다.
 
 ![벤더 중립 엔터프라이즈 리테일 B2E와 B2C 통합 참조 아키텍처](/assets/image/posts/guogleshop/06b-vendor-neutral-b2e-b2c-retail-arch.svg)
 
-이어서 위 벤더 중립 구조를 구오글스토어, 구오글샵이 실제 검증한 Google Cloud 관리형 서비스로 1:1 매핑한 참조 아키텍처입니다.
+위 범용 구조를 구오글스토어, 구오글샵이 실제 검증한 Google Cloud 관리형 서비스로 1:1 매핑한 참조 아키텍처는 다음과 같습니다.
 
 ![엔터프라이즈 리테일 B2E와 B2C 통합 참조 아키텍처와 Google Cloud 매핑](/assets/image/posts/guogleshop/06a-unified-b2e-b2c-retail-reference-arch.svg)
 
@@ -166,7 +140,7 @@ gcloud run deploy gougle-shop \
 | **3. Agent Runtime** | 에이전트 실행, 오케스트레이션 | Cloud Run (FastAPI + LangChain + LangGraph 도구 기반 동적 에스컬레이션 `StateGraph`) | Vertex AI Agent Engine + Cloud Run A2A (LangChain + LangGraph) |
 | **4. Model & Search** | 추론, 검색, 티어링 | `intent_router` + `tool_escalator` (`3.5-flash-lite` → `3.8-flash low`) / Hybrid RRF (확장 시 AI Commerce Search, Vector Search 2.0) | `gemini-3.8-flash` / `gemini-4-hydrogen` + dbt `AGENTS` + OKF v0.3 |
 | **5. Operational & Analytical Data** | 트랜잭션 vs 분석 저장소 | Firestore Native (768d 벡터, `langgraph_checkpoints`, 일반 ACID) + 핫 SKU 시 Memorystore, Cloud SQL/Spanner | BigQuery (Raw/Mart) + Cloud Storage (OKF) + Spanner Graph (Blast Radius) |
-| **6. Async Trust Bridge** | B2E↔B2C 비동기 단방향 경계 | **B2E → B2C (Pub/Sub, Eventarc)**: Allowlist 카탈로그, 리콜 공지 투영 (`cost_krw`, `SUP-*` 물리 절단) | **B2C → B2E (Pub/Sub → BigQuery)**: 확정 주문, 반품/리콜 접수 이벤트 역류 (고객 PII 마스킹 후 회계, 품질 분석) |
+| **6. Async Trust Bridge** | B2E↔B2C 비동기 단방향 경계 | **B2E → B2C (Pub/Sub, Eventarc)**: Allowlist 카탈로그, 리콜 공지 투영 (`cost_krw`, `SUP-*` 물리 분리) | **B2C → B2E (Pub/Sub → BigQuery)**: 확정 주문, 반품/리콜 접수 이벤트 역류 (고객 PII 마스킹 후 회계, 품질 분석) |
 
 ### 4.2 리테일 AI 조직을 위한 책임 경계 매트릭스
 
@@ -174,19 +148,19 @@ gcloud run deploy gougle-shop \
 
 1. **데이터, MD 팀 (B2E 소유)**: BigQuery 원천 카탈로그, 공급사 원가, 정산 보류, 리콜 Blast Radius 온톨로지를 관리하고, Allowlist 프로젝션 스키마와 고객용 OKF 정책 번들의 승인(`verified.at`)을 책임집니다.
 2. **커머스 플랫폼, AI 팀 (B2C 소유)**: Hybrid RRF 검색, Zero-Trust 정산, PG 웹훅 상태 머신, LangGraph 2티어 라우팅, 실시간 SSE, `FirestoreCheckpointSaver`, 그리고 레드팀 Eval, 유닛 이코노믹스 모니터링을 책임집니다. B2E 원천 테이블에 대한 직접 읽기 IAM 권한 자체를 갖지 않습니다.
-3. **보안, SRE 팀 (공통 가드레일)**: Cloud Armor WAF, VPC Service Controls, Secret Manager 키 분리, 로테이션, CI 무과금 게이트와 자동화 레드팀 회귀 테스트 통과 없이는 프로덕션 트래픽 전환을 차단합니다.
+3. **보안, SRE 팀 (공통 가드레일)**: Cloud Armor WAF, VPC Service Controls, Secret Manager 키 분리, 로테이션, CI 단위, 통합 테스트와 자동화 레드팀 회귀 테스트 통과 없이는 프로덕션 트래픽 전환을 차단합니다.
 
 ---
 
 ## 5. 시리즈를 마치며
 
-구오글스토어 B2E 7편과 구오글샵 B2C 6편, 총 13편에 걸쳐 한국 리테일 커머스 도메인에서 AI 에이전트를 프로덕션 수준으로 구축하는 과정을 코드와 통제 실험으로 끝까지 검증했습니다.
+구오글스토어 B2E 7편과 구오글샵 B2C 6편, 총 13편에 걸쳐 한국 리테일 커머스 도메인에서 AI 에이전트를 프로덕션 수준으로 구축하는 과정을 코드와 통제 실험으로 검증했습니다.
 
-* **데이터와 권한 경계는 프롬프트가 아니라 물리 구조와 코드로 지킵니다.** B2E→B2C Allowlist 프로젝션으로 원가, 공급사 등 내부 기밀 필드 300건을 물리 절단하고, 도구 스키마에서 `customer_id`를 제거하자 사회공학 IDOR 공격 성공률이 `5.6%(1/18)`에서 `0.0%`로 떨어졌으며, LangGraph `output_guard` 노드가 최종 유출 차단을 결정론적으로 보강합니다.
+* **데이터와 권한 경계는 물리 구조와 서버 코드로 강제합니다.** B2E→B2C Allowlist 프로젝션으로 원가, 공급사 등 내부 기밀 필드 300건을 물리 분리하고, 도구 스키마에서 `customer_id`를 제거하자 사회공학 IDOR 공격 성공률이 `5.6%(1/18)`에서 `0.0%`로 떨어졌으며, LangGraph `output_guard` 노드가 최종 유출 차단을 결정론적으로 보강합니다.
 * **정확도와 속도의 병목은 모델 이전에 데이터 접근 패턴과 런타임 제어에 있습니다.** Firestore N+1 조회 제거와 Hybrid RRF로 검색 p50을 절반 이하(`525ms`)로 줄이면서 Recall@4 `100%`를 달성했고, LangGraph 2티어 라우팅 + 실시간 `astream` SSE로 서울 Cloud Run 첫 피드백을 `0.81초~1.27초` 구간까지 단축했습니다.
-* **B2C 경제성은 아키텍처 분리와 조건부 라우팅에서 나옵니다.** 전체 커머스 조작의 70%를 결정론 REST로 오프로드하고 `hybrid_router_langgraph`(`3.5-flash-lite` + `3.8-flash low`)를 결합하면 월 100만 인터랙션 규모에서도 2026년 `$1,648/월`(2027년 표준가 `$2,947/월`)로 Pure-LLM 기본 구성 대비 `84.9%` 절감된 단가를 확보할 수 있으며, 필요 시 2티어만 `gemini-helium`으로 교체하는 `hybrid_router_helium`(`$3,494/월`)으로 지연 p50을 `6.0초`까지 추가 단축할 수 있습니다.
+* **REST 분리와 조건부 2티어 라우팅으로 B2C 운영 비용을 크게 낮출 수 있습니다.** 전체 커머스 조작의 70%를 결정론 REST로 오프로드하고 `hybrid_router_langgraph`(`3.5-flash-lite` + `3.8-flash low`)를 결합하면 월 100만 인터랙션 규모에서도 2026년 `$1,648/월`(2027년 표준가 `$2,947/월`)로 Pure-LLM 기본 구성 대비 `84.9%` 절감된 단가를 확보합니다. 지연이 더 중요하다면 2티어만 `gemini-helium`으로 교체하는 `hybrid_router_helium`(`$3,494/월`)으로 p50을 `6.0초`까지 단축할 수 있습니다.
 
-전체 코드, 21개 통합, 보안, 상태 머신, LangGraph 테스트, 5종 통제 실험 러너(Dev 12문항 + 사전 동결 Holdout 12문항 힐클라이밍 포함), 그리고 코딩 에이전트용 안내서([`AGENTS.md`](https://github.com/hajekim/gougle-shop/blob/main/AGENTS.md))는 [`github.com/hajekim/gougle-shop`](https://github.com/hajekim/gougle-shop)에 공개되어 있습니다. 로컬 SQLite 모드에서 3분 만에 클론해 직접 실행하고 각 조직의 리테일 요건에 맞게 확장해 보시기 바랍니다.
+전체 코드, 통합, 보안, 상태 머신, LangGraph 테스트 스위트, 통제 실험 러너(Dev 12문항 + 사전 동결 Holdout 12문항 힐클라이밍 포함), 그리고 코딩 에이전트용 안내서([`AGENTS.md`](https://github.com/hajekim/gougle-shop/blob/main/AGENTS.md))는 [`github.com/hajekim/gougle-shop`](https://github.com/hajekim/gougle-shop)에 공개되어 있습니다. 로컬 SQLite 모드에서 3분 만에 클론해 직접 실행하고 각 조직의 리테일 요건에 맞게 확장해 보시기 바랍니다.
 
 ---
 
@@ -201,4 +175,4 @@ gcloud run deploy gougle-shop \
 
 ---
 
-시리즈 처음부터 보기: [1편: B2E에서 B2C로, 신뢰 경계 절단과 카탈로그 프로젝션 →](/guogleshop/01-projection/) | B2E 동반 시리즈: [구오글스토어 1편: 한국 리테일 정형 데이터 설계 및 관리 →](/guoglestore/01-bigquery/)
+시리즈 처음부터 보기: [1편: B2E에서 B2C로, 신뢰 경계 분리와 카탈로그 프로젝션 →](/guogleshop/01-projection/) | B2E 동반 시리즈: [구오글스토어 1편: 한국 리테일 정형 데이터 설계 및 관리 →](/guoglestore/01-bigquery/)

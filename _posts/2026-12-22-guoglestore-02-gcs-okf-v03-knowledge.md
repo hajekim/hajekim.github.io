@@ -14,7 +14,7 @@ redirect_from:
 
 원인은 대부분 **비정형 도메인 지식의 관리 부재**에 있습니다. 폐기된 2025년 매출 집계 기준, 2026년 8월 15일 PG 웹훅 장애 보고서, 미승인 Q4 프로모션 검토 메모가 같은 위키나 버킷에 섞여 있으면 단순 벡터 RAG나 프롬프트 요약만으로는 채택·배제 기준을 일관되게 지키기 어렵습니다.
 
-2편에서는 동반 코드 레포지토리 [`hajekim/gougle-store`](https://github.com/hajekim/gougle-store)의 [`okf_bundle/`](https://github.com/hajekim/gougle-store/tree/main/okf_bundle)과 [`phase1_data/validate_okf.py`](https://github.com/hajekim/gougle-store/blob/main/phase1_data/validate_okf.py)를 기준으로 **OKF v0.3 번들 설계**, **3단계 신뢰 등급·생명주기 검증**, **정적 매니페스트(`okf_manifest.json`) 자동 생성**, **큐레이션 손실 방지 원칙**을 다룹니다. **6개 비교군 통제 절제 실험(단순 벡터 RAG · 필터 청크 RAG · +생명주기 안내 · +청크 예산 문서중복제거 · 동일 토큰 예산 Top-10 청크 · OKF v0.3 원자 문서, 실험 4)** 결과까지 함께 정리합니다.
+2편에서는 동반 코드 레포지토리 [`hajekim/gougle-store`](https://github.com/hajekim/gougle-store)의 [`okf_bundle/`](https://github.com/hajekim/gougle-store/tree/main/okf_bundle)과 [`phase1_data/validate_okf.py`](https://github.com/hajekim/gougle-store/blob/main/phase1_data/validate_okf.py)를 기준으로 **OKF v0.3 번들 설계**, **3단계 신뢰 등급·생명주기 검증**, **정적 매니페스트(`okf_manifest.json`) 자동 생성**, **큐레이션 손실 방지 원칙**을 다룹니다. **6개 비교군 통제 Ablation 실험(단순 벡터 RAG · 필터 청크 RAG · +생명주기 안내 · +청크 예산 문서중복제거 · 동일 토큰 예산 Top-10 청크 · OKF v0.3 원자 문서, 실험 4)** 결과까지 함께 정리합니다.
 
 <!--more-->
 
@@ -27,7 +27,7 @@ redirect_from:
 > 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/guoglestore/06-graph/)
 > 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/guoglestore/07-arch/)
 >
-> **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb`·63개 무과금 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
+> **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb` 기반 로컬 단위 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
 
 ---
 
@@ -256,11 +256,11 @@ Cloud Storage에 올라간 OKF 문서를 에이전트가 매 질의마다 직접
 
 ---
 
-## 5. 6개 비교군 통제 절제 실험: 단순 RAG에서 OKF v0.3까지 (실험 4)
+## 5. 6개 비교군 통제 Ablation 실험: 단순 RAG에서 OKF v0.3까지 (실험 4)
 
 1절에서 정리한 벡터 RAG와 OKF v0.3의 차이를 공정하게 비교하려면 다섯 변수를 분리해 측정해야 합니다. **메타데이터 사전 필터**, **생명주기 제외 안내(Lifecycle Exclusion Notice)**, **청크 예산 문서중복제거(Doc-level Dedup)**, **동일 토큰 예산 청크 확장(`Top-10`)**, **원자적 전체 문서 패키징**입니다.
 
-단순 벡터 RAG가 출처 누락이나 표현 차이로 불공정하게 탈락하지 않도록 청크 헤더에 `source=<path>`를 대칭 제공하고, 채점기도 한국어 동의 표현(`반영할 수 없`·`반영 불가` 포함)을 수용하되 `R_Q4` 승인 역할(`cs-lead`)은 큐레이터 메타데이터(`cs-ops-lead`)가 아닌 실제 RBAC 조항 인용만 통과시켰습니다. 폐기 구정책과 미승인 초안 본문에서는 프런트매터 태그(`deprecated`, `superseded_by`, `unverified`)를 제거해 본문과 메타데이터 거버넌스 효과를 분리했습니다. 사전 필터도 `status=stable`이면서 `human-reviewed`·`machine-confirmed` 등급인 유효 테이블 가이드를 모두 허용한 상태로 [`eval/run_rag_vs_okf.py`](https://github.com/hajekim/gougle-store/blob/main/eval/run_rag_vs_okf.py)의 **6개 통제 비교군** 라이브 절제 실험(실험 4)을 수행했습니다.
+단순 벡터 RAG와 공정하게 비교하기 위해 청크 헤더에 `source=<path>`를 동일하게 제공하고 동의어 허용 채점기를 적용했습니다. 폐기 구정책과 미승인 초안 본문에서는 프런트매터 태그를 제거해 본문과 메타데이터 거버넌스 효과를 분리한 뒤, [`eval/run_rag_vs_okf.py`](https://github.com/hajekim/gougle-store/blob/main/eval/run_rag_vs_okf.py)의 **6개 통제 비교군** 라이브 Ablation 실험(실험 4)을 수행했습니다.
 
 * **비교 대상 (6-Arm Controlled Ablation)**:
   1. **Arm 1 · 단순 벡터 RAG**: 문단 단위 36개 청크(`source=path` 포함, OKF 생명주기 메타데이터·제외 안내 없음), 코사인 유사도 Top-3 검색
@@ -282,17 +282,17 @@ Cloud Storage에 올라간 OKF 문서를 에이전트가 매 질의마다 직접
 | **LLM 토큰 (입력 / 출력 / 추론)** | `3,468` / `9,938` / `6,959` | `3,721` / `7,673` / `5,284` | `4,399` / `8,834` / `5,768` | `4,621` / `9,437` / `6,526` | `11,286` / `8,845` / `5,057` | `14,152` / `10,150` / `5,713` |
 | **추정 LLM 비용 (`USD 1.50 / 7.50`)** | `USD 0.080` | `USD 0.063` | `USD 0.073` | `USD 0.078` | `USD 0.083` | `USD 0.097` |
 
-6개 비교군을 나란히 보면 각 변수의 독립 기여가 또렷하게 갈립니다. Arm 1(단순 RAG)은 `source=path` 대칭 제공으로 `R_Q2`를 통과했지만(`25.0%`) `33.3%` 검색 오염(`4/12`)과 폐기 상태 누락이 남았습니다. 사전 필터만 켠 Arm 2는 오염률 `0.0%`를 달성했지만 `R_Q2` 침묵 필터링으로 `0.0%`까지 떨어졌고, Arm 3은 제외 안내 추가로 `R_Q2`를 복구(`25.0%`)했습니다. Arm 4(청크 예산 문서중복제거)는 `Top-3` 예산에서 문서 편중을 풀었지만 여전히 문서 내부 규칙 분절로 `25.0%`에 머물렀습니다.
+Arm 1(단순 RAG)은 `source=path` 대칭 제공으로 `R_Q2`를 통과했지만(`25.0%`) `33.3%` 검색 오염(`4/12`)과 폐기 상태 누락이 남았습니다. 사전 필터만 켠 Arm 2는 오염률 `0.0%`를 달성했지만 `R_Q2` 침묵 필터링으로 `0.0%`까지 떨어졌고, Arm 3은 제외 안내 추가로 `R_Q2`를 복구(`25.0%`)했습니다. Arm 4(청크 예산 문서중복제거)는 `Top-3` 예산에서 문서 편중을 풀었지만 여전히 문서 내부 규칙 분절로 `25.0%`에 머물렀습니다.
 
-**Arm 5(동일 토큰 필터 청크 `Top-10` + 안내)**와 **Arm 6(OKF v0.3 원자 문서)**를 직접 비교하면 핵심 요인이 드러납니다. 청크 RAG에도 OKF의 사전 필터와 생명주기 제외 안내를 붙이고 토큰 예산을 `11.3k`(`Top-10`)로 높이자 Arm 5 역시 `100.0% (4/4)`에 도달했습니다. 10개 문서 규모에서는 Arm 5(`11.3k` 입력 · `8,845` 출력, `USD 0.083`)가 Arm 6(`14.2k` 입력 · `10,150` 출력, `USD 0.097`)보다 약 `14%` 낮은 비용으로 같은 `100%` 통과율에 도달했습니다. 즉 소규모 코퍼스에서는 **메타데이터 사전 필터, 생명주기 제외 안내, 충분한 컨텍스트 재현율** 세 조건이 갖춰지면 청크 RAG도 `100%`에 도달합니다. OKF 원자 문서 패키징의 실익은 청킹·임베딩 인덱스 파이프라인 없이 문서 수가 커져도 `Top-K`를 임의로 늘리지 않고 정책 트리거·금액 상한·SQL·RBAC의 연속성을 유지하는 데 있으며, 대규모 코퍼스에서는 5.3절의 상위 문서 확장을 결합합니다.
+**Arm 5**(동일 토큰 필터 청크 `Top-10` + 안내)와 **Arm 6**(OKF v0.3 원자 문서)을 비교하면 차이는 토큰 예산과 문서 패키징에 있습니다. 청크 RAG에도 OKF의 사전 필터와 생명주기 제외 안내를 붙이고 토큰 예산을 `11.3k`(`Top-10`)로 높이자 Arm 5 역시 `100.0% (4/4)`에 도달했습니다. 10개 문서 규모에서는 Arm 5(`11.3k` 입력 · `8,845` 출력, `USD 0.083`)가 Arm 6(`14.2k` 입력 · `10,150` 출력, `USD 0.097`)보다 약 `14%` 낮은 비용으로 같은 `100%` 통과율에 도달했습니다. 즉 소규모 코퍼스에서는 **메타데이터 사전 필터, 생명주기 제외 안내, 충분한 컨텍스트 재현율** 세 조건이 갖춰지면 청크 RAG도 `100%`에 도달합니다. OKF 원자 문서 패키징의 실익은 청킹·임베딩 인덱스 파이프라인 없이 문서 수가 커져도 `Top-K`를 임의로 늘리지 않고 정책 트리거·금액 상한·SQL·RBAC의 연속성을 유지하는 데 있으며, 대규모 코퍼스에서는 5.3절의 상위 문서 확장을 결합합니다.
 
-> **표본 크기 및 비교 조건 고지**: 실험 4는 `n=4, k=1` 소표본 회귀 테스트이므로 문항 1건의 성패가 통과율을 `25%p` 좌우합니다. 10개 개념 문서(운영 LoB 적격 3건 · 재무 적격 7건, 총 36개 청크) 규모에서는 Arm 5(`Top-10` 청크)가 운영 적격 11청크 중 10청크와 재무 31청크 중 10청크를 포괄하고, Arm 6(`Top-3` 원자 문서)은 운영 적격 3문서를 모두 포괄합니다. 시스템 프롬프트는 컨텍스트에 생명주기 메타데이터가 있을 때 인용하도록 안내하며, Arm 1은 `generated/docs/` 대신 YAML 프런트매터를 제거한 `okf_bundle/` 원문을 청킹해 본문과 메타데이터 거버넌스 효과를 분리했습니다. 또한 `R_Q1`에서 통제 비교군(Arm 2-6)은 폐기 오염을 막기 위해 [`revenue-recognition-2025.md`](https://github.com/hajekim/gougle-store/blob/main/okf_bundle/policies/revenue-recognition-2025.md)를 제외하고 대체 상태 인용을 채점하므로(별도 진단 지표 `historical_diff_completeness`로 3개 변경 조항 대비율 추적), 2025년 구정책과 조항별 전체 차이를 대조하는 이력 질의에는 별도 아카이브 조회 경로가 필요합니다.
+> **표본 크기 및 비교 조건 고지**: 실험 4는 `n=4, k=1` 소표본 회귀 테스트이므로 문항 1건의 성패가 통과율을 `25%p` 좌우합니다. 또한 폐기 구정책([`revenue-recognition-2025.md`](https://github.com/hajekim/gougle-store/blob/main/okf_bundle/policies/revenue-recognition-2025.md))은 오염 방지를 위해 기본 검색에서 제외하므로, 구정책과 조항별 전체 차이를 대조하는 이력 질의에는 별도 아카이브 조회 경로가 필요합니다.
 
 아래 그림은 6개 비교군의 검색 오염률, 거버넌스 통과율, 토큰·비용 변화를 한 장으로 정리한 결과입니다.
 
-![실험 4: 6개 비교군 통제 절제 실험 (단순 RAG vs 필터 청크 vs +안내 vs 청크예산 문서중복제거 vs 동일 토큰 Top-10 vs OKF v0.3)](/assets/image/posts/guoglestore/02c-rag-vs-okf-ab-experiment.svg)
+![실험 4: 6개 비교군 통제 Ablation 실험 (단순 RAG vs 필터 청크 vs +안내 vs 청크예산 문서중복제거 vs 동일 토큰 Top-10 vs OKF v0.3)](/assets/image/posts/guoglestore/02c-rag-vs-okf-ab-experiment.svg)
 
-### 5.2 단계별 절제 분석: 검색 오염, 침묵 필터링, 문서 분절 vs 토큰 예산
+### 5.2 단계별 Ablation 분석: 검색 오염, 침묵 필터링, 문서 분절 vs 토큰 예산
 
 1. **Arm 1 → Arm 2 (메타데이터 사전 필터의 양면성: 오염 제거와 침묵 필터링)**:
    * `source=path` 출처를 대칭 제공한 Arm 1(단순 벡터 RAG)은 `R_Q2` 초안 본문의 `"검토 안건"` 단서를 읽어 적용 불가를 맞혔습니다(`25.0%`, `1/4`). 그러나 Top-3 오염률은 `33.3% (4/12)`였고, `R_Q1`에서는 `2025.md`의 폐기 메타데이터가 없어 대체 경위를 놓쳤습니다.
@@ -353,9 +353,9 @@ gs://<BUCKET>/guoglestore-demo/
 
 ## 7. 요약 및 다음 글
 
-1편의 BigQuery `AGENTS` 카탈로그와 2편의 Cloud Storage `OKF v0.3` 번들 + `okf_manifest.json`으로 구오글스토어의 이중 컨텍스트 기반이 완성되었습니다. 정형 스키마는 SQL 카탈로그로, 비정형 정책과 장애 이력은 생명주기와 신뢰 등급이 검증된 문서 번들로 분리되어 서로 드리프트 없이 교차 참조합니다.
+1편의 BigQuery `AGENTS` 카탈로그와 2편의 Cloud Storage `OKF v0.3` 번들·`okf_manifest.json`으로 구오글스토어의 정형·비정형 컨텍스트 기반을 분리했습니다. 정형 스키마는 SQL 카탈로그로, 비정형 정책과 장애 이력은 생명주기와 신뢰 등급이 검증된 문서 번들로 분리되어 서로 드리프트 없이 교차 참조합니다.
 
-다음 [3편: LangChain + LangGraph 에이전트 개발 및 운용 아키텍처](/guoglestore/03-agent/)에서는 이 데이터와 지식 계층을 소비하는 Read-Only BigQuery 도구와 `okf_manifest.json` 캐싱 GCS 도구를 LangChain·LangGraph 런타임 위에 조립합니다. 여기에 Pydantic 구조화 출력 사이드카(`AgentResponse`)와 감사 로깅(`AuditCallbackHandler`)을 더해 첫 번째 베이스라인 에이전트를 구축하고 한계를 관측합니다.
+다음 [3편: LangChain + LangGraph 에이전트 개발 및 운용 아키텍처](/guoglestore/03-agent/)에서는 이 데이터와 지식 계층을 소비하는 Read-Only BigQuery 도구와 `okf_manifest.json` 캐싱 GCS 도구를 LangChain·LangGraph 런타임 위에 조립합니다. 여기에 Pydantic 구조화 출력 사이드카(`AgentResponse`)와 감사 로깅(`AuditCallbackHandler`)을 더해 첫 번째 베이스라인 에이전트를 구축하고 한계를 확인합니다.
 
 ---
 

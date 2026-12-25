@@ -8,14 +8,14 @@ description: "LLM을 결제 경로에서 완전히 분리하는 Zero-Trust 가�
 permalink: /guogleshop/03-transactions/
 ---
 
-쇼핑 에이전트가 가장 큰 재무적 피해를 내는 순간은 상품 추천이 조금 어긋났을 때가 아니라 **가격 계산, 쿠폰 적용, 재고 차감, 결제 확정, 부분반품 환불**에서 1원이라도 틀리거나 중복 결제가 발생할 때입니다. LLM이 "할인 적용해서 100원에 결제했습니다"라고 답하거나, 동시에 10명이 마지막 재고 1개를 주문했는데 2건이 승인되거나, 고객이 PG 결제창을 닫아 버렸는데 선점한 재고가 영영 묶여 버리는 사고는 프롬프트 튜닝으로 막을 수 없습니다.
+쇼핑 에이전트에서 바로 재무 손실로 이어지는 영역은 **가격 계산, 쿠폰 적용, 재고 차감, 결제 확정, 부분반품 환불**입니다. LLM이 "할인 적용해서 100원에 결제했습니다"라고 답하거나, 동시에 10명이 마지막 재고 1개를 주문했는데 2건이 승인되거나, 고객이 PG 결제창을 닫아 버렸는데 선점한 재고가 영영 묶여 버리는 사고는 프롬프트 튜닝으로 막을 수 없습니다.
 
-3편에서는 [`shop_core/pricing.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/pricing.py), [`shop_core/repository.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/repository.py), [`shop_core/auth.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/auth.py)를 중심으로 **Zero-Trust 가격, 쿠폰, 부분반품 정산 엔진**, 한국 리테일 객단가 상승의 핵심인 **무료배송 채우기 번들 추천(`shipping_fill_card`)**, **TTL 재고 선점(`RESERVED`) → HMAC 서명 PG 웹훅(`PAID`) 비동기 상태 머신**, 그리고 서울 Firestore 단일 핫 SKU 문서에 동시 쓰기 부하를 건 **실험 2(동시성 경합 테스트)** 결과를 해부합니다.
+3편에서는 [`shop_core/pricing.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/pricing.py), [`shop_core/repository.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/repository.py), [`shop_core/auth.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/auth.py)를 중심으로 **Zero-Trust 가격, 쿠폰, 부분반품 정산 엔진**, 한국 리테일 객단가 상승에 쓰이는 **무료배송 채우기 번들 추천(`shipping_fill_card`)**, **TTL 재고 선점(`RESERVED`) → HMAC 서명 PG 웹훅(`PAID`) 비동기 상태 머신**, 그리고 서울 Firestore 단일 핫 SKU 문서에 동시 쓰기 부하를 건 **실험 2(동시성 경합 테스트)** 결과를 정리합니다.
 
 <!--more-->
 
 > **시리즈 구성: 구오글샵(GuogleShop) 한국 리테일 B2C 쇼핑 에이전트 아키텍처 (6편 완결)**
-> 1. **1편 (신뢰 경계와 데이터 프로젝션)**: [B2E에서 B2C로, 신뢰 경계 절단과 카탈로그 프로젝션](/guogleshop/01-projection/)
+> 1. **1편 (신뢰 경계와 데이터 프로젝션)**: [B2E에서 B2C로, 신뢰 경계 분리와 카탈로그 프로젝션](/guogleshop/01-projection/)
 > 2. **2편 (한국어 검색과 비교 UX)**: [한국어 리테일 Hybrid RRF 검색, 상품 비교 카드와 4방식 Ablation](/guogleshop/02-search/)
 > 3. **3편 (현재 글, 결제, 재고, 정산 엔진)**: Zero-Trust 가격, 부분반품, PG 비동기 상태 머신과 Firestore 핫 SKU 경합 테스트
 > 4. **4편 (실시간 스트리밍과 멀티턴)**: [LangGraph 2티어 라우팅, 실시간 SSE GenUI와 멀티 인스턴스 Firestore 체크포인터](/guogleshop/04-streaming/)
@@ -26,7 +26,7 @@ permalink: /guogleshop/03-transactions/
 
 ## 1. Zero-Trust 가격, 쿠폰, `cart_hash` 정산 엔진
 
-구오글샵의 결제 경계에는 단 하나의 예외도 없는 원칙이 적용됩니다. **LLM은 단가, 할인액, 배송비, 환불액을 직접 계산하거나 결제 API를 호출하지 않습니다.** 에이전트가 할 수 있는 최대 권한은 `add_to_my_cart()`로 장바구니를 구성하고 서버가 계산한 `checkout_confirm_card`를 화면에 띄우는 것까지입니다.
+구오글샵에서는 예외 없이 **LLM이 단가, 할인액, 배송비, 환불액을 직접 계산하거나 결제 API를 호출하지 않습니다.** 에이전트가 할 수 있는 최대 권한은 `add_to_my_cart()`로 장바구니를 구성하고 서버가 계산한 `checkout_confirm_card`를 화면에 띄우는 것까지입니다.
 
 ### 1.1 `cart_hash` 기반 TOCTOU 차단
 
@@ -109,7 +109,7 @@ deduction = (STANDARD_SHIPPING_FEE_KRW * 2 if clawed_back_initial_now else STAND
 net_refund = max(0, min(merchandise_paid, remaining_refundable) - deduction)
 ```
 
-실제 시드 주문 `ORD-20260918-0002`(수납박스 39,000원 + 립밤 21,000원 = 60,000원 무료배송)에서 1차로 수납박스를 단순변심 반품하면 잔여 금액이 21,000원으로 내려가므로 초도+회수 `6,000원`이 차감되어 `33,000원`이 환불됩니다. 이어서 같은 주문의 립밤(21,000원)을 2차로 추가 반품할 때 `prior_shipping_deducted_krw=6000`과 `prior_initial_shipping_clawed_back=True`가 함께 전달되므로 초도 배송비를 다시 떼지 않고 회수비 `3,000원`만 차감해 정확히 `18,000원`을 환불합니다. 마찬가지로 100,000원 쿠폰 적용 주문(`VIP15_CART` `-15,000원`, 실결제 `85,000원`)에서 1차 반품(60,000원) 시 쿠폰 15,000원이 이미 회수되면 2차 반품(40,000원)에서는 `remaining_coupon_to_deduct=0`으로 처리되어 쿠폰 이중 차감이 발생하지 않습니다. (참고로 과거 8월 시드 주문 `ORD-20260812-0001`은 9월 데모에서 `CUST-0001`이 VIP 쿠폰을 계속 사용할 수 있도록 `coupon_redemptions`를 미리 잠그지 않으며, 라이브 체크아웃 후 전액 반품 시의 원자적 쿠폰 복원은 [`tests/test_api_and_redteam.py`](https://github.com/hajekim/gougle-shop/blob/main/tests/test_api_and_redteam.py)에서 end-to-end로 검증합니다.)
+실제 시드 주문 `ORD-20260918-0002`(수납박스 39,000원 + 립밤 21,000원 = 60,000원 무료배송)에서 1차로 수납박스를 단순변심 반품하면 잔여 금액이 21,000원으로 내려가므로 초도+회수 `6,000원`이 차감되어 `33,000원`이 환불됩니다. 이어서 같은 주문의 립밤(21,000원)을 2차로 추가 반품할 때 `prior_shipping_deducted_krw=6000`과 `prior_initial_shipping_clawed_back=True`가 함께 전달되므로 초도 배송비를 다시 떼지 않고 회수비 `3,000원`만 차감해 정확히 `18,000원`을 환불합니다. 마찬가지로 100,000원 쿠폰 적용 주문(`VIP15_CART` `-15,000원`, 실결제 `85,000원`)에서 1차 반품(60,000원) 시 쿠폰 15,000원이 이미 회수되면 2차 반품(40,000원)에서는 `remaining_coupon_to_deduct=0`으로 처리되어 쿠폰 이중 차감이 발생하지 않습니다.
 
 ---
 
@@ -169,7 +169,7 @@ if backend == "firestore":
 
 ## 4. 실험 2: 서울 Firestore 단일 핫 SKU 동시성 경합 테스트
 
-Firestore는 읽기 확장성과 768d 벡터 검색, 서버리스 `$0 Idle` 과금에서 장점이 뚜렷하지만, **단일 문서 쓰기 한계**(초당 약 1회 지속 쓰기)라는 잘 알려진 구조적 천장이 있습니다. 한정판 드롭이나 타임딜(Flash Sale)처럼 수십 명의 고객이 동시에 같은 `variants/{variant_id}` 문서를 차감하려 할 때의 단일 핫 SKU 처리량 상한을 측정하기 위해, 서울 Firestore(`asia-northeast3`, `gougle-shop`)의 격리된 테스트 문서(`variants/VAR-BENCH-HOT-999`, 초기 재고 100)에 동시성 1, 5, 10, 20 스레드로 단일 문서 재고 차감 트랜잭션을 쏟아붓는 마이크로벤치마크([`eval/run_concurrency_bench.py`](https://github.com/hajekim/gougle-shop/blob/main/eval/run_concurrency_bench.py), 동시성별 1회 버스트)를 실행했습니다. (실제 `checkout_cart()`는 장바구니, 쿠폰, 주문, 멱등 키까지 다중 문서를 함께 잠그므로 경합 창이 더 넓으며, 아래 수치는 단일 SKU 처리량의 상한선으로 해석합니다.)
+Firestore는 읽기 확장성과 768d 벡터 검색, 서버리스 `$0 Idle` 과금에서 장점이 뚜렷하지만, **단일 문서 쓰기 한계**(초당 약 1회 지속 쓰기)라는 구조적 상한이 있습니다. 한정판 드롭이나 타임딜(Flash Sale)처럼 수십 명이 같은 `variants/{variant_id}` 문서를 동시에 차감할 때의 처리량 상한을 확인하기 위해, 서울 Firestore(`asia-northeast3`, `gougle-shop`)의 격리된 테스트 문서(`variants/VAR-BENCH-HOT-999`, 초기 재고 100)에 동시성 1, 5, 10, 20 스레드로 재고 차감 트랜잭션을 보내는 마이크로벤치마크([`eval/run_concurrency_bench.py`](https://github.com/hajekim/gougle-shop/blob/main/eval/run_concurrency_bench.py), 동시성별 1회 버스트)를 실행했습니다. (실제 `checkout_cart()`는 장바구니, 쿠폰, 주문, 멱등 키까지 다중 문서를 함께 잠그므로 경합 창이 더 넓으며, 아래 수치는 단일 SKU 처리량의 상한선으로 해석합니다.)
 
 테스트 결과([`eval/results/exp2_hot_sku_concurrency.json`](https://github.com/hajekim/gougle-shop/blob/main/eval/results/exp2_hot_sku_concurrency.json))는 다음과 같습니다.
 
@@ -180,10 +180,10 @@ Firestore는 읽기 확장성과 768d 벡터 검색, 서버리스 `$0 Idle` 과�
 | **10** | 5 | 5 | **50.0%** | 1,643.8 ms | 2,891.7 ms | 1.72 TPS | PASS |
 | **20** | 7 | 13 | **65.0%** | 2,928.1 ms | 3,041.8 ms | **2.03 TPS** | PASS |
 
-이 테스트에서 얻은 두 가지 핵심 공학적 결론은 명확합니다.
+테스트 결과에서 두 가지가 확인되었습니다.
 
-1. **데이터 정합성(Zero-Oversell)은 100% 지켜집니다.** 20개 스레드가 같은 재고 문서를 동시에 공격해도 낙관적 동시성 제어(OCC) 덕분에 단 1건의 과판매나 음수 재고도 발생하지 않았습니다. 별도의 로컬 SQLite 10스레드 전체 체크아웃 경합 테스트(`test_session_auth_bola_isolation_and_10thread_oversell_and_coupon_races`, [`tests/test_phase1_commerce.py`](https://github.com/hajekim/gougle-shop/blob/main/tests/test_phase1_commerce.py))에서도 마지막 재고 3개와 단일 쿠폰에 대해 정확히 3건만 체결되고 쿠폰 중복 사용은 0건이었습니다.
-2. **단일 핫 SKU 처리량은 `1.7~2.0 TPS`에서 천장에 닿습니다.** 동시 요청이 10건만 되어도 Firestore Python SDK 기본 5회 재시도 한도를 초과해 `ValueError: Transaction failed to commit after 5 attempts`가 `50.0%` 발생했고, 20건에서는 `65.0%`로 치솟았습니다.
+1. **데이터 정합성(Zero-Oversell)은 100% 지켜집니다.** 20개 스레드가 같은 재고 문서를 동시에 갱신해도 낙관적 동시성 제어(OCC) 덕분에 단 1건의 과판매나 음수 재고도 발생하지 않았습니다. 별도의 로컬 SQLite 10스레드 전체 체크아웃 경합 테스트에서도 마지막 재고 3개와 단일 쿠폰에 대해 정확히 3건만 체결되고 쿠폰 중복 사용은 0건이었습니다.
+2. **단일 핫 SKU 처리량 상한은 `1.7~2.0 TPS` 수준입니다.** 동시 요청이 10건만 되어도 Firestore Python SDK 기본 5회 재시도 한도를 초과해 `ValueError: Transaction failed to commit after 5 attempts`가 `50.0%` 발생했고, 20건에서는 `65.0%`까지 올라갔습니다.
 
 ### 4.1 트래픽 규모별 재고, 결제 원장 전환 기준
 
@@ -197,7 +197,7 @@ Firestore는 읽기 확장성과 768d 벡터 검색, 서버리스 `$0 Idle` 과�
 
 ## 5. 3편 핵심 정리 및 다음 편 예고
 
-3편에서는 LLM을 결제, 가격 계산에서 완전히 격리하고, 한국 이커머스 실무 규칙(무료배송 채우기 번들, 연속 부분반품 중복 차감 방지, 카테고리 쿠폰 회수, 리콜 무상 처리)을 결정론적 서버 코드로 구현했습니다. 또한 2단계 PG 비동기 상태 머신과 서울 Firestore 동시성 경합 테스트를 통해 Firestore가 안전하게 버틸 수 있는 정확도 경계(과판매 0건)와 처리량 천장(단일 문서 약 2 TPS)을 수치로 확인했습니다.
+3편에서는 LLM을 결제, 가격 계산에서 완전히 격리하고, 한국 이커머스 실무 규칙(무료배송 채우기 번들, 연속 부분반품 중복 차감 방지, 카테고리 쿠폰 회수, 리콜 무상 처리)을 결정론적 서버 코드로 구현했습니다. 또한 2단계 PG 비동기 상태 머신과 서울 Firestore 동시성 경합 테스트를 통해 Firestore가 안전하게 버틸 수 있는 정확도 경계(과판매 0건)와 처리량 상한(단일 문서 약 2 TPS)을 수치로 확인했습니다.
 
 다음 [4편: LangGraph 2티어 라우팅, 실시간 SSE GenUI와 멀티 인스턴스 Firestore 체크포인터](/guogleshop/04-streaming/)에서는 사용자가 체감하는 응답 속도를 결정하는 **LangGraph 2티어 라우팅, 실시간 스트리밍과 멀티턴 체크포인터**로 넘어갑니다. 기존 버퍼링 SSE의 `11.3초` 빈 화면 문제를 LangGraph `astream(stream_mode=["messages", "updates"])`와 선행 `ui_card` 방출로 `2.4~3.0초`대로 끌어내린 구조, Cloud Run 멀티 인스턴스 확장을 버티는 `FirestoreCheckpointSaver(BaseCheckpointSaver)` 구현(및 `durability="exit"`로 Firestore 1쓰기/초 경합을 해소한 실전 교훈), 그리고 **A2UI 1.0** 표준과의 객관적 비교를 다룹니다.
 

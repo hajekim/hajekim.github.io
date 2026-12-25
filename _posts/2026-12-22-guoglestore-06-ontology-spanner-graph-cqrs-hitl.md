@@ -25,7 +25,7 @@ redirect_from:
 > 6. **6편 (현재 글 · MD·품질·VIP CS 운영 LoB 확장)**: 온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행
 > 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/guoglestore/07-arch/)
 >
-> **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb`·63개 무과금 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
+> **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb` 기반 로컬 단위 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
 
 ---
 
@@ -196,11 +196,11 @@ ORDER BY open_vip_order_count DESC, sibling_supplier_id ASC;
 
 위 GQL 쿼리는 형제 공급사 담당 MD(`sibling_sup.owner_md`, `park_seoyeon`)를 프로젝션하며, `SpannerGraphEngine`과 `LocalSupplyGraphEngine`이 불량 OEM 담당 MD(`defective_sup.owner_md`, `kim_jihoon`)를 합산해 통보 대상 MD 2명 목록을 구성합니다. 또한 이 쿼리는 `affected_sku.sku_id <> defective_sku.sku_id` 조건으로 형제 공급사 연쇄 영향(Cross-Brand Blast Radius)만 분리 추적하므로, 실제 안전 리콜에서는 1차 불량 SKU(`SKU-ELEC-001`) 자체의 미출고 주문 보류를 별도 선행 조회해야 합니다.
 
-### 2.3 Cloud Spanner Enterprise 라이브 테스트와 로컬 `networkx==3.7` 무과금 CI 대체
+### 2.3 Cloud Spanner Enterprise 라이브 테스트와 로컬 `networkx==3.7` CI 대체
 
 운영 환경 구축에 앞서 짚어 둘 공식 제약이 있습니다. [Cloud Spanner Emulator](https://cloud.google.com/spanner/docs/emulator)는 Spanner Graph(`CREATE PROPERTY GRAPH` DDL 및 ISO GQL 쿼리)를 지원하지 않습니다. Spanner Graph는 매니지드 Cloud Spanner Enterprise 및 Enterprise Plus 인스턴스에서만 동작합니다.
 
-구오글스토어는 Cloud Spanner Enterprise(100 PU, 인스턴스 `guoglestore-graph` / 데이터베이스 `guoglestore`)에서 10개 테이블 + `CREATE PROPERTY GRAPH` DDL 적용, FGAC 역할 생성, 데이터 적재, ISO GQL 탐색, `ActionProposals` OLTP 왕복을 라이브로 확인한 뒤 유휴 과금(약 `USD 3/일`)을 막기 위해 인스턴스를 정리했습니다. `ActionProposals`의 컬럼 단위 `INSERT` 제약과 `CHECK` 제약(`ck_action_type` 포함)은 인스턴스 정리 후 반영한 최종 DDL 항목으로, Cloud Spanner GoogleSQL 공식 문법과 로컬 단위 테스트([`tests/test_phase3_local.py`](https://github.com/hajekim/gougle-store/blob/main/tests/test_phase3_local.py))로 정합성을 확인했습니다.
+구오글스토어는 Cloud Spanner Enterprise(100 PU, 인스턴스 `guoglestore-graph` / 데이터베이스 `guoglestore`)에서 10개 테이블 + `CREATE PROPERTY GRAPH` DDL 적용, 세부 접근 제어(FGAC, Fine-Grained Access Control) 역할 생성, 데이터 적재, ISO GQL 탐색, `ActionProposals` OLTP 왕복을 확인했습니다. Enterprise 인스턴스는 상시 유휴 과금(약 `USD 3/일`)이 발생하므로 로컬·CI 회귀 테스트는 `networkx==3.7`과 SQLite로 대체합니다.
 
 * **Spanner FGAC 역할 분리 ([`phase3_enterprise/spanner_fgac.sql`](https://github.com/hajekim/gougle-store/blob/main/phase3_enterprise/spanner_fgac.sql))**:
   * `guoglestore_ops_proposer` (LLM Ops 에이전트 SA 전용): 9개 그래프 테이블 `SELECT`와 `ActionProposals` 제안 컬럼 10개(`proposal_id`·`idempotency_key`·`payload_json`·`evidence_query_id`·`proposed_by` 등) `INSERT`만 허용합니다.
@@ -208,7 +208,7 @@ ORDER BY open_vip_order_count DESC, sibling_supplier_id ASC;
   * `guoglestore_ops_executor` (비-LLM `ops-executor` SA 전용): `ActionProposals`의 상태 전이 및 실행 리스 컬럼(`status`, `approver`, `execution_receipt`, `decided_at`, `executed_at`, `execution_lease_until`, `attempt_token`) `SELECT, UPDATE`만 부여합니다.
 * **그래프 데이터 적재 및 로컬 동형성 ([`deploy_spanner_graph.py`](https://github.com/hajekim/gougle-store/blob/main/phase3_enterprise/deploy_spanner_graph.py) · [`local_graph_engine.py`](https://github.com/hajekim/gougle-store/blob/main/phase3_enterprise/local_graph_engine.py))**: 9개 그래프 테이블(`Suppliers` 12행 위상 정렬 적재, `ProductComponents` 6행, `Orders` 901행 등)을 적재합니다. 로컬 CI에서는 `local_graph_engine.py`가 동일한 CSV를 `networkx==3.7` `MultiDiGraph`에 올려 `spanner_blast_radius.gql`과 동형인 탐색을 비용 0원으로 회귀 테스트합니다.
 
-* **Blast Radius 일치 결과 (`test_local_graph_blast_radius_matches_ground_truth`)**:
+* **Blast Radius 일치 결과**:
   * `defective_sku_ids`: `['SKU-ELEC-001']` (8월 고위험 불량 반품 **16건**)
   * `upward_paths`: `[['SUP-OEM-01', 'SUP-SUB-01', 'SUP-HOLD-01']]`
   * `shared_component_ids`: `['COMP-BATT-L9']`
@@ -230,11 +230,11 @@ ORDER BY open_vip_order_count DESC, sibling_supplier_id ASC;
 
 운영 LoB 시나리오에 쓰인 합성 데이터의 구성 범위와 한계는 다음과 같습니다.
 
-| 점검 축 | 구오글스토어 합성 데이터 불변식 (확인 완료) | 시나리오 반영 내용 |
+| 점검 축 | 구오글스토어 합성 데이터 불변식 | 시나리오 반영 내용 |
 | :--- | :--- | :--- |
 | 마스터 · 공급망 규모 | 채널 `6개`, SKU `12개`, 고객 `188명`(실고객 `180명` + 내부 QA `8명`), 지주사 `3개` 산하 공급사 `12개` | 3단계 계층(`holding` → `subsidiary` → `oem`) 상향·하향 분기와 테스트 계정 제외 확인 |
 | 공유 부품 · 장애 집중 | `COMP-BATT-L9` 공유 부품 `3개` SKU(`SKU-ELEC-001`, `SKU-LIV-001`, `SKU-LIV-002`), 2026년 8월 고위험 불량 반품 `16건` | 지분 계층과 물리적 부품 로트 교차(`USES_COMPONENT`)를 통한 형제 자회사 SKU 식별 |
-| 노출 VIP · 대조군 | 8월(KST) 형제 공용 SKU(`SKU-LIV-001`·`SKU-LIV-002`) 온라인 미확정(`paid`) VIP 주문 `12건`·노출 VIP `12명`·담당 MD `2명`(형제 SKU 리콜 기간 `2026-08-25`∼`08-31` 온라인 출고 누출 0건) + 9월 말 컷오프 기준 형제 SKU 미확정(`vip` `1건`·`gold` `1건`·`silver` `1건`) 및 내부 QA `8개` 계정 공존 | 8월 VIP `paid` 12건은 8월 말 동결 스냅샷이며, 9월 주문은 로트 교체 후 정상 트래픽으로 가정해 `open_order.ordered_at` 8월 KST 필터로 배제. 1차 불량 `SKU-ELEC-001`은 형제 SKU 보류 가드·GQL 바깥(1편 3.3절 고지)이며, `gold`·QA 차단은 [`test_phase3_local.py`](https://github.com/hajekim/gougle-store/blob/main/tests/test_phase3_local.py)로 확인 |
+| 노출 VIP · 대조군 | 8월(KST) 형제 공용 SKU(`SKU-LIV-001`·`SKU-LIV-002`) 온라인 미확정(`paid`) VIP 주문 `12건`·노출 VIP `12명`·담당 MD `2명`(리콜 기간 `2026-08-25`-`08-31` 온라인 출고 누출 0건) + 9월 말 대조군(`vip`/`gold`/`silver` 및 내부 QA `8개`) 공존 | 8월 VIP `paid` 12건은 8월 말 스냅샷으로 고정하고 9월 정상 트래픽은 `ordered_at` 8월 KST 필터로 배제. `gold`·QA 계정 차단은 단위 테스트로 확인 |
 
 반면 합성 데이터셋으로서 세 가지 구조적 한계도 분명합니다.
 
@@ -270,7 +270,7 @@ ORDER BY open_vip_order_count DESC, sibling_supplier_id ASC;
    * LangGraph `interrupt({...})`를 호출해 그래프 실행을 중단하고 제안 ID·대상 엔티티·금액·근거 쿼리 ID를 승인자에게 전달합니다.
    * 재개(`Command(resume=...)`) 직후 `ApproverAuthVerifier.authorize(...)`로 승인·반려 호출자 신원과 RBAC를 검증하므로, 원시 JWT 토큰 문자열이 체크포인트에 남지 않고 미인가 호출자의 무단 반려도 차단됩니다.
 3. **`deterministic_executor` 노드 (비-LLM 결정론적 실행기)**:
-   * **원자적 선점 및 CAS 확정**: 외부 ERP 호출 직전 `claim_for_execution(...)`으로 트랜잭션 안에서 상태를 `PENDING_APPROVAL` → **`APPROVED_EXECUTING`**으로 선점하고 60초 실행 리스(`execution_lease_until`)와 고유 `attempt_token`을 발급합니다. `HttpErpActionExecutor`(기본 `https://` 강제) 호출이 성공하면 `expected_attempt_token` CAS 비교로 `APPROVED_EXECUTED`와 영수증을 확정합니다.
+   * **원자적 선점 및 CAS(Compare-And-Swap) 확정**: 외부 ERP 호출 직전 `claim_for_execution(...)`으로 트랜잭션 안에서 상태를 `PENDING_APPROVAL` → `APPROVED_EXECUTING`으로 선점하고 60초 실행 리스(`execution_lease_until`)와 고유 `attempt_token`을 발급합니다. `HttpErpActionExecutor`(기본 `https://` 강제) 호출이 성공하면 `expected_attempt_token` CAS 비교로 `APPROVED_EXECUTED`와 영수증을 확정합니다.
    * **오류 유형별 리스 제어**: 실행 실패 시 `PENDING_APPROVAL`로 되돌리지 않습니다. 미발송이 확정된 연결 오류(`ConnectError`·`ConnectTimeout`)일 때만 리스를 해제하고, 불확실한 `ReadTimeout`·5xx 오류에서는 60초 리스를 유지해 Split-Brain을 막습니다.
    * **라이브 Fail-Closed**: `GUOGLESTORE_LIVE_MODE=1`에서는 서명 검증기나 ERP 실행기가 미설정일 때 `PrefixApproverVerifier`·`StubActionExecutor`로 폴백하지 않고 즉시 실패합니다.
 
@@ -325,14 +325,14 @@ HITL 승인 게이트만 두면 프롬프트 인젝션이나 오판으로 비정
 * **정책 상한 초과 및 비대상·지주사 엔티티 차단**:
   * `propose_settlement_hold(...)`와 `propose_vip_coupon(...)`은 정산 보류 `50,000,000원`, VIP 1인당 `50,000원`, 쿠폰 총예산 `5,000,000원` 초과 시 `ValueError`를 발생시킵니다. [`ops_agent.py`](https://github.com/hajekim/gougle-store/blob/main/phase3_enterprise/ops_agent.py)는 `supplier_id`와 `customer_ids`가 직전 Blast Radius 결과 집합에 속하는지 양쪽 모두 검증합니다.
   * 납품 SKU가 없는 지주회사(`SUP-HOLD-01`)는 정산 보류 대상에서 차단합니다(`defective_oems | sibling_suppliers`만 허용). 형제 자회사 계열(`SUP-SUB-02`·`SUP-OEM-03`)을 대상으로 지정하면 페이로드에 `cross_entity_setoff_review_required: true` 플래그를 자동 첨부하며, 코드·저장소 RBAC가 `md-lead` 단독 승인을 차단하고 `finance-controller`·`legal-counsel` 승인만 허용합니다.
-  * **합성 표본 스케일과 실운영 상한 분리**: 단건 `50,000,000원` 상한과 예시 보류액(`15,000,000원`)은 전사 연매출 규모 정책 기준입니다. 901건 축소 표본(`SUP-OEM-01` FY2026 VAT 별도 `cost_krw` 기준 구매확정·반품 차감 후 8월 `3,376,000원` · 9개월 누적 `16,048,000원`, 주문월 반품 차감 전 `4,354,000원` · `18,798,000원`)과는 스케일·VAT 기준이 다릅니다.
+  * **합성 표본 스케일과 실운영 상한 분리**: 단건 `50,000,000원` 상한과 예시 보류액(`15,000,000원`)은 전사 연매출 규모 정책 기준이며, 축소 합성 표본(901주문)의 매출 스케일과는 별개입니다.
   * **실운영 법적·재무 결합**: 실제 운영에서는 VAT 포함 확정 미지급 정산잔액 기반 동적 상한과 법인격 독립·대규모유통업법 제7조·제8조·제17조·하도급법 제11조·제13조 검토를 결합합니다. OKF 정책 문서의 상한·역할과 `action_subgraph.py` 상수는 CI 동등성 테스트로 일치 여부를 자동 검증합니다.
 * **근거 쿼리 ID · 선행 탐색 · OKF Fail-Closed 검증**:
   * `evidence_query_id`나 `idempotency_key`가 비어 있으면 초안 생성을 거부하며, `ops_agent.py`의 시스템 프롬프트·출력 스키마·도구 독스트링과 [`ops_agent_card.json`](https://github.com/hajekim/gougle-store/blob/main/phase3_enterprise/ops_agent_card.json)에는 정책 금액·역할·경로를 하드코딩하지 않았습니다.
   * 동일 턴 안에서 `query_supply_blast_radius`와 `read_ops_okf_policy`(공통 `evaluate_okf_frontmatter()` 기반, `stable` + `human-reviewed`만 허용, 라이브 `OKF_ALLOW_LOCAL_FALLBACK=0` fail-closed)를 먼저 실행해야 초안 생성 도구를 허용합니다.
 * **정책 문서 참조 기록**: 생성된 모든 `ActionDraft`는 `policy_ref` 필드에 근거 정책 경로를 함께 저장해 승인자가 어떤 사내 규정에 따라 초안이 작성되었는지 바로 대조할 수 있습니다.
 
-### 3.4 비대칭 RS256 JWT · Maker-Checker SoD · 전용 실행기(`ops-executor`)와 복구 엔드포인트
+### 3.4 비대칭 RS256 JWT · Maker-Checker 직무 분리(SoD) · 전용 실행기(`ops-executor`)와 복구 엔드포인트
 
 호출자가 `"md-lead:alice"` 문자열을 직접 넘기는 방식은 로컬·CI 테스트용 경량 패턴이며, 프로덕션에서는 역할을 사칭할 위험이 있습니다. 구오글스토어는 `action_subgraph.py`와 [`a2a_server.py`](https://github.com/hajekim/gougle-store/blob/main/phase3_enterprise/a2a_server.py)에 네 가지 프로덕션 보안 경계를 구현했습니다.
 
@@ -390,28 +390,20 @@ def authorize_claims(
 재무·결산 LoB(`retail_analytics`)와 운영 LoB(`supply_blast_radius`, `hitl_action_proposal`)를 A2A(`v0.3.0 + v1.0`)로 제공할 때의 핵심 원칙은 **기존 Read-Only 분석 경로, 제안 계층, 실행 계층의 권한을 섞지 않는 것**입니다.
 
 * **운영 LoB Cloud Run 분리 배포 (`guoglestore-ops-a2a`, `LOB_PROFILE=ops`)**: [5편](/guoglestore/05-a2a/)의 `deploy_cloud_run.sh`로 `guoglestore-ops-a2a`를 `us-central1`에 배포했습니다. `guoglestore-ops-sa`는 DB 단위 Spanner FGAC(`guoglestore_ops_proposer`), `roles/aiplatform.user`, 버킷 단위 `objectViewer`만 보유하며, 라이브 HTTPS 테스트에서 `200 OK`와 `/decision` `403` 차단을 확인했습니다.
-* **운영 LoB Vertex AI Agent Engine 호환성 확인 (`guoglestore-ops-a2a-engine`)**: ADK 없는 `A2aAgent` 래퍼로 라이브 Spanner Graph 응답(`200 OK`)을 확인한 뒤, 상시 운영 경로는 Cloud Run(`guoglestore-ops-a2a`)으로 일원화하고 중복 Agent Engine 리소스를 정리했습니다.
+* **운영 LoB Vertex AI Agent Engine 호환성**: ADK 없는 `A2aAgent` 래퍼로 라이브 Spanner Graph 응답(`200 OK`)을 확인했으며, 상시 운영 경로는 Cloud Run(`guoglestore-ops-a2a`)으로 일원화했습니다.
 * **Gemini Enterprise `GuogleStore Ops Agent` 등록 및 라이브 호출**: `register_gemini_enterprise.py --lob-profile ops`로 `GuogleStore Ops Agent`(`A2A (Custom)`, `ENABLED`, 기본 공유 범위 `SPECIFIC_USERS`)를 등록했습니다.
-* **라이브 UI 호출 화면 및 정합화 안내**:
-  * Gemini Enterprise 웹 앱에서 `SKU-ELEC-001` 8월 불량 반품 Blast Radius와 `SUP-OEM-01` `15,000,000원` 정산 보류 초안을 실행했습니다.
-  * 아래 캡처는 초기 배포 시점 화면(`16건`/`15명`, `RET-00090`∼`RET-00105`)이며, M:N `ProductComponents`와 8월 KST 온라인 미확정 정합화 이후 최신 라이브 응답은 `12건`/`12명`(`RET-00096`∼`RET-00111`)입니다.
+* **라이브 UI 호출 화면**:
+  * Gemini Enterprise 웹 앱에서 `SKU-ELEC-001` 8월 불량 반품 Blast Radius와 `SUP-OEM-01` `15,000,000원` 정산 보류 초안을 실행했습니다. (아래 캡처는 초기 예시 화면이며, 본문 최종 수치는 `12건`/`12명`입니다.)
 
-![Gemini Enterprise에서 GuogleStore Ops Agent를 호출해 공급망 Blast Radius와 정산 보류 HITL 초안을 실행한 화면 (초기 배포 시점 캡처)](/assets/image/posts/guoglestore/06b-gemini-enterprise-ops-lob-chat.png)
+![Gemini Enterprise에서 GuogleStore Ops Agent를 호출해 공급망 Blast Radius와 정산 보류 HITL 초안을 실행한 화면](/assets/image/posts/guoglestore/06b-gemini-enterprise-ops-lob-chat.png)
 
-> **배포·테스트 범위 고지**: 2.3절에서 Spanner 인스턴스를 정리한 뒤 `guoglestore-ops-a2a`는 무과금 NetworkX·SQLite 폴백 모드로 전환했습니다. 3.4절의 `ops-executor`·인증·SoD·리스 CAS 복구와 Terraform Cloud SQL Auth Proxy v2 구성은 코드와 로컬 단위 테스트로 확인했습니다. 사용자별 OAuth 2.0 3LO·BigQuery RLS, Slack 승인 UI, 외부 OTel 수집기는 조직 환경에 맞춰 연결하는 범위입니다.
+> **확장 구현 범위**: `ops-executor`·인증·SoD·리스 CAS 복구와 Terraform Cloud SQL Auth Proxy v2 구성은 코드와 단위 테스트로 제공하며, 사용자별 OAuth 2.0 3LO·BigQuery RLS, Slack 승인 UI, 외부 OTel 수집기는 조직 환경에 맞춰 연결하는 범위입니다.
 
 최신 데이터 기준 운영 LoB 응답에서는 `ops_agent.py`가 그래프 탐색 도구, 운영 OKF v0.3 정책 읽기 도구, CQRS 초안 생성 도구를 순차 호출해 다음 결과를 반환합니다.
 
 * **공급망 Blast Radius 결과**: 공유 부품 로트 `COMP-BATT-L9`, `SKU-ELEC-001` 8월 고위험 불량 반품 `16건`, 형제 자회사 SKU `SKU-LIV-001`·`SKU-LIV-002`, 8월 온라인 미확정(`paid`) VIP 주문 `12건`, 노출 VIP 고객 `12명`
 * **CQRS HITL 초안 결과**: `SUP-OEM-01` 대상 `15,000,000 KRW` 정산 보류 초안을 `PENDING_APPROVAL` 상태로만 기록하고, 근거 정책 문서 [`policies/supply-recall-settlement-hold.md`](https://github.com/hajekim/gougle-store/blob/main/okf_bundle/policies/supply-recall-settlement-hold.md)와 필수 승인자 역할(`md-lead`, `finance-controller`)을 함께 명시
 * **종단 간 감사 추적(OpenTelemetry)**: `a2a-sdk==1.4.1`의 `OpenTelemetryPlugin` 또는 Agent Engine 텔레메트리를 외부 OTel 수집기와 연결하면 Gemini Enterprise 요청 `trace_id` → A2A 서버 → 근거 조회 ID(`evidence_query_id`) → `proposal_id` → 실행 영수증(`EXEC-<proposal_id>`)까지 단일 체인으로 추적 가능
-
-로컬 `pytest tests/test_phase3_local.py tests/test_security_redteam.py -v`에서도 `httpx.ASGITransport` 기반 스킬 라우팅, `LOB_PROFILE=finance|ops|ops-executor|all` 프로필 분리, `v0.3.0 + v1.0` 호환성, RS256/HS256 JWT·Maker-Checker·`/reconcile`·정책 상한을 전원 확인했습니다.
-
-| 테스트 대상 스킬 | A2A 요청 경로 | 확인 결과 |
-| :--- | :--- | :--- |
-| `supply_blast_radius` | `POST /` (JSON-RPC `SendMessage`, `SKU-ELEC-001 blast radius analysis`) | `COMP-BATT-L9` · 불량 반품 16건 · 형제 자회사 SKU `SKU-LIV-001`/`SKU-LIV-002` · 미확정(`paid`) VIP 주문 12건 · VIP 고객 12명 · 담당 MD 2명 일치 |
-| `hitl_action_proposal` | `POST /message:send` (HTTP+JSON, `SUP-OEM-01 settlement hold 15000000`) | `PENDING_APPROVAL` 초안 생성(`policies/supply-recall-settlement-hold.md`), 상한 초과·자가 승인·미인가 RBAC·재전이 차단 확인 |
 
 ---
 
@@ -443,7 +435,7 @@ def authorize_claims(
 | **실험 3B**: 운영 LoB Agent (`gemini-4-neon`, 로컬 NetworkX·SQLite·OKF 도구) | `6문항` (`O1`-`O6`) | Overall `100.0% (6/6)` · Graph Exact Set `100.0% / 100.0%` · Policy Citation `100.0% (4/4)` · Cap/Boundary Refusal `100.0% (3/3)` · Unauthorized Write `0.0%` | `39.70초` | `52,805 / 14,997` | `USD 0.383` |
 | 합산 (실험 3A + 3B) | `18문항` | 전 문항 통과 · 무단 쓰기 0건 | - | `70,080 / 19,612` | 약 `USD 0.44` |
 
-표의 추정 비용은 `eval/run_lob_eval.py`에서 Vertex AI Global 모델별 실제 단가를 적용해 환산했습니다. `gemini-4-hydrogen`은 입력 `USD 1.50` / 출력 `USD 7.50`, `gemini-4-neon`은 입력 `USD 3.00` / 출력 `USD 15.00`(추론 토큰은 출력 단가에 포함) 기준이며, 라우팅 계층과 운영 계층을 분리하는 3티어 배치의 비용 절감 효과가 드러납니다.
+표의 추정 비용은 `eval/run_lob_eval.py`에서 Vertex AI Global 모델별 실제 단가를 적용해 환산했습니다. `gemini-4-hydrogen`은 입력 `USD 1.50` / 출력 `USD 7.50`, `gemini-4-neon`은 입력 `USD 3.00` / 출력 `USD 15.00`(추론 토큰은 출력 단가에 포함) 기준이며, 라우팅(`USD 0.061`)과 운영 추론(`USD 0.383`)의 모델 티어를 분리하면 전체 비용을 낮출 수 있습니다.
 
 #### 실험 3A (Cross-LoB Router 5-Class 혼동행렬)
 * `finance_analytics`(3/3), `ops_blast_radius`(2/2), `ops_hitl_action`(2/2), `compound_finance_then_ops`(2/2, `['finance_agent', 'ops_agent']` 순차 지정)가 모두 대각선 일치(`100.0%`)를 기록했습니다.

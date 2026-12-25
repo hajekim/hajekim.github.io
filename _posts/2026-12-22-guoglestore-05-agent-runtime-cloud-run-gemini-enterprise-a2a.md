@@ -27,7 +27,7 @@ redirect_from:
 > 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/guoglestore/06-graph/)
 > 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/guoglestore/07-arch/)
 >
-> **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb`·63개 무과금 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
+> **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb` 기반 로컬 단위 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
 
 ---
 
@@ -327,7 +327,7 @@ def build_agent_payload(
 
 ![Gemini Enterprise에 A2A (Custom)으로 등록된 GuogleStore Finance Agent와 GuogleStore Ops Agent](/assets/image/posts/guoglestore/05c-console-gemini-enterprise-agents.png)
 
-Gemini Enterprise 웹 앱에서 `GuogleStore Finance Agent`를 선택해 동일한 한국 리테일 질의(`2026년 8월 자사 앱(own_app)과 네이버 스마트스토어의 GMV 및 순매출을 알려주고, 8월 15일 PG 웹훅 중복 장애 영향도 함께 요약해 줘.`)를 실행했습니다. 2.3절 라이브 테스트 기준 최신 `guoglestore-finance-a2a` 서버는 `own_app` GMV `11,518,000원` / 순매출 `8,334,541원`, `naver_smartstore` GMV `6,042,000원` / 순매출 `4,095,455원`, 8월 15일 PG 웹훅 중복 `18건·24행` 영향을 반환합니다. 아래 캡처는 초기 스키마 시점의 실행 화면으로 `own_app` `12,219,000원`/`7,809,088원`, `naver_smartstore` `7,169,000원`/`4,205,456원`이 표시되며, 이후 3-CTE 구매확정일 귀속 정합화를 거친 최신 라이브 수치는 위와 같습니다. `GuogleStore Ops Agent`의 라이브 호출 화면은 [6편](/guoglestore/06-graph/) 4절에서 확인합니다.
+Gemini Enterprise 웹 앱에서 `GuogleStore Finance Agent`를 선택해 동일한 한국 리테일 질의(`2026년 8월 자사 앱(own_app)과 네이버 스마트스토어의 GMV 및 순매출을 알려주고, 8월 15일 PG 웹훅 중복 장애 영향도 함께 요약해 줘.`)를 실행했습니다. 2.3절 라이브 테스트 기준 `guoglestore-finance-a2a` 서버는 `own_app` GMV `11,518,000원` / 순매출 `8,334,541원`, `naver_smartstore` GMV `6,042,000원` / 순매출 `4,095,455원`, 8월 15일 PG 웹훅 중복 `18건·24행` 영향을 반환합니다. 아래 캡처는 초기 예시 실행 화면이며 최종 기준 수치는 2.3절 표와 같습니다. `GuogleStore Ops Agent`의 라이브 호출 화면은 [6편](/guoglestore/06-graph/) 4절에서 확인합니다.
 
 ![Gemini Enterprise 웹 앱에서 GuogleStore Finance Agent가 BigQuery와 OKF v0.3 근거로 응답한 실제 실행 화면 (초기 스키마 시점 캡처)](/assets/image/posts/guoglestore/05e-gemini-enterprise-live-chat.png)
 

@@ -10,14 +10,14 @@ redirect_from:
   - /data/2026/12/23/guogleshop-02-hybrid-search-and-zerotrust-checkout/
 ---
 
-B2C 쇼핑 에이전트에서 추천 품질을 결정하는 첫 번째 관문은 LLM이 아니라 **상품 검색 계층**입니다. 고객이 "5만원 이하 집들이 선물"을 물었을 때 69,000원짜리 냄비나 품절 상품이 검색 결과로 넘어오면, 아무리 뛰어난 모델이라도 잘못된 추천 카드를 띄우거나 없는 재고를 팔게 됩니다. 반대로 고객이 `SKU-ELEC-005`처럼 정확한 모델 코드만 입력했는데 의미 벡터가 비슷한 다른 청소기를 반환하면 쇼핑몰 기본 검색보다도 못한 경험이 됩니다.
+B2C 쇼핑 에이전트의 추천 품질은 LLM보다 **상품 검색 계층**에 먼저 좌우됩니다. 고객이 "5만원 이하 집들이 선물"을 물었을 때 69,000원짜리 냄비나 품절 상품이 검색 결과로 넘어오면, 아무리 뛰어난 모델이라도 잘못된 추천 카드를 띄우거나 없는 재고를 팔게 됩니다. 반대로 고객이 `SKU-ELEC-005`처럼 정확한 모델 코드만 입력했는데 의미 벡터가 비슷한 다른 청소기를 반환하면 쇼핑몰 기본 검색보다도 못한 경험이 됩니다.
 
-2편에서는 [`shop_core/search.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/search.py)와 [`shop_core/repository.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/repository.py)에 구현한 **한국어 리테일 Hybrid RRF 검색 엔진**을 해부합니다. 서울 Cloud Firestore에서 24개 한국어 리테일 질의로 수행한 **4방식 검색 Ablation 테스트 결과**, Firestore N+1 옵션 조회 병목을 `IN` 배치 조회로 제거해 Warm 캐시 기준 p50 지연을 `524.6ms`까지 단축한 최적화 과정, 그리고 **AI 상품 비교 카드**(`comparison_card`)와 실구매 후기 요약 UX를 함께 살펴봅니다.
+2편에서는 [`shop_core/search.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/search.py)와 [`shop_core/repository.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/repository.py)에 구현한 **한국어 리테일 Hybrid RRF 검색 엔진**을 살펴봅니다. 서울 Cloud Firestore에서 24개 한국어 리테일 질의로 수행한 **4방식 검색 Ablation 테스트 결과**, Firestore N+1 옵션 조회 병목을 `IN` 배치 조회로 제거해 Warm 캐시 기준 p50 지연을 `524.6ms`까지 단축한 최적화 과정, 그리고 **AI 상품 비교 카드**(`comparison_card`)와 실구매 후기 요약 UX를 함께 정리합니다.
 
 <!--more-->
 
 > **시리즈 구성: 구오글샵(GuogleShop) 한국 리테일 B2C 쇼핑 에이전트 아키텍처 (6편 완결)**
-> 1. **1편 (신뢰 경계와 데이터 프로젝션)**: [B2E에서 B2C로, 신뢰 경계 절단과 카탈로그 프로젝션](/guogleshop/01-projection/)
+> 1. **1편 (신뢰 경계와 데이터 프로젝션)**: [B2E에서 B2C로, 신뢰 경계 분리와 카탈로그 프로젝션](/guogleshop/01-projection/)
 > 2. **2편 (현재 글, 한국어 검색과 비교 UX)**: 한국어 리테일 Hybrid RRF 검색, 상품 비교 카드와 4방식 Ablation
 > 3. **3편 (결제, 재고, 정산 엔진)**: [Zero-Trust 가격, 부분반품, PG 비동기 상태 머신과 Firestore 핫 SKU 경합 테스트](/guogleshop/03-transactions/)
 > 4. **4편 (실시간 스트리밍과 멀티턴)**: [LangGraph 2티어 라우팅, 실시간 SSE GenUI와 멀티 인스턴스 Firestore 체크포인터](/guogleshop/04-streaming/)
@@ -31,7 +31,7 @@ B2C 쇼핑 에이전트에서 추천 품질을 결정하는 첫 번째 관문은
 한국어 커머스 검색은 일반 문서 RAG와 다른 제약이 겹칩니다. 실제로 구오글샵 60 SKU 카탈로그에 단일 검색 방식만 적용해 보면 세 가지 명확한 실패 패턴이 드러납니다.
 
 1. **순수 키워드 검색(`keyword_only`)의 의미, 증상 패러프레이즈 누락**: 고객이 "신혼집 거실 분위기 은은한 숲속 편백향"을 입력하면 상품명("구오글 히노끼 우드 디퓨저")과 형태소 겹침이 약해 `SKU-LIV-005`를 후보에서 완전히 놓칩니다. "겨울철 속당김 붉은기 진정 저자극 보습" 같은 피부 증상 서술도 핵심 상품(`SKU-BTY-001`) 순위가 4위로 밀립니다.
-2. **필터 없는 벡터 검색(`vector_only`)의 하드 제약 위반**: 코사인 유사도만으로 상위 4개를 뽑으면 예산 상한(`list_price_krw <= 50,000`), 카테고리(`category_l1`), 선물포장 가능 여부(`gift_wrapping_available`), 그리고 O4O 매장 재고(`offline_seongsu > 0`)를 무시합니다. 성수점에서 이미 품절된 `SKU-BTY-003`을 "성수점 픽업 가능" 후보 1위로 돌려주는 치명적 오류가 발생합니다.
+2. **필터 없는 벡터 검색(`vector_only`)의 하드 제약 위반**: 코사인 유사도만으로 상위 4개를 뽑으면 예산 상한(`list_price_krw <= 50,000`), 카테고리(`category_l1`), 선물포장 가능 여부(`gift_wrapping_available`), 그리고 O4O 매장 재고(`offline_seongsu > 0`)를 무시합니다. 성수점에서 이미 품절된 `SKU-BTY-003`을 "성수점 픽업 가능" 후보 1위로 돌려주는 잘못된 안내로 이어집니다.
 3. **Pre-filter 벡터 검색(`prefilter_vector`)의 순수 SKU, 품번 표류**: Firestore 복합 벡터 인덱스로 예산, 카테고리 위반을 `0.0%`로 막아도, 고객이 한글 수식어 없이 `SKU-ELEC-005`나 `SKU-LIV-005`처럼 알파벳, 숫자 식별자만 입력하면 임베딩 공간에서 같은 카테고리의 다른 상품과 구별하지 못합니다.
 
 결국 한국어 리테일 검색은 **Firestore 복합 벡터 인덱스**(Pre-filter 768d)가 의미, 증상 질의와 하드 제약을 책임지고, **한국어 렉시컬 BM25-lite, 동의어, 정확 SKU 엔진**이 품번, 모델명, 복합어를 고정한 뒤, 두 순위를 **Reciprocal Rank Fusion**(RRF)으로 합치는 구조가 적합합니다.
@@ -79,12 +79,16 @@ def rrf_fuse(
 
 ### 2.2 서울 Firestore 4종 768d 복합 벡터 인덱스
 
-Cloud Firestore 벡터 검색은 `find_nearest()`와 `where()` 조건을 함께 쓸 때 조합별로 복합 벡터 인덱스가 미리 `READY` 상태여야 합니다. 구오글샵은 [`AGENTS.md`](https://github.com/hajekim/gougle-shop/blob/main/AGENTS.md)에 4개 인덱스 생성 명령을 문서화하고, [`eval/run_b2c_live_eval.py`](https://github.com/hajekim/gougle-shop/blob/main/eval/run_b2c_live_eval.py)가 매 배포마다 4개 조합의 HTTP 200 응답을 자동 검증합니다.
+Cloud Firestore 벡터 검색은 `find_nearest()`와 `where()` 조건을 함께 쓸 때 조합별로 복합 벡터 인덱스가 미리 `READY` 상태여야 합니다. 구오글샵은 [`README.md`](https://github.com/hajekim/gougle-shop/blob/main/README.md)와 6편 배포 런북에 4개 인덱스 생성 명령을 정리하고, 배포 후 4개 조합의 HTTP 200 응답을 자동 확인합니다.
 
 1. `embedding_768 (768d, flat)` 단독 인덱스: 전체 카탈로그 시맨틱 탐색
 2. `category_l1 ASC + embedding_768 (768d)`: 카테고리 고정 탐색
 3. `list_price_krw ASC + embedding_768 (768d)`: 예산 상한 필터 탐색
 4. `category_l1 ASC + list_price_krw ASC + embedding_768 (768d)`: 카테고리 + 예산 복합 필터 탐색
+
+아래 화면은 서울 Cloud Firestore(`gougle-shop`) 콘솔에서 위 4종의 `products` 768d 복합 벡터 인덱스가 모두 `READY` 상태로 활성화된 모습입니다.
+
+![서울 Cloud Firestore gougle-shop 4종 768d 복합 벡터 인덱스 활성화 콘솔 화면](/assets/image/posts/guogleshop/02c-firestore-768d-vector-indexes-console.png)
 
 > **Pre-filter와 Python Post-filter 책임 분리**: Firestore 4종 복합 벡터 인덱스가 DB 단계에서 직접 걸러 내는 조건은 `category_l1`과 `list_price_krw`입니다. `gift_wrapping_only`와 채널별 실시간 재고(`in_stock_only`)는 벡터 상위 `max(limit * 3, 12)` 후보를 가져온 뒤 Python 계층에서 후필터링(배치 재고 조회)으로 보장합니다. 카탈로그 규모가 커져 상위 12건 안에 재고 보유 상품이 부족해질 수 있는 환경에서는 `in_stock_channels` 배열 필드를 문서에 비정규화해 DB 선필터로 끌어올려야 합니다.
 
@@ -163,7 +167,7 @@ def _batch_variants_for_skus(self, sku_ids: list[str]) -> dict[str, list[dict[st
 | `prefilter_vector` | 87.5% | 79.2% | **25.0% (1/4)** | 78.6% | 0.823 | 0.0% | 0.0% / 0.0% | 515.5 ms | 556.2 ms |
 | **`hybrid_rrf` (채택)** | **100.0%** | **91.7%** | **100.0% (4/4)** | **100.0%** | **0.951** | **0.0%** | **0.0% / 0.0%** | **524.6 ms** | **609.5 ms** |
 
-세부 질의 로그를 들여다보면 각 방식의 강점과 실패 원인이 수치만큼 선명하게 드러납니다.
+세부 질의 로그를 보면 각 방식이 어디서 실패하는지 바로 확인됩니다.
 
 **`keyword_only` 실패 사례**
 
@@ -225,13 +229,11 @@ return {
 
 ## 6. 2편 핵심 정리 및 다음 편 예고
 
-2편에서 확인한 한국어 B2C 검색 설계의 핵심은 세 가지입니다.
-
 1. **하드 제약은 DB 선필터(`category_l1`, `list_price_krw`)와 배치 재고, 선물포장 후필터 게이트에서 결정론적으로 차단**해야 하며, 순수 `vector_only`는 리테일 예산, 재고 위반(`9.4%` / `2.1%`)으로 프로덕션에 사용할 수 없습니다.
 2. **Pre-filter 768d 벡터 + 한국어 BM25-lite, 동의어, 정확 SKU RRF**는 추가 지연 `9.1ms`(Warm 기준)만으로 순수 SKU 누락(`25.0%` → `100.0%`)과 의미 패러프레이즈 누락을 모두 해소해 Recall@4 `100.0%`, MRR `0.951`을 달성했습니다.
-3. **성능 최적화는 모델보다 데이터 접근 패턴에서 먼저 나옵니다.** Firestore N+1 옵션 조회를 `IN` 배치 조회로 바꾸고 `genai.Client`, 쿼리 임베딩 LRU 캐시를 붙이자 Warm 검색 p50이 `525ms`, 캐시 임베딩 지연이 `0.049ms`까지 단축되었습니다.
+3. **모델을 바꾸기 전에 데이터 접근 패턴부터 개선해야 효과가 큽니다.** Firestore N+1 옵션 조회를 `IN` 배치 조회로 바꾸고 `genai.Client`, 쿼리 임베딩 LRU 캐시를 붙이자 Warm 검색 p50이 `525ms`, 캐시 임베딩 지연이 `0.049ms`까지 단축되었습니다.
 
-다음 [3편: Zero-Trust 가격, 부분반품, PG 비동기 상태 머신과 Firestore 핫 SKU 경합 테스트](/guogleshop/03-transactions/)에서는 장바구니에 담긴 상품을 **Zero-Trust 가격, 쿠폰, 부분반품 엔진**으로 정산하고, 무료배송 채우기 번들 추천(`shipping_fill_card`)과 **TTL 선점(`RESERVED`) → HMAC 서명 PG 웹훅(`PAID`) 상태 머신**을 구현한 뒤, 서울 Firestore 단일 핫 SKU 문서에 동시 요청을 쏟아부은 **실험 2(동시성 경합 테스트)** 결과를 분석합니다.
+다음 [3편: Zero-Trust 가격, 부분반품, PG 비동기 상태 머신과 Firestore 핫 SKU 경합 테스트](/guogleshop/03-transactions/)에서는 장바구니에 담긴 상품을 **Zero-Trust 가격, 쿠폰, 부분반품 엔진**으로 정산하고, 무료배송 채우기 번들 추천(`shipping_fill_card`)과 **TTL 선점(`RESERVED`) → HMAC 서명 PG 웹훅(`PAID`) 상태 머신**을 구현한 뒤, 서울 Firestore 단일 핫 SKU 문서에 동시 요청을 보낸 **실험 2(동시성 경합 테스트)** 결과를 분석합니다.
 
 ---
 

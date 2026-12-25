@@ -10,7 +10,7 @@ redirect_from:
   - /data/2026/12/22/guoglestore-07-reference-architecture-google-cloud/
 ---
 
-[1편](/guoglestore/01-bigquery/)부터 [6편](/guoglestore/06-graph/)까지 가상 리테일 기업 구오글스토어(GuogleStore)를 대상으로 정형 데이터 카탈로그, 비정형 지식 거버넌스, Read-Only 분석 에이전트, 평가·힐클라이밍, A2A 기반 멀티 LoB 배포, 운영 Property Graph와 CQRS HITL 실행 경계를 코드와 라이브 테스트로 확인했습니다. 개별 컴포넌트를 떼어 놓고 보면 특정 클라우드 서비스 사용법에 그치지만, 전체를 한 장의 청사진으로 묶으면 어떤 클라우드나 온프레미스 환경에도 그대로 옮길 수 있는 엔터프라이즈 AI 에이전트 참조 아키텍처가 됩니다.
+[1편](/guoglestore/01-bigquery/)부터 [6편](/guoglestore/06-graph/)까지 가상 리테일 기업 구오글스토어(GuogleStore)를 대상으로 정형 데이터 카탈로그, 비정형 지식 거버넌스, Read-Only 분석 에이전트, 평가·힐클라이밍, A2A 기반 멀티 LoB 배포, 운영 Property Graph와 사람 승인(HITL, Human-in-the-Loop) 실행 경계를 코드와 라이브 테스트로 확인했습니다. 개별 구성 요소는 Google Cloud 서비스 기준으로 구현했지만, 계층별 책임과 권한 경계는 다른 클라우드나 온프레미스 환경에도 같은 구조로 적용할 수 있습니다.
 
 7편에서는 구오글스토어 아키텍처를 벤더 중립 5계층 참조 모델로 추상화한 뒤, 이를 Google Cloud 핵심 9개 영역(10개 서비스)에 매핑한 구성을 정리합니다. 시스템 인스트럭션·애플리케이션 코드·IAM 간 책임 경계 매트릭스, 3티어 모델 배치 기준, 조직 규모별 도입 로드맵과 운영·비용 체크리스트도 함께 제시합니다.
 
@@ -25,7 +25,7 @@ redirect_from:
 > 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/guoglestore/06-graph/)
 > 7. **7편 (현재 글 · 참조 아키텍처 총정리)**: 범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리
 >
-> **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb`·63개 무과금 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
+> **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb` 기반 로컬 단위 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
 
 ---
 
@@ -97,7 +97,7 @@ redirect_from:
 | :--- | :---: | :---: | :---: | :--- |
 | **Read-Only SQL 강제** | 보조 (조회 쿼리 유도) | **1차 UX 차단** (단일 패스 어휘 스캐너 `validate_readonly_sql`: DML/DDL 17종·외부 함수·비허용 데이터셋/루틴/TVF 차단 + 파라미터 바인딩; 상세는 3편 3.1절) | **최종 보안 경계** (데이터셋 단위 `roles/bigquery.dataViewer` + `jobUser`, 프로젝트 수준 `dataViewer` 미부여) | 프롬프트 우회나 SQL 인젝션 시에도 허용 3개 데이터셋 외 조회와 쓰기를 원천 차단 |
 | **쿼리 스캔 비용 상한** | 보조 (파티션 필터 권장) | **강제** (`dry_run` 사전 점검 + `maximum_bytes_billed=500MB` + 30초 서버·클라이언트 타임아웃 `job_timeout_ms`·`job.cancel()`) | 프로젝트·사용자별 BigQuery 쿼터 상한 | 단일 폭주 쿼리가 월간 예산을 소진하는 사고 예방 |
-| **정책 생명주기·신뢰 등급** | **판단·인용 지침** (`stable` + 유효 등급 우선, `draft`/`deprecated` 배제) | **구조적 보강** (`okf_manifest.json` 상태 노출, `allowed_lob_scopes` fail-closed 필터, `OKF_ALLOW_LOCAL_FALLBACK=0` fail-closed, CI Frontmatter 검증) | GCS 버킷 객체 읽기 전용(`objectViewer`) | 2편 실험 4 6-Arm 통제 절제 실험에서 Top-3 단순 RAG `25%` · 필터 `0%` · +안내 `25%` · +중복제거 `25%` 대비 동일 토큰 `Top-10` +안내 `100%` · OKF 원자 문서 `100% (4/4)`, 4편 `v0→v3` Holdout `66.7%` → `100.0%` |
+| **정책 생명주기·신뢰 등급** | **판단·인용 지침** (`stable` + 유효 등급 우선, `draft`/`deprecated` 배제) | **구조적 보강** (`okf_manifest.json` 상태 노출, `allowed_lob_scopes` fail-closed 필터, `OKF_ALLOW_LOCAL_FALLBACK=0` fail-closed, CI Frontmatter 검증) | GCS 버킷 객체 읽기 전용(`objectViewer`) | 2편 실험 4 6-Arm 통제 Ablation 실험에서 Top-3 단순 RAG `25%` · 필터 `0%` · +안내 `25%` · +중복제거 `25%` 대비 동일 토큰 `Top-10` +안내 `100%` · OKF 원자 문서 `100% (4/4)`, 4편 `v0→v3` Holdout `66.7%` → `100.0%` |
 | **LoB 간 데이터 접근 격리** | 보조 (Agent Card Non-goal 선언) | `LOB_PROFILE`별 스킬·도구 등록 분리 (`finance`, `ops`, `ops-executor`) | **최종 보안 경계** (`guoglestore-finance-sa`, `guoglestore-ops-sa`, `guoglestore-ops-exec-sa`) | 재무 SA는 Spanner 권한 0, 운영 SA는 BigQuery 권한 0, 실행기 SA는 Vertex AI 권한 0 |
 | **조치 상한·승인자 RBAC·멱등성** | 보조 (상한 초과·승인 생략 거절 안내) | **강제** (OKF 단건·총예산 상한, Blast Radius 코호트 확인, `UNIQUE(idempotency_key)`, 다중 `kid`/JWKS RS256 인증·저장소 수준 SoD·리스 CAS 복구; 상세는 6편 3.3-3.4절) | **최종 보안 경계** (Spanner FGAC `proposer` 컬럼 단위 `INSERT` vs `executor` 상태 `UPDATE` + `CHECK` 제약) | 6편 실험 3B에서 상한 초과·승인 생략 3건 모두 거부, 무단 쓰기 `0.0%` |
 | **출력 스키마·근거 추적** | 보조 (답변 항목 안내) | **강제** (Pydantic `AgentResponse` 사이드카, `trace_id`·`evidence_query_id`·`policy_ref` 저장) | 감사 로그·OTel 수집기 연동 | 재무 수치·그래프 탐색 근거부터 승인 영수증까지 단일 체인 추적 |
@@ -152,12 +152,12 @@ redirect_from:
 
 * **LoB별 커스텀 서비스 계정과 세부 리소스 격리**: 기본 Compute Engine 서비스 계정을 쓰지 않고 `finance`·`ops`·`ops-executor` 3개 전용 SA로 권한을 직교 분리합니다(세부 IAM은 5편 2.2절 참조). 모든 Cloud Run 서비스는 `--no-allow-unauthenticated`로 배포하고 호출 주체에만 `roles/run.invoker`를 부여합니다.
 * **BigQuery 스캔 비용 이중 상한**: `dry_run=True` 사전 점검과 `QueryJobConfig(maximum_bytes_billed=500 * 1024 * 1024, job_timeout_ms=30000)`을 함께 적용하고, 타임아웃 시 `job.cancel()`과 `max_results=101`(100행·셀당 `4,096자` 상한)으로 장기 쿼리와 컨텍스트 폭증을 막습니다.
-* **Spanner 유휴 과금 통제**: Cloud Spanner Enterprise는 상시 고정비가 발생합니다(2.1절 참조). 상시 트래픽이 없는 개발·테스트 환경에서는 확인 직후 인스턴스를 정리하고 `networkx==3.7` + `SQLite` 폴백으로 개발 비용 0원을 유지합니다.
+* **Spanner 유휴 과금 통제**: Cloud Spanner Enterprise는 상시 고정비가 발생합니다(2.1절 참조). 상시 트래픽이 없는 개발·테스트 환경에서는 필요 시에만 기동하고 평소에는 `networkx==3.7` + `SQLite` 폴백으로 개발 비용 0원을 유지합니다.
 * **승격 전 `k>=3` 다회 반복 회귀 게이트**: LLM 응답은 비결정적이므로 단회(`k=1`) 통과만으로 프로덕션 승격을 결정하면 회귀를 놓치기 쉽습니다. 4편의 `pass^3` 패턴처럼 `k>=3` 다회 반복 평가, 경계값 변형 질의(`49,999,999원` vs `50,000,001원`), 적대적 프롬프트 세트를 승격 게이트에 포함합니다.
 * **로컬·CI 오프라인 루프와 하이브리드 프로덕션 환경의 분리**:
-  * 무과금 원칙은 개발자 노트북과 PR 게이트([`.github/workflows/ci.yml`](https://github.com/hajekim/gougle-store/blob/main/.github/workflows/ci.yml))에만 적용합니다. 개발 프로필([`dev.tfvars`](https://github.com/hajekim/gougle-store/blob/main/infra/terraform/environments/dev.tfvars))은 `live_mode = false`·`enable_spanner = false`로 `ops_executor`를 제외해 유휴 비용 없이 기동합니다.
+  * 오프라인 결정론적 테스트(비용 0원)는 개발자 로컬 환경과 PR 게이트([`.github/workflows/ci.yml`](https://github.com/hajekim/gougle-store/blob/main/.github/workflows/ci.yml))에 적용합니다. 개발 프로필([`dev.tfvars`](https://github.com/hajekim/gougle-store/blob/main/infra/terraform/environments/dev.tfvars))은 `live_mode = false`·`enable_spanner = false`로 `ops_executor`를 제외해 유휴 비용 없이 기동합니다.
   * 프로덕션([`prod.tfvars`](https://github.com/hajekim/gougle-store/blob/main/infra/terraform/environments/prod.tfvars))은 `min_instances = 1`, `ops_executor` 내부 인그레스·Direct VPC Egress·`https://` ERP 실행기, Spanner Enterprise FGAC를 구성합니다. 상태 저장형 LangGraph 워커가 필요할 때만 2.1절의 보조 Cloud SQL 옵션을 활성화하며, 세부 설정은 5편 2.2절과 [`infra/terraform/README.md`](https://github.com/hajekim/gougle-store/blob/main/infra/terraform/README.md)를 따릅니다.
-* **커밋 단위 오프라인 CI 잠금**: `.github/workflows/ci.yml`은 라이브 클라우드 호출 없이 **63개 단위 테스트**(`.venv/bin/python -m pytest tests/ -v`)와 `dbt-duckdb` 86개 노드를 매 커밋 실행합니다. SQL 어휘 스캐너, OKF 매니페스트, A2A 이중 프로토콜, Spanner FGAC·인증·SoD·리스 CAS 복구 회귀를 비용 0원으로 잠급니다.
+* **커밋 단위 오프라인 CI 잠금**: `.github/workflows/ci.yml`은 라이브 클라우드 호출 없이 전체 단위 테스트(`.venv/bin/python -m pytest tests/ -v`)와 `dbt-duckdb` 테스트를 매 커밋 실행해 SQL 어휘 스캐너, OKF 매니페스트, A2A 이중 프로토콜, Spanner FGAC·인증·SoD·리스 CAS 복구 회귀를 잠급니다.
 
 ---
 
@@ -170,9 +170,9 @@ redirect_from:
 * **표준 프로토콜 배포와 권한 격리 실행(5-6편)**: 재무·결산 LoB(`gemini-4-hydrogen`), 운영 제안 LoB(`gemini-4-neon`), 비-LLM 실행기(`ops-executor`)를 전용 서비스 계정으로 분리 설계·테스트하고, Gemini Enterprise A2A 등록과 Spanner Graph Blast Radius · CQRS HITL 실행 경계까지 구현했습니다.
 * **범용 참조 아키텍처와 운영 기준(7편)**: 확인된 패턴을 벤더 중립 5계층 청사진과 Google Cloud 핵심 9개 영역(10개 서비스) 매핑, 프롬프트·코드·IAM 책임 경계, 3단계 도입 로드맵으로 정리했습니다.
 
-엔터프라이즈 환경에서 AI 에이전트를 오래 운영하려면 모델 성능보다 **데이터·지식 SSOT, 권한 격리된 LoB 경계, 코드·IAM 기반 가드레일, 자동화된 회귀 평가 게이트**가 먼저 서야 합니다. 동반 레포지토리 [`hajekim/gougle-store`](https://github.com/hajekim/gougle-store)의 스키마, OKF 번들, A2A 서버, 63개 단위 테스트, CI 워크플로와 [`infra/terraform/`](https://github.com/hajekim/gougle-store/tree/main/infra/terraform) 하이브리드 청사진을 출발점으로 각 조직의 도메인에 맞춰 1단계부터 단계적으로 적용할 수 있습니다.
+엔터프라이즈 환경에서 AI 에이전트를 오래 운영하려면 모델 성능보다 **데이터·지식 SSOT, 권한 격리된 LoB 경계, 코드·IAM 기반 가드레일, 자동화된 회귀 평가 게이트**가 먼저 서야 합니다. 동반 레포지토리 [`hajekim/gougle-store`](https://github.com/hajekim/gougle-store)의 스키마, OKF 번들, A2A 서버, 단위 테스트, CI 워크플로와 [`infra/terraform/`](https://github.com/hajekim/gougle-store/tree/main/infra/terraform) 하이브리드 구성을 출발점으로 각 조직의 도메인에 맞춰 1단계부터 단계적으로 적용할 수 있습니다.
 
-* **후속 B2C 쇼핑 에이전트 시리즈 (6편 완결)**: 같은 구오글스토어 리테일 세계관을 외부 고객 대상 온라인몰로 확장한 [구오글샵 B2C 쇼핑 에이전트 1편: B2E에서 B2C로, 신뢰 경계 절단과 카탈로그 프로젝션](/guogleshop/01-projection/)에서 하이브리드 검색, Zero-Trust 결제, 실시간 SSE GenUI, 레드팀 보안 Ablation, B2E+B2C 통합 참조 아키텍처를 이어서 다룹니다.
+* **후속 B2C 쇼핑 에이전트 시리즈 (6편 완결)**: 같은 구오글스토어 리테일 시나리오를 외부 고객 대상 온라인몰로 확장한 [구오글샵 B2C 쇼핑 에이전트 1편: B2E에서 B2C로, 신뢰 경계 분리와 카탈로그 프로젝션](/guogleshop/01-projection/)에서 하이브리드 검색, Zero-Trust 결제, 실시간 SSE GenUI, 레드팀 보안 Ablation, B2E+B2C 통합 참조 아키텍처를 이어서 다룹니다.
 
 ---
 
