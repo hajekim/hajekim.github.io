@@ -3,7 +3,7 @@ layout: post
 title: "[구오글 리테일 AI 총정리] B2E, B2C, 추천 모델을 하나로 잇는 3-Plane 통합 아키텍처"
 subtitle: "구오글스토어(B2E), 구오글샵(B2C), 구오글스타일(RecSys) 19편의 설계, 신뢰 경계, 크로스 플레인 계약과 운영 거버넌스 총정리"
 description: "B2E 엔터프라이즈 에이전트(구오글스토어), B2C 쇼핑 에이전트(구오글샵), 4-Stage 패션 추천 엔진(구오글스타일)을 하나의 3-Plane 아키텍처로 통합할 때 필요한 4대 신뢰 경계, 크로스 플레인 계약, 장애 격리, PIPA 거버넌스, 13개 클라우드 서비스 매핑과 월간 TCO를 정리합니다."
-date: 2026-12-29 08:10:00 +0900
+date: 2027-01-05 08:00:00 +0900
 categories: data
 tags: [Retail AI, B2E, B2C, RecSys, AI Agent, Reference Architecture, Google Cloud, Trust Boundary, Terraform]
 permalink: /gougle-retail-ai/unified-architecture/
@@ -308,13 +308,13 @@ uv pip install --python .venv/bin/python -e ".[dev]"
 5. [[구오글샵 B2C 5/6] 4중 보안 검증, 힐클라이밍과 유닛 이코노믹스](https://haje.dev/guogleshop/05-redteam-perf/)
 6. [[구오글샵 B2C 6/6] 서버리스 배포와 B2E+B2C 통합 참조 아키텍처](https://haje.dev/guogleshop/06-architecture/)
 
-### Plane 3: 구오글스타일 RecSys (6편, [`hajekim/gougle-style`](https://github.com/hajekim/gougle-style), `2026-12-29` - `2027-01-03` 순차 공개)
-1. [[구오글스타일 RecSys 1/6] 패션 추천 데이터셋과 멀티모달 임베딩](https://haje.dev/gouglestyle/01-data-multimodal/) (`12/29`)
-2. [[구오글스타일 RecSys 2/6] 4-Channel 후보 추출과 Cold-Start 복원](https://haje.dev/gouglestyle/02-retrieval/) (`12/30` 예정)
-3. [[구오글스타일 RecSys 3/6] 컨텍스트 랭킹(LightGBM)과 확률 보정](https://haje.dev/gouglestyle/03-ranking/) (`12/31` 예정)
-4. [[구오글스타일 RecSys 4/6] 추천에서 LLM의 역할과 지연, 비용 한계](https://haje.dev/gouglestyle/04-llm-role/) (`01/01` 예정)
-5. [[구오글스타일 RecSys 5/6] Decision Model 최적화, OPE와 A/B 가드레일](https://haje.dev/gouglestyle/05-decision-model/) (`01/02` 예정)
-6. [[구오글스타일 RecSys 6/6] 실시간 서빙 계약, 참조 아키텍처와 TCO](https://haje.dev/gouglestyle/06-architecture/) (`01/03` 예정)
+### Plane 3: 구오글스타일 RecSys (6편, [`hajekim/gougle-style`](https://github.com/hajekim/gougle-style))
+1. [[구오글스타일 RecSys 1/6] 패션 추천 데이터셋과 멀티모달 임베딩](https://haje.dev/gouglestyle/01-data-multimodal/)
+2. [[구오글스타일 RecSys 2/6] 4-Channel 후보 추출과 Cold-Start 복원](https://haje.dev/gouglestyle/02-retrieval/)
+3. [[구오글스타일 RecSys 3/6] 컨텍스트 랭킹(LightGBM)과 확률 보정](https://haje.dev/gouglestyle/03-ranking/)
+4. [[구오글스타일 RecSys 4/6] 추천에서 LLM의 역할과 지연, 비용 한계](https://haje.dev/gouglestyle/04-llm-role/)
+5. [[구오글스타일 RecSys 5/6] Decision Model 최적화, OPE와 A/B 가드레일](https://haje.dev/gouglestyle/05-decision-model/)
+6. [[구오글스타일 RecSys 6/6] 실시간 서빙 계약, 참조 아키텍처와 TCO](https://haje.dev/gouglestyle/06-architecture/)
 
 ---
 
