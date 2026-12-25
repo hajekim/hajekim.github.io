@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 500" width="980" height="500" font-family="'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif" role="img" aria-label="Stage 3 Decision Model Bandit, 3-Pass 슬레이트 최적화 및 Exp 4 결과">
+  <rect width="980" height="500" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="32" y="36" fill="#e6edf3" font-size="17" font-weight="700">Stage 3: Contextual Bandit, 3-Pass 슬레이트 최적화와 Exp 4 결과</text>
+  <text x="32" y="58" fill="#8b949e" font-size="12">Held-Out T4 600세션 반합성 PBM Oracle 시뮬레이션 및 Propensity 로깅 루프</text>
+
+  <!-- Left: Bandit + 3-Pass Slate Optimizer -->
+  <rect x="32" y="82" width="444" height="272" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text x="48" y="106" fill="#58a6ff" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">DECISION MODEL PIPELINE (LATENCY &lt; 5ms)</text>
+
+  <rect x="48" y="122" width="412" height="72" rx="7" fill="#0d1117" stroke="#58a6ff" stroke-width="1.2"/>
+  <text x="60" y="142" fill="#58a6ff" font-size="11.2" font-weight="700">1. Contextual Bandit 탐색기 (Sherman-Morrison O(d²))</text>
+  <text x="60" y="160" fill="#c9d1d9" font-size="10.2">• LinUCB (alpha=0.40): 불확실성 보너스 alpha * sqrt(x^T A^-1 x)</text>
+  <text x="60" y="178" fill="#c9d1d9" font-size="10.2">• Thompson Sampling (v=0.22): 가우시안 사후분포 샘플 점수</text>
+
+  <rect x="48" y="204" width="412" height="134" rx="7" fill="#0d1117" stroke="#3fb950" stroke-width="1.2"/>
+  <text x="60" y="224" fill="#3fb950" font-size="11.2" font-weight="700">2. 다목적 가치 함수 + 3-Pass 슬레이트 선택</text>
+  <text x="60" y="244" fill="#e6edf3" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">U = 0.50*CTR + 0.25*(CTR*Margin) + 0.15*Season</text>
+  <text x="60" y="260" fill="#e6edf3" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">    + 0.10*Bandit - 0.12*(1 - CoreSizeRatio)</text>
+  <text x="60" y="282" fill="#c9d1d9" font-size="10.2">• Pass 1: 브랜드당 최대 2개 상한(max_per_brand=2) 본 슬롯</text>
+  <text x="60" y="300" fill="#c9d1d9" font-size="10.2">• Pass 2: 신상품 쿼터 보장(min_cold_start_slots=2)</text>
+  <text x="60" y="318" fill="#c9d1d9" font-size="10.2">• Pass 3: 잔여 슬롯 백필 + 노출 시점 Propensity 로깅</text>
+
+  <!-- Right: Exp 4 Simulation Results -->
+  <rect x="492" y="82" width="456" height="272" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.3"/>
+  <text x="508" y="106" fill="#3fb950" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">EXP 4 RESULTS (600 T4 SESSIONS, PBM ORACLE)</text>
+
+  <rect x="508" y="122" width="424" height="50" rx="7" fill="#211619" stroke="#f85149" stroke-width="1"/>
+  <text x="520" y="142" fill="#ffa198" font-size="11" font-weight="700">greedy_ctr (클릭 확률 단순 정렬)</text>
+  <text x="520" y="160" fill="#c9d1d9" font-size="10.2">Margin: 0.1435 | Season: 0.6752 | Cold%: 0.00% | Stockout: 2.47%</text>
+
+  <rect x="508" y="180" width="424" height="50" rx="7" fill="#0d1117" stroke="#8b949e" stroke-width="1"/>
+  <text x="520" y="200" fill="#e6edf3" font-size="11" font-weight="700">mmr_diversity (시각 다양성 MMR)</text>
+  <text x="520" y="218" fill="#c9d1d9" font-size="10.2">Margin: 0.1471 | Brands: 9.31 | Cold%: 1.03% | Stockout: 2.05%</text>
+
+  <rect x="508" y="238" width="424" height="48" rx="7" fill="#0d1117" stroke="#3fb950" stroke-width="1.3"/>
+  <text x="520" y="257" fill="#3fb950" font-size="11" font-weight="700">linucb_slate (기대 마진 +26.0%, 계절 +27.6%p)</text>
+  <text x="520" y="275" fill="#c9d1d9" font-size="10.2">Margin: 0.1808 | Season: 0.9508 | Cold%: 19.53% | Stockout: 0.18%</text>
+
+  <rect x="508" y="294" width="424" height="44" rx="7" fill="#0d1117" stroke="#58a6ff" stroke-width="1.2"/>
+  <text x="520" y="312" fill="#58a6ff" font-size="11" font-weight="700">thompson_slate (최저 Regret 0.0499, Cold 클릭 11건)</text>
+  <text x="520" y="328" fill="#c9d1d9" font-size="10.2">Margin: 0.1797 | Season: 0.9498 | Cold%: 19.53% | Stockout: 0.18%</text>
+
+  <!-- Bottom: OPE & Online A/B Guardrails -->
+  <rect x="32" y="370" width="916" height="102" rx="10" fill="#161b22" stroke="#fb923c" stroke-width="1.2"/>
+  <text x="48" y="394" fill="#fb923c" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">PRODUCTION OPE (IPS/DR) &amp; ONLINE A/B GUARDRAILS</text>
+  <text x="48" y="418" fill="#c9d1d9" font-size="10.8">• 반사실 평가(OPE): 노출 시점 propensity 로깅 → IPS/DR 사전 검증</text>
+  <text x="48" y="438" fill="#c9d1d9" font-size="10.8">• 온라인 A/B 가드레일: 탐색 CTR 하한(Exploration Tax), 반품률, SRM</text>
+  <text x="48" y="458" fill="#8b949e" font-size="10.2">• 계절 전환기(3월, 9월) Concept Drift 감지 시 감쇠 및 재학습 단축</text>
+</svg>

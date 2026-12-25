@@ -1,9 +1,11 @@
-name: Scheduled GitHub Pages Rebuild (2026-12-26 09:00 KST)
+name: Scheduled GitHub Pages Rebuild (09:00 KST)
 
 on:
   schedule:
     # 2026-12-26 09:00 KST == 2026-12-26 00:00 UTC
     - cron: "0 0 26 12 *"
+    # 2026-12-28 09:00 KST == 2026-12-28 00:00 UTC
+    - cron: "0 0 28 12 *"
   workflow_dispatch:
 
 permissions:

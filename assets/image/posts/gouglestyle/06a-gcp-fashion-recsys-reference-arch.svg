@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 740" font-family="&#x27;Google Sans&#x27;, &#x27;Noto Sans CJK KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, &#x27;Pretendard&#x27;, Roboto, Arial, sans-serif">
+<defs>
+<pattern id="bg-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.1" fill="#CBD5E1" opacity="0.6"/></pattern>
+<filter id="shadow-sm" x="-4%" y="-4%" width="108%" height="112%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0F172A" flood-opacity="0.06"/></filter>
+<filter id="shadow-md" x="-4%" y="-4%" width="108%" height="114%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.08"/></filter>
+<symbol id="icon-google-cloud" viewBox="0 0 256 206" data-sha256="1c6836be41a7e39c"><path fill="#ea4335" d="m170.252 56.819l22.253-22.253l1.483-9.37C153.437-11.677 88.976-7.496 52.42 33.92C42.267 45.423 34.734 59.764 30.717 74.573l7.97-1.123l44.505-7.34l3.436-3.513c19.797-21.742 53.27-24.667 76.128-6.168z" /><path fill="#4285f4" d="M224.205 73.918a100.25 100.25 0 0 0-30.217-48.722l-31.232 31.232a55.52 55.52 0 0 1 20.379 44.037v5.544c15.35 0 27.797 12.445 27.797 27.796c0 15.352-12.446 27.485-27.797 27.485h-55.671l-5.466 5.934v33.34l5.466 5.231h55.67c39.93.311 72.553-31.494 72.864-71.424a72.3 72.3 0 0 0-31.793-60.453" /><path fill="#34a853" d="M71.87 205.796h55.593V161.29H71.87a27.3 27.3 0 0 1-11.399-2.498l-7.887 2.42l-22.409 22.253l-1.952 7.574c12.567 9.489 27.9 14.825 43.647 14.757" /><path fill="#fbbc05" d="M71.87 61.426C31.94 61.663-.237 94.227.001 134.158a72.3 72.3 0 0 0 28.222 56.88l32.248-32.246c-13.99-6.322-20.208-22.786-13.887-36.776s22.786-20.208 36.775-13.888a27.8 27.8 0 0 1 13.887 13.888l32.248-32.248A72.22 72.22 0 0 0 71.87 61.427" /></symbol>
+<symbol id="icon-cloud-storage" viewBox="0 0 512 512" data-sha256="7d0c283f3a64b5a9"><g id="icon-cloud-storage__bounding_box"><rect width="512" height="512" fill="none" /></g><g id="icon-cloud-storage__art"><path d="M442,277.9H70c-8.8,0-16,7.2-16,16v148.1c0,8.8,7.2,16,16,16h107.2c1.5.5,3.1.7,4.8.7s3.3-.3,4.8-.7h255.2c8.8,0,16-7.2,16-16v-148.1c0-8.8-7.2-16-16-16ZM86,309.9h80v116.1h-80v-116.1ZM426,425.9h-228v-116.1h228v116.1Z" fill="#34a853" /><path d="M442,54H70c-8.8,0-16,7.2-16,16v148.8c0,8.8,7.2,16,16,16h372c8.8,0,16-7.2,16-16V70c0-8.8-7.2-16-16-16ZM86,86h80v116.8h-80v-116.8ZM426,202.8h-228v-116.8h228v116.8Z" fill="#fbbc04" /><path d="M442,234.8h-16V86H54v-16c0-8.8,7.2-16,16-16h372c8.8,0,16,7.2,16,16v148.8c0,8.8-7.2,16-16,16Z" fill="#ea4335" /><path d="M442,457.9h-16v-148.1H54v-16c0-8.8,7.2-16,16-16h372c8.8,0,16,7.2,16,16v148.1c0,8.8-7.2,16-16,16Z" fill="#4285f4" /><circle cx="349" cy="144.4" r="37" fill="#ea4335" /><circle cx="349" cy="367.9" r="37" fill="#4285f4" /></g></symbol>
+<symbol id="icon-vertex-ai" viewBox="0 0 512 512" data-sha256="5101751b9a0907c1"><g id="icon-vertex-ai__bounding_box"><rect width="512" height="512" fill="none" /></g><g id="icon-vertex-ai__art"><path d="M128,244.99c-8.84,0-16-7.16-16-16v-95.97c0-8.84,7.16-16,16-16s16,7.16,16,16v95.97c0,8.84-7.16,16-16,16Z" fill="#ea4335" /><path d="M256,458c-2.98,0-5.97-.83-8.59-2.5l-186-122c-7.46-4.74-9.65-14.63-4.91-22.09,4.75-7.46,14.64-9.65,22.09-4.91l177.41,116.53,177.41-116.53c7.45-4.74,17.34-2.55,22.09,4.91,4.74,7.46,2.55,17.34-4.91,22.09l-186,122c-2.62,1.67-5.61,2.5-8.59,2.5Z" fill="#fbbc04" /><path d="M256,388.03c-8.84,0-16-7.16-16-16v-73.06c0-8.84,7.16-16,16-16s16,7.16,16,16v73.06c0,8.84-7.16,16-16,16Z" fill="#34a853" /><circle cx="128" cy="70" r="16" fill="#ea4335" /><circle cx="128" cy="292" r="16" fill="#ea4335" /><path d="M384.23,308.01c-8.82,0-15.98-7.14-16-15.97l-.23-94.01c-.02-8.84,7.13-16.02,15.97-16.03h.04c8.82,0,15.98,7.14,16,15.97l.23,94.01c.02,8.84-7.13,16.02-15.97,16.03h-.04Z" fill="#4285f4" /><circle cx="384" cy="70" r="16" fill="#4285f4" /><circle cx="384" cy="134" r="16" fill="#4285f4" /><path d="M320,220.36c-8.84,0-16-7.16-16-16v-103.02c0-8.84,7.16-16,16-16s16,7.16,16,16v103.02c0,8.84-7.16,16-16,16Z" fill="#fbbc04" /><circle cx="256" cy="171" r="16" fill="#34a853" /><circle cx="256" cy="235" r="16" fill="#34a853" /><circle cx="320" cy="265" r="16" fill="#fbbc04" /><circle cx="320" cy="329" r="16" fill="#fbbc04" /><path d="M192,217.36c-8.84,0-16-7.16-16-16v-100.02c0-8.84,7.16-16,16-16s16,7.16,16,16v100.02c0,8.84-7.16,16-16,16Z" fill="#fbbc04" /><circle cx="192" cy="265" r="16" fill="#fbbc04" /><circle cx="192" cy="329" r="16" fill="#fbbc04" /></g></symbol>
+<symbol id="icon-bigquery" viewBox="0 0 512 512" data-sha256="d7ff71c53f3b6baf"><g id="icon-bigquery__bounding_box"><rect width="512" height="512" fill="none" /></g><g id="icon-bigquery__art"><path d="M311.9,418.9c-8.8,0-16-7.2-16-16v-145.8c0-8.8,7.2-16,16-16s16,7.2,16,16v145.8c0,8.8-7.2,16-16,16h0Z" fill="#34a853" /><path d="M147.6,418.9c-8.8,0-16-7.2-16-16v-200.5c0-8.8,7.2-16,16-16s16,7.2,16,16v200.5c0,8.8-7.2,16-16,16Z" fill="#34a853" /><path d="M229.8,437.4c-8.8,0-16-7.2-16-16V147.6c0-8.8,7.2-16,16-16s16,7.2,16,16v273.7c0,8.8-7.2,16-16,16h0Z" fill="#34a853" /><path d="M229.8,437.4c-114.5,0-207.6-93.1-207.6-207.6h32c0,96.8,78.8,175.6,175.6,175.6s175.6-78.8,175.6-175.6h32c0,114.5-93.1,207.6-207.6,207.6h0Z" fill="#fbbc04" /><path d="M437.4,229.8h-32c0-96.8-78.8-175.6-175.6-175.6S54.1,132.9,54.1,229.8H22.1c0-114.5,93.2-207.7,207.7-207.7s207.6,93.1,207.6,207.6h0Z" fill="#ea4335" /><path d="M487.4,464.8l-100-100c32.3-37.6,49.9-85,49.9-135.1s-21.6-107.6-60.8-146.8l-22.6,22.6c33.2,33.2,51.4,77.3,51.4,124.2s-18.3,90.9-51.5,124.1h0c-5,5-7.5,7-11.8,10.8l122.8,122.8c3.1,3.1,7.2,4.7,11.3,4.7h0c4.1,0,8.2-1.6,11.3-4.7,6.2-6.2,6.2-16.4,0-22.6h0Z" fill="#4285f4" /></g></symbol>
+<symbol id="icon-cloud-run" viewBox="0 0 512 512" data-sha256="74e18b07c9ddba52"><g id="icon-cloud-run__bounding_box"><rect width="512" height="512" fill="none" /></g><g id="icon-cloud-run__art"><path d="M144.4,272c-6.4,0-12.4-3.8-14.9-10.1L55.4,75.9c-3.3-8.2.7-17.5,8.9-20.8,8.2-3.3,17.5.7,20.8,8.9l74.2,186c3.3,8.2-.7,17.5-8.9,20.8-1.9.8-3.9,1.1-5.9,1.1h-.1Z" fill="#fbbc04" /><g id="icon-cloud-run__b"><path d="M256,272c-6.4,0-12.4-3.8-14.9-10.1l-74.1-186c-2.6-6.6-.6-14.1,5-18.5s13.4-4.5,19.2-.4l260.1,186c7.2,5.1,8.9,15.1,3.7,22.3s-15.1,8.9-22.3,3.7L216.9,114.7l54,135.3c3.3,8.2-.7,17.5-8.9,20.8-1.9.8-4,1.1-5.9,1.1h-.1Z" fill="#ea4335" /></g><path d="M127.2,256l-72,180c-3.3,8.2.7,17.5,8.9,20.8,3.1,1.2,4,1.1,5.9,1.1,6.3,0,12.4-3.8,14.9-10.1l74.4-186c.8-2,1.1-4,1.1-5.9h-33.2Z" fill="#34a853" /><path d="M414.5,256l-197.7,141.2,54.1-135.3c.8-2,1.1-4,1.1-5.9h-33.2l-72,180c-2.6,6.6-.6,14.1,5,18.5,2.9,2.3,6.4,3.4,9.9,3.4s6.5-1,9.3-3l260.4-186c4.4-3.1,6.7-8,6.7-13h-43.6Z" fill="#4285f4" /></g></symbol>
+<symbol id="icon-memorystore" viewBox="0 0 24 24" data-sha256="dd39740efe5fa888"><g><g><rect x="2" y="3.94" width="3.33" height="2.58" fill="#669df6" /><rect x="2" y="8.45" width="3.33" height="2.58" fill="#669df6" /><rect x="2" y="12.97" width="3.33" height="2.58" fill="#669df6" /><rect x="2" y="17.48" width="3.33" height="2.58" fill="#669df6" /><rect x="18.67" y="3.94" width="3.33" height="2.58" fill="#669df6" /><rect x="18.67" y="8.45" width="3.33" height="2.58" fill="#669df6" /><rect x="18.67" y="12.97" width="3.33" height="2.58" fill="#669df6" /><rect x="18.67" y="17.48" width="3.33" height="2.58" fill="#669df6" /><polygon points="21.33 6.52 18.67 6.52 18.67 3.94 21.33 6.52" fill="#4285f4" fill-rule="evenodd" /><polygon points="21.33 11.03 18.67 11.03 18.67 8.45 21.33 11.03" fill="#4285f4" fill-rule="evenodd" /><polygon points="21.33 15.55 18.67 15.55 18.67 12.97 21.33 15.55" fill="#4285f4" fill-rule="evenodd" /><polygon points="21.33 20.07 18.67 20.07 18.67 17.48 21.33 20.07" fill="#4285f4" fill-rule="evenodd" /><path d="M5.33,22H18.67V2H5.33Zm6-9H8l4.67-7.74V11H16l-4.67,7.74Z" fill-rule="evenodd" fill="#aecbfa" /><polygon points="11.33 22 11.33 18.77 16 11.03 12.67 11.03 12.67 2 18.67 2 18.67 22 11.33 22" fill="#669df6" fill-rule="evenodd" /></g></g></symbol>
+<symbol id="icon-firestore" viewBox="0 0 24 24" data-sha256="144fc7eb886f4d81"><g><g><g><path d="M21,13,12,9v4l9,4Zm0-7L12,2V6l9,4Z" fill="#669df6" /><polygon id="icon-firestore__Rectangle-7" points="3 6 12 2 12 6 3 10 3 6" fill="#aecbfa" /><polygon id="icon-firestore__Rectangle-7-2" points="3 13 12 9 12 13 3 17 3 13" fill="#aecbfa" /><polygon id="icon-firestore__Rectangle-7-3" points="12 18 15.37 16.5 19.88 18.5 12 22 12 18" fill="#4285f4" /></g></g></g></symbol>
+<radialGradient id="icon-gemini__paint0_radial_16771_53212" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(2.77876 11.3795) rotate(18.6832) scale(29.8025 238.737)"><stop offset="0.0671246" stop-color="#9168C0" /><stop offset="0.342551" stop-color="#5684D1" /><stop offset="0.672076" stop-color="#1BA1E3" /></radialGradient>
+<symbol id="icon-gemini" viewBox="0 0 28 28" data-sha256="a5bc5050079fb3e1"><path d="M14 28C14 26.0633 13.6267 24.2433 12.88 22.54C12.1567 20.8367 11.165 19.355 9.905 18.095C8.645 16.835 7.16333 15.8433 5.46 15.12C3.75667 14.3733 1.93667 14 0 14C1.93667 14 3.75667 13.6383 5.46 12.915C7.16333 12.1683 8.645 11.165 9.905 9.905C11.165 8.645 12.1567 7.16333 12.88 5.46C13.6267 3.75667 14 1.93667 14 0C14 1.93667 14.3617 3.75667 15.085 5.46C15.8317 7.16333 16.835 8.645 18.095 9.905C19.355 11.165 20.8367 12.1683 22.54 12.915C24.2433 13.6383 26.0633 14 28 14C26.0633 14 24.2433 14.3733 22.54 15.12C20.8367 15.8433 19.355 16.835 18.095 18.095C16.835 19.355 15.8317 20.8367 15.085 22.54C14.3617 24.2433 14 26.0633 14 28Z" fill="url(#icon-gemini__paint0_radial_16771_53212)" /></symbol>
+<symbol id="icon-mat-groups-3c4043" viewBox="0 -960 960 960" data-sha256="0dddaf64cf9f01c5"><path d="M0-240v-63q0-43 44-70t116-27q13 0 25 .5t23 2.5q-14 21-21 44t-7 48v65H0Zm240 0v-65q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v65H240Zm540 0v-65q0-26-6.5-49T754-397q11-2 22.5-2.5t23.5-.5q72 0 116 26.5t44 70.5v63H780Zm-455-80h311q-10-20-55.5-35T480-370q-55 0-100.5 15T325-320ZM160-440q-33 0-56.5-23.5T80-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T160-440Zm640 0q-33 0-56.5-23.5T720-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T800-440Zm-320-40q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm0-80q17 0 28.5-11.5T520-600q0-17-11.5-28.5T480-640q-17 0-28.5 11.5T440-600q0 17 11.5 28.5T480-560Zm1 240Zm-1-280Z" fill="#3c4043" /></symbol>
+<symbol id="icon-mat-groups-202124" viewBox="0 -960 960 960" data-sha256="d09e2d5e34321a19"><path d="M0-240v-63q0-43 44-70t116-27q13 0 25 .5t23 2.5q-14 21-21 44t-7 48v65H0Zm240 0v-65q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v65H240Zm540 0v-65q0-26-6.5-49T754-397q11-2 22.5-2.5t23.5-.5q72 0 116 26.5t44 70.5v63H780Zm-455-80h311q-10-20-55.5-35T480-370q-55 0-100.5 15T325-320ZM160-440q-33 0-56.5-23.5T80-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T160-440Zm640 0q-33 0-56.5-23.5T720-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T800-440Zm-320-40q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm0-80q17 0 28.5-11.5T520-600q0-17-11.5-28.5T480-640q-17 0-28.5 11.5T440-600q0 17 11.5 28.5T480-560Zm1 240Zm-1-280Z" fill="#202124" /></symbol>
+<symbol id="icon-mat-hub-1967d2" viewBox="0 -960 960 960" data-sha256="41c27e903b07d74e"><path d="M155-75q-35-35-35-85t35-85q35-35 85-35 14 0 26 3t23 8l57-71q-28-31-39-70t-5-78l-81-27q-17 25-43 40t-58 15q-50 0-85-35T0-580q0-50 35-85t85-35q50 0 85 35t35 85v8l81 28q20-36 53.5-61t75.5-32v-87q-39-11-64.5-42.5T360-840q0-50 35-85t85-35q50 0 85 35t35 85q0 42-26 73.5T510-724v87q42 7 75.5 32t53.5 61l81-28v-8q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35q-32 0-58.5-15T739-515l-81 27q6 39-5 77.5T614-340l57 70q11-5 23-7.5t26-2.5q50 0 85 35t35 85q0 50-35 85t-85 35q-50 0-85-35t-35-85q0-20 6.5-38.5T624-232l-57-71q-41 23-87.5 23T392-303l-56 71q11 15 17.5 33.5T360-160q0 50-35 85t-85 35q-50 0-85-35Zm-35-465q17 0 28.5-11.5T160-580q0-17-11.5-28.5T120-620q-17 0-28.5 11.5T80-580q0 17 11.5 28.5T120-540Zm148.5 408.5Q280-143 280-160t-11.5-28.5Q257-200 240-200t-28.5 11.5Q200-177 200-160t11.5 28.5Q223-120 240-120t28.5-11.5Zm240-680Q520-823 520-840t-11.5-28.5Q497-880 480-880t-28.5 11.5Q440-857 440-840t11.5 28.5Q463-800 480-800t28.5-11.5ZM480-360q42 0 71-29t29-71q0-42-29-71t-71-29q-42 0-71 29t-29 71q0 42 29 71t71 29Zm268.5 228.5Q760-143 760-160t-11.5-28.5Q737-200 720-200t-28.5 11.5Q680-177 680-160t11.5 28.5Q703-120 720-120t28.5-11.5Zm120-420Q880-563 880-580t-11.5-28.5Q857-620 840-620t-28.5 11.5Q800-597 800-580t11.5 28.5Q823-540 840-540t28.5-11.5ZM480-840ZM120-580Zm360 120Zm360-120ZM240-160Zm480 0Z" fill="#1967d2" /></symbol>
+</defs>
+<rect width="1680" height="740" fill="#F8FAFC"/>
+<rect width="1680" height="740" fill="url(#bg-grid)"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#202124">Google Cloud 패션 AI 추천 및 Decision Model 참조 아키텍처</text>
+<text x="24" y="56" font-size="12.5" font-weight="400" fill="#5F6368">Memorystore(Redis) 핫 상태 분리와 4-Stage 온라인 추천 아키텍처</text>
+<rect x="24" y="78" width="390" height="588" rx="12" fill="#F1F3F4" stroke="#9AA0A6" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_1"/>
+<path d="M 24 90 Q 24 78 36 78 L 402 78 Q 414 78 414 90 L 414 112 L 24 112 Z" fill="#E8EAED"/>
+<use href="#icon-google-cloud" x="38" y="84" width="22" height="22"/>
+<text x="68" y="100.1" font-size="13.5" font-weight="700" fill="#3C4043" data-owner="zone_1">오프라인 학습, 멀티모달 계층</text>
+<rect x="42" y="130" width="354" height="128" rx="10" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_2"/>
+<use href="#icon-cloud-storage" x="56" y="143" width="28" height="28"/>
+<text x="94" y="156" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="card_2">Cloud Storage</text>
+<text x="94" y="173" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_2">의류 이미지, 상품 메타, 이벤트 원본</text>
+<text x="56" y="190" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_2">• JPEG 상품 이미지, 카탈로그 스냅샷</text>
+<text x="56" y="209" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_2">• 4-Window 시계열 학습, 검증 아카이브</text>
+<rect x="56" y="222" width="326" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_2_footer"/>
+<text x="219" y="239" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_2_footer">Raw &amp; Multimodal Lake</text>
+<rect x="42" y="282" width="354" height="156" rx="10" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_3"/>
+<use href="#icon-vertex-ai" x="56" y="295" width="28" height="28"/>
+<text x="94" y="308" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="card_3">Vertex AI Batch &amp; Embeddings</text>
+<text x="94" y="325" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_3">멀티모달 벡터 및 신상품 속성 태깅</text>
+<text x="56" y="342" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_3">• gemini-embedding-2-preview (768d)</text>
+<text x="56" y="361" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_3">• Gemini Batch LLM: 스타일, TPO, 기온대 태깅</text>
+<text x="56" y="380" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_3">• LightGBM 랭커 학습 + T3 Isotonic 보정</text>
+<rect x="56" y="402" width="326" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_3_footer"/>
+<text x="219" y="419" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_3_footer">Offline Feature &amp; Model Build</text>
+<rect x="42" y="462" width="354" height="184" rx="10" fill="#F3FBF5" stroke="#34A853" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_4"/>
+<path d="M 42 472 Q 42 462 52 462 L 386 462 Q 396 462 396 472 L 396 494 L 42 494 Z" fill="#CEEAD6"/>
+<use href="#icon-bigquery" x="56" y="467" width="22" height="22"/>
+<text x="86" y="482.8" font-size="13.5" font-weight="700" fill="#137333" data-owner="card_4">BigQuery</text>
+<text x="56" y="510" font-size="11.5" font-weight="600" fill="#202124" data-owner="card_4">행동 로그 DW, OPE(IPS/DR), 피처 마트</text>
+<text x="56" y="528" font-size="11" font-weight="400" fill="#202124" data-owner="card_4">• Point-in-Time 시계열 피처 (누수 차단)</text>
+<text x="56" y="547" font-size="11" font-weight="400" fill="#202124" data-owner="card_4">• Propensity 로그 적재, OPE 정책 검증</text>
+<text x="56" y="566" font-size="11" font-weight="400" fill="#202124" data-owner="card_4">• 주의: BQML MF는 예약 슬롯 전용</text>
+<rect x="56" y="610" width="326" height="26" rx="6" fill="#E6F4EA" stroke="#34A853" stroke-width="1" data-box="pill" data-box-id="card_4_footer"/>
+<text x="219" y="627" font-size="10.5" font-weight="600" fill="#137333" text-anchor="middle" data-owner="card_4_footer">Analytics &amp; Causal Feature Mart</text>
+<rect x="446" y="78" width="868" height="588" rx="12" fill="#F1F6FE" stroke="#4285F4" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_5"/>
+<path d="M 446 90 Q 446 78 458 78 L 1302 78 Q 1314 78 1314 90 L 1314 112 L 446 112 Z" fill="#D2E3FC"/>
+<use href="#icon-google-cloud" x="460" y="84" width="22" height="22"/>
+<text x="490" y="100.1" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="zone_5">온라인 실시간 추천 서빙 계층 (Google Cloud)</text>
+<rect x="468" y="130" width="250" height="232" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_6"/>
+<path d="M 468 140 Q 468 130 478 130 L 708 130 Q 718 130 718 140 L 718 160 L 468 160 Z" fill="#F8F9FA"/>
+<use href="#icon-vertex-ai" x="482" y="135" width="20" height="20"/>
+<text x="510" y="149.5" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_6">Stage 1: Multi-Channel</text>
+<text x="482" y="176" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_6">후보군 추출 (Top-200)</text>
+<text x="482" y="194" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_6">• Vector Search 2.0 (사용량 과금)</text>
+<text x="482" y="213" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_6">• 소규모: Cloud Run 인메모리 FAISS</text>
+<text x="482" y="232" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_6">• ALS + Visual + Two-Tower + 세션</text>
+<text x="482" y="251" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_6">• Hard Filter: 품절 SKU 즉시 제거</text>
+<rect x="482" y="326" width="222" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_6_footer"/>
+<text x="593" y="343" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_6_footer">Latency &lt; 20ms</text>
+<rect x="754" y="130" width="250" height="232" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_7"/>
+<path d="M 754 140 Q 754 130 764 130 L 994 130 Q 1004 130 1004 140 L 1004 160 L 754 160 Z" fill="#F8F9FA"/>
+<use href="#icon-cloud-run" x="768" y="135" width="20" height="20"/>
+<text x="796" y="149.5" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_7">Stage 2: LightGBM Ranker</text>
+<text x="768" y="176" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_7">컨텍스트 랭킹 + 확률 보정</text>
+<text x="768" y="194" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_7">• Cloud Run CPU 컨테이너 서빙</text>
+<text x="768" y="213" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_7">• 계절, 브랜드, 가격, 사이즈 피처</text>
+<text x="768" y="232" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_7">• Isotonic Calibration (ECE &lt; 0.01)</text>
+<text x="768" y="251" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_7">• 보정된 P(click) 확률 출력</text>
+<rect x="768" y="326" width="222" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_7_footer"/>
+<text x="879" y="343" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_7_footer">Latency &lt; 15ms</text>
+<rect x="1040" y="130" width="250" height="232" rx="10" fill="#F3FBF5" stroke="#34A853" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_8"/>
+<path d="M 1040 140 Q 1040 130 1050 130 L 1280 130 Q 1290 130 1290 140 L 1290 160 L 1040 160 Z" fill="#CEEAD6"/>
+<use href="#icon-cloud-run" x="1054" y="135" width="20" height="20"/>
+<text x="1082" y="149.5" font-size="13.5" font-weight="700" fill="#137333" data-owner="card_8">Stage 3: Decision Model</text>
+<text x="1054" y="176" font-size="11.5" font-weight="600" fill="#202124" data-owner="card_8">Bandit + 3-Pass 슬레이트</text>
+<text x="1054" y="194" font-size="11" font-weight="400" fill="#202124" data-owner="card_8">• LinUCB / Thompson Exploration</text>
+<text x="1054" y="213" font-size="11" font-weight="400" fill="#202124" data-owner="card_8">• 목적: CTR + 마진 + 계절 + 결품</text>
+<text x="1054" y="232" font-size="11" font-weight="400" fill="#202124" data-owner="card_8">• 제약: 브랜드 상한, 신상품 쿼터</text>
+<text x="1054" y="251" font-size="11" font-weight="400" fill="#202124" data-owner="card_8">• Top-10 확정 + Propensity 로깅</text>
+<rect x="1054" y="326" width="222" height="26" rx="6" fill="#E6F4EA" stroke="#34A853" stroke-width="1" data-box="pill" data-box-id="card_8_footer"/>
+<text x="1165" y="343" font-size="10.5" font-weight="600" fill="#137333" text-anchor="middle" data-owner="card_8_footer">Latency &lt; 10ms | Warm &lt; 50ms</text>
+<rect x="468" y="406" width="250" height="240" rx="10" fill="#F3FBF5" stroke="#34A853" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_9"/>
+<path d="M 468 416 Q 468 406 478 406 L 708 406 Q 718 406 718 416 L 718 436 L 468 436 Z" fill="#CEEAD6"/>
+<use href="#icon-memorystore" x="482" y="411" width="20" height="20"/>
+<text x="510" y="425.5" font-size="13.5" font-weight="700" fill="#137333" data-owner="card_9">Memorystore (Redis)</text>
+<text x="482" y="452" font-size="11.5" font-weight="600" fill="#202124" data-owner="card_9">핫 상태: Bandit, 세션 벡터</text>
+<text x="482" y="470" font-size="11" font-weight="400" fill="#202124" data-owner="card_9">• Bandit A^-1, b 벡터 고빈도 갱신</text>
+<text x="482" y="489" font-size="11" font-weight="400" fill="#202124" data-owner="card_9">• 비로그인 최근 클릭 세션 벡터</text>
+<text x="482" y="508" font-size="11" font-weight="400" fill="#202124" data-owner="card_9">• Hot SKU 쓰기 경합 원천 회피</text>
+<text x="482" y="527" font-size="11" font-weight="400" fill="#202124" data-owner="card_9">• 서브밀리초 읽기/쓰기 (&lt; 2ms)</text>
+<rect x="482" y="610" width="222" height="26" rx="6" fill="#E6F4EA" stroke="#34A853" stroke-width="1" data-box="pill" data-box-id="card_9_footer"/>
+<text x="593" y="627" font-size="10.5" font-weight="600" fill="#137333" text-anchor="middle" data-owner="card_9_footer">High-QPS Hot State</text>
+<rect x="742" y="406" width="262" height="240" rx="10" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_10"/>
+<use href="#icon-firestore" x="756" y="419" width="28" height="28"/>
+<text x="794" y="432" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="card_10">Cloud Firestore</text>
+<text x="794" y="449" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_10">카탈로그, 재고, 스냅샷</text>
+<text x="756" y="466" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_10">• SKU 품절 여부, 사이즈 비율, 마진</text>
+<text x="756" y="485" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_10">• Redis Bandit 주기적 비동기 스냅샷</text>
+<text x="756" y="504" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_10">• 구오글샵 B2C 카탈로그 공유</text>
+<rect x="756" y="610" width="234" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_10_footer"/>
+<text x="873" y="627" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_10_footer">Catalog &amp; Durable Snapshot</text>
+<rect x="1028" y="406" width="262" height="240" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_11"/>
+<path d="M 1028 416 Q 1028 406 1038 406 L 1280 406 Q 1290 406 1290 416 L 1290 436 L 1028 436 Z" fill="#F8F9FA"/>
+<use href="#icon-gemini" x="1042" y="411" width="20" height="20"/>
+<text x="1070" y="425.5" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_11">Stage 4: Selective LLM</text>
+<text x="1042" y="452" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_11">Vertex AI Gemini (10% 트리거)</text>
+<text x="1042" y="470" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_11">• 홈 피드는 Stage 3에서 즉시 응답</text>
+<text x="1042" y="489" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_11">• 코디, PDP 한정 Top-20 리랭킹</text>
+<text x="1042" y="508" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_11">• 확정 Top-10 비동기 1줄 사유</text>
+<text x="1042" y="527" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_11">• Thinking=0 (비용, 지연 제어)</text>
+<rect x="1042" y="610" width="234" height="26" rx="6" fill="#F1F3F4" stroke="#9AA0A6" stroke-width="1" data-box="pill" data-box-id="card_11_footer"/>
+<text x="1159" y="627" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="card_11_footer">Triggered / Async Only</text>
+<rect x="1346" y="78" width="310" height="588" rx="12" fill="#F1F3F4" stroke="#9AA0A6" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_12"/>
+<path d="M 1346 90 Q 1346 78 1358 78 L 1644 78 Q 1656 78 1656 90 L 1656 112 L 1346 112 Z" fill="#E8EAED"/>
+<use href="#icon-mat-groups-3c4043" x="1360" y="84" width="22" height="22"/>
+<text x="1390" y="100.1" font-size="13.5" font-weight="700" fill="#3C4043" data-owner="zone_12">소비 채널 및 피드백</text>
+<rect x="1366" y="130" width="270" height="180" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_13"/>
+<use href="#icon-mat-groups-202124" x="1380" y="143" width="28" height="28"/>
+<text x="1418" y="156" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_13">패션 스토어프런트</text>
+<text x="1418" y="173" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_13">홈 피드, 카테고리, PDP</text>
+<text x="1380" y="190" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_13">• 홈 피드 Top-10 (Warm &lt; 50ms)</text>
+<text x="1380" y="209" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_13">• 계절, 브랜드, 신상품 균형 노출</text>
+<text x="1380" y="228" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_13">• 비동기 1줄 추천 사유 스트리밍</text>
+<rect x="1380" y="274" width="242" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_13_footer"/>
+<text x="1501" y="291" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_13_footer">High-QPS Feed Traffic</text>
+<rect x="1366" y="338" width="270" height="152" rx="10" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_14"/>
+<use href="#icon-mat-hub-1967d2" x="1380" y="351" width="28" height="28"/>
+<text x="1418" y="364" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="card_14">구오글샵 B2C 에이전트</text>
+<text x="1418" y="381" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_14">대화형 코디, 장바구니 연동</text>
+<text x="1380" y="398" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_14">• 자연어 TPO 코디 요청 전달</text>
+<text x="1380" y="417" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_14">• Stage 3 결과 + Stage 4 코디 사유</text>
+<rect x="1380" y="454" width="242" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_14_footer"/>
+<text x="1501" y="471" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_14_footer">Conversational Commerce</text>
+<rect x="1366" y="518" width="270" height="128" rx="8" fill="#E6F4EA" stroke="#34A853" stroke-width="1.2" data-box="callout" data-box-id="callout_15"/>
+<text x="1501" y="557.9" font-size="12.5" font-weight="700" fill="#137333" text-anchor="middle" data-owner="callout_15">실시간 피드백 및 OPE 루프</text>
+<text x="1501" y="576.9" font-size="10.5" font-weight="500" fill="#1E4620" text-anchor="middle" data-owner="callout_15">클릭, 구매, 반품, Propensity</text>
+<text x="1501" y="595.9" font-size="10.5" font-weight="500" fill="#1E4620" text-anchor="middle" data-owner="callout_15">→ Redis Bandit 실시간 갱신</text>
+<text x="1501" y="614.9" font-size="10.5" font-weight="500" fill="#1E4620" text-anchor="middle" data-owner="callout_15">→ BigQuery T+1 재학습, OPE</text>
+<rect x="20" y="686" width="1640" height="38" rx="8" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.2" data-box="legend" data-box-id="legend_30"/>
+<text x="36" y="709" font-size="11.5" font-weight="700" fill="#3C4043" data-owner="legend_30">범례</text>
+<line x1="76.5" y1="705" x2="102.5" y2="705" stroke="#1A73E8" stroke-width="2"/>
+<polygon points="108.5,705 101.5,701.5 101.5,708.5" fill="#1A73E8"/>
+<text x="114.5" y="709" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_30">실선(파랑): 동기 추천, 학습 데이터 흐름</text>
+<line x1="336.7" y1="705" x2="362.7" y2="705" stroke="#1E8E3E" stroke-width="2"/>
+<polygon points="368.7,705 361.7,701.5 361.7,708.5" fill="#1E8E3E"/>
+<text x="374.7" y="709" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_30">실선(초록): 확정 슬레이트, 피드백 루프</text>
+<line x1="592.9" y1="705" x2="618.9" y2="705" stroke="#EA8600" stroke-width="2" stroke-dasharray="5 3"/>
+<polygon points="624.9,705 617.9,701.5 617.9,708.5" fill="#EA8600"/>
+<text x="630.9" y="709" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_30">점선(주황): 조건부 트리거, 비동기 LLM 경로</text>
+<line x1="876.2" y1="705" x2="902.2" y2="705" stroke="#5F6368" stroke-width="2" stroke-dasharray="5 3"/>
+<polygon points="908.2,705 901.2,701.5 901.2,708.5" fill="#5F6368"/>
+<text x="914.2" y="709" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_30">점선(회색): 핫/카탈로그 상태 조회 및 스냅샷</text>
+<rect x="1165.1" y="692" width="484.9" height="26" rx="8" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="pill_31"/>
+<text x="1407.6" y="708.8" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="pill_31">Memorystore(Redis)로 Hot-SKU Bandit 쓰기 경합 분리, 홈 피드 Warm p95 &lt; 50ms 유지</text>
+<line x1="219" y1="258" x2="219" y2="275" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_16"/>
+<polygon points="219,282 214.5,272.5 223.5,272.5" fill="#1A73E8"/>
+<rect x="187.5" y="259" width="62.9" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_16_label"/>
+<text x="219" y="273.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_16_label">배치 입력</text>
+<line x1="219" y1="438" x2="219" y2="455" fill="none" stroke="#1E8E3E" stroke-width="2" data-role="arrow" data-arrow-id="arrow_17"/>
+<polygon points="219,462 214.5,452.5 223.5,452.5" fill="#1E8E3E"/>
+<rect x="173.5" y="439" width="91.1" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_17_label"/>
+<text x="219" y="453.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_17_label">피처, 지표 적재</text>
+<path d="M 396 336.6 C 432 336.6, 432 211.2, 461 211.2" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_18"/>
+<polygon points="468,211.2 458.5,215.7 458.5,206.7" fill="#1A73E8"/>
+<rect x="395.4" y="248.9" width="73.2" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_18_label"/>
+<text x="432" y="263.7" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_18_label">임베딩 배포</text>
+<path d="M 396 554 C 432 554, 432 526, 461 526" fill="none" stroke="#1E8E3E" stroke-width="2" stroke-dasharray="6 4" data-role="arrow" data-arrow-id="arrow_19"/>
+<polygon points="468,526 458.5,530.5 458.5,521.5" fill="#1E8E3E"/>
+<rect x="395.4" y="513" width="73.2" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_19_label"/>
+<text x="432" y="527.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_19_label">프로필 적재</text>
+<line x1="718" y1="246" x2="747" y2="246" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_20"/>
+<polygon points="754,246 744.5,250.5 744.5,241.5" fill="#1A73E8"/>
+<rect x="705.1" y="219" width="61.9" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_20_label"/>
+<text x="736" y="233.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_20_label">Top-200</text>
+<line x1="1004" y1="246" x2="1033" y2="246" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_21"/>
+<polygon points="1040,246 1030.5,250.5 1030.5,241.5" fill="#1A73E8"/>
+<rect x="990.3" y="219" width="63.4" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_21_label"/>
+<text x="1022" y="233.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_21_label">P(click)</text>
+<line x1="593" y1="406" x2="593" y2="369" fill="none" stroke="#1E8E3E" stroke-width="2" stroke-dasharray="6 4" data-role="arrow" data-arrow-id="arrow_22"/>
+<polygon points="593,362 597.5,371.5 588.5,371.5" fill="#1E8E3E"/>
+<path d="M 873 406 C 873 384, 879 384, 879 369" fill="none" stroke="#5F6368" stroke-width="2" stroke-dasharray="6 4" data-role="arrow" data-arrow-id="arrow_23"/>
+<polygon points="879,362 883.5,371.5 874.5,371.5" fill="#5F6368"/>
+<line x1="718" y1="526" x2="735" y2="526" fill="none" stroke="#5F6368" stroke-width="2" stroke-dasharray="6 4" data-role="arrow" data-arrow-id="arrow_24"/>
+<polygon points="742,526 732.5,530.5 732.5,521.5" fill="#5F6368"/>
+<rect x="705.6" y="501" width="48.9" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_24_label"/>
+<text x="730" y="515.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_24_label">스냅샷</text>
+<path d="M 1165 362 C 1165 384, 1159 384, 1159 399" fill="none" stroke="#EA8600" stroke-width="2" stroke-dasharray="6 4" data-role="arrow" data-arrow-id="arrow_25"/>
+<polygon points="1159,406 1154.5,396.5 1163.5,396.5" fill="#EA8600"/>
+<rect x="1166.5" y="373" width="83.1" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_25_label"/>
+<text x="1208" y="387.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_25_label">비동기 / 코디</text>
+<path d="M 1290 234.4 C 1328 234.4, 1328 220, 1359 220" fill="none" stroke="#1E8E3E" stroke-width="2" data-role="arrow" data-arrow-id="arrow_26"/>
+<polygon points="1366,220 1356.5,224.5 1356.5,215.5" fill="#1E8E3E"/>
+<rect x="1300.1" y="200.2" width="55.8" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_26_label"/>
+<text x="1328" y="215" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_26_label">Top-10</text>
+<path d="M 1290 514 C 1328 514, 1328 414, 1359 414" fill="none" stroke="#EA8600" stroke-width="2" stroke-dasharray="6 4" data-role="arrow" data-arrow-id="arrow_27"/>
+<polygon points="1366,414 1356.5,418.5 1356.5,409.5" fill="#EA8600"/>
+<rect x="1296.5" y="437" width="62.9" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_27_label"/>
+<text x="1328" y="451.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_27_label">코디 응답</text>
+<line x1="1501" y1="310" x2="1501" y2="331" fill="none" stroke="#5F6368" stroke-width="2" stroke-dasharray="6 4" data-role="arrow" data-arrow-id="arrow_28"/>
+<polygon points="1501,338 1496.5,328.5 1505.5,328.5" fill="#5F6368"/>
+<line x1="1501" y1="490" x2="1501" y2="511" fill="none" stroke="#1E8E3E" stroke-width="2" data-role="arrow" data-arrow-id="arrow_29"/>
+<polygon points="1501,518 1496.5,508.5 1505.5,508.5" fill="#1E8E3E"/>
+</svg>
