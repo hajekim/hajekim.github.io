@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460">
+  <defs>
+    <style>
+      .bg { fill: #0d1117; }
+      .card { fill: #161b22; stroke: #30363d; stroke-width: 1.5; rx: 10; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 19px; font-weight: 700; fill: #e6edf3; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #8b949e; }
+      .h3 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; font-weight: 700; fill: #e6edf3; }
+      .label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.5px; fill: #c9d1d9; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; fill: #fb923c; }
+      .bad { fill: #f87171; font-weight: 700; font-family: -apple-system, sans-serif; font-size: 12px; }
+      .good { fill: #34d399; font-weight: 700; font-family: -apple-system, sans-serif; font-size: 12px; }
+      .warn { fill: #fbbf24; font-weight: 700; font-family: -apple-system, sans-serif; font-size: 11.5px; }
+      .box-bad { fill: #2a1215; stroke: #f87171; stroke-width: 1.2; rx: 6; }
+      .box-good { fill: #0d281e; stroke: #34d399; stroke-width: 1.2; rx: 6; }
+      .box-warn { fill: #261f0d; stroke: #fbbf24; stroke-width: 1.2; rx: 6; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="960" height="460"/>
+  <text x="32" y="40" class="title">Apache Flink 프로덕션 3대 장애 메커니즘과 트레이드오프 (Flink 1.20.1 기준)</text>
+  <text x="32" y="62" class="sub">장애 재현 원인 → 아키텍처, 설정 처방 → 테스트로 확인한 부작용(Trade-off)</text>
+
+  <!-- Column 1: Lab A -->
+  <rect x="32" y="84" width="286" height="348" class="card"/>
+  <text x="50" y="112" class="h3">1. 유휴 파티션 워터마크 정체</text>
+  <text x="50" y="130" class="mono">Lab A, Watermark &amp; Late DLQ</text>
+
+  <rect x="48" y="146" width="254" height="76" class="box-bad"/>
+  <text x="60" y="166" class="bad">장애 원인 (fix=false)</text>
+  <text x="60" y="185" class="label">4개 파티션 중 1개가 유휴 상태가 되면</text>
+  <text x="60" y="202" class="label">min(WM) 고정 → 21초간 윈도우 방출 0건</text>
+  <text x="60" y="216" class="label">재개 시 36개 윈도우 한꺼번에 폭주</text>
+
+  <rect x="48" y="236" width="254" height="82" class="box-good"/>
+  <text x="60" y="256" class="good">처방 (fix=true)</text>
+  <text x="60" y="275" class="mono">withIdleness(5s)</text>
+  <text x="60" y="293" class="label">유휴 파티션을 WM 계산에서 제외</text>
+  <text x="60" y="309" class="label">t=8s부터 정상 방출 (8 → 30개 연속)</text>
+
+  <rect x="48" y="332" width="254" height="84" class="box-warn"/>
+  <text x="60" y="352" class="warn">운영 부작용 &amp; 방어</text>
+  <text x="60" y="371" class="label">일시 지연된 정상 파티션 이벤트가</text>
+  <text x="60" y="387" class="label">Late Data로 드롭될 위험 존재</text>
+  <text x="60" y="403" class="mono">allowedLateness + sideOutputLateData</text>
+
+  <!-- Column 2: Lab B -->
+  <rect x="337" y="84" width="286" height="348" class="card"/>
+  <text x="355" y="112" class="h3">2. 백프레셔 체크포인트 타임아웃</text>
+  <text x="355" y="130" class="mono">Lab B, Aligned vs Unaligned</text>
+
+  <rect x="353" y="146" width="254" height="76" class="box-bad"/>
+  <text x="365" y="166" class="bad">장애 원인 (fix=false, Aligned)</text>
+  <text x="365" y="185" class="label">다운스트림 지연 시 배리어가 버퍼에 정체</text>
+  <text x="365" y="202" class="label">측정: 성공 3 / 실패 3 (실패율 50%)</text>
+  <text x="365" y="216" class="label">완료 건도 3,860~3,978ms (4초 한계 직전)</text>
+
+  <rect x="353" y="236" width="254" height="82" class="box-good"/>
+  <text x="365" y="256" class="good">처방 (fix=true, Unaligned)</text>
+  <text x="365" y="275" class="mono">unaligned.enabled + buffer-debloat</text>
+  <text x="365" y="293" class="label">배리어가 인플라이트 버퍼를 추월</text>
+  <text x="365" y="309" class="label">측정: 13/13 완료 (100%), 391~905ms</text>
+
+  <rect x="353" y="332" width="254" height="84" class="box-warn"/>
+  <text x="365" y="352" class="warn">운영 부작용 &amp; 제약</text>
+  <text x="365" y="371" class="label">오퍼레이터 상태 0MB → 스냅샷 1.21~1.45MB</text>
+  <text x="365" y="387" class="label">EXACTLY_ONCE 전용, 복구, 리스케일 지연</text>
+  <text x="365" y="403" class="label">Canonical Savepoint는 여전히 Aligned</text>
+
+  <!-- Column 3: Lab C -->
+  <rect x="642" y="84" width="286" height="348" class="card"/>
+  <text x="660" y="112" class="h3">3. RocksDB 상태 폭주 &amp; 지연 회수</text>
+  <text x="660" y="130" class="mono">Lab C, EmbeddedRocksDB + TTL</text>
+
+  <rect x="658" y="146" width="254" height="76" class="box-bad"/>
+  <text x="670" y="166" class="bad">장애 원인 (fix=false, No TTL)</text>
+  <text x="670" y="185" class="label">고카디널리티 UUID 키 누적 시</text>
+  <text x="670" y="202" class="label">63초 만에 9.0MB → 314.5MB 선형 폭증</text>
+  <text x="670" y="216" class="label">상한 없이 디스크, 체크포인트 포화</text>
+
+  <rect x="658" y="236" width="254" height="82" class="box-good"/>
+  <text x="670" y="256" class="good">처방 (fix=true, 10s TTL)</text>
+  <text x="670" y="275" class="mono">cleanupInRocksdbCompactFilter(1000)</text>
+  <text x="670" y="293" class="label">컴팩션 시 만료 키 자동 제거</text>
+  <text x="670" y="309" class="label">측정: 83.7~168.1MB 톱니 상한 수렴 (-73%)</text>
+
+  <rect x="658" y="332" width="254" height="84" class="box-warn"/>
+  <text x="670" y="352" class="warn">운영 부작용 &amp; 함정</text>
+  <text x="670" y="371" class="label">만료 즉시 삭제 안 됨 (Compaction까지 지연)</text>
+  <text x="670" y="387" class="label">Processing Time 전용 (Event Time 미지원)</text>
+  <text x="670" y="403" class="label">피크 디스크는 정상 상태의 ~2배 여유 필요</text>
+</svg>

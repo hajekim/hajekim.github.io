@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" width="960" height="390">
+  <defs>
+    <style>
+      .bg { fill: #0d1117; }
+      .zone { fill: #161b22; stroke: #30363d; stroke-width: 1.5; rx: 10; }
+      .box { fill: #0d1117; stroke: #38bdf8; stroke-width: 1.4; rx: 8; }
+      .box-orange { fill: #0d1117; stroke: #fb923c; stroke-width: 1.4; rx: 8; }
+      .box-green { fill: #0d1117; stroke: #34d399; stroke-width: 1.4; rx: 8; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 18px; font-weight: 700; fill: #e6edf3; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #8b949e; }
+      .zh { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 700; fill: #fb923c; }
+      .h4 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 700; fill: #e6edf3; }
+      .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #c9d1d9; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; fill: #79c0ff; }
+      .arrow { stroke: #8b949e; stroke-width: 1.8; fill: none; marker-end: url(#ah); }
+      .arrow-orange { stroke: #fb923c; stroke-width: 1.8; fill: none; marker-end: url(#aho); }
+    </style>
+    <marker id="ah" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#8b949e"/>
+    </marker>
+    <marker id="aho" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#fb923c"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="960" height="390"/>
+  <text x="32" y="38" class="title">Google Cloud 기반 Apache Flink 운영 아키텍처 (GKE + GCS + BigLake Iceberg)</text>
+  <text x="32" y="58" class="sub">GKE Workload Identity 무키 인증, Flink Kubernetes Operator + Autoscaler, Flink 1.20 RocksDB → Flink 2.0 ForSt 진화 경로</text>
+
+  <!-- Zone 1: Ingestion -->
+  <rect x="32" y="80" width="186" height="278" class="zone"/>
+  <text x="48" y="106" class="zh">1. 이벤트 백본</text>
+  <rect x="46" y="122" width="158" height="92" class="box"/>
+  <text x="58" y="146" class="h4">Managed Service</text>
+  <text x="58" y="163" class="h4">for Apache Kafka</text>
+  <text x="58" y="183" class="lbl">고처리량 멀티 파티션</text>
+  <text x="58" y="200" class="mono">withIdleness + Offset</text>
+
+  <rect x="46" y="232" width="158" height="106" class="box"/>
+  <text x="58" y="256" class="h4">Datastream / CDC</text>
+  <text x="58" y="276" class="lbl">운영 DB 변경분 캡처</text>
+  <text x="58" y="294" class="lbl">주문, 결제, 로그 이벤트</text>
+  <text x="58" y="314" class="mono">At-Least-Once Source</text>
+
+  <!-- Zone 2: GKE + Flink Operator -->
+  <rect x="248" y="80" width="424" height="278" class="zone"/>
+  <text x="266" y="106" class="zh">2. GKE + Flink Kubernetes Operator (Workload Identity)</text>
+
+  <rect x="264" y="122" width="184" height="92" class="box-orange"/>
+  <text x="276" y="144" class="h4">Flink Operator &amp; Autoscaler</text>
+  <text x="276" y="164" class="lbl">버텍스 부하, 랙 기반 자동 스케일</text>
+  <text x="276" y="182" class="mono">job.autoscaler.enabled</text>
+  <text x="276" y="199" class="mono">scheduler: adaptive</text>
+
+  <rect x="464" y="122" width="192" height="92" class="box-orange"/>
+  <text x="476" y="144" class="h4">JobManager (K8s HA)</text>
+  <text x="476" y="164" class="lbl">체크포인트 코디네이터</text>
+  <text x="476" y="182" class="mono">unaligned + debloat</text>
+  <text x="476" y="199" class="mono">HA: kubernetes + GCS</text>
+
+  <rect x="264" y="232" width="392" height="106" class="box"/>
+  <text x="278" y="256" class="h4">TaskManagers (RocksDB 1.20 → ForSt 2.0 진화)</text>
+  <text x="278" y="276" class="lbl">• Flink 1.20: EmbeddedRocksDB (로컬 SSD) + StateTtlConfig Compaction Filter</text>
+  <text x="278" y="295" class="lbl">• Flink 2.0+: ForSt 분리형 상태 백엔드 (GCS 원격 직접 저장 + 비동기 실행)</text>
+  <text x="278" y="316" class="mono">plugin: flink-gs-fs-hadoop-1.20.1.jar (No static JSON keys)</text>
+
+  <!-- Zone 3: State & Serving -->
+  <rect x="702" y="80" width="226" height="278" class="zone"/>
+  <text x="718" y="106" class="zh">3. 상태 저장 &amp; 서빙</text>
+
+  <rect x="716" y="122" width="198" height="92" class="box-green"/>
+  <text x="728" y="144" class="h4">Cloud Storage (GCS)</text>
+  <text x="728" y="164" class="lbl">Checkpoints / Savepoints / HA</text>
+  <text x="728" y="182" class="mono">gs://.../checkpoints</text>
+  <text x="728" y="199" class="lbl">라이브 측정: 3.28s (0.12MB)</text>
+
+  <rect x="716" y="232" width="198" height="106" class="box-green"/>
+  <text x="728" y="254" class="h4">BigLake Iceberg / OLAP</text>
+  <text x="728" y="274" class="lbl">• Cold: BigLake Iceberg 2PC 커밋</text>
+  <text x="728" y="292" class="lbl">• Hot: ClickHouse / BigQuery</text>
+  <text x="728" y="312" class="lbl">• Late Data: Side Output DLQ</text>
+
+  <!-- Arrows -->
+  <line x1="204" y1="168" x2="262" y2="268" class="arrow"/>
+  <line x1="204" y1="285" x2="262" y2="285" class="arrow"/>
+  <line x1="656" y1="168" x2="714" y2="168" class="arrow-orange"/>
+  <line x1="656" y1="265" x2="714" y2="184" class="arrow-orange"/>
+  <line x1="656" y1="295" x2="714" y2="285" class="arrow"/>
+</svg>

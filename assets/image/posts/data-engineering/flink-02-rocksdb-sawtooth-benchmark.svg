@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430">
+  <defs>
+    <style>
+      .bg { fill: #0d1117; }
+      .panel { fill: #161b22; stroke: #30363d; stroke-width: 1.2; rx: 8; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 18px; font-weight: 700; fill: #e6edf3; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #8b949e; }
+      .axis { stroke: #484f58; stroke-width: 1.2; }
+      .grid { stroke: #21262d; stroke-width: 1; stroke-dasharray: 4 4; }
+      .tick { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; fill: #8b949e; }
+      .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #c9d1d9; }
+      .red-line { fill: none; stroke: #f87171; stroke-width: 3; }
+      .green-line { fill: none; stroke: #34d399; stroke-width: 3; }
+      .dot-red { fill: #f87171; }
+      .dot-green { fill: #34d399; }
+      .ann { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.5px; font-weight: 700; fill: #fbbf24; }
+      .ann-sub { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; fill: #e6edf3; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="960" height="430"/>
+  <text x="36" y="36" class="title">측정 결과: EmbeddedRocksDB 증분 체크포인트 크기 변화 (No TTL vs 10s TTL Compaction Filter)</text>
+  <text x="36" y="56" class="sub">Apache Flink 1.20.1, Parallelism 4, 1KB UUID 상태 연속 유입, 체크포인트 주기 5초 (단위: MiB)</text>
+
+  <!-- Chart area: x=90..890 (width=800, 0..65s -> 12.307px/s), y=90..350 (height=260, 0..350MB -> 0.7428px/MB) -->
+  <rect x="70" y="76" width="854" height="316" class="panel"/>
+
+  <!-- Horizontal grid lines: 0, 100, 200, 300, 350 MB -->
+  <line x1="90" y1="350" x2="890" y2="350" class="axis"/>
+  <line x1="90" y1="275.7" x2="890" y2="275.7" class="grid"/>
+  <line x1="90" y1="201.4" x2="890" y2="201.4" class="grid"/>
+  <line x1="90" y1="127.1" x2="890" y2="127.1" class="grid"/>
+  <line x1="90" y1="90" x2="890" y2="90" class="grid"/>
+  <line x1="90" y1="90" x2="90" y2="350" class="axis"/>
+
+  <!-- Y ticks -->
+  <text x="82" y="354" text-anchor="end" class="tick">0 MiB</text>
+  <text x="82" y="279" text-anchor="end" class="tick">100 MiB</text>
+  <text x="82" y="205" text-anchor="end" class="tick">200 MiB</text>
+  <text x="82" y="131" text-anchor="end" class="tick">300 MiB</text>
+  <text x="82" y="94" text-anchor="end" class="tick">350 MiB</text>
+
+  <!-- X ticks: 0, 10, 20, 30, 40, 50, 60s -->
+  <text x="90" y="372" text-anchor="middle" class="tick">0s</text>
+  <text x="213" y="372" text-anchor="middle" class="tick">10s</text>
+  <text x="336" y="372" text-anchor="middle" class="tick">20s</text>
+  <text x="459" y="372" text-anchor="middle" class="tick">30s</text>
+  <text x="582" y="372" text-anchor="middle" class="tick">40s</text>
+  <text x="705" y="372" text-anchor="middle" class="tick">50s</text>
+  <text x="828" y="372" text-anchor="middle" class="tick">60s</text>
+
+  <!-- Run 5 (No TTL): (0,8.99)(5,36.80)(10,65.01)(15.1,93.13)(20.1,120.83)(25.1,148.95)(30.1,177.00)(35.2,204.97)(52.9,259.97)(57.9,286.70)(63.0,314.52) -->
+  <polyline class="red-line" points="90,343.3 151.5,322.7 213.1,301.7 275.8,280.8 337.4,260.2 398.9,239.4 460.5,218.5 523.2,197.7 741.1,156.9 802.6,137.0 865.4,116.4"/>
+  <circle cx="90" cy="343.3" r="3.5" class="dot-red"/>
+  <circle cx="213.1" cy="301.7" r="3.5" class="dot-red"/>
+  <circle cx="337.4" cy="260.2" r="3.5" class="dot-red"/>
+  <circle cx="523.2" cy="197.7" r="3.5" class="dot-red"/>
+  <circle cx="741.1" cy="156.9" r="3.5" class="dot-red"/>
+  <circle cx="865.4" cy="116.4" r="4.5" class="dot-red"/>
+  <text x="855" y="106" text-anchor="end" class="ann-sub" fill="#f87171">314.5 MiB (t=63s, 무제한 선형 폭증)</text>
+
+  <!-- Run 6 (10s TTL + Compaction Filter): (5,11.63)(10,39.89)(15,68.14)(20,96.40)(25.1,83.75)(30.1,111.85)(35.1,139.88)(40.1,168.05)(45.1,83.65)(50.1,111.98)(55.1,140.00)(60.1,167.95) -->
+  <polyline class="green-line" points="151.5,341.4 213.1,320.4 274.6,299.4 336.2,278.4 398.9,287.8 460.5,266.9 522.0,246.1 583.5,225.2 645.1,287.9 706.6,266.8 768.2,246.0 829.7,225.2"/>
+  <circle cx="151.5" cy="341.4" r="3.5" class="dot-green"/>
+  <circle cx="336.2" cy="278.4" r="3.5" class="dot-green"/>
+  <circle cx="398.9" cy="287.8" r="4.5" class="dot-green"/>
+  <circle cx="583.5" cy="225.2" r="4" class="dot-green"/>
+  <circle cx="645.1" cy="287.9" r="4.5" class="dot-green"/>
+  <circle cx="829.7" cy="225.2" r="4" class="dot-green"/>
+
+  <!-- Sawtooth annotations -->
+  <line x1="398.9" y1="287.8" x2="398.9" y2="322" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <text x="398.9" y="336" text-anchor="middle" class="ann">1차 컴팩션 (83.8 MiB, 업로드 3x)</text>
+
+  <line x1="645.1" y1="287.9" x2="645.1" y2="322" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <text x="645.1" y="336" text-anchor="middle" class="ann">2차 컴팩션 (83.7 MiB, 업로드 3x)</text>
+
+  <text x="583.5" y="213" text-anchor="middle" class="ann-sub">지연 회수 피크 168.1 MiB</text>
+  <text x="829.7" y="213" text-anchor="middle" class="ann-sub">168.0 MiB (상한 수렴)</text>
+
+  <!-- Legend -->
+  <rect x="110" y="92" width="415" height="52" fill="#0d1117" stroke="#30363d" rx="6"/>
+  <line x1="126" y1="109" x2="154" y2="109" class="red-line"/>
+  <text x="164" y="113" class="lbl">No TTL (fix=false): 63초 기준 314.5 MiB 선형 증가</text>
+  <line x1="126" y1="131" x2="154" y2="131" class="green-line"/>
+  <text x="164" y="135" class="lbl">10s TTL + Compaction Filter: 83.7~168.1 MiB 톱니 수렴</text>
+</svg>
