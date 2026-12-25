@@ -1,5 +1,5 @@
 ---
-title: "현대 데이터 스택 보충 편: 그래프 DB 없이 시작하는 AI 컨텍스트 표준(OKF · Agents Schema)과 온톨로지 vs 그래프 DB"
+title: "[데이터 엔지니어링 4/4] OKF, Agents Schema와 온톨로지"
 date: 2026-12-18 12:00:00 +0900
 description: "전용 온톨로지 플랫폼이나 별도 그래프 DB를 도입하기 전에 팀 단위로 가볍게 AI 컨텍스트를 정비할 수 있는 Google Cloud OKF(Open Knowledge Format v0.3)와 dbt·Fivetran Agents Schema(AGENTS.*), 그리고 온톨로지와 그래프 DB의 설계 차이를 정리했습니다."
 categories: data
@@ -12,11 +12,11 @@ tags: [OKF, "Agents Schema", Ontology, "Graph DB", "Context Engineering", "AI Ag
 
 <!--more-->
 
-> **시리즈 구성: 현대 데이터 엔지니어링 총정리**
-> 1. **1편**: [데이터 엔지니어링의 진화: 온프레미스 EDW·하둡부터 AI 네이티브·온톨로지까지](/data/2026/12/18/data-engineering-evolution-edw-to-ontology/)
-> 2. **2편**: [현대 데이터 스택 핵심 계층 심화: Iceberg 오픈 카탈로그, 시맨틱 레이어 vs 온톨로지, DuckDB·Polars 경량 스택](/data/2026/12/18/data-engineering-deep-dive-iceberg-ontology-duckdb/)
-> 3. **3편**: [2026년 데이터 엔지니어 역량 로드맵과 도메인 참조 아키텍처: AI 에이전트 & 실시간 분석](/data/2026/12/18/data-engineering-roadmap-and-reference-architectures/)
-> 4. **보충 편 (현재 글)**: 그래프 DB 없이 시작하는 AI 컨텍스트 표준(OKF · Agents Schema)과 온톨로지 vs 그래프 DB
+> **시리즈 구성: 데이터 엔지니어링**
+> 1. **1편**: [EDW에서 온톨로지까지, 6세대 진화](/data/2026/12/18/data-engineering-evolution-edw-to-ontology/)
+> 2. **2편**: [Iceberg, 온톨로지, DuckDB 핵심 계층](/data/2026/12/18/data-engineering-deep-dive-iceberg-ontology-duckdb/)
+> 3. **3편**: [역량 로드맵과 AI, 실시간 참조 아키텍처](/data/2026/12/18/data-engineering-roadmap-and-reference-architectures/)
+> 4. **4편 (현재 글)**: OKF, Agents Schema와 온톨로지
 
 ---
 
@@ -55,7 +55,7 @@ verified:
 관련 원천 스키마는 [fct_orders](../tables/fct_orders.md)를 참고합니다.
 ```
 
-* **운영 한계와 대응**: Git 문서와 실제 DW 스키마가 따로 놀면 컨텍스트 드리프트가 발생하므로 CI 단계에서 테이블 스키마·만료 일자(`stale_after`)를 자동 검증해야 합니다. 또한 리포지토리 단위 권한만 제공하므로 부서·행 단위 기밀 정책에는 적합하지 않으며, 사내 공용 도메인 지식과 정책 문서 관리에 우선 적용하는 편이 안전합니다.
+* **운영 한계와 대응**: Git 문서와 실제 DW 스키마가 어긋나는 문제를 막기 위해 CI 단계에서 테이블 스키마와 만료 일자(`stale_after`)를 자동 검증하는 파이프라인이 뒤따릅니다. 또한 리포지토리 단위 권한만 제공하므로 부서·행 단위 기밀 정책보다는 사내 공용 도메인 지식과 정책 문서 관리 영역에 적합합니다.
 
 ---
 
@@ -74,7 +74,7 @@ WHERE LOWER(description) LIKE '%순매출%'
    OR LOWER(model_name) LIKE '%orders%';
 ```
 
-* **운영 한계와 대응**: `AGENTS.*`는 에이전트가 원시 테이블 구조를 파악해 직접 SQL을 작성하도록 돕는 성격이 강합니다. 권한 통제가 없는 환경에서 원시 테이블 직접 SQL을 허용하면 지표 오계산이나 풀 스캔 비용 폭주가 생길 수 있으므로, 읽기 전용 뷰·스캔량 상한 가드레일과 결합하거나 핵심 재무·경영 KPI는 시맨틱 레이어 API와 병행하는 구성이 안전합니다.
+* **운영 한계와 대응**: `AGENTS.*`는 에이전트가 원시 테이블 구조를 파악해 직접 SQL을 작성하도록 돕는 성격이 강합니다. 권한 통제가 없는 환경에서 원시 테이블 직접 SQL을 허용하면 지표 오계산이나 풀 스캔 비용 폭주가 생길 수 있어, 읽기 전용 뷰·스캔량 상한 가드레일과 결합하거나 핵심 재무·경영 KPI는 시맨틱 레이어 API와 병행하는 방식이 쓰입니다.
 
 ---
 
@@ -92,10 +92,10 @@ WHERE LOWER(description) LIKE '%순매출%'
 * **여기서 멈추는 경우 (`3편 0단계` 기본형)**: 2-5명 규모 팀, 핵심 지표 20개 이하, 주된 AI 활용이 정형 질의응답·리포트 요약·사내 정책 확인이라면 `Agents Schema`(정형 메타데이터) + `OKF`(비정형 정책·장애 지식) 조합만으로 과도한 인프라 없이 높은 정확도를 확보할 수 있습니다.
 * **2-3편 엔터프라이즈 계층으로 확장하는 신호**: (1) 지표 수식이 부서·도구별로 갈라져 결정론적 SQL 컴파일러(시맨틱 레이어)가 필요할 때, (2) 계약서·공급망·사기 탐지처럼 3홉 이상 관계 순회가 빈번해 그래프 DB가 필요할 때, (3) 에이전트가 승인 절차를 거쳐 ERP·CRM 상태를 직접 변경해야 할 때(운영 온톨로지) 단계적으로 확장합니다.
 
-> **실전 구현 연계**: 보충 편에서 다룬 `dbt Agents Schema`와 `OKF v0.3`를 실제 한국 리테일 시나리오(BigQuery + Cloud Storage + CI 검증 + 절제 실험)로 구현한 핸즈온 사례는 [구오글스토어 리테일 AI 에이전트 1편(BigQuery와 dbt Agents Schema)](/data/2026/12/22/guoglestore-01-bigquery-agents-schema/)과 [2편(Cloud Storage와 OKF v0.3)](/data/2026/12/22/guoglestore-02-gcs-okf-v03-knowledge/)에서 확인할 수 있습니다.
+> **실전 구현 연계**: 보충 편에서 다룬 `dbt Agents Schema`와 `OKF v0.3`를 실제 한국 리테일 시나리오(BigQuery + Cloud Storage + CI 검증 + 구성별 비교 실험)로 구현한 핸즈온 사례는 [구오글스토어 리테일 AI 에이전트 1편(BigQuery와 dbt Agents Schema)](/data/2026/12/22/guoglestore-01-bigquery-agents-schema/)과 [2편(Cloud Storage와 OKF v0.3)](/data/2026/12/22/guoglestore-02-gcs-okf-v03-knowledge/)에서 확인할 수 있습니다.
 
-* **이전 글**: [3편: 2026년 데이터 엔지니어 역량 로드맵과 도메인 참조 아키텍처 (AI 에이전트 & 실시간 분석)](/data/2026/12/18/data-engineering-roadmap-and-reference-architectures/)
-* **2편 다시 보기**: [2편: 현대 데이터 스택 핵심 계층 심화 (Iceberg 오픈 카탈로그, 시맨틱 레이어 vs 온톨로지, DuckDB·Polars 경량 스택)](/data/2026/12/18/data-engineering-deep-dive-iceberg-ontology-duckdb/)
+* **이전 글**: [3편: 역량 로드맵과 AI, 실시간 참조 아키텍처](/data/2026/12/18/data-engineering-roadmap-and-reference-architectures/)
+* **2편 다시 보기**: [2편: Iceberg, 온톨로지, DuckDB 핵심 계층](/data/2026/12/18/data-engineering-deep-dive-iceberg-ontology-duckdb/)
 
 ---
 
