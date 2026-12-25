@@ -36,8 +36,8 @@
   <text x="64" y="219" class="mono">state.backend.rocksdb.memory.managed: true</text>
 
   <rect x="50" y="234" width="404" height="44" class="z-net"/>
-  <text x="64" y="253" class="orange">3. Network + Framework Off-Heap (기본 10-15%, Direct)</text>
-  <text x="64" y="269" class="lbl">Netty 셔플 버퍼 (keyBy, rebalance) → 부족 시 DirectBufferMemory OOM</text>
+  <text x="64" y="253" class="orange">3. Network + Task/Framework Off-Heap (Direct)</text>
+  <text x="64" y="269" class="lbl">Network 부족 → Insufficient buffers / Off-Heap 부족 → Direct OOM</text>
 
   <rect x="50" y="286" width="196" height="36" class="z-meta"/>
   <text x="62" y="303" class="h4">4. JVM Metaspace</text>
@@ -61,9 +61,9 @@
   <text x="524" y="209" class="mono">write-buffer-ratio / high-prio-pool-ratio 튜닝</text>
 
   <rect x="510" y="246" width="400" height="110" class="z-net"/>
-  <text x="524" y="267" class="orange">Case B: OutOfMemoryError: Direct buffer memory</text>
-  <text x="524" y="286" class="lbl">• 증상: 대규모 keyBy, rebalance 셔플 시 JVM 예외 발생</text>
-  <text x="524" y="303" class="lbl">• 원인: 병렬도 증가 대비 Network Memory 풀 부족</text>
-  <text x="524" y="320" class="lbl">• 대응: taskmanager.memory.network.fraction 0.15-0.20 상향</text>
-  <text x="524" y="337" class="mono">buffer-debloat.enabled: true + network.max 상한 조정</text>
+  <text x="524" y="267" class="orange">Case B: Network Buffer 부족 vs DirectBuffer OOM</text>
+  <text x="524" y="286" class="lbl">• 병렬도 증가 → Insufficient number of network buffers</text>
+  <text x="524" y="303" class="lbl">  → network.fraction 0.15-0.20, network.max 2g+ 상향</text>
+  <text x="524" y="320" class="lbl">• 외부 커넥터 Direct 초과 → DirectBufferMemory OOM</text>
+  <text x="524" y="337" class="mono">task.off-heap.size 256m-512m+ 증설 (기본 0m)</text>
 </svg>

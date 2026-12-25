@@ -8,7 +8,7 @@ tags: ["Apache Flink", Streaming, RocksDB, "Flink SQL", Checkpoints, Watermark, 
 
 전체 데이터 팀 기준으로 보면 Apache Flink는 대중적인 도구가 아닙니다. 대다수 기업은 15분-1시간 증분 배치(BigQuery, Snowflake, dbt)나 관리형 Cloud Dataflow, 단순 Kafka Consumer로 요구사항을 충족합니다. 그러나 초당 수만 건 이상의 이벤트에서 상태(State)를 유지하며 수 초 이내에 집계, 조인, 이상 탐지를 처리해야 하는 대규모 트래픽 환경에서는 이야기가 달라집니다.
 
-국내에서도 네이버, 카카오, 쿠팡, 토스, 우아한형제들, 당근, 대형 게임사 등 실시간 정산, FDS(이상거래탐지), 광고 빈도 제한(Frequency Capping), 실시간 추천 피처 파이프라인을 운영하는 조직에서 Flink를 핵심 엔진으로 씁니다. 공개된 국내 기술 블로그와 컨퍼런스 사례를 보면, 토스는 Kafka와 Flink 단일 스택 위에 RocksDB 메모리, 컴팩션 튜닝을 적용해 며칠에서 일주일 단위 대규모 상태 집계를 운영했고, 당근은 Flink Kubernetes Operator 기반의 3분 이내 체크포인트 자동 복구와 Exponential Backoff 체계를 구축했으며, 카카오는 쿠버네티스 기반 Flink 플랫폼으로 멀티 팀 자원 격리를 해결했습니다.
+국내에서도 네이버, 카카오, 쿠팡, 토스, 우아한형제들, 당근, 대형 게임사 등 실시간 정산, FDS(이상거래탐지), 광고 빈도 제한(Frequency Capping), 실시간 추천 피처 파이프라인을 운영하는 조직에서 Flink를 핵심 엔진으로 씁니다. 공개된 국내 기술 블로그와 컨퍼런스 사례를 보면 각 사의 운영 초점이 분명히 드러납니다. 토스는 Kafka와 Flink 단일 스택 위에 RocksDB 메모리, 컴팩션 튜닝을 적용해 며칠에서 일주일 단위 대규모 상태 집계를 운영했고, 당근은 Flink Kubernetes Operator 기반의 3분 이내 체크포인트 자동 복구와 Exponential Backoff 체계를 구축했으며, 카카오는 쿠버네티스 기반 Flink 플랫폼으로 멀티 팀 자원 격리를 해결했습니다.
 
 현업 스트리밍 팀이 자주 부딪히는 병목은 크게 네 가지입니다. 상태 크기와 복구 시간의 결합, 백프레셔로 인한 체크포인트 연쇄 붕괴, RocksDB Native Off-Heap 메모리 OOMKilled(Exit 137), 그리고 배포, 스키마 변경 시 Savepoint 호환성 문제입니다. 2025년 3월 Apache Flink 2.0이 출시된 이후 2.x 생태계가 확산 중이지만, 2.0에서 구형 `SourceFunction`/`SinkFunction`이 제거되고 Java 17 이상이 강제되며 Savepoint 호환성이 단절된 탓에, 2026년 말 현재 대다수 프로덕션 자산은 여전히 **Flink 1.20 LTS** 위에서 운영됩니다.
 
@@ -167,7 +167,7 @@ desc.enableTimeToLive(ttlConfig);
 
 테스트 결과에는 대규모 운영에서 자주 놓치는 **세 가지 함정**이 드러납니다.
 
-1. **쓰기량 기반 지연 회수(Lazy Compaction Reclamation)**: 그래프의 톱니는 20초 타이머가 아니라 **RocksDB L0 SST 파일 개수 임계치**(쓰기량)가 찼을 때 컴팩션이 발동해 만들어진 결과입니다. 피크(`168.1 MiB`)가 바닥(`83.7 MiB`)의 약 2배까지 치솟으므로 로컬 SSD는 정상 상태의 2-2.5배 여유가 필요하며, 트래픽이 끊기는 야간에는 쓰기가 없어 만료된 상태가 수 시간 동안 디스크에 남을 수 있어 `periodicCompactionTime` 설정이 중요합니다.
+1. **쓰기량 기반 지연 회수(Lazy Compaction Reclamation)**: 그래프의 톱니는 고정 시간(20초) 타이머가 아닌 쓰기량 기준입니다. **RocksDB L0 SST 파일 개수 임계치**가 찰 때마다 컴팩션이 발동하며 나타난 패턴입니다. 피크(`168.1 MiB`)가 바닥(`83.7 MiB`)의 약 2배까지 치솟으므로 로컬 SSD는 정상 상태의 2-2.5배 여유가 필요하며, 트래픽이 끊기는 야간에는 쓰기가 없어 만료된 상태가 수 시간 동안 디스크에 남을 수 있어 `periodicCompactionTime` 설정이 중요합니다.
 2. **컴팩션 직후 증분 체크포인트 3배 쓰기 증폭(Write Amplification)**: `fix=true`의 원본 측정 로그에서 평상시 체크포인트당 원격 업로드 크기(`checkpointed_size`)는 `28.0-28.4 MiB`였으나, 1차, 2차 컴팩션 직후인 `chk-5`(`t=25.1s`)와 `chk-9`(`t=45.1s`)에서는 **`83.8 MiB`와 `83.7 MiB`로 3배 급증**했습니다. 컴팩션으로 기존 SST 파일이 새로운 L1 SST 파일로 재작성되면서 Flink가 새 파일 전체를 원격 스토리지(GCS/S3)에 재업로드하기 때문입니다. 대규모 상태 잡에서 컴팩션과 체크포인트가 겹치면 네트워크 대역폭과 GCS PUT 트래픽이 순간 폭증합니다.
 3. **Processing Time 전용 제약과 Timer Coalescing**: `StateTtlConfig`는 Processing Time만 지원합니다. 장애 복구로 Kafka 과거 오프셋을 대량 리플레이하면 이미 지난 이벤트가 현재 시각으로 다시 쓰이며 TTL이 연장됩니다. Event Time 기준 정밀 만료가 필요해 `KeyedProcessFunction`의 `registerEventTimeTimer()`를 쓸 때는, 수천만 키마다 개별 타이머를 등록하면 Timer State 폭주와 동시 Firing 스파이크가 생기므로 **Timer Coalescing**(예: 1분, 5분 버킷으로 반올림해 묶기)을 적용합니다.
 
@@ -183,10 +183,10 @@ desc.enableTimeToLive(ttlConfig);
 
 | 메모리 영역 | 설정 키 | 기본 비중/크기 | 주요 용도 및 OOM 증상 |
 | :--- | :--- | :--- | :--- |
-| **1. Task + Framework Heap** | `taskmanager.memory.task.heap.size` | 잔여분 (~25-30%) | 사용자 객체, 윈도우 컬렉션, HashMap 상태 백엔드. 부족 시 `Java heap space` 및 GC Pause 폭증 |
+| **1. Task + Framework Heap** | `taskmanager.memory.task.heap.size` | 잔여분 (약 25-30%) | 사용자 객체, 윈도우 컬렉션, HashMap 상태 백엔드. 부족 시 `Java heap space` 및 GC Pause 폭증 |
 | **2. Managed Memory** | `taskmanager.memory.managed.fraction` | 기본 `0.4` (40%) | RocksDB Block Cache, Write Buffer(MemTable), Index/Filter Blocks 할당 풀 (Native Off-Heap) |
-| **3. Network Memory** | `taskmanager.memory.network.fraction` | 기본 `0.1` (min 64m, max 1g) | `keyBy`, `rebalance` 셔플용 Netty Direct Buffer. 병렬도 상승 시 **`DirectBufferMemory OOM`** 주원인 |
-| **4. Framework Off-Heap** | `taskmanager.memory.framework.off-heap.size` | 기본 `128m` | Flink 프레임워크 자체 Direct/Native 버퍼 |
+| **3. Network Memory** | `taskmanager.memory.network.fraction` | 기본 `0.1` (min 64m, max 1g) | `keyBy`, `rebalance` 셔플용 Netty 버퍼 풀. 병렬도 상승 시 `Insufficient number of network buffers` 주원인 |
+| **4. Task / Framework Off-Heap** | `taskmanager.memory.task.off-heap.size` | Task `0m` / Framework `128m` | 외부 커넥터(Kafka, GCS, ClickHouse)와 Netty Direct ByteBuffer 풀. 한도 초과 시 `DirectBufferMemory OOM` |
 | **5. JVM Metaspace** | `taskmanager.memory.jvm-metaspace.size` | 기본 `256m` | 로드된 클래스 메타데이터. Flink SQL 동적 코드 생성(Janino)이 많으면 `384m-512m` 상향 필요 |
 | **6. JVM Overhead** | `taskmanager.memory.jvm-overhead.fraction` | 기본 `0.1` (min 192m, max 1g) | 스레드 스택, JNI, Native allocator 단편화 완충 영역. 부족 시 **`OOMKilled (Exit 137)`** |
 
@@ -198,10 +198,10 @@ desc.enableTimeToLive(ttlConfig);
 * 공식 Flink 이미지는 `glibc malloc`의 멀티스레드 Arena 누수(메모리 단편화)를 막기 위해 `jemalloc`을 `LD_PRELOAD`로 활성화합니다. 커스텀 이미지를 만들 때 `jemalloc`이 빠지지 않도록 확인하고, `glibc`를 써야 하는 환경이라면 `MALLOC_ARENA_MAX=2`를 환경 변수로 제한합니다.
 * `taskmanager.memory.jvm-overhead.fraction`을 `0.15-0.20`으로 늘리고 `jvm-overhead.max` 상한도 함께 올려 Native RSS 스파이크를 흡수합니다.
 
-**Case B: `DirectBufferMemory OOM` 대응**
+**Case B: Network Buffer 부족 vs `DirectBufferMemory OOM` 구분 대응**
 
-* 병렬도가 64-256 이상으로 커지면 태스크 간 네트워크 채널 수가 제곱에 비례해 증가하며 기본 Network Memory 상한(`1g`)을 넘기게 됩니다.
-* `taskmanager.memory.network.fraction`을 `0.15-0.20`으로, `taskmanager.memory.network.max`를 `2g` 이상으로 상향하고 `buffer-debloat.enabled: true`를 병행합니다.
+* 병렬도가 64-256 이상으로 커지며 태스크 간 네트워크 채널 수가 급증하면 `IOException: Insufficient number of network buffers`가 발생합니다. 이 경우 `taskmanager.memory.network.fraction`을 `0.15-0.20`으로, `taskmanager.memory.network.max`를 `2g` 이상으로 상향하고 `buffer-debloat.enabled: true`를 병행합니다.
+* 반면 `java.lang.OutOfMemoryError: Direct buffer memory`는 외부 커넥터(Kafka, GCS, ClickHouse 등)나 Netty가 JVM `-XX:MaxDirectMemorySize`(`framework.off-heap + task.off-heap + network`) 한도를 초과해 Direct ByteBuffer를 할당할 때 발생합니다. 기본 `task.off-heap.size`가 `0m`이므로 해당 값을 `256m-512m` 이상으로 증설하거나 `framework.off-heap.size`를 늘려 해결합니다.
 
 ### 5.3 `ConfigurableRocksDBOptionsFactory` 실전 튜닝 예시
 
@@ -222,16 +222,21 @@ public class ProductionRocksDBOptionsFactory implements ConfigurableRocksDBOptio
         BloomFilter bloomFilter = new BloomFilter(10, false);
         handlesToClose.add(bloomFilter); // JNI Native 객체 누수 방지 (태스크 재시작 시 해제 필수)
 
-        BlockBasedTableConfig tableConfig = new BlockBasedTableConfig()
+        // PredefinedOptions가 설정한 기존 테이블 옵션을 덮어쓰지 않도록 재사용
+        BlockBasedTableConfig tableConfig =
+            (currentOptions.tableFormatConfig() instanceof BlockBasedTableConfig)
+                ? (BlockBasedTableConfig) currentOptions.tableFormatConfig()
+                : new BlockBasedTableConfig();
+        tableConfig
             .setFilterPolicy(bloomFilter)                      // 불필요한 SST 포인트 조회 I/O 차단
             .setCacheIndexAndFilterBlocks(true)                // Index/Filter를 Block Cache 상한 내 통제
             .setPinL0FilterAndIndexBlocksInCache(true);        // L0 핫 인덱스 캐시 고정
 
         return currentOptions
             .setTableFormatConfig(tableConfig)
-            .setCompactionStyle(CompactionStyle.LEVEL)         // 읽기 균형형은 LEVEL, 쓰기 극대화 시 UNIVERSAL 검토
-            .setLevel0SlowdownWritesTrigger(20)
-            .setLevel0StopWritesTrigger(36);                   // L0 폭주 시 Write Stall 방어 임계치
+            .setCompactionStyle(CompactionStyle.LEVEL)         // 읽기 균형형은 LEVEL, 대규모 쓰기 위주라면 UNIVERSAL 검토
+            .setLevel0SlowdownWritesTrigger(20)                // RocksDB 기본 기준선(쓰기 폭주 워크로드에서 상향 검토)
+            .setLevel0StopWritesTrigger(36);                   // L0 폭주 시 Write Stall 방어 임계치(기본 기준선)
     }
 
     @Override
@@ -251,19 +256,19 @@ public class ProductionRocksDBOptionsFactory implements ConfigurableRocksDBOptio
 
 타임딜, 라이브커머스, 인기 게임 이벤트, 대형 가맹점 정산처럼 트래픽의 30-50%가 특정 키(예: 특정 `merchant_id`, `product_id`, `null` 키)에 몰리면 `keyBy` 이후 **단일 서브태스크 1개만 `busyTimeMsPerSecond = 1000ms` 포화** 상태에 빠지고 나머지 31개 서브태스크는 유휴 상태로 남습니다.
 
-이 상태에서 Flink Kubernetes Operator Autoscaler를 켜 두면 치명적인 역효과가 발생합니다. Autoscaler는 병목 버텍스의 최대 부하를 보고 전체 병렬도를 32 → 64 → 128로 끝없이 늘리지만, 해시 파티셔닝 구조상 해당 핫 키는 여전히 **단일 서브태스크 1개**로만 라우팅되므로 병목은 전혀 풀리지 않고 클러스터 비용만 수 배로 늘어납니다.
+이 상태에서 Flink Kubernetes Operator Autoscaler를 켜 두면 비용만 늘고 병목은 그대로 남는 역효과가 발생합니다. Autoscaler는 병목 버텍스의 최대 부하를 보고 전체 병렬도를 32 → 64 → 128로 끝없이 늘리지만, 해시 파티셔닝 구조상 해당 핫 키는 여전히 **단일 서브태스크 1개**로만 라우팅되므로 병목은 전혀 풀리지 않고 클러스터 비용만 수 배로 늘어납니다.
 
 DataStream에서는 핫 키에 랜덤 접두사(`0..N-1`)를 붙여 1차 부분 집계를 분산한 뒤 접두사를 떼고 2차 최종 집계를 수행하는 **2단계 Salting**(Local-Global Aggregation)으로 단일 서브태스크 병목을 분산합니다.
 
 ### 6.2 Flink SQL 프로덕션 필수 튜닝 4가지
 
-국내 커머스, 핀테크, 게임사의 실시간 파이프라인 상당수는 DataStream 대신 **Flink SQL**로 작성됩니다. Flink SQL은 선언적 문법 뒤에 숨겨진 상태 폭주와 셔플 비용을 옵션으로 직접 통제해야 프로덕션에서 버틸 수 있습니다.
+국내 커머스, 핀테크, 게임사의 실시간 파이프라인 상당수는 DataStream 대신 **Flink SQL**로 작성됩니다. 선언적 쿼리 내부에서 상태와 셔플이 자동 생성되므로, 아래 4가지 옵션으로 상태 크기와 셔플 비용을 명시적으로 제한합니다.
 
 ```sql
 -- 1. Unbounded Regular Join 및 Group By 상태 폭주 차단 (필수)
 SET 'table.exec.state.ttl' = '24 h';
 
--- 2. Mini-Batch 활성화: 레코드 1건당 RocksDB 읽기/쓰기를 배치로 묶어 I/O 대폭 절감
+-- 2. Mini-Batch 활성화: 레코드 1건당 RocksDB 읽기/쓰기를 배치로 묶어 I/O 횟수 절감
 SET 'table.exec.mini-batch.enabled' = 'true';
 SET 'table.exec.mini-batch.allow-latency' = '2 s';
 SET 'table.exec.mini-batch.size' = '5000';
