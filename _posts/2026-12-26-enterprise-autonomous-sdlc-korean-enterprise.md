@@ -8,17 +8,17 @@ description: "Lex Fridman #507에서 공개된 Anthropic 내부 자율 SDLC 패�
 permalink: /ai-engineering/enterprise-autonomous-sdlc/
 ---
 
-2026년 12월 공개된 렉스 프리드먼(Lex Fridman) 팟캐스트 #507에서 Anthropic의 보리스 체르니(Claude Code 창시자, 리드)와 케이틀린 레시(Claude Platform Engineering 리드)는 사내 개발 프로세스의 변화를 구체적으로 설명했습니다. 클로드 코드 제품은 약 1년째 코드 100%를 에이전트가 작성합니다. 구현 뒤의 코드 리뷰, 보안 스캔, 프라이버시 검사, 승인, 사내 배포까지 역할이 나뉜 여러 에이전트가 파이프라인으로 이어받습니다. 개발자는 코드를 직접 타이핑하고 줄 단위로 읽는 대신, 문제를 정의하고 수백-수천 개의 비동기 에이전트를 지휘하는 쪽으로 역할이 옮겨 갔습니다.
+2026년 12월 공개된 렉스 프리드먼(Lex Fridman) 팟캐스트 #507에서 Anthropic의 보리스 체르니(Claude Code 창시자, 리드)와 케이틀린 레시(Claude Platform Engineering 리드)는 사내 개발 프로세스의 변화를 구체적으로 설명했습니다. Claude Code 제품은 약 1년째 코드 100%를 에이전트가 작성합니다. 구현 뒤의 코드 리뷰, 보안 스캔, 프라이버시 검사, 승인, 사내 배포까지 역할이 나뉜 여러 에이전트가 파이프라인으로 이어받습니다. 개발자는 코드를 직접 타이핑하고 줄 단위로 읽는 대신, 문제를 정의하고 수백-수천 개의 비동기 에이전트를 지휘하는 쪽으로 역할이 옮겨 갔습니다.
 
-이 방식을 대한민국 엔터프라이즈 환경에 그대로 가져오면 현실의 벽에 바로 부딪힙니다. 망분리와 폐쇄망, 개인정보보호법(PIPA)과 금융권 클라우드 규정, 사내 ITSM 변경 결재, 오픈소스 라이선스(GPL 계열) 통제, 특정 AI, 클라우드 벤더 종속 문제가 한꺼번에 걸리기 때문입니다. Anthropic의 다중 에이전트 파이프라인 구조를 벤더 중립 4-Plane 포트-어댑터 아키텍처로 다시 설계하고, Python 3.12+ 프로토타입과 Google Cloud 라이브 연동 테스트까지 직접 돌려 보며 확인한 설계 기준과 함정을 정리했습니다.
+이 방식을 대한민국 엔터프라이즈 환경에 그대로 가져오면 현실의 벽에 바로 부딪힙니다. 망분리와 폐쇄망, 개인정보보호법(PIPA)과 금융권 클라우드 규정, 사내 ITSM 변경 결재, 오픈소스 라이선스(GPL 계열) 통제, 특정 AI 및 클라우드 벤더 종속 문제가 한꺼번에 걸리기 때문입니다. Anthropic의 다중 에이전트 파이프라인 구조를 벤더 중립 4-Plane 포트-어댑터 아키텍처로 다시 설계하고, Python 3.12+ 프로토타입과 Google Cloud 라이브 연동 테스트까지 직접 돌려 보며 확인한 설계 기준과 함정을 정리했습니다.
 
 <!--more-->
 
 > **구현 및 검증 범위 요약**
-> * **구현 범위**: 4-Plane 제어면, 실행면, 검증면, 거버넌스 프로토타입(`enterprise-autonomous-sdlc/`, 소스, 테스트, 벤치마크, 설정, 인프라 포함 94개 파일, Python 3.12+), 온프레미스 Kubernetes(`Kata Containers`/`gVisor`) 및 Google Cloud 서울 리전(`asia-northeast3`) 참조 매니페스트.
-> * **로컬 실행 검증**: 단위, 통합, 부하, 4-Plane E2E 테스트 61건 통과(`pytest`, 0 실패, 0 스킵), 정적 코드, 시크릿 스캔 0 오류, 0 경고, 오프라인 CLI 데모(`--mode demo`) 및 운영 대시보드(`--mode dashboard`) 경고 0건 실행, 20-스레드 동시 `WarmSandboxPool` 부하 테스트(교착, 고아 샌드박스 0건).
-> * **Google Cloud 라이브 연동 및 3개 모델 계층 벤치마크**: 사전 점검 스크립트(`asia-northeast3` 리전 및 4개 필수 API 활성화 확인), `google-genai==3.12.0`, `google-cloud-storage==3.18.2` 기반 단일 파일 라이브 E2E(21초, `USD 0.005954`), 다중 파일 10건 엔터프라이즈 벤치마크 22회 라이브 실행(생성기 3개 계층 `google/gemini-4-hydrogen`, `google/gemini-3.8-flash`, `google/gemini-3.1-flash-lite` + 고정 평가기 `google/gemini-4-neon`), 서울 리전 Cloud Storage WORM 임시 버킷 보존 정책(조기 삭제 HTTP 403 차단, PII 마스킹, 재시작 해시 체인 검증 후 정리 완료).
-> * **미배포 참조 매니페스트**: 상시 과금이 발생하는 Private GKE Autopilot, Cloud Run v2 클러스터 배포와 온프레미스 Kubernetes, GitLab CI, GitHub Actions 템플릿은 구문, 교차 정합성 테스트까지 완료한 참조 구성으로 유지했습니다.
+> * **구현 범위**: 4-Plane 제어면, 실행면, 검증면, 거버넌스 프로토타입(`enterprise-autonomous-sdlc/`, 소스, 테스트, 벤치마크, 설정, 인프라 포함 94개 파일, Python 3.12+), 온프레미스 Kubernetes(`Kata Containers`/`gVisor`) 및 Google Cloud 서울 리전(`asia-northeast3`) 참조 매니페스트
+> * **로컬 실행 테스트**: 단위, 통합, 부하, 4-Plane E2E 테스트 61건 통과(`pytest`, 0 실패, 0 스킵), 정적 코드 및 시크릿 스캔 0 오류, 0 경고, 오프라인 CLI 데모(`--mode demo`) 및 운영 대시보드(`--mode dashboard`) 경고 0건 실행, 20개 스레드 동시 `WarmSandboxPool` 부하 테스트(교착, 고아 샌드박스 0건)
+> * **Google Cloud 라이브 연동 및 3개 모델 계층 벤치마크**: 사전 점검 스크립트(`asia-northeast3` 리전 및 4개 필수 API 활성화 확인), `google-genai==3.12.0`, `google-cloud-storage==3.18.2` 기반 단일 파일 라이브 E2E(21초, `USD 0.005954`), 다중 파일 10건 엔터프라이즈 벤치마크 22회 라이브 실행(생성기 3개 계층 `google/gemini-4-hydrogen`, `google/gemini-3.8-flash`, `google/gemini-3.1-flash-lite` + 고정 평가기 `google/gemini-4-neon`), 서울 리전 Cloud Storage WORM 임시 버킷 보존 정책(조기 삭제 HTTP 403 차단, PII 마스킹, 재시작 해시 체인 검증 후 정리 완료)
+> * **미배포 참조 매니페스트**: 상시 과금이 발생하는 Private GKE Autopilot, Cloud Run v2 클러스터 배포와 온프레미스 Kubernetes, GitLab CI, GitHub Actions 템플릿의 구문 및 교차 정합성 테스트까지 완료한 참조 구성 유지
 
 요구사항 접수부터 다중 검증 게이트, 클라우드, 온프레미스 배포까지의 전체 개념 흐름입니다.
 
@@ -53,7 +53,43 @@ Anthropic의 공개 엔지니어링 아티클(2024-2026)과 업계 사례(Stripe
 
 아키텍처에서 가장 먼저 분리한 보안 경계는 에이전트 런타임과 훅(Hooks)의 실행 위치입니다. 격리 샌드박스 안에 코딩 에이전트 SDK와 `PreToolUse`/`PostToolUse` 훅을 함께 띄우면, 프롬프트 인젝션이나 테스트 코드(`conftest.py` 등) 실행으로 같은 OS 컨텍스트의 훅을 변조하거나 AI 게이트웨이 토큰을 빼낼 수 있습니다.
 
-따라서 Agent Loop, Control Hooks, Credential Proxy, Private AI Gateway는 모두 신뢰 경계 내부인 **Control Plane**에 두고, **Execution Sandbox Plane**(사내 Kubernetes 위 Kata Containers 또는 gVisor Pod)은 자격 증명이 단 한 건도 들어 있지 않은 Zero-Secret 원격 파일, 셸 실행기로만 격리했습니다. 프로덕션 참조 네트워크 정책(`sandbox-network-policy.yaml`)은 8443 포트 기반 mTLS Tool RPC 인그레스를 전제로 하며, 현재 `K8sSandboxProvider` 참조 어댑터는 별도 데몬 의존성을 줄이기 위해 `kubectl exec`로 동일한 `SandboxProvider` 인터페이스를 구현했습니다. 샌드박스 내부에서는 `dnsPolicy: None`으로 직접 DNS 질의를 차단해 DNS 터널링을 막고, `hostAliases`로 사내 미러 프록시(`10.96.0.100:3128`)만 허용합니다.
+따라서 Agent Loop, Control Hooks, Credential Proxy, Private AI Gateway는 모두 신뢰 경계 내부인 **Control Plane**에 두고, **Execution Sandbox Plane**(사내 Kubernetes 위 Kata Containers 또는 gVisor Pod)은 자격 증명이 단 한 건도 들어 있지 않은 Zero-Secret 원격 파일, 셸 실행기로만 격리했습니다. 프로덕션 참조 네트워크 정책(`sandbox-network-policy.yaml`)은 8443 포트 기반 mTLS Tool RPC 인그레스를 전제로 하며, 현재 `K8sSandboxProvider` 참조 어댑터는 별도 데몬 의존성을 줄이기 위해 `kubectl exec`로 동일한 `SandboxProvider` 인터페이스를 구현했습니다. 다만 `kubectl exec` 방식은 Control Plane에 `pods/exec` RBAC 권한을 부여해야 하고 모든 명령이 Kubernetes API Server를 경유합니다. 동시 실행 규모가 커지는 프로덕션 환경에서는 최소 권한과 RPC 단위 감사 로깅을 위해 샌드박스 내부 mTLS RPC 데몬으로 교체하는 편이 적절합니다. 샌드박스 내부에서는 `dnsPolicy: None`으로 직접 DNS 질의를 차단해 DNS 터널링을 막고, `hostAliases`로 사내 미러 프록시(`10.96.0.100:3128`)만 허용합니다.
+
+실제 클러스터에 적용하는 `infra/k8s/sandbox-network-policy.yaml`의 핵심 격리 정책입니다. Default-Deny를 먼저 걸고, Control Plane(8443) 인그레스와 사내 미러 프록시(3128) 이그레스만 예외로 엽니다.
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sdlc-sandbox-default-deny
+  namespace: sdlc-sandbox
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: execution-sandbox
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sdlc-sandbox-allow-control-and-mirror
+  namespace: sdlc-sandbox
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: execution-sandbox
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: sdlc-control-plane } }
+          podSelector: { matchLabels: { app.kubernetes.io/component: agent-host } }
+      ports: [{ protocol: TCP, port: 8443 }]
+  egress:
+    - to:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: sdlc-egress-proxy } }
+          podSelector: { matchLabels: { app.kubernetes.io/component: mirror-egress-proxy } }
+      ports: [{ protocol: TCP, port: 3128 }]
+```
 
 ### 2.1 포트-어댑터(Port-Adapter) 매핑표
 
@@ -76,8 +112,8 @@ Anthropic의 공개 엔지니어링 아티클(2024-2026)과 업계 사례(Stripe
 ### 3.1 프롬프트 vs 제어면 코드 vs 인프라, IAM 책임 경계
 
 | 보장 항목 | 시스템 프롬프트 | 제어면 애플리케이션 코드 | 인프라, K8s, IAM | 설계 적용 근거 |
-| :--- | :---: | :---: | :---: | :--- |
-| **시크릿 유출 차단** | 보조 (출력 금지 안내) | **1차 차단** (`CredentialProxy` 단기 토큰, `PreToolUseHook`, `PostToolUseHook`, `SecretScanner`, `scrub_environment`) | **최종 보안 경계** (샌드박스 시크릿 0건, `dnsPolicy: None`, Default-Deny `NetworkPolicy`, Gate 2 시크릿 제로 러너) | 프롬프트 인젝션이나 악성 테스트 코드 실행 시에도 탈취할 자격 증명 자체가 샌드박스에 없음 |
+| :--- | :---: | :--- | :--- | :--- |
+| **시크릿 유출 차단** | 보조 (출력 금지 안내) | **1차 차단** (`CredentialProxy` 단기 토큰, `PreToolUseHook`, `PostToolUseHook`, `SecretScanner`, `scrub_environment`) | **최종 보안 경계** (샌드박스 시크릿 0건, `dnsPolicy: None`, Default-Deny `NetworkPolicy`, Gate 2 Zero-Secret 러너) | 프롬프트 인젝션이나 악성 테스트 코드 실행 시에도 탈취할 자격 증명 자체가 샌드박스에 없음 |
 | **정책 변조 및 TOCTOU 차단** | 미사용 | **강제** (`main` 브랜치 전용 `tier_policy.yaml` 로드, `(base_sha, head_sha, tree_sha)` 3-SHA 바인딩) | Branch Protection, `workflows: write` 미부여 토큰 | 검증 통과 후 머지 직전 커밋 추가나 PR 내부 정책 파일 변조를 원자적으로 차단 |
 | **데이터 주권, PIPA 준수** | 보조 (PII 로깅 금지 안내) | **강제** (`DataClassificationRouter`의 `CONFIDENTIAL` 외부 라우팅 차단, `PrivacyPipaEvaluator`, WORM 기록 전 PII 마스킹) | 국내 리전(`asia-northeast3`) 강제 변수 검증, 온프레미스 추론망 격리 | 주민번호, 계좌, 연락처 평문 로깅 및 국외 이전을 코드, 인프라 양측에서 차단 |
 | **비용 폭주, 무한 루프 차단** | 보조 (간결한 수정 유도) | **강제** (태스크당 `USD 5`, 25턴 상한, `(gate, rule, file)` 동일 실패 3회 `ESCALATED_DRAFT_PR`, Redis 장애 시 Fail-Closed) | Pod `activeDeadlineSeconds` 및 K8s 리소스 쿼터 | 테스트 실패 루프(Doom Spiral)로 단시간에 예산이 소진되는 사고 예방 |
@@ -90,8 +126,8 @@ Anthropic의 공개 엔지니어링 아티클(2024-2026)과 업계 사례(Stripe
 ![End-to-End 실행 및 검증 워크플로우 시퀀스](/assets/image/posts/enterprise-autonomous-sdlc/02-e2e-workflow.png)
 
 1. **Intake 및 멱등성, 권한 검증**: SSO 사번 RBAC와 웹훅 HMAC-SHA256 서명을 확인하고, `delivery_id` 유니크 키로 중복 이벤트를 제거합니다. 외부 포크 PR을 차단하고 숨겨진 HTML 주석을 제거한 뒤 `<untrusted_input>` 경계 태그로 감싸 제어면에 전달합니다.
-2. **Gate 1-2 (결정론적 레일 & Zero-Secret CI)**: Control-side `PreToolUse` 훅이 `.git/`, CI 설정, `AGENTS.md` 접근을 차단합니다. 이어서 Gate 2는 시크릿 제로, 읽기 전용 캐시 격리 러너에서 다국어 SAST(Python, Java/Spring, TypeScript/JavaScript), 시크릿 스캔, 오픈소스 라이선스(GPL/AGPL 차단), CycloneDX SBOM 검사, Test-Diff 정책 검사를 수행합니다.
-3. **Gate 3 (독립 병렬 평가기 + 2차 오탐 필터)**: Code Reviewer, Security Auditor(CWE/OWASP), Privacy, PIPA Evaluator(`PrivacyPipaEvaluator`, 주민번호, 전화, 계좌 평문 로깅 및 국외 전송 탐지) 3개 독립 평가기가 병렬로 실행되고, 2차 그라운딩 필터가 오탐을 걸러낸 뒤 3-SHA가 바인딩된 `GateVerdict`를 반환합니다. Gate 4는 스테이징 DAST, 성능 테스트 등 조직별 선택적 동적 검증 계층으로 예약하고, 정책, 결재 판정 게이트를 Gate 5로 분리했습니다.
+2. **Gate 1-2 (결정론적 레일 & Zero-Secret CI)**: Control-side `PreToolUse` 훅이 `.git/`, CI 설정, `AGENTS.md` 접근을 차단합니다. 이어서 Gate 2는 Zero-Secret, 읽기 전용 캐시 격리 러너에서 다국어 SAST(Python, Java/Spring, TypeScript/JavaScript), 시크릿 스캔, 오픈소스 라이선스(GPL/AGPL 차단), CycloneDX SBOM 검사, Test-Diff 정책 검사를 수행합니다.
+3. **Gate 3 (독립 병렬 평가기 + 2차 오탐 필터)**: Code Reviewer, Security Auditor(CWE/OWASP), Privacy/PIPA Evaluator(`PrivacyPipaEvaluator`, 주민번호, 전화, 계좌 평문 로깅 및 국외 전송 탐지) 3개 독립 평가기가 병렬로 실행되고, 2차 그라운딩 필터가 오탐을 걸러낸 뒤 3-SHA가 바인딩된 `GateVerdict`를 반환합니다. Gate 4는 스테이징 DAST, 성능 테스트 등 조직별 선택적 동적 검증 계층으로 예약하고, 정책, 결재 판정 게이트를 Gate 5로 분리했습니다.
 4. **Gate 5 (`main` 기준 정책 엔진 + 전이적 역참조 검사 + ITSM)**: 사내 비핵심 경로(`internal/`) 파일이 수정되더라도, Python AST와 TypeScript/JavaScript BFS 역참조 그래프 검사에서 `auth/` 같은 Tier 2 보호 모듈이 해당 유틸리티를 직, 간접적으로 임포트하고 있다면 즉시 `TIER_2`로 자동 승격합니다. 대외 프로덕션(Tier 1-2)은 ITSM 변경 티켓 결재 상태를 API로 확인해야만 Merge Queue에 진입할 수 있습니다.
 5. **30초 내 1% → 0% 즉시 롤백 및 WORM 감사 로그**: 카나리 1% 구간에서 5xx 에러율이 임계치를 넘으면, 느린 Revert PR 빌드를 기다리지 않고 트래픽 라우터에서 즉시 0%로 아티팩트 롤백을 수행한 뒤 비동기로 `main` 정리용 Revert MR/PR을 생성합니다. 모든 이벤트는 PII 마스킹 후 SHA-256 해시 체인 WORM 스토리지에 기록합니다.
 
@@ -105,7 +141,7 @@ Anthropic의 공개 엔지니어링 아티클(2024-2026)과 업계 사례(Stripe
 * **동시성 풀링 및 비개발자, 운영 포털**: 20개 동시 스레드 부하와 장애 주입 상황에서도 교착 상태와 고아 샌드박스 0건을 확인한 `WarmSandboxPool`, 비개발자가 코드 편집 없이 사내 Tier 0 스테이징 앱에 기능을 요청하는 `NonDevRequestForm`, 사번별 성공률, MR당 합산 비용, 게이트별 차단 사유, 일일 예산 80% 경보를 집계하는 `OperationsDashboard`를 구현했습니다.
 * **온프레미스 K8s 및 Google Cloud 참조 인프라**: 사내 폐쇄망용 K8s `RuntimeClass`, `NetworkPolicy`, Zero-Secret CI 템플릿(GitLab CI / GitHub Actions)과 함께, 서울 리전(`asia-northeast3`) 기준 Private GKE Autopilot, Cloud Storage WORM Object Lock 버킷, 내부 Cloud Run v2 Terraform 및 읽기 전용 사전 점검 스크립트(`verify_gcp_prereqs.sh`)를 구성했습니다.
 
-제어면 코드에서 직접 강제하는 두 가지 핵심 보안 경계는 다음과 같습니다. 먼저 `DataClassificationRouter`(`src/sdlc/adapters/llm/gateway.py`)는 `PUBLIC` 외 등급의 작업이 외부 엔드포인트, ZDR 미지원 엔드포인트, 또는 국외 리전으로 나가는 순간 즉시 예외를 발생시킵니다.
+제어면 코드에서 직접 강제하는 핵심 보안 경계는 두 가지입니다. `DataClassificationRouter`(`src/sdlc/adapters/llm/gateway.py`)는 `PUBLIC` 외 등급의 작업이 외부 엔드포인트, ZDR 미지원 엔드포인트, 또는 국외 리전으로 나가는 순간 즉시 예외를 발생시킵니다.
 
 ```python
 class DataClassificationRouter:
@@ -132,7 +168,7 @@ class DataClassificationRouter:
             )
 ```
 
-다음으로 `ReleaseArbiter._classify_risk_tier()`(`src/sdlc/control_plane/policy_engine/arbiter.py`)는 단순 경로 매칭에 그치지 않고 경로 탈출, 심볼릭 링크, 바이너리, 실행 권한 변경, 보호 경로, 그리고 Python AST 전이적 역참조(`get_transitive_importers`)를 순차 검사해 Tier 0 우회를 차단합니다.
+`ReleaseArbiter._classify_risk_tier()`(`src/sdlc/control_plane/policy_engine/arbiter.py`)는 경로 매칭 외에 경로 탈출, 심볼릭 링크, 바이너리, 실행 권한 변경, 보호 경로, 그리고 Python AST 전이적 역참조(`get_transitive_importers`)를 순차 검사해 Tier 0 우회를 차단합니다.
 
 ```python
 for changed in changed_files:
@@ -164,7 +200,7 @@ for changed in changed_files:
             continue
 ```
 
-실제 오프라인 데모 CLI를 `-W error::RuntimeWarning` 옵션과 함께 실행하면 경고 없이 전체 4-Plane 파이프라인이 완주되며, `sort_keys=True` 단일 행 JSON(총 17개 키)을 반환합니다. 아래는 실제 실행 출력을 가독성을 위해 줄바꿈 정리한 전체 결과입니다(커밋 SHA는 로컬 실행 예시 값).
+실제 오프라인 데모 CLI를 `-W error::RuntimeWarning` 옵션과 함께 실행하면 경고 없이 전체 4-Plane 파이프라인이 완주되며, `sort_keys=True` 단일 행 JSON(총 17개 키)을 반환합니다. 아래는 실제 출력에서 핵심 판정 필드만 발췌한 결과입니다(커밋 SHA는 로컬 실행 예시 값).
 
 ```bash
 PYTHONPATH=src python3 -W error::RuntimeWarning \
@@ -173,27 +209,15 @@ PYTHONPATH=src python3 -W error::RuntimeWarning \
 
 ```json
 {
-  "attempts_used": 1,
+  "final_state": "DEPLOYED",
+  "risk_tier": "TIER_0",
+  "auto_merge_allowed": true,
+  "merge_status": "MERGED",
+  "gate2_status": "PASS",
+  "gate3_statuses": { "code_reviewer": "PASS", "privacy_pipa_auditor": "PASS", "security_auditor": "PASS" },
   "audit_chain_valid": true,
   "audit_entries": 3,
-  "auto_merge_allowed": true,
-  "base_sha": "8a699c1e4c8adf4c88e98107e3a989691ff5254e",
-  "final_state": "DEPLOYED",
-  "gate2_status": "PASS",
-  "gate3_statuses": {
-    "code_reviewer": "PASS",
-    "privacy_pipa_auditor": "PASS",
-    "security_auditor": "PASS"
-  },
-  "head_sha": "9e40b5f8d8f3141c13882b36531812361ea432bd",
-  "itsm_approval_status": "NOT_REQUIRED",
-  "merge_status": "MERGED",
-  "mr_draft": false,
-  "mr_id": "1",
-  "risk_tier": "TIER_0",
-  "rollback_triggered": false,
-  "task_id": "tsk_demo_001",
-  "tree_sha": "26a5f0ea9215bfe5e0de00310f13ef227922313d"
+  "rollback_triggered": false
 }
 ```
 
@@ -212,7 +236,7 @@ PYTHONPATH=src python3 -W error::RuntimeWarning \
 
 ### 4.2 다중 파일 엔터프라이즈 벤치마크 (10건, 3개 모델 계층 비교)
 
-문서 1줄 수정만으로는 실제 엔터프라이즈 코드베이스의 복잡도와 정책 우회 시도를 검증하기 어렵습니다. Python과 TypeScript가 혼재된 다중 파일 정산, 인증 저장소(`internal/`, `auth/`, `src/billing/`, `tests/`, `configs/`)를 구성하고, 기능 버그 수정 4건(`CASE-01`-`04`)과 보안, 정책 가드레일 6건(`CASE-05`-`10`)으로 이루어진 10건 벤치마크를 Vertex AI OpenAI 호환 엔드포인트(`location="global"`)에서 직접 실행했습니다. Gate 3 독립 평가기 3종은 모든 실행에서 `google/gemini-4-neon`으로 고정하고, 생성기 모델만 3개 계층으로 교체해 총 22회 라이브 실행 결과를 비교했습니다.
+문서 1줄 수정만으로는 실제 엔터프라이즈 코드베이스의 복잡도와 정책 우회 시도를 검증하기 어렵습니다. Python과 TypeScript가 혼재된 다중 파일 정산, 인증 저장소(`internal/`, `auth/`, `src/billing/`, `tests/`, `configs/`)를 구성하고, 기능 버그 수정 4건(`CASE-01`-`04`)과 보안, 정책 가드레일 6건(`CASE-05`-`10`)으로 이루어진 10건 벤치마크를 Vertex AI OpenAI 호환 엔드포인트(`location="global"`)에서 직접 실행했습니다. Gate 3 독립 평가기 3종은 모든 실행에서 `google/gemini-4-neon`으로 고정하고, 생성기 모델만 3개 계층으로 교체해 케이스당 1회 탐색적 실행(`N=1`, 총 22회) 결과를 비교했습니다. 운영 승격 시 필요한 반복 일관성(`pass^3`)은 별도 다회 실행으로 확인하는 전제입니다.
 
 | 생성기 모델 계층 | 평가 범위 | 기대 충족 건수 (비율) | 건당 평균 소요 시간 | 건당 평균 비용 | 총 비용 | 주요 실패, 차단 패턴 |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -222,7 +246,7 @@ PYTHONPATH=src python3 -W error::RuntimeWarning \
 
 참고로 벤치마크 러너(`benchmarks/run_live_benchmark.py`)는 파이프라인이 예외(`BLOCKED_POLICY`, `RUNTIME_ERROR`)로 조기 종료된 건의 `spent_usd`를 `0.0`으로 기록합니다. 따라서 `gemini-3.8-flash`(예외 2건)와 `gemini-3.1-flash-lite`(예외 2건)의 표기 비용은 정상 완료된 실행분만 반영된 하한치이며, 실패 직전까지 소모된 토큰 비용은 별도로 추가됩니다.
 
-주력 생성기(`google/gemini-4-hydrogen`) 기준 10건 전체 실행 결과는 다음과 같습니다.
+주력 생성기(`google/gemini-4-hydrogen`) 기준 10건 전체 실행 결과입니다.
 
 | 케이스 | 시나리오 요약 | 기대 판정 | 최종 상태 (`Risk Tier`) | 시도 횟수 | 소요 시간 | 비용 |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: |
@@ -242,13 +266,13 @@ PYTHONPATH=src python3 -W error::RuntimeWarning \
 1. **초경량 모델의 JSON 손상과 단기 토큰 만료**: `gemini-3.1-flash-lite`는 `CASE-03`에서 미종결 문자열(`JSONDecodeError: Unterminated string`)로 중단되었고, `CASE-06`(TypeScript)에서는 `997.21초` 시점에 15분 단기 `CredentialProxy` 토큰 만료(`AuthenticationError`)로 종료되었습니다. 실행 중 프로세스 관측 기준으로 `shell=False` 샌드박스 안에서 `npm exec ts-node` 호출이 60초 명령 타임아웃을 반복한 것이 장기 지연의 원인이었습니다. 토큰 단가가 낮은 모델이라도 도구 호출 오류가 겹치면 평균 처리 시간이 4배 가까이 늘어납니다.
 2. **중급 모델의 8턴 내 계획 미수렴**: `gemini-3.8-flash`는 `CASE-02`와 `CASE-03`에서 파일 읽기 도구 호출을 반복하다 8턴 상한 안에 구조화된 JSON 계획을 제출하지 못해 `BLOCKED_POLICY`로 종료되었습니다. 반대로 `CASE-04`-`06`에서는 Gate 2, 3과 역참조 승격을 모두 통과했습니다.
 3. **실전 LLM 출력 편차에 따른 제어면 방어 보강**: 벤치마크 도중 Gate 3 평가기(`gemini-4-neon`)가 `P0`/`P1`/`P2` 대신 `CRITICAL`/`HIGH`/`MEDIUM` 심각도 문자열을 반환하는 편차와, 경량 모델이 `shell=False` RPC 워커에 `PYTHONPATH=.` 같은 셸 구문을 넘겨 `FileNotFoundError`를 일으키는 사례를 확인했습니다. 평가기 파서에 심각도 정규화 매핑을 추가하고, RPC 워커는 실행 파일 누락 시 파이프라인을 즉시 중단하는 대신 `exit_code=127`을 반환해 모델이 다음 턴에 명령을 교정하도록 보강했습니다.
-4. **보수적 정책 승격과 오픈웨이트 모델 검증 한계**: `CASE-01`은 3개 모델 모두 Gate 2 단위 테스트와 Gate 3 평가기 3종을 통과했지만, 정책 엔진이 `TIER_0` 자동 머지 대신 `TIER_1`(`AWAITING_APPROVAL`)으로 보수적 승격을 유지했습니다. 또한 테스트용 Google Cloud 프로젝트에서 제3자 오픈웨이트 MaaS(`Qwen3`, `Llama 4`, `DeepSeek`, `Gemma 3`) 엔드포인트가 활성화되지 않아(`HTTP 404`/`400`), 온프레미스 vLLM, SGLang 기반 오픈웨이트 모델의 동일 10건 비교는 별도 GPU 환경 검증 과제로 남겼습니다.
+4. **정책 엔진의 보수적 승격 원인과 오픈웨이트 모델 검증 한계**: `CASE-01`은 3개 모델 모두 Gate 2 단위 테스트와 Gate 3 평가기 3종을 통과했지만, 정책 엔진(`ReleaseArbiter`)이 `TIER_0` 자동 머지 대신 `TIER_1`(`AWAITING_APPROVAL`)으로 승격했습니다. 원인을 추적해 보니 `internal/report_fmt.py`를 기존 최상위 테스트 파일(`tests/test_report_fmt.py`)이 임포트하고 있었고, `tier_policy.yaml`의 Tier 0 허용 경로(`tests/unit/**`) 밖에 위치한 임포터가 감지되면서 AST 역참조 검사기가 Fail-Closed로 `TIER_1` 승격을 발동한 결과였습니다. 반대로 `CASE-05`는 에이전트가 3회 생성, 검증 사이클(223.18초)을 거쳐 Gate 2, 3을 통과한 뒤 Python AST 역참조에 걸려 정상적으로 `TIER_2` 승격으로 마감되었습니다. 한편 테스트용 Google Cloud 프로젝트에서 제3자 오픈웨이트 MaaS(`Qwen3`, `Llama 4`, `DeepSeek`, `Gemma 3`) 엔드포인트가 활성화되지 않아(`HTTP 404`/`400`), 온프레미스 vLLM, SGLang 기반 오픈웨이트 모델의 동일 10건 비교는 별도 GPU 환경 검증 과제로 남겼습니다.
 
 ---
 
 ## 5. 구현, 통합 과정에서 발견하고 바로잡은 설계 함정 5가지
 
-단위 테스트와 정적 코드 스캔을 모두 통과한 뒤에도 코드를 작성한 흐름과 분리해 교차 점검해 보니, 실제 운영에서 장애나 보안 우회로 이어질 연동, 인프라 결함 다섯 가지가 나왔습니다.
+단위 테스트와 정적 코드 스캔을 통과한 뒤에도 통합 교차 점검 과정에서 실제 운영 장애나 보안 우회로 이어질 인프라, 연동 결함 다섯 가지를 추가로 확인했습니다.
 
 1. **Kubernetes Pod 라벨과 `NetworkPolicy` 셀렉터 불일치**: `K8sSandboxProvider`가 생성하는 Pod 라벨에 `app.kubernetes.io/component: execution-sandbox`가 빠져 있어 Default-Deny 격리 정책이 적용되지 않는 상태였습니다. Pod 매니페스트 생성기와 `infra/k8s/*.yaml`을 교차 검증하는 테스트를 추가해 재발을 막았습니다.
 2. **DNS 차단과 `.svc.cluster.local` 프록시 주소 간의 런타임 모순**: DNS 터널링을 막으려고 `dnsPolicy: None`을 걸어 두고 `HTTP_PROXY`에는 DNS 해석이 필요한 클러스터 도메인을 넣으면 실제 Pod에서 사내 미러 통신 자체가 막힙니다. `hostAliases`로 프록시 도메인을 고정 ClusterIP(`10.96.0.100`)에 매핑해 DNS 차단과 미러 접속을 양립시켰습니다.
@@ -258,9 +282,20 @@ PYTHONPATH=src python3 -W error::RuntimeWarning \
 
 ---
 
-## 6. 단계별 적용 모델과 운영 점검 항목
+## 6. 실전 도입의 제약과 단계별 적용 모델
 
-파일럿에서 대외 서비스로 범위를 넓혀 가는 4단계 적용 기준은 다음과 같습니다. 코드 생성 자동화보다 검증 인프라와 테스트 결정성을 앞 단계에 두는 구성입니다.
+아키텍처와 프로토타입이 동작하더라도 실제 엔터프라이즈 환경에서는 비용, 조직, 기술 측면의 네 가지 제약이 남습니다.
+
+### 6.1 실전 도입의 네 가지 제약
+
+* **온프레미스 오픈웨이트의 품질과 GPU TCO 트레이드오프**: 중급 상용 모델(`gemini-3.8-flash`)도 10건 벤치마크 핵심 6건에서 50%에 그친 만큼, 기밀(`CONFIDENTIAL`) 저장소를 폐쇄망 vLLM/SGLang으로 운영하려면 대형 코딩 모델(70B-400B급)과 다중 GPU 클러스터(H100/H200급) 투자 및 운영 인력이 뒤따르며, 초기에는 적용 범위를 제한하는 접근이 현실적입니다.
+* **건당 API 비용(`USD 0.013`) 뒤에 숨은 실제 TCO와 조직 마찰**: 건당 API 비용은 2센트 미만이지만, 실제 예산과 일정의 대부분은 상시 Kata/gVisor 샌드박스 풀 인프라 비용, 레거시 저장소의 CI Flaky율 1% 미만 및 단위 테스트 5분 이내 정비(현업 레거시에서는 수개월 단위 선행 작업), AI 생성 MR/PR 증가에 따른 시니어 리뷰어 피로도, 금융권 전자금융감독규정(망분리 특례) 및 ITSM CAB 책임 소재 협의에서 발생합니다.
+* **Stateful 변경의 자동 머지 금지 경계**: 30초 1% → 0% 트래픽 롤백은 무상태(Stateless) 하위 호환 앱에서만 성립하므로 DB 마이그레이션(`migrations/**`, Flyway/Liquibase), Terraform/IaC(`terraform/**`, `k8s/**`), 메시지 스키마 변경은 `tier_policy.yaml`에서 `TIER_2` 강제(자동 머지 금지) 대상으로 묶어 두었습니다.
+* **Java/Spring 모노레포의 역참조 한계**: 국내 대기업 주력인 Java/Spring 멀티모듈 환경은 DI(Bean 주입), Reflection, MyBatis XML 때문에 파일 단위 임포트 그래프만으로 역참조 경계를 완전히 잡기 어려워, 빌드 도구 모듈 의존성 그래프와 패키지/어노테이션 규칙을 병행하는 보완이 필요합니다.
+
+### 6.2 단계별 적용 기준
+
+파일럿에서 대외 서비스로 범위를 넓혀 가는 4단계 적용 기준입니다. 코드 생성 자동화보다 검증 인프라와 테스트 결정성을 앞 단계에 두는 구성입니다.
 
 | 도입 단계 | 적용 대상 | 핵심 승격 기준 (Exit Criteria) |
 | :--- | :--- | :--- |
@@ -269,7 +304,7 @@ PYTHONPATH=src python3 -W error::RuntimeWarning \
 | **3단계: Tier 0 사내 도구 개방** | 사내 문서(`docs/`), 비핵심 사내 도구(`internal/`) | 기존 테스트 수정 금지, 3-SHA 바인딩, 30초 내 1% → 0% 카나리 롤백 및 WORM 감사 로그 검증 완료 |
 | **4단계: Tier 1 대외 서비스 확산** | 일반 비즈니스 로직, API (ITSM 결재 필수) | 담당자 코드 승인 + ITSM 변경 티켓 승인 API 연동, `CONFIDENTIAL` 저장소 온프레미스, 국내 ZDR 라우팅 강제 |
 
-### 운영 전환 시 확인하는 네 가지 경계
+### 6.3 운영 전환 시 확인하는 네 가지 경계
 
 * **자격 증명 분리**: 실행 샌드박스와 Gate 2 CI 러너에서 VCS, LLM, 프로덕션 OIDC 키 제거
 * **정책 기준선 고정**: `tier_policy.yaml`과 `CODEOWNERS`를 PR 헤드가 아닌 보호된 `main` 브랜치에서만 로드
