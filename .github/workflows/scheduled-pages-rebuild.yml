@@ -1,0 +1,20 @@
+name: Scheduled GitHub Pages Rebuild (2026-12-26 09:00 KST)
+
+on:
+  schedule:
+    # 2026-12-26 09:00 KST == 2026-12-26 00:00 UTC
+    - cron: "0 0 26 12 *"
+  workflow_dispatch:
+
+permissions:
+  pages: write
+
+jobs:
+  trigger-pages-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request GitHub Pages rebuild
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api --method POST "/repos/${GITHUB_REPOSITORY}/pages/builds"
