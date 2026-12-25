@@ -81,7 +81,7 @@
 <use href="#icon-mat-inventory_2-1967d2" x="450" y="441" width="28" height="28"/>
 <text x="488" y="454" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="card_8">Hot In-Memory Store (Redis) + Durable Catalog Store (NoSQL)</text>
 <text x="488" y="471" font-size="11" font-weight="500" fill="#5F6368" data-owner="card_8">고빈도 Bandit 상태와 카탈로그, 재고 저장소 물리 분리</text>
-<text x="450" y="488" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_8">• In-Memory KV: Bandit 역행렬, 비로그인 인세션 클릭 벡터 (&lt; 2ms)</text>
+<text x="450" y="488" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_8">• In-Memory KV: Bandit A, b 통계량, 인세션 클릭 벡터 (&lt; 2ms)</text>
 <text x="450" y="507" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_8">• Durable NoSQL: 실시간 재고 플래그, 사이즈 비율, 마진, 비동기 스냅샷</text>
 <text x="450" y="526" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_8">• 인기 상품(Hot SKU) 클릭 집중 시 문서 쓰기 경합 방지</text>
 <rect x="450" y="610" width="492" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_8_footer"/>

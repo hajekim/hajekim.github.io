@@ -10,10 +10,10 @@
   <!-- T1 -->
   <rect x="48" y="120" width="196" height="136" rx="8" fill="#0d1117" stroke="#58a6ff" stroke-width="1.4"/>
   <text x="62" y="142" fill="#58a6ff" font-size="12" font-weight="700">T1: Base History (60%)</text>
-  <text x="62" y="160" fill="#8b949e" font-size="10.2">2019-01 ~ 2022-04</text>
-  <text x="62" y="182" fill="#e6edf3" font-size="11" font-weight="600">269,828 인터랙션</text>
-  <text x="62" y="202" fill="#c9d1d9" font-size="10.4">• Stage 1 Retriever 학습</text>
-  <text x="62" y="220" fill="#c9d1d9" font-size="10.4">• ALS / Visual / Two-Tower</text>
+  <text x="62" y="160" fill="#8b949e" font-size="10.2">2019-01 - 2022-04</text>
+  <text x="62" y="182" fill="#e6edf3" font-size="11" font-weight="600">269,828건 (77,915명)</text>
+  <text x="62" y="202" fill="#c9d1d9" font-size="10.4">• 고유 상품: 9,222 SKU</text>
+  <text x="62" y="220" fill="#c9d1d9" font-size="10.4">• Stage 1 Retriever 학습</text>
   <text x="62" y="238" fill="#ffa198" font-size="10">• Cold-Start 1,541 SKU 제거</text>
 
   <line x1="244" y1="188" x2="268" y2="188" stroke="#58a6ff" stroke-width="2"/>
@@ -22,11 +22,11 @@
   <!-- T2 -->
   <rect x="278" y="120" width="196" height="136" rx="8" fill="#0d1117" stroke="#3fb950" stroke-width="1.4"/>
   <text x="292" y="142" fill="#3fb950" font-size="12" font-weight="700">T2: Ranker Train (15%)</text>
-  <text x="292" y="160" fill="#8b949e" font-size="10.2">2022-04 ~ 2022-08</text>
-  <text x="292" y="182" fill="#e6edf3" font-size="11" font-weight="600">67,241 인터랙션</text>
-  <text x="292" y="202" fill="#c9d1d9" font-size="10.4">• Stage 2 LightGBM 학습</text>
-  <text x="292" y="220" fill="#c9d1d9" font-size="10.4">• T1 기준 인과 피처만 결합</text>
-  <text x="292" y="238" fill="#8b949e" font-size="10">• Hard+Random Neg 47,302행</text>
+  <text x="292" y="160" fill="#8b949e" font-size="10.2">2022-04 - 2022-08</text>
+  <text x="292" y="182" fill="#e6edf3" font-size="11" font-weight="600">67,241건 (37,487명)</text>
+  <text x="292" y="202" fill="#c9d1d9" font-size="10.4">• 고유 상품: 8,253 SKU</text>
+  <text x="292" y="220" fill="#c9d1d9" font-size="10.4">• Stage 2 LightGBM 학습</text>
+  <text x="292" y="238" fill="#8b949e" font-size="10">• T1 기준 인과 피처만 결합</text>
 
   <line x1="474" y1="188" x2="498" y2="188" stroke="#3fb950" stroke-width="2"/>
   <polygon points="506,188 497,183 497,193" fill="#3fb950"/>
@@ -34,11 +34,11 @@
   <!-- T3 -->
   <rect x="508" y="120" width="196" height="136" rx="8" fill="#0d1117" stroke="#fb923c" stroke-width="1.4"/>
   <text x="522" y="142" fill="#fb923c" font-size="12" font-weight="700">T3: Calibration (10%)</text>
-  <text x="522" y="160" fill="#8b949e" font-size="10.2">2022-08 ~ 2022-11</text>
-  <text x="522" y="182" fill="#e6edf3" font-size="11" font-weight="600">44,945 인터랙션</text>
-  <text x="522" y="202" fill="#c9d1d9" font-size="10.4">• Isotonic 확률 보정 피팅</text>
-  <text x="522" y="220" fill="#c9d1d9" font-size="10.4">• Early Stopping 검증셋</text>
-  <text x="522" y="238" fill="#8b949e" font-size="10">• 검증 프레임 25,227행</text>
+  <text x="522" y="160" fill="#8b949e" font-size="10.2">2022-08 - 2022-11</text>
+  <text x="522" y="182" fill="#e6edf3" font-size="11" font-weight="600">44,945건 (25,703명)</text>
+  <text x="522" y="202" fill="#c9d1d9" font-size="10.4">• 고유 상품: 7,993 SKU</text>
+  <text x="522" y="220" fill="#c9d1d9" font-size="10.4">• Isotonic 확률 보정 피팅</text>
+  <text x="522" y="238" fill="#8b949e" font-size="10">• Early Stopping 검증셋</text>
 
   <line x1="704" y1="188" x2="728" y2="188" stroke="#fb923c" stroke-width="2"/>
   <polygon points="736,188 727,183 727,193" fill="#fb923c"/>
@@ -46,19 +46,19 @@
   <!-- T4 -->
   <rect x="738" y="120" width="194" height="136" rx="8" fill="#0d1117" stroke="#bc8cff" stroke-width="1.5"/>
   <text x="752" y="142" fill="#bc8cff" font-size="12" font-weight="700">T4: Held-Out Test (15%)</text>
-  <text x="752" y="160" fill="#8b949e" font-size="10.2">2022-11 ~ 2023-09</text>
-  <text x="752" y="182" fill="#e6edf3" font-size="11" font-weight="600">77,894 인터랙션</text>
-  <text x="752" y="202" fill="#c9d1d9" font-size="10.4">• 전체 최종 오프라인 평가</text>
+  <text x="752" y="160" fill="#8b949e" font-size="10.2">2022-11 - 2023-09</text>
+  <text x="752" y="182" fill="#e6edf3" font-size="11" font-weight="600">77,894건 (35,810명)</text>
+  <text x="752" y="202" fill="#c9d1d9" font-size="10.4">• 고유 상품: 10,200 SKU</text>
   <text x="752" y="220" fill="#c9d1d9" font-size="10.4">• Cold-Start 1,541 SKU 투입</text>
-  <text x="752" y="238" fill="#8b949e" font-size="10">• Bandit 시뮬레이션 600세션</text>
+  <text x="752" y="238" fill="#8b949e" font-size="10">• 전체 최종 오프라인 평가</text>
 
   <!-- Bottom Left: Korean Fashion Overlay -->
   <rect x="32" y="296" width="444" height="176" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
   <text x="48" y="320" fill="#3fb950" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">KOREAN RETAIL CONTEXT OVERLAY (DETERMINISTIC)</text>
   <text x="48" y="346" fill="#e6edf3" font-size="12.5" font-weight="700">실제 의류 메타데이터 + 한국 패션 도메인 제약 결합</text>
-  <text x="48" y="370" fill="#c9d1d9" font-size="11">• 서울 월별 기온표(1월 -1.9C ~ 8월 25.9C) 기반 계절 적합도 점수</text>
+  <text x="48" y="370" fill="#c9d1d9" font-size="11">• 서울 월별 기온표(1월 -1.9°C - 8월 25.9°C) 기반 계절 적합도</text>
   <text x="48" y="392" fill="#c9d1d9" font-size="11">• 12,000 SKU 중 4,557개 브랜드, 11,407개 재고 보유 / 593개 품절</text>
-  <text x="48" y="414" fill="#c9d1d9" font-size="11">• 가격대 기반 결정론 마진율(0.20 ~ 0.59)로 기대 마진 계산</text>
+  <text x="48" y="414" fill="#c9d1d9" font-size="11">• 가격대 기반 결정론 마진율(0.20 - 0.59)로 기대 마진 계산</text>
   <text x="48" y="436" fill="#c9d1d9" font-size="11">• Cold-Start 1,541 SKU는 T1-T3 이력 59,385건 완전 삭제 후 T4 평가</text>
   <text x="48" y="456" fill="#8b949e" font-size="10">Source: Amazon Reviews 2023 (Clothing, Shoes and Jewelry 5-core)</text>
 
@@ -68,7 +68,7 @@
 
   <rect x="512" y="336" width="202" height="120" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
   <text x="524" y="356" fill="#e6edf3" font-size="11.5" font-weight="700">OpenCLIP ViT-B-32 (로컬)</text>
-  <text x="524" y="376" fill="#c9d1d9" font-size="10.8">• 차원: 512d (Apple MPS)</text>
+  <text x="524" y="376" fill="#c9d1d9" font-size="10.8">• 512d (Image+Text 0.65:0.35)</text>
   <text x="524" y="394" fill="#c9d1d9" font-size="10.8">• 동카테고리 P@5: 52.3%</text>
   <text x="524" y="412" fill="#c9d1d9" font-size="10.8">• 동계절 P@5: 42.3%</text>
   <text x="524" y="432" fill="#3fb950" font-size="10.8" font-weight="700">• 인코딩 p50: 4.8 ms / item</text>
@@ -76,9 +76,9 @@
 
   <rect x="730" y="336" width="202" height="120" rx="8" fill="#0d1117" stroke="#58a6ff" stroke-width="1.2"/>
   <text x="742" y="356" fill="#58a6ff" font-size="11.5" font-weight="700">Gemini Embedding 2 (Vertex)</text>
-  <text x="742" y="376" fill="#c9d1d9" font-size="10.8">• 차원: 768d (Multimodal)</text>
+  <text x="742" y="376" fill="#c9d1d9" font-size="10.8">• 768d (Native Multimodal)</text>
   <text x="742" y="394" fill="#3fb950" font-size="10.8" font-weight="700">• 동카테고리 P@5: 54.7% (+2.4%p)</text>
   <text x="742" y="412" fill="#3fb950" font-size="10.8" font-weight="700">• 동계절 P@5: 47.0% (+4.7%p)</text>
   <text x="742" y="432" fill="#fb923c" font-size="10.8">• 인코딩 p50: 659.3 ms / item</text>
-  <text x="742" y="448" fill="#8b949e" font-size="9.5">오프라인 배치 전용 (신상품 등록시)</text>
+  <text x="742" y="448" fill="#8b949e" font-size="9.5">단건 RPC (신상품 등록 시 배치)</text>
 </svg>

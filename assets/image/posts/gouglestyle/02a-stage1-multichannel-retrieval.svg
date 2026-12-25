@@ -25,7 +25,7 @@
   <rect x="48" y="376" width="258" height="72" rx="7" fill="#0d1117" stroke="#fb923c" stroke-width="1.2"/>
   <text x="60" y="396" fill="#fb923c" font-size="11.5" font-weight="700">4. PyTorch Two-Tower (64d)</text>
   <text x="60" y="416" fill="#c9d1d9" font-size="10.4">R@50: 2.46% | Cold R@20: 2.10%</text>
-  <text x="60" y="434" fill="#fb923c" font-size="10">p50: 0.16 ms | 이미지+브랜드+카테고리 결합</text>
+  <text x="60" y="434" fill="#fb923c" font-size="10">p50: 0.16 ms | OpenCLIP+브랜드+가격 결합</text>
 
   <!-- Arrow Left -> Center -->
   <line x1="322" y1="276" x2="356" y2="276" stroke="#58a6ff" stroke-width="2.2"/>
@@ -37,20 +37,20 @@
   <text x="384" y="154" fill="#e6edf3" font-size="13.5" font-weight="700">RRF 융합 및 품절 차단</text>
   <line x1="384" y1="166" x2="596" y2="166" stroke="#30363d" stroke-width="1"/>
 
-  <rect x="384" y="180" width="212" height="92" rx="7" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="396" y="200" fill="#e6edf3" font-size="11" font-weight="700">Weighted RRF Fusion</text>
-  <text x="396" y="220" fill="#c9d1d9" font-size="10.2">• ALS(1.0) + Visual(0.9)</text>
-  <text x="396" y="238" fill="#c9d1d9" font-size="10.2">• Two-Tower(0.85) + Pop(0.4)</text>
-  <text x="396" y="256" fill="#8b949e" font-size="9.8">• 채널별 순위 편향 완화</text>
+  <rect x="384" y="180" width="212" height="80" rx="7" fill="#211619" stroke="#f85149" stroke-width="1.2"/>
+  <text x="396" y="200" fill="#ffa198" font-size="11" font-weight="700">1. Hard Stockout Filter (선행)</text>
+  <text x="396" y="220" fill="#c9d1d9" font-size="10.2">• 채널별 Top-250 추출 전 적용</text>
+  <text x="396" y="238" fill="#c9d1d9" font-size="10.2">• 품절 SKU 593개 100% 차단</text>
 
-  <rect x="384" y="286" width="212" height="80" rx="7" fill="#211619" stroke="#f85149" stroke-width="1.2"/>
-  <text x="396" y="306" fill="#ffa198" font-size="11" font-weight="700">Hard Stockout Filter</text>
-  <text x="396" y="326" fill="#c9d1d9" font-size="10.2">• 품절 SKU 593개 즉시 배제</text>
-  <text x="396" y="344" fill="#c9d1d9" font-size="10.2">• Stage 2 진입 전 100% 차단</text>
+  <rect x="384" y="274" width="212" height="92" rx="7" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="396" y="294" fill="#e6edf3" font-size="11" font-weight="700">2. Weighted RRF Fusion</text>
+  <text x="396" y="314" fill="#c9d1d9" font-size="10.2">• Pop(1.0) + Visual(0.95)</text>
+  <text x="396" y="332" fill="#c9d1d9" font-size="10.2">• ALS(0.9) + Two-Tower(0.7)</text>
+  <text x="396" y="350" fill="#8b949e" font-size="9.8">• rrf_k=60, 채널당 Top-250</text>
 
   <rect x="384" y="380" width="212" height="48" rx="7" fill="#0d1117" stroke="#3fb950" stroke-width="1.2"/>
-  <text x="396" y="400" fill="#3fb950" font-size="11" font-weight="700">Top-300 후보군 출력</text>
-  <text x="396" y="418" fill="#c9d1d9" font-size="10">전체 융합 p50 지연: 1.99 ms</text>
+  <text x="396" y="400" fill="#3fb950" font-size="11" font-weight="700">Top-200 후보 출력 (API 60)</text>
+  <text x="396" y="418" fill="#c9d1d9" font-size="10">전체 융합 p50: 1.99 ms (p95 2.20)</text>
 
   <!-- Arrow Center -> Right -->
   <line x1="612" y1="276" x2="646" y2="276" stroke="#3fb950" stroke-width="2.2"/>
@@ -78,5 +78,5 @@
   <text x="686" y="384" fill="#e6edf3" font-size="11" font-weight="700">다음 단계(Stage 2) 전달 근거</text>
   <text x="686" y="404" fill="#c9d1d9" font-size="10.2">Stage 1의 목표는 정밀 순위(NDCG)보다</text>
   <text x="686" y="420" fill="#c9d1d9" font-size="10.2">기존 인기 상품과 신상품을 놓치지 않고</text>
-  <text x="686" y="436" fill="#c9d1d9" font-size="10.2">2ms 이내에 Top-300으로 넘기는 것</text>
+  <text x="686" y="436" fill="#c9d1d9" font-size="10.2">2ms 이내에 Top-200(API 60)으로 전달</text>
 </svg>
