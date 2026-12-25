@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 860" font-family="&#x27;Google Sans&#x27;, &#x27;Noto Sans CJK KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, &#x27;Pretendard&#x27;, Roboto, Arial, sans-serif">
+<defs>
+<pattern id="bg-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.1" fill="#CBD5E1" opacity="0.6"/></pattern>
+<filter id="shadow-sm" x="-4%" y="-4%" width="108%" height="112%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0F172A" flood-opacity="0.06"/></filter>
+<filter id="shadow-md" x="-4%" y="-4%" width="108%" height="114%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.08"/></filter>
+<symbol id="icon-mat-database-3c4043" viewBox="0 -960 960 960" data-sha256="d75e21ffedc1a1a0"><path d="M480-120q-151 0-255.5-46.5T120-280v-400q0-66 105.5-113T480-840q149 0 254.5 47T840-680v400q0 67-104.5 113.5T480-120Zm0-479q89 0 179-25.5T760-679q-11-29-100.5-55T480-760q-91 0-178.5 25.5T200-679q14 30 101.5 55T480-599Zm0 199q42 0 81-4t74.5-11.5q35.5-7.5 67-18.5t57.5-25v-120q-26 14-57.5 25t-67 18.5Q600-528 561-524t-81 4q-42 0-82-4t-75.5-11.5Q287-543 256-554t-56-25v120q25 14 56 25t66.5 18.5Q358-408 398-404t82 4Zm0 200q46 0 93.5-7t87.5-18.5q40-11.5 67-26t32-29.5v-98q-26 14-57.5 25t-67 18.5Q600-328 561-324t-81 4q-42 0-82-4t-75.5-11.5Q287-343 256-354t-56-25v99q5 15 31.5 29t66.5 25.5q40 11.5 88 18.5t94 7Z" fill="#3c4043" /></symbol>
+<symbol id="icon-mat-database-1967d2" viewBox="0 -960 960 960" data-sha256="385ae4705dbcd39e"><path d="M480-120q-151 0-255.5-46.5T120-280v-400q0-66 105.5-113T480-840q149 0 254.5 47T840-680v400q0 67-104.5 113.5T480-120Zm0-479q89 0 179-25.5T760-679q-11-29-100.5-55T480-760q-91 0-178.5 25.5T200-679q14 30 101.5 55T480-599Zm0 199q42 0 81-4t74.5-11.5q35.5-7.5 67-18.5t57.5-25v-120q-26 14-57.5 25t-67 18.5Q600-528 561-524t-81 4q-42 0-82-4t-75.5-11.5Q287-543 256-554t-56-25v120q25 14 56 25t66.5 18.5Q358-408 398-404t82 4Zm0 200q46 0 93.5-7t87.5-18.5q40-11.5 67-26t32-29.5v-98q-26 14-57.5 25t-67 18.5Q600-328 561-324t-81 4q-42 0-82-4t-75.5-11.5Q287-343 256-354t-56-25v99q5 15 31.5 29t66.5 25.5q40 11.5 88 18.5t94 7Z" fill="#1967d2" /></symbol>
+<symbol id="icon-mat-description-1967d2" viewBox="0 -960 960 960" data-sha256="5072b35fa6f75669"><path d="M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520ZM240-800v200-200 640-640Z" fill="#1967d2" /></symbol>
+<symbol id="icon-mat-shield-b06000" viewBox="0 -960 960 960" data-sha256="4ffa39bfb54d670f"><path d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Zm0-84q104-33 172-132t68-220v-189l-240-90-240 90v189q0 121 68 220t172 132Zm0-316Z" fill="#b06000" /></symbol>
+<symbol id="icon-mat-hub-1967d2" viewBox="0 -960 960 960" data-sha256="41c27e903b07d74e"><path d="M155-75q-35-35-35-85t35-85q35-35 85-35 14 0 26 3t23 8l57-71q-28-31-39-70t-5-78l-81-27q-17 25-43 40t-58 15q-50 0-85-35T0-580q0-50 35-85t85-35q50 0 85 35t35 85v8l81 28q20-36 53.5-61t75.5-32v-87q-39-11-64.5-42.5T360-840q0-50 35-85t85-35q50 0 85 35t35 85q0 42-26 73.5T510-724v87q42 7 75.5 32t53.5 61l81-28v-8q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35q-32 0-58.5-15T739-515l-81 27q6 39-5 77.5T614-340l57 70q11-5 23-7.5t26-2.5q50 0 85 35t35 85q0 50-35 85t-85 35q-50 0-85-35t-35-85q0-20 6.5-38.5T624-232l-57-71q-41 23-87.5 23T392-303l-56 71q11 15 17.5 33.5T360-160q0 50-35 85t-85 35q-50 0-85-35Zm-35-465q17 0 28.5-11.5T160-580q0-17-11.5-28.5T120-620q-17 0-28.5 11.5T80-580q0 17 11.5 28.5T120-540Zm148.5 408.5Q280-143 280-160t-11.5-28.5Q257-200 240-200t-28.5 11.5Q200-177 200-160t11.5 28.5Q223-120 240-120t28.5-11.5Zm240-680Q520-823 520-840t-11.5-28.5Q497-880 480-880t-28.5 11.5Q440-857 440-840t11.5 28.5Q463-800 480-800t28.5-11.5ZM480-360q42 0 71-29t29-71q0-42-29-71t-71-29q-42 0-71 29t-29 71q0 42 29 71t71 29Zm268.5 228.5Q760-143 760-160t-11.5-28.5Q737-200 720-200t-28.5 11.5Q680-177 680-160t11.5 28.5Q703-120 720-120t28.5-11.5Zm120-420Q880-563 880-580t-11.5-28.5Q857-620 840-620t-28.5 11.5Q800-597 800-580t11.5 28.5Q823-540 840-540t28.5-11.5ZM480-840ZM120-580Zm360 120Zm360-120ZM240-160Zm480 0Z" fill="#1967d2" /></symbol>
+<symbol id="icon-mat-analytics-202124" viewBox="0 -960 960 960" data-sha256="9c09c633796596f0"><path d="M280-280h80v-200h-80v200Zm320 0h80v-400h-80v400Zm-160 0h80v-120h-80v120Zm0-200h80v-80h-80v80ZM200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm0-560v560-560Z" fill="#202124" /></symbol>
+<symbol id="icon-mat-schema-202124" viewBox="0 -960 960 960" data-sha256="6be1fff5fa01d6f5"><path d="M160-40v-240h100v-80H160v-240h100v-80H160v-240h280v240H340v80h100v80h120v-80h280v240H560v-80H440v80H340v80h100v240H160Zm80-80h120v-80H240v80Zm0-320h120v-80H240v80Zm400 0h120v-80H640v80ZM240-760h120v-80H240v80Zm60-40Zm0 320Zm400 0ZM300-160Z" fill="#202124" /></symbol>
+<symbol id="icon-mat-shopping_cart-202124" viewBox="0 -960 960 960" data-sha256="aaf35911fca0bd8f"><path d="M223.5-103.5Q200-127 200-160t23.5-56.5Q247-240 280-240t56.5 23.5Q360-193 360-160t-23.5 56.5Q313-80 280-80t-56.5-23.5Zm400 0Q600-127 600-160t23.5-56.5Q647-240 680-240t56.5 23.5Q760-193 760-160t-23.5 56.5Q713-80 680-80t-56.5-23.5ZM246-720l96 200h280l110-200H246Zm-38-80h590q23 0 35 20.5t1 41.5L692-482q-11 20-29.5 31T622-440H324l-44 80h480v80H280q-45 0-68-39.5t-2-78.5l54-98-144-304H40v-80h130l38 80Zm134 280h280-280Z" fill="#202124" /></symbol>
+<symbol id="icon-mat-terminal-202124" viewBox="0 -960 960 960" data-sha256="37795adbb3cafb22"><path d="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-400H160v400Zm140-40-56-56 103-104-104-104 57-56 160 160-160 160Zm180 0v-80h240v80H480Z" fill="#202124" /></symbol>
+<symbol id="icon-mat-settings-202124" viewBox="0 -960 960 960" data-sha256="3138de0ee600ceb5"><path d="m370-80-16-128q-13-5-24.5-12T307-235l-119 50L78-375l103-78q-1-7-1-13.5v-27q0-6.5 1-13.5L78-585l110-190 119 50q11-8 23-15t24-12l16-128h220l16 128q13 5 24.5 12t22.5 15l119-50 110 190-103 78q1 7 1 13.5v27q0 6.5-2 13.5l103 78-110 190-118-50q-11 8-23 15t-24 12L590-80H370Zm70-80h79l14-106q31-8 57.5-23.5T639-327l99 41 39-68-86-65q5-14 7-29.5t2-31.5q0-16-2-31.5t-7-29.5l86-65-39-68-99 42q-22-23-48.5-38.5T533-694l-13-106h-79l-14 106q-31 8-57.5 23.5T321-633l-99-41-39 68 86 64q-5 15-7 30t-2 32q0 16 2 31t7 30l-86 65 39 68 99-42q22 23 48.5 38.5T427-266l13 106Zm42-180q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Zm-2-140Z" fill="#202124" /></symbol>
+<symbol id="icon-mat-policy-137333" viewBox="0 -960 960 960" data-sha256="8f92eadba3f49700"><path d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 85-29 163.5T688-214L560-342q-18 11-38.5 16.5T480-320q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 22-5.5 42.5T618-398l60 60q20-41 31-86t11-92v-189l-240-90-240 90v189q0 121 68 220t172 132q26-8 49.5-20.5T576-214l56 56q-33 27-71.5 47T480-80Zm56.5-343.5Q560-447 560-480t-23.5-56.5Q513-560 480-560t-56.5 23.5Q400-513 400-480t23.5 56.5Q447-400 480-400t56.5-23.5ZM488-477Z" fill="#137333" /></symbol>
+<symbol id="icon-mat-groups-3c4043" viewBox="0 -960 960 960" data-sha256="0dddaf64cf9f01c5"><path d="M0-240v-63q0-43 44-70t116-27q13 0 25 .5t23 2.5q-14 21-21 44t-7 48v65H0Zm240 0v-65q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v65H240Zm540 0v-65q0-26-6.5-49T754-397q11-2 22.5-2.5t23.5-.5q72 0 116 26.5t44 70.5v63H780Zm-455-80h311q-10-20-55.5-35T480-370q-55 0-100.5 15T325-320ZM160-440q-33 0-56.5-23.5T80-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T160-440Zm640 0q-33 0-56.5-23.5T720-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T800-440Zm-320-40q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm0-80q17 0 28.5-11.5T520-600q0-17-11.5-28.5T480-640q-17 0-28.5 11.5T440-600q0 17 11.5 28.5T480-560Zm1 240Zm-1-280Z" fill="#3c4043" /></symbol>
+<symbol id="icon-mat-person-202124" viewBox="0 -960 960 960" data-sha256="4cbc9a768832c574"><path d="M367-527q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm296.5-343.5Q560-607 560-640t-23.5-56.5Q513-720 480-720t-56.5 23.5Q400-673 400-640t23.5 56.5Q447-560 480-560t56.5-23.5ZM480-640Zm0 400Z" fill="#202124" /></symbol>
+<symbol id="icon-mat-groups-202124" viewBox="0 -960 960 960" data-sha256="d09e2d5e34321a19"><path d="M0-240v-63q0-43 44-70t116-27q13 0 25 .5t23 2.5q-14 21-21 44t-7 48v65H0Zm240 0v-65q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v65H240Zm540 0v-65q0-26-6.5-49T754-397q11-2 22.5-2.5t23.5-.5q72 0 116 26.5t44 70.5v63H780Zm-455-80h311q-10-20-55.5-35T480-370q-55 0-100.5 15T325-320ZM160-440q-33 0-56.5-23.5T80-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T160-440Zm640 0q-33 0-56.5-23.5T720-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T800-440Zm-320-40q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm0-80q17 0 28.5-11.5T520-600q0-17-11.5-28.5T480-640q-17 0-28.5 11.5T440-600q0 17 11.5 28.5T480-560Zm1 240Zm-1-280Z" fill="#202124" /></symbol>
+<symbol id="icon-mat-local_shipping-202124" viewBox="0 -960 960 960" data-sha256="1412fa43450499c9"><path d="M155-195q-35-35-35-85H40v-440q0-33 23.5-56.5T120-800h560v160h120l120 160v200h-80q0 50-35 85t-85 35q-50 0-85-35t-35-85H360q0 50-35 85t-85 35q-50 0-85-35Zm113.5-56.5Q280-263 280-280t-11.5-28.5Q257-320 240-320t-28.5 11.5Q200-297 200-280t11.5 28.5Q223-240 240-240t28.5-11.5ZM120-360h32q17-18 39-29t49-11q27 0 49 11t39 29h272v-360H120v360Zm628.5 108.5Q760-263 760-280t-11.5-28.5Q737-320 720-320t-28.5 11.5Q680-297 680-280t11.5 28.5Q703-240 720-240t28.5-11.5ZM680-440h170l-90-120h-80v120ZM360-540Z" fill="#202124" /></symbol>
+</defs>
+<rect width="1680" height="860" fill="#F8FAFC"/>
+<rect width="1680" height="860" fill="url(#bg-grid)"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#202124">Unified Retail AI Reference Architecture (Vendor-Neutral)</text>
+<text x="24" y="56" font-size="12.5" font-weight="400" fill="#5F6368">3-Plane Retail AI Blueprint: B2E Agents + B2C Shopping + RecSys</text>
+<rect x="24" y="78" width="370" height="704" rx="12" fill="#F1F3F4" stroke="#9AA0A6" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_1"/>
+<path d="M 24 90 Q 24 78 36 78 L 382 78 Q 394 78 394 90 L 394 112 L 24 112 Z" fill="#E8EAED"/>
+<use href="#icon-mat-database-3c4043" x="38" y="84" width="22" height="22"/>
+<text x="68" y="100.1" font-size="13.5" font-weight="700" fill="#3C4043" data-owner="zone_1">Shared Data, Trust Boundary &amp; Event Fabric</text>
+<rect x="42" y="128" width="334" height="172" rx="10" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_2"/>
+<path d="M 42 138 Q 42 128 52 128 L 366 128 Q 376 128 376 138 L 376 156 L 42 156 Z" fill="#E8F0FE"/>
+<use href="#icon-mat-database-1967d2" x="56" y="133" width="18" height="18"/>
+<text x="82" y="146.2" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="card_2">Analytical DW &amp; Semantic Catalog</text>
+<text x="56" y="172" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_2">Raw / Mart + dbt AGENTS Metadata</text>
+<text x="56" y="190" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_2">• B2E ledger (orders, margin, VAT mart)</text>
+<text x="56" y="209" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_2">• RecSys 4-window causal training &amp; OPE logs</text>
+<text x="56" y="228" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_2">• Read-only SQL AST guard + byte caps</text>
+<rect x="56" y="264" width="306" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_2_footer"/>
+<text x="209" y="281" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_2_footer">Structured Ground Truth</text>
+<rect x="42" y="324" width="334" height="164" rx="10" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_3"/>
+<path d="M 42 334 Q 42 324 52 324 L 366 324 Q 376 324 376 334 L 376 352 L 42 352 Z" fill="#E8F0FE"/>
+<use href="#icon-mat-description-1967d2" x="56" y="329" width="18" height="18"/>
+<text x="82" y="342.2" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="card_3">Dual OKF v0.3 Knowledge Store</text>
+<text x="56" y="368" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_3">Internal LoB vs Customer Policy Split</text>
+<text x="56" y="386" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_3">• Internal bundle: finance / ops scopes</text>
+<text x="56" y="405" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_3">• Customer bundle: shipping, coupon, recall</text>
+<text x="56" y="424" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_3">• Multimodal garment images &amp; model weights</text>
+<rect x="56" y="452" width="306" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_3_footer"/>
+<text x="209" y="469" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_3_footer">Unstructured Context &amp; Assets</text>
+<rect x="42" y="512" width="334" height="246" rx="10" fill="#FFFBF0" stroke="#F9AB00" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_4"/>
+<path d="M 42 522 Q 42 512 52 512 L 366 512 Q 376 512 376 522 L 376 540 L 42 540 Z" fill="#FEEFC3"/>
+<use href="#icon-mat-shield-b06000" x="56" y="517" width="18" height="18"/>
+<text x="82" y="530.2" font-size="13.5" font-weight="700" fill="#B06000" data-owner="card_4">Projection Gate &amp; CDC Event Bus</text>
+<text x="56" y="556" font-size="11.5" font-weight="600" fill="#202124" data-owner="card_4">TB-2 Allowlist + &lt;5s Stockout/Recall Sync</text>
+<text x="56" y="574" font-size="11" font-weight="400" fill="#202124" data-owner="card_4">• 17-field public allowlist (fail-fast gate)</text>
+<text x="56" y="593" font-size="11" font-weight="400" fill="#202124" data-owner="card_4">• Strips cost_krw, supplier_id, wholesale_margin</text>
+<text x="56" y="612" font-size="11" font-weight="400" fill="#202124" data-owner="card_4">• CDC stockout/recall → B2C &amp; RecSys</text>
+<text x="56" y="631" font-size="11" font-weight="400" fill="#202124" data-owner="card_4">• Clicks, orders, propensities → DW &amp; Bandit</text>
+<rect x="56" y="722" width="306" height="26" rx="6" fill="#FEF7E0" stroke="#F9AB00" stroke-width="1" data-box="pill" data-box-id="card_4_footer"/>
+<text x="209" y="739" font-size="10.5" font-weight="600" fill="#B06000" text-anchor="middle" data-owner="card_4_footer">TB-2 Hard Trust Boundary</text>
+<rect x="426" y="78" width="868" height="704" rx="12" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_5"/>
+<path d="M 426 90 Q 426 78 438 78 L 1282 78 Q 1294 78 1294 90 L 1294 112 L 426 112 Z" fill="#D2E3FC"/>
+<use href="#icon-mat-hub-1967d2" x="440" y="84" width="22" height="22"/>
+<text x="470" y="100.1" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="zone_5">3-Plane Unified Retail AI Execution Layer</text>
+<rect x="448" y="128" width="400" height="186" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_6"/>
+<path d="M 448 138 Q 448 128 458 128 L 838 128 Q 848 128 848 138 L 848 156 L 448 156 Z" fill="#F8F9FA"/>
+<use href="#icon-mat-analytics-202124" x="462" y="133" width="18" height="18"/>
+<text x="488" y="146.2" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_6">Plane 1A: B2E Finance Analytics Agent</text>
+<text x="462" y="172" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_6">gougle-store | Read-Only LoB</text>
+<text x="462" y="190" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_6">• LangGraph ReAct + AGENTS schema + OKF</text>
+<text x="462" y="209" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_6">• Dev 100% (5/5), -83% query bytes processed</text>
+<text x="462" y="228" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_6">• A2A v0.3/v1.0 behind Enterprise Front Door</text>
+<rect x="462" y="278" width="372" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_6_footer"/>
+<text x="648" y="295" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_6_footer">SA: finance-sa (Read-Only)</text>
+<rect x="872" y="128" width="400" height="186" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_7"/>
+<path d="M 872 138 Q 872 128 882 128 L 1262 128 Q 1272 128 1272 138 L 1272 156 L 872 156 Z" fill="#F8F9FA"/>
+<use href="#icon-mat-schema-202124" x="886" y="133" width="18" height="18"/>
+<text x="912" y="146.2" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_7">Plane 1B: B2E Ops Graph &amp; CQRS HITL</text>
+<text x="886" y="172" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_7">gougle-store | Proposer vs Executor Split</text>
+<text x="886" y="190" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_7">• Supply-chain Property Graph Blast Radius</text>
+<text x="886" y="209" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_7">• Non-LLM Executor + Maker-Checker SoD</text>
+<text x="886" y="228" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_7">• 0.0% unauthorized write | Lease CAS ERP sync</text>
+<rect x="886" y="278" width="372" height="26" rx="6" fill="#FEF7E0" stroke="#F9AB00" stroke-width="1" data-box="pill" data-box-id="card_7_footer"/>
+<text x="1072" y="295" font-size="10.5" font-weight="600" fill="#B06000" text-anchor="middle" data-owner="card_7_footer">TB-1: ops-sa vs ops-exec-sa</text>
+<rect x="448" y="344" width="400" height="192" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_8"/>
+<path d="M 448 354 Q 448 344 458 344 L 838 344 Q 848 344 848 354 L 848 372 L 448 372 Z" fill="#F8F9FA"/>
+<use href="#icon-mat-shopping_cart-202124" x="462" y="349" width="18" height="18"/>
+<text x="488" y="362.2" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_8">Plane 2A: B2C Search &amp; Commerce Engine</text>
+<text x="462" y="388" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_8">gougle-shop | Public Store + Zero-Trust PG</text>
+<text x="462" y="406" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_8">• Hybrid RRF (Korean BM25 + 768d Vector)</text>
+<text x="462" y="425" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_8">• Server-deterministic pricing &amp; cart_hash</text>
+<text x="462" y="444" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_8">• 2-step HMAC-SHA256 PG state machine</text>
+<rect x="462" y="500" width="372" height="26" rx="6" fill="#E6F4EA" stroke="#34A853" stroke-width="1" data-box="pill" data-box-id="card_8_footer"/>
+<text x="648" y="517" font-size="10.5" font-weight="600" fill="#137333" text-anchor="middle" data-owner="card_8_footer">TB-4: BOLA-Proof &amp; $0 Idle</text>
+<rect x="872" y="344" width="400" height="192" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_9"/>
+<path d="M 872 354 Q 872 344 882 344 L 1262 344 Q 1272 344 1272 354 L 1272 372 L 872 372 Z" fill="#F8F9FA"/>
+<use href="#icon-mat-terminal-202124" x="886" y="349" width="18" height="18"/>
+<text x="912" y="362.2" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_9">Plane 2B: B2C 2-Tier Shopping Agent</text>
+<text x="886" y="388" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_9">gougle-shop | Tool-Triggered Escalation</text>
+<text x="886" y="406" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_9">• Fast Lite → Complex Flash escalation (-55.2%)</text>
+<text x="886" y="425" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_9">• Real-time SSE GenUI + persistent checkpointer</text>
+<text x="886" y="444" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_9">• UGC &lt;untrusted_customer_review&gt; isolation</text>
+<rect x="886" y="500" width="372" height="26" rx="6" fill="#E6F4EA" stroke="#34A853" stroke-width="1" data-box="pill" data-box-id="card_9_footer"/>
+<text x="1072" y="517" font-size="10.5" font-weight="600" fill="#137333" text-anchor="middle" data-owner="card_9_footer">18/18 Live Smoke | 4-Layer Guard</text>
+<rect x="448" y="566" width="400" height="192" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_10"/>
+<path d="M 448 576 Q 448 566 458 566 L 838 566 Q 848 566 848 576 L 848 594 L 448 594 Z" fill="#F8F9FA"/>
+<use href="#icon-mat-settings-202124" x="462" y="571" width="18" height="18"/>
+<text x="488" y="584.2" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_10">Plane 3A: Stage 1-2 Retrieval &amp; Ranking</text>
+<text x="462" y="610" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_10">gougle-style | Multi-Channel + LightGBM</text>
+<text x="462" y="628" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_10">• 4-Channel RRF + Hard Stockout/Recall Filter</text>
+<text x="462" y="647" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_10">• OpenCLIP / Multimodal cold-start recovery</text>
+<text x="462" y="666" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_10">• Causal LightGBM + Isotonic (Test ECE 0.0088)</text>
+<rect x="462" y="722" width="372" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_10_footer"/>
+<text x="648" y="739" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_10_footer">S1 p95 2.20 ms | Serving 35-65 ms</text>
+<rect x="872" y="566" width="400" height="192" rx="10" fill="#F3FBF5" stroke="#34A853" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_11"/>
+<path d="M 872 576 Q 872 566 882 566 L 1262 566 Q 1272 566 1272 576 L 1272 594 L 872 594 Z" fill="#CEEAD6"/>
+<use href="#icon-mat-policy-137333" x="886" y="571" width="18" height="18"/>
+<text x="912" y="584.2" font-size="13.5" font-weight="700" fill="#137333" data-owner="card_11">Plane 3B: Stage 3-4 Decision &amp; Async LLM</text>
+<text x="886" y="610" font-size="11.5" font-weight="600" fill="#202124" data-owner="card_11">gougle-style | Bandit + Slate + Async Reason</text>
+<text x="886" y="628" font-size="11" font-weight="400" fill="#202124" data-owner="card_11">• LinUCB/Thompson + Multi-Objective Slate</text>
+<text x="886" y="647" font-size="11" font-weight="400" fill="#202124" data-owner="card_11">• Server-side margin_rate (TB-3 hidden from B2C)</text>
+<text x="886" y="666" font-size="11" font-weight="400" fill="#202124" data-owner="card_11">• Async feed reasons (0ms TTFB) | $92/mo (1M/mo)</text>
+<rect x="886" y="722" width="372" height="26" rx="6" fill="#E6F4EA" stroke="#34A853" stroke-width="1" data-box="pill" data-box-id="card_11_footer"/>
+<text x="1072" y="739" font-size="10.5" font-weight="600" fill="#137333" text-anchor="middle" data-owner="card_11_footer">TB-3: Margin Hidden from B2C</text>
+<rect x="1326" y="78" width="330" height="704" rx="12" fill="#F1F3F4" stroke="#9AA0A6" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_12"/>
+<path d="M 1326 90 Q 1326 78 1338 78 L 1644 78 Q 1656 78 1656 90 L 1656 112 L 1326 112 Z" fill="#E8EAED"/>
+<use href="#icon-mat-groups-3c4043" x="1340" y="84" width="22" height="22"/>
+<text x="1370" y="100.1" font-size="13.5" font-weight="700" fill="#3C4043" data-owner="zone_12">Channels, Actors &amp; External Systems</text>
+<rect x="1346" y="128" width="290" height="186" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_13"/>
+<path d="M 1346 138 Q 1346 128 1356 128 L 1626 128 Q 1636 128 1636 138 L 1636 156 L 1346 156 Z" fill="#F8F9FA"/>
+<use href="#icon-mat-person-202124" x="1360" y="133" width="18" height="18"/>
+<text x="1386" y="146.2" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_13">Internal Employees &amp; Approvers</text>
+<text x="1360" y="172" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_13">Enterprise Chat &amp; Approval UI</text>
+<text x="1360" y="190" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_13">• Finance analysts (read-only queries)</text>
+<text x="1360" y="209" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_13">• Ops proposers vs distinct approvers</text>
+<text x="1360" y="228" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_13">• On-prem ERP via Private Egress</text>
+<rect x="1360" y="278" width="262" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_13_footer"/>
+<text x="1491" y="295" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_13_footer">SSO / IAP + RS256 RBAC</text>
+<rect x="1346" y="344" width="290" height="192" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_14"/>
+<path d="M 1346 354 Q 1346 344 1356 344 L 1626 344 Q 1636 344 1636 354 L 1636 372 L 1346 372 Z" fill="#F8F9FA"/>
+<use href="#icon-mat-groups-202124" x="1360" y="349" width="18" height="18"/>
+<text x="1386" y="362.2" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_14">External B2C Shoppers</text>
+<text x="1360" y="388" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_14">Web / Mobile Storefront + Edge WAF</text>
+<text x="1360" y="406" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_14">• SSE streaming chat + UI product cards</text>
+<text x="1360" y="425" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_14">• Customer-in-the-Loop REST checkout</text>
+<text x="1360" y="444" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_14">• Rate limit (429) &amp; 32KB payload guard</text>
+<rect x="1360" y="500" width="262" height="26" rx="6" fill="#E6F4EA" stroke="#34A853" stroke-width="1" data-box="pill" data-box-id="card_14_footer"/>
+<text x="1491" y="517" font-size="10.5" font-weight="600" fill="#137333" text-anchor="middle" data-owner="card_14_footer">Zero B2E Ledger Visibility</text>
+<rect x="1346" y="566" width="290" height="192" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_15"/>
+<path d="M 1346 576 Q 1346 566 1356 566 L 1626 566 Q 1636 566 1636 576 L 1636 594 L 1346 594 Z" fill="#F8F9FA"/>
+<use href="#icon-mat-local_shipping-202124" x="1360" y="571" width="18" height="18"/>
+<text x="1386" y="584.2" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_15">PG Gateway &amp; Telemetry Loop</text>
+<text x="1360" y="610" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_15">Payments, Clicks &amp; OPE Evaluation</text>
+<text x="1360" y="628" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_15">• Async PG webhook (HMAC-SHA256)</text>
+<text x="1360" y="647" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_15">• Feed impressions &amp; Bandit rewards</text>
+<text x="1360" y="666" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_15">• Recall notices → instant SKU block</text>
+<rect x="1360" y="722" width="262" height="26" rx="6" fill="#FEF7E0" stroke="#F9AB00" stroke-width="1" data-box="pill" data-box-id="card_15_footer"/>
+<text x="1491" y="739" font-size="10.5" font-weight="600" fill="#B06000" text-anchor="middle" data-owner="card_15_footer">Closed-Loop Governance</text>
+<rect x="20" y="800" width="1640" height="38" rx="8" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.2" data-box="legend" data-box-id="legend_27"/>
+<text x="36" y="823" font-size="11.5" font-weight="700" fill="#3C4043" data-owner="legend_27">범례</text>
+<line x1="76.5" y1="819" x2="102.5" y2="819" stroke="#1A73E8" stroke-width="2"/>
+<polygon points="108.5,819 101.5,815.5 101.5,822.5" fill="#1A73E8"/>
+<text x="114.5" y="823" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_27">Sync API / A2A Flow</text>
+<line x1="249.2" y1="819" x2="275.2" y2="819" stroke="#1E8E3E" stroke-width="2"/>
+<polygon points="281.2,819 274.2,815.5 274.2,822.5" fill="#1E8E3E"/>
+<text x="287.2" y="823" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_27">B2C &amp; RecSys Serving</text>
+<line x1="433" y1="819" x2="459" y2="819" stroke="#E37400" stroke-width="2"/>
+<polygon points="465,819 458,815.5 458,822.5" fill="#E37400"/>
+<text x="471" y="823" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_27">TB-2 Projection &amp; CDC</text>
+<line x1="622.1" y1="819" x2="648.1" y2="819" stroke="#5F6368" stroke-width="2" stroke-dasharray="5 3"/>
+<polygon points="654.1,819 647.1,815.5 647.1,822.5" fill="#5F6368"/>
+<text x="660.1" y="823" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_27">Governance / Router</text>
+<rect x="1306.1" y="806" width="343.9" height="26" rx="8" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="pill_28"/>
+<text x="1478.1" y="822.8" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="pill_28">4 Trust Boundaries (TB-1..TB-4): zero B2E leak to B2C</text>
+<path d="M 376 205.4 C 412 205.4, 412 211.7, 441 211.7" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_16"/>
+<polygon points="448,211.7 438.5,216.2 438.5,207.2" fill="#1A73E8"/>
+<rect x="390" y="183.6" width="44" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_16_label"/>
+<text x="412" y="198.3" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_16_label">SQL</text>
+<path d="M 376 381.4 C 412 381.4, 412 267.5, 441 267.5" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_17"/>
+<polygon points="448,267.5 438.5,272 438.5,263" fill="#1A73E8"/>
+<path d="M 376 585.8 C 412 585.8, 412 468.8, 441 468.8" fill="none" stroke="#E37400" stroke-width="2" data-role="arrow" data-arrow-id="arrow_18"/>
+<polygon points="448,468.8 438.5,473.3 438.5,464.3" fill="#E37400"/>
+<rect x="389.6" y="502.3" width="44.9" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_18_label"/>
+<text x="412" y="517.1" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_18_label">TB-2</text>
+<path d="M 376 684.2 C 412 684.2, 412 662, 441 662" fill="none" stroke="#E37400" stroke-width="2" data-role="arrow" data-arrow-id="arrow_19"/>
+<polygon points="448,662 438.5,666.5 438.5,657.5" fill="#E37400"/>
+<rect x="390" y="648.1" width="44" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_19_label"/>
+<text x="412" y="662.9" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_19_label">CDC</text>
+<line x1="848" y1="221" x2="865" y2="221" fill="none" stroke="#5F6368" stroke-width="2" stroke-dasharray="6 4" data-role="arrow" data-arrow-id="arrow_20"/>
+<polygon points="872,221 862.5,225.5 862.5,216.5" fill="#5F6368"/>
+<line x1="848" y1="440" x2="865" y2="440" fill="none" stroke="#1E8E3E" stroke-width="2" data-role="arrow" data-arrow-id="arrow_21"/>
+<polygon points="872,440 862.5,444.5 862.5,435.5" fill="#1E8E3E"/>
+<line x1="848" y1="662" x2="865" y2="662" fill="none" stroke="#1E8E3E" stroke-width="2" data-role="arrow" data-arrow-id="arrow_22"/>
+<polygon points="872,662 862.5,666.5 862.5,657.5" fill="#1E8E3E"/>
+<line x1="648" y1="536" x2="648" y2="559" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_23"/>
+<polygon points="648,566 643.5,556.5 652.5,556.5" fill="#1A73E8"/>
+<rect x="655.5" y="540" width="101" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_23_label"/>
+<text x="706" y="554.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_23_label">/api/recommend</text>
+<line x1="1346" y1="221" x2="1279" y2="221" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_24"/>
+<polygon points="1272,221 1281.5,216.5 1281.5,225.5" fill="#1A73E8"/>
+<rect x="1287" y="196" width="44" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_24_label"/>
+<text x="1309" y="210.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_24_label">A2A</text>
+<line x1="1272" y1="440" x2="1339" y2="440" fill="none" stroke="#1E8E3E" stroke-width="2" data-role="arrow" data-arrow-id="arrow_25"/>
+<polygon points="1346,440 1336.5,444.5 1336.5,435.5" fill="#1E8E3E"/>
+<rect x="1287" y="415" width="44" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_25_label"/>
+<text x="1309" y="429.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_25_label">SSE</text>
+<line x1="1272" y1="662" x2="1339" y2="662" fill="none" stroke="#1E8E3E" stroke-width="2" data-role="arrow" data-arrow-id="arrow_26"/>
+<polygon points="1346,662 1336.5,666.5 1336.5,657.5" fill="#1E8E3E"/>
+<rect x="1287" y="637" width="44" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_26_label"/>
+<text x="1309" y="651.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_26_label">OPE</text>
+</svg>

@@ -1,0 +1,210 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 860" font-family="&#x27;Google Sans&#x27;, &#x27;Noto Sans CJK KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, &#x27;Pretendard&#x27;, Roboto, Arial, sans-serif">
+<defs>
+<pattern id="bg-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.1" fill="#CBD5E1" opacity="0.6"/></pattern>
+<filter id="shadow-sm" x="-4%" y="-4%" width="108%" height="112%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0F172A" flood-opacity="0.06"/></filter>
+<filter id="shadow-md" x="-4%" y="-4%" width="108%" height="114%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.08"/></filter>
+<symbol id="icon-google-cloud" viewBox="0 0 256 206" data-sha256="1c6836be41a7e39c"><path fill="#ea4335" d="m170.252 56.819l22.253-22.253l1.483-9.37C153.437-11.677 88.976-7.496 52.42 33.92C42.267 45.423 34.734 59.764 30.717 74.573l7.97-1.123l44.505-7.34l3.436-3.513c19.797-21.742 53.27-24.667 76.128-6.168z" /><path fill="#4285f4" d="M224.205 73.918a100.25 100.25 0 0 0-30.217-48.722l-31.232 31.232a55.52 55.52 0 0 1 20.379 44.037v5.544c15.35 0 27.797 12.445 27.797 27.796c0 15.352-12.446 27.485-27.797 27.485h-55.671l-5.466 5.934v33.34l5.466 5.231h55.67c39.93.311 72.553-31.494 72.864-71.424a72.3 72.3 0 0 0-31.793-60.453" /><path fill="#34a853" d="M71.87 205.796h55.593V161.29H71.87a27.3 27.3 0 0 1-11.399-2.498l-7.887 2.42l-22.409 22.253l-1.952 7.574c12.567 9.489 27.9 14.825 43.647 14.757" /><path fill="#fbbc05" d="M71.87 61.426C31.94 61.663-.237 94.227.001 134.158a72.3 72.3 0 0 0 28.222 56.88l32.248-32.246c-13.99-6.322-20.208-22.786-13.887-36.776s22.786-20.208 36.775-13.888a27.8 27.8 0 0 1 13.887 13.888l32.248-32.248A72.22 72.22 0 0 0 71.87 61.427" /></symbol>
+<symbol id="icon-bigquery" viewBox="0 0 512 512" data-sha256="d7ff71c53f3b6baf"><g id="icon-bigquery__bounding_box"><rect width="512" height="512" fill="none" /></g><g id="icon-bigquery__art"><path d="M311.9,418.9c-8.8,0-16-7.2-16-16v-145.8c0-8.8,7.2-16,16-16s16,7.2,16,16v145.8c0,8.8-7.2,16-16,16h0Z" fill="#34a853" /><path d="M147.6,418.9c-8.8,0-16-7.2-16-16v-200.5c0-8.8,7.2-16,16-16s16,7.2,16,16v200.5c0,8.8-7.2,16-16,16Z" fill="#34a853" /><path d="M229.8,437.4c-8.8,0-16-7.2-16-16V147.6c0-8.8,7.2-16,16-16s16,7.2,16,16v273.7c0,8.8-7.2,16-16,16h0Z" fill="#34a853" /><path d="M229.8,437.4c-114.5,0-207.6-93.1-207.6-207.6h32c0,96.8,78.8,175.6,175.6,175.6s175.6-78.8,175.6-175.6h32c0,114.5-93.1,207.6-207.6,207.6h0Z" fill="#fbbc04" /><path d="M437.4,229.8h-32c0-96.8-78.8-175.6-175.6-175.6S54.1,132.9,54.1,229.8H22.1c0-114.5,93.2-207.7,207.7-207.7s207.6,93.1,207.6,207.6h0Z" fill="#ea4335" /><path d="M487.4,464.8l-100-100c32.3-37.6,49.9-85,49.9-135.1s-21.6-107.6-60.8-146.8l-22.6,22.6c33.2,33.2,51.4,77.3,51.4,124.2s-18.3,90.9-51.5,124.1h0c-5,5-7.5,7-11.8,10.8l122.8,122.8c3.1,3.1,7.2,4.7,11.3,4.7h0c4.1,0,8.2-1.6,11.3-4.7,6.2-6.2,6.2-16.4,0-22.6h0Z" fill="#4285f4" /></g></symbol>
+<symbol id="icon-cloud-storage" viewBox="0 0 512 512" data-sha256="7d0c283f3a64b5a9"><g id="icon-cloud-storage__bounding_box"><rect width="512" height="512" fill="none" /></g><g id="icon-cloud-storage__art"><path d="M442,277.9H70c-8.8,0-16,7.2-16,16v148.1c0,8.8,7.2,16,16,16h107.2c1.5.5,3.1.7,4.8.7s3.3-.3,4.8-.7h255.2c8.8,0,16-7.2,16-16v-148.1c0-8.8-7.2-16-16-16ZM86,309.9h80v116.1h-80v-116.1ZM426,425.9h-228v-116.1h228v116.1Z" fill="#34a853" /><path d="M442,54H70c-8.8,0-16,7.2-16,16v148.8c0,8.8,7.2,16,16,16h372c8.8,0,16-7.2,16-16V70c0-8.8-7.2-16-16-16ZM86,86h80v116.8h-80v-116.8ZM426,202.8h-228v-116.8h228v116.8Z" fill="#fbbc04" /><path d="M442,234.8h-16V86H54v-16c0-8.8,7.2-16,16-16h372c8.8,0,16,7.2,16,16v148.8c0,8.8-7.2,16-16,16Z" fill="#ea4335" /><path d="M442,457.9h-16v-148.1H54v-16c0-8.8,7.2-16,16-16h372c8.8,0,16,7.2,16,16v148.1c0,8.8-7.2,16-16,16Z" fill="#4285f4" /><circle cx="349" cy="144.4" r="37" fill="#ea4335" /><circle cx="349" cy="367.9" r="37" fill="#4285f4" /></g></symbol>
+<filter id="icon-pubsub__luminosity-noclip" x="4.64" y="4.19" width="14.73" height="12.76" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-color="#fff" result="bg" /><feBlend in="SourceGraphic" in2="bg" /></filter>
+<mask id="icon-pubsub__mask" x="4.64" y="4.19" width="14.73" height="12.76" maskUnits="userSpaceOnUse"><circle cx="12" cy="12.23" r="3.58" filter="url(#icon-pubsub__luminosity-noclip)" /></mask>
+<symbol id="icon-pubsub" viewBox="0 0 24 24" data-sha256="a1184473369533fa"><g><circle cx="18.97" cy="8.21" r="1.72" fill="#669df6" /><circle cx="5.03" cy="8.21" r="1.72" fill="#669df6" /><circle cx="12" cy="20.28" r="1.72" fill="#669df6" /><g mask="url(#icon-pubsub__mask)"><rect x="14.69" y="10.22" width="1.59" height="8.04" transform="matrix(0.5, -0.87, 0.87, 0.5, -4.59, 20.53)" fill="#4285f4" /><rect x="4.49" y="13.45" width="8.04" height="1.59" transform="translate(-5.98 6.17) rotate(-30)" fill="#4285f4" /><rect x="11.2" y="4.19" width="1.59" height="8.04" fill="#4285f4" /></g><circle cx="12" cy="12.23" r="2.78" fill="#aecbfa" /><circle cx="5.03" cy="16.25" r="2.19" fill="#aecbfa" /><circle cx="18.97" cy="16.25" r="2.19" fill="#aecbfa" /><circle cx="12" cy="4.19" r="2.19" fill="#aecbfa" /></g></symbol>
+<symbol id="icon-cloud-run" viewBox="0 0 512 512" data-sha256="74e18b07c9ddba52"><g id="icon-cloud-run__bounding_box"><rect width="512" height="512" fill="none" /></g><g id="icon-cloud-run__art"><path d="M144.4,272c-6.4,0-12.4-3.8-14.9-10.1L55.4,75.9c-3.3-8.2.7-17.5,8.9-20.8,8.2-3.3,17.5.7,20.8,8.9l74.2,186c3.3,8.2-.7,17.5-8.9,20.8-1.9.8-3.9,1.1-5.9,1.1h-.1Z" fill="#fbbc04" /><g id="icon-cloud-run__b"><path d="M256,272c-6.4,0-12.4-3.8-14.9-10.1l-74.1-186c-2.6-6.6-.6-14.1,5-18.5s13.4-4.5,19.2-.4l260.1,186c7.2,5.1,8.9,15.1,3.7,22.3s-15.1,8.9-22.3,3.7L216.9,114.7l54,135.3c3.3,8.2-.7,17.5-8.9,20.8-1.9.8-4,1.1-5.9,1.1h-.1Z" fill="#ea4335" /></g><path d="M127.2,256l-72,180c-3.3,8.2.7,17.5,8.9,20.8,3.1,1.2,4,1.1,5.9,1.1,6.3,0,12.4-3.8,14.9-10.1l74.4-186c.8-2,1.1-4,1.1-5.9h-33.2Z" fill="#34a853" /><path d="M414.5,256l-197.7,141.2,54.1-135.3c.8-2,1.1-4,1.1-5.9h-33.2l-72,180c-2.6,6.6-.6,14.1,5,18.5,2.9,2.3,6.4,3.4,9.9,3.4s6.5-1,9.3-3l260.4-186c4.4-3.1,6.7-8,6.7-13h-43.6Z" fill="#4285f4" /></g></symbol>
+<symbol id="icon-cloud-spanner" viewBox="0 0 512 512" data-sha256="25bac76a9e42e409"><g id="icon-cloud-spanner__bounding_box"><rect width="512" height="512" fill="none" /></g><g id="icon-cloud-spanner__art"><path d="M331.2,310.6l-59.5-34.9v-83.4c.1-8.8-7-16-15.9-16h0c-8.8,0-16,7.1-16,16v84c-.1,0-59.1,34.3-59.1,34.3-7.6,4.5-10.2,14.2-5.8,21.9,3,5.1,8.3,8,13.8,8s5.5-.7,8-2.2l59.4-34.6,58.7,34.5c2.5,1.5,5.3,2.2,8.1,2.2,5.5,0,10.8-2.8,13.8-7.9,4.5-7.6,1.9-17.4-5.7-21.9h0Z" fill="#4285f4" /><path d="M271.9,215.1l-91.8-52.9c-4.9-2.9-8-8.1-8-13.9v-78.3c0-8.8,7.2-16,16-16s16,7.2,16,16v69.1l51.8,29.9,51.8-29.9v-69.1c0-8.8,7.2-16,16-16s16,7.2,16,16v78.3c0,5.7-3,11-8,13.9l-59.8,34.5v18.4Z" fill="#fbbc04" /><path d="M121.3,458c-5.5,0-10.9-2.9-13.9-8-4.4-7.6-1.8-17.4,5.8-21.9l59.7-34.6v-59.8c-.1,0-52-29.8-52-29.8l-59.7,34.6c-7.6,4.4-17.4,1.8-21.9-5.8-4.4-7.6-1.8-17.4,5.8-21.9l67.7-39.3c4.9-2.9,11-2.9,16,0l59.9,34.4,16.1-9.3v106.1c.2,5.7-2.9,11-7.8,13.9l-67.7,39.3c-2.5,1.5-5.3,2.2-8,2.2h0Z" fill="#34a853" /><path d="M390.7,458c-2.7,0-5.5-.7-8-2.2l-67.7-39.3c-5-2.9-8-8.2-8-13.9v-69.1c.1,0-16.3-9.6-16.3-9.6l92.3-52.4c5-2.9,11.1-2.8,16,0l67.7,39.3c7.6,4.4,10.2,14.2,5.8,21.9-4.4,7.6-14.2,10.2-21.9,5.8l-59.7-34.6-51.9,29.8v59.8c-.1,0,59.6,34.6,59.6,34.6,7.6,4.4,10.2,14.2,5.8,21.9-3,5.1-8.3,8-13.9,8h0Z" fill="#ea4335" /></g></symbol>
+<symbol id="icon-firestore" viewBox="0 0 24 24" data-sha256="144fc7eb886f4d81"><g><g><g><path d="M21,13,12,9v4l9,4Zm0-7L12,2V6l9,4Z" fill="#669df6" /><polygon id="icon-firestore__Rectangle-7" points="3 6 12 2 12 6 3 10 3 6" fill="#aecbfa" /><polygon id="icon-firestore__Rectangle-7-2" points="3 13 12 9 12 13 3 17 3 13" fill="#aecbfa" /><polygon id="icon-firestore__Rectangle-7-3" points="12 18 15.37 16.5 19.88 18.5 12 22 12 18" fill="#4285f4" /></g></g></g></symbol>
+<symbol id="icon-memorystore" viewBox="0 0 24 24" data-sha256="dd39740efe5fa888"><g><g><rect x="2" y="3.94" width="3.33" height="2.58" fill="#669df6" /><rect x="2" y="8.45" width="3.33" height="2.58" fill="#669df6" /><rect x="2" y="12.97" width="3.33" height="2.58" fill="#669df6" /><rect x="2" y="17.48" width="3.33" height="2.58" fill="#669df6" /><rect x="18.67" y="3.94" width="3.33" height="2.58" fill="#669df6" /><rect x="18.67" y="8.45" width="3.33" height="2.58" fill="#669df6" /><rect x="18.67" y="12.97" width="3.33" height="2.58" fill="#669df6" /><rect x="18.67" y="17.48" width="3.33" height="2.58" fill="#669df6" /><polygon points="21.33 6.52 18.67 6.52 18.67 3.94 21.33 6.52" fill="#4285f4" fill-rule="evenodd" /><polygon points="21.33 11.03 18.67 11.03 18.67 8.45 21.33 11.03" fill="#4285f4" fill-rule="evenodd" /><polygon points="21.33 15.55 18.67 15.55 18.67 12.97 21.33 15.55" fill="#4285f4" fill-rule="evenodd" /><polygon points="21.33 20.07 18.67 20.07 18.67 17.48 21.33 20.07" fill="#4285f4" fill-rule="evenodd" /><path d="M5.33,22H18.67V2H5.33Zm6-9H8l4.67-7.74V11H16l-4.67,7.74Z" fill-rule="evenodd" fill="#aecbfa" /><polygon points="11.33 22 11.33 18.77 16 11.03 12.67 11.03 12.67 2 18.67 2 18.67 22 11.33 22" fill="#669df6" fill-rule="evenodd" /></g></g></symbol>
+<symbol id="icon-mat-shield-3c4043" viewBox="0 -960 960 960" data-sha256="fa033242aa658d20"><path d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Zm0-84q104-33 172-132t68-220v-189l-240-90-240 90v189q0 121 68 220t172 132Zm0-316Z" fill="#3c4043" /></symbol>
+<symbol id="icon-vertex-ai" viewBox="0 0 512 512" data-sha256="5101751b9a0907c1"><g id="icon-vertex-ai__bounding_box"><rect width="512" height="512" fill="none" /></g><g id="icon-vertex-ai__art"><path d="M128,244.99c-8.84,0-16-7.16-16-16v-95.97c0-8.84,7.16-16,16-16s16,7.16,16,16v95.97c0,8.84-7.16,16-16,16Z" fill="#ea4335" /><path d="M256,458c-2.98,0-5.97-.83-8.59-2.5l-186-122c-7.46-4.74-9.65-14.63-4.91-22.09,4.75-7.46,14.64-9.65,22.09-4.91l177.41,116.53,177.41-116.53c7.45-4.74,17.34-2.55,22.09,4.91,4.74,7.46,2.55,17.34-4.91,22.09l-186,122c-2.62,1.67-5.61,2.5-8.59,2.5Z" fill="#fbbc04" /><path d="M256,388.03c-8.84,0-16-7.16-16-16v-73.06c0-8.84,7.16-16,16-16s16,7.16,16,16v73.06c0,8.84-7.16,16-16,16Z" fill="#34a853" /><circle cx="128" cy="70" r="16" fill="#ea4335" /><circle cx="128" cy="292" r="16" fill="#ea4335" /><path d="M384.23,308.01c-8.82,0-15.98-7.14-16-15.97l-.23-94.01c-.02-8.84,7.13-16.02,15.97-16.03h.04c8.82,0,15.98,7.14,16,15.97l.23,94.01c.02,8.84-7.13,16.02-15.97,16.03h-.04Z" fill="#4285f4" /><circle cx="384" cy="70" r="16" fill="#4285f4" /><circle cx="384" cy="134" r="16" fill="#4285f4" /><path d="M320,220.36c-8.84,0-16-7.16-16-16v-103.02c0-8.84,7.16-16,16-16s16,7.16,16,16v103.02c0,8.84-7.16,16-16,16Z" fill="#fbbc04" /><circle cx="256" cy="171" r="16" fill="#34a853" /><circle cx="256" cy="235" r="16" fill="#34a853" /><circle cx="320" cy="265" r="16" fill="#fbbc04" /><circle cx="320" cy="329" r="16" fill="#fbbc04" /><path d="M192,217.36c-8.84,0-16-7.16-16-16v-100.02c0-8.84,7.16-16,16-16s16,7.16,16,16v100.02c0,8.84-7.16,16-16,16Z" fill="#fbbc04" /><circle cx="192" cy="265" r="16" fill="#fbbc04" /><circle cx="192" cy="329" r="16" fill="#fbbc04" /></g></symbol>
+<symbol id="icon-secret-manager" viewBox="0 0 24 24" data-sha256="3401116f02b41d19"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"><g transform="translate(2.000000, 6.000000)" fill="#4285F4" fill-rule="nonzero"><path d="M20,9.41469125e-14 L20,11.8867925 L16.0377358,11.8867925 C15.9335312,11.8867925 15.8490566,11.8023179 15.8490566,11.6981132 L15.8490566,10.5660377 C15.8490566,10.4618331 15.9335312,10.3773585 16.0377358,10.3773585 L18.4900566,10.377 L18.4900566,1.509 L16.0377358,1.50943396 C15.9335312,1.50943396 15.8490566,1.42495939 15.8490566,1.32075472 L15.8490566,0.188679245 C15.8490566,0.0844745755 15.9335312,9.41105434e-14 16.0377358,9.41469125e-14 L20,9.41469125e-14 Z M4.309101,9.41469125e-14 C4.41330567,9.3877869e-14 4.49778024,0.0844745755 4.49778024,0.188679245 L4.49778024,1.32075472 C4.49778024,1.42495939 4.41330567,1.50943396 4.309101,1.50943396 L1.509,1.509 L1.509,10.377 L4.29245283,10.3773585 C4.3966575,10.3773585 4.48113208,10.4618331 4.48113208,10.5660377 L4.48113208,11.6981132 C4.48113208,11.8023179 4.3966575,11.8867925 4.29245283,11.8867925 L2.14050999e-13,11.8867925 L2.14050999e-13,9.41469125e-14 L4.309101,9.41469125e-14 Z M15.4271098,3.86792453 L15.4271098,5.3240566 L15.4879305,5.34852941 L16.8381494,4.87130966 L17.1179245,5.69114872 L15.7555414,6.15613208 L15.719049,6.25402331 L16.6556874,7.51437292 L15.9501676,8.02830189 L15.0378575,6.76795228 L14.9527085,6.76795228 L14.0403984,8.02830189 L13.3348786,7.51437292 L14.2593529,6.25402331 L14.2350246,6.15613208 L12.8726415,5.69114872 L13.1524166,4.87130966 L14.4904714,5.34852941 L14.5634562,5.3240566 L14.5634562,3.86792453 L15.4271098,3.86792453 Z M5.19597773,3.86792453 L5.19597773,5.30963945 L5.2567984,5.33386996 L6.60701735,4.86137515 L6.88679245,5.673097 L5.52440936,6.13347656 L5.48791696,6.23039857 L6.42455533,7.47826947 L5.71903552,7.98711003 L4.80672541,6.73923913 L4.72157647,6.73923913 L3.80926637,7.98711003 L3.10374655,7.47826947 L4.02822079,6.23039857 L4.00389252,6.13347656 L2.64150943,5.673097 L2.92128453,4.86137515 L4.25933935,5.33386996 L4.33232416,5.30963945 L4.33232416,3.86792453 L5.19597773,3.86792453 Z M10.2903173,3.86792453 L10.2903173,5.30963945 L10.351138,5.33386996 L11.701357,4.86137515 L11.9811321,5.673097 L10.618749,6.13347656 L10.5822566,6.23039857 L11.518895,7.47826947 L10.8133751,7.98711003 L9.90106504,6.73923913 L9.81591609,6.73923913 L8.90360599,7.98711003 L8.19808618,7.47826947 L9.12256042,6.23039857 L9.09823215,6.13347656 L7.73584906,5.673097 L8.01562416,4.86137515 L9.35367897,5.33386996 L9.42666378,5.30963945 L9.42666378,3.86792453 L10.2903173,3.86792453 Z" /></g></g></symbol>
+<symbol id="icon-cloud-armor" viewBox="0 0 24 24" data-sha256="254e6f33cdaaa3f8"><g><polygon points="9.76 20.6 8.72 19.55 14.17 14.07 15.21 15.12 9.76 20.6" fill="#aecbfa" /><polygon points="7.03 18.32 5.99 17.27 13.34 9.88 14.38 10.93 7.03 18.32" fill="#aecbfa" /><polygon points="5.34 14.98 4.3 13.93 9.18 9.03 10.22 10.08 5.34 14.98" fill="#aecbfa" /><path d="M12,3.61l6.78,3v4.55A9.71,9.71,0,0,1,12,20.48a9.7,9.7,0,0,1-6.78-9.31V6.63l6.78-3M12,2,3.75,5.68v5.49A11.17,11.17,0,0,0,11.85,22L12,22l.15,0a11.17,11.17,0,0,0,8.1-10.78V5.68L12,2Z" fill="#669df6" /><circle cx="14.69" cy="14.62" r="1.42" fill="#669df6" /><circle cx="13.85" cy="10.45" r="1.42" fill="#669df6" /><circle cx="9.69" cy="9.6" r="1.42" fill="#669df6" /></g></symbol>
+</defs>
+<rect width="1680" height="860" fill="#F8FAFC"/>
+<rect width="1680" height="860" fill="url(#bg-grid)"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#202124">Google Cloud Unified Retail AI Reference Architecture</text>
+<text x="24" y="56" font-size="12.5" font-weight="400" fill="#5F6368">13 GCP Services, 5 Least-Privilege SAs, 4 Trust Boundaries</text>
+<rect x="24" y="78" width="370" height="704" rx="12" fill="#F1F3F4" stroke="#9AA0A6" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_1"/>
+<path d="M 24 90 Q 24 78 36 78 L 382 78 Q 394 78 394 90 L 394 112 L 24 112 Z" fill="#E8EAED"/>
+<use href="#icon-google-cloud" x="38" y="84" width="22" height="22"/>
+<text x="68" y="100.1" font-size="13.5" font-weight="700" fill="#3C4043" data-owner="zone_1">Shared Data &amp; Event Foundation</text>
+<rect x="42" y="128" width="334" height="172" rx="10" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_2"/>
+<path d="M 42 138 Q 42 128 52 128 L 366 128 Q 376 128 376 138 L 376 156 L 42 156 Z" fill="#E8F0FE"/>
+<use href="#icon-bigquery" x="56" y="133" width="18" height="18"/>
+<text x="82" y="146.2" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="card_2">BigQuery + dbt AGENTS</text>
+<text x="56" y="172" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_2">B2E Ledger Mart &amp; RecSys Training DW</text>
+<text x="56" y="190" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_2">• guoglestore_raw / mart / AGENTS datasets</text>
+<text x="56" y="209" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_2">• RecSys 4-window features &amp; OPE logs</text>
+<text x="56" y="228" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_2">• 500MB dry_run + maximum_bytes_billed</text>
+<rect x="56" y="264" width="306" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_2_footer"/>
+<text x="209" y="281" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_2_footer">Unified Analytical Ground Truth</text>
+<rect x="42" y="324" width="334" height="164" rx="10" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_3"/>
+<path d="M 42 334 Q 42 324 52 324 L 366 324 Q 376 324 376 334 L 376 352 L 42 352 Z" fill="#E8F0FE"/>
+<use href="#icon-cloud-storage" x="56" y="329" width="18" height="18"/>
+<text x="82" y="342.2" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="card_3">Cloud Storage (Bucket Split)</text>
+<text x="56" y="368" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_3">Internal OKF vs Customer OKF &amp; Models</text>
+<text x="56" y="386" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_3">• Bucket A: B2E Finance/Ops OKF v0.3</text>
+<text x="56" y="405" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_3">• Bucket B: B2C Customer OKF v0.3</text>
+<text x="56" y="424" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_3">• Bucket C: Garment images &amp; LightGBM</text>
+<rect x="56" y="452" width="306" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_3_footer"/>
+<text x="209" y="469" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_3_footer">Zero Cross-Plane Bucket Access</text>
+<rect x="42" y="512" width="334" height="246" rx="10" fill="#FFFBF0" stroke="#F9AB00" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_4"/>
+<path d="M 42 522 Q 42 512 52 512 L 366 512 Q 376 512 376 522 L 376 540 L 42 540 Z" fill="#FEEFC3"/>
+<use href="#icon-pubsub" x="56" y="517" width="18" height="18"/>
+<text x="82" y="530.2" font-size="13.5" font-weight="700" fill="#B06000" data-owner="card_4">Pub/Sub + Projection Job</text>
+<text x="56" y="556" font-size="11.5" font-weight="600" fill="#202124" data-owner="card_4">TB-2 Allowlist Gate &amp; &lt;5s CDC Bus</text>
+<text x="56" y="574" font-size="11" font-weight="400" fill="#202124" data-owner="card_4">• Cloud Run Job: 17-field allowlist sync</text>
+<text x="56" y="593" font-size="11" font-weight="400" fill="#202124" data-owner="card_4">• Blocks cost_krw, supplier_id, wholesale_margin</text>
+<text x="56" y="612" font-size="11" font-weight="400" fill="#202124" data-owner="card_4">• Pub/Sub stockout/recall → Firestore &amp; Redis</text>
+<text x="56" y="631" font-size="11" font-weight="400" fill="#202124" data-owner="card_4">• Impressions/clicks → BigQuery &amp; Bandit</text>
+<rect x="56" y="722" width="306" height="26" rx="6" fill="#FEF7E0" stroke="#F9AB00" stroke-width="1" data-box="pill" data-box-id="card_4_footer"/>
+<text x="209" y="739" font-size="10.5" font-weight="600" fill="#B06000" text-anchor="middle" data-owner="card_4_footer">TB-2 Projection &amp; Event Spine</text>
+<rect x="426" y="78" width="868" height="704" rx="12" fill="#F1F6FE" stroke="#4285F4" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_5"/>
+<path d="M 426 90 Q 426 78 438 78 L 1282 78 Q 1294 78 1294 90 L 1294 112 L 426 112 Z" fill="#D2E3FC"/>
+<use href="#icon-google-cloud" x="440" y="84" width="22" height="22"/>
+<text x="470" y="100.1" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="zone_5">Google Cloud 3-Plane Runtime (asia-northeast3 + Vertex AI Global)</text>
+<rect x="448" y="128" width="400" height="186" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_6"/>
+<path d="M 448 138 Q 448 128 458 128 L 838 128 Q 848 128 848 138 L 848 156 L 448 156 Z" fill="#F8F9FA"/>
+<use href="#icon-cloud-run" x="462" y="133" width="18" height="18"/>
+<text x="488" y="146.2" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_6">B2E: Cloud Run A2A &amp; Agent Engine</text>
+<text x="462" y="172" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_6">guoglestore-finance-sa | guoglestore-ops-sa</text>
+<text x="462" y="190" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_6">• Finance (3.8-flash), Ops (4-neon), Router (4-H)</text>
+<text x="462" y="209" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_6">• Dedicated non-LLM ops-executor (Direct VPC)</text>
+<text x="462" y="228" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_6">• Gemini Enterprise Discovery Engine front door</text>
+<rect x="462" y="278" width="372" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_6_footer"/>
+<text x="648" y="295" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_6_footer">Managed A2A + Maker-Checker SoD</text>
+<rect x="872" y="128" width="400" height="186" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_7"/>
+<path d="M 872 138 Q 872 128 882 128 L 1262 128 Q 1272 128 1272 138 L 1272 156 L 872 156 Z" fill="#F8F9FA"/>
+<use href="#icon-cloud-spanner" x="886" y="133" width="18" height="18"/>
+<text x="912" y="146.2" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_7">B2E: Cloud Spanner Enterprise</text>
+<text x="886" y="172" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_7">Property Graph (ISO GQL) + CQRS OLTP</text>
+<text x="886" y="190" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_7">• ProductComponents M:N Blast Radius Graph</text>
+<text x="886" y="209" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_7">• ActionProposals table + 60s execution lease</text>
+<text x="886" y="228" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_7">• FGAC: ops_proposer vs ops_executor roles</text>
+<rect x="886" y="278" width="372" height="26" rx="6" fill="#FEF7E0" stroke="#F9AB00" stroke-width="1" data-box="pill" data-box-id="card_7_footer"/>
+<text x="1072" y="295" font-size="10.5" font-weight="600" fill="#B06000" text-anchor="middle" data-owner="card_7_footer">TB-1 Column-Level FGAC</text>
+<rect x="448" y="344" width="400" height="192" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_8"/>
+<path d="M 448 354 Q 448 344 458 344 L 838 344 Q 848 344 848 354 L 848 372 L 448 372 Z" fill="#F8F9FA"/>
+<use href="#icon-firestore" x="462" y="349" width="18" height="18"/>
+<text x="488" y="362.2" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_8">B2C: Cloud Firestore Native</text>
+<text x="462" y="388" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_8">asia-northeast3 | gougle-shop DB</text>
+<text x="462" y="406" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_8">• Projected public catalog + 4x 768d Vector Index</text>
+<text x="462" y="425" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_8">• Transactional stock reservation &amp; HMAC PG</text>
+<text x="462" y="444" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_8">• LangGraph FirestoreCheckpointSaver (24h TTL)</text>
+<rect x="462" y="500" width="372" height="26" rx="6" fill="#E6F4EA" stroke="#34A853" stroke-width="1" data-box="pill" data-box-id="card_8_footer"/>
+<text x="648" y="517" font-size="10.5" font-weight="600" fill="#137333" text-anchor="middle" data-owner="card_8_footer">Zero BigQuery / Spanner Access</text>
+<rect x="872" y="344" width="400" height="192" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_9"/>
+<path d="M 872 354 Q 872 344 882 344 L 1262 344 Q 1272 344 1272 354 L 1272 372 L 872 372 Z" fill="#F8F9FA"/>
+<use href="#icon-cloud-run" x="886" y="349" width="18" height="18"/>
+<text x="912" y="362.2" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_9">B2C: Cloud Run Shopping Agent</text>
+<text x="886" y="388" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_9">gougleshop-b2c-sa | min-instances=0 ($0 Idle)</text>
+<text x="886" y="406" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_9">• 2-Tier Vertex AI: 3.5-flash-lite → 3.8-flash</text>
+<text x="886" y="425" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_9">• Real-time SSE GenUI + React/Vite SPA</text>
+<text x="886" y="444" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_9">• Secret Manager: per-secret B2C IAM keys</text>
+<rect x="886" y="500" width="372" height="26" rx="6" fill="#E6F4EA" stroke="#34A853" stroke-width="1" data-box="pill" data-box-id="card_9_footer"/>
+<text x="1072" y="517" font-size="10.5" font-weight="600" fill="#137333" text-anchor="middle" data-owner="card_9_footer">TB-4: BOLA-Proof &amp; $5.12/1K Turns</text>
+<rect x="448" y="566" width="400" height="192" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_10"/>
+<path d="M 448 576 Q 448 566 458 566 L 838 566 Q 848 566 848 576 L 848 594 L 448 594 Z" fill="#F8F9FA"/>
+<use href="#icon-memorystore" x="462" y="571" width="18" height="18"/>
+<text x="488" y="584.2" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_10">RecSys: Vector Search &amp; Memorystore</text>
+<text x="462" y="610" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_10">Filtered-ANN + Redis Hot Bandit State</text>
+<text x="462" y="628" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_10">• Vertex AI Vector Search (100K-1M+ SKU scale)</text>
+<text x="462" y="647" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_10">• Memorystore Redis: Delta A, Delta b (&lt;2ms)</text>
+<text x="462" y="666" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_10">• In-session click vectors (no Firestore lock)</text>
+<rect x="462" y="722" width="372" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_10_footer"/>
+<text x="648" y="739" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_10_footer">Sub-20ms Retrieval &amp; Hot State</text>
+<rect x="872" y="566" width="400" height="192" rx="10" fill="#F3FBF5" stroke="#34A853" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_11"/>
+<path d="M 872 576 Q 872 566 882 566 L 1262 566 Q 1272 566 1272 576 L 1272 594 L 872 594 Z" fill="#CEEAD6"/>
+<use href="#icon-cloud-run" x="886" y="571" width="18" height="18"/>
+<text x="912" y="584.2" font-size="13.5" font-weight="700" fill="#137333" data-owner="card_11">RecSys: Cloud Run 4-Stage API</text>
+<text x="886" y="610" font-size="11.5" font-weight="600" fill="#202124" data-owner="card_11">gouglestyle-recsys-sa | FastAPI + LightGBM</text>
+<text x="886" y="628" font-size="11" font-weight="400" fill="#202124" data-owner="card_11">• Serverless Hybrid p95 35-65 ms (S1 2.20 ms)</text>
+<text x="886" y="647" font-size="11" font-weight="400" fill="#202124" data-owner="card_11">• Vertex AI Batch/Async LLM (gemini-3.5-flash-lite)</text>
+<text x="886" y="666" font-size="11" font-weight="400" fill="#202124" data-owner="card_11">• TB-3: margin_rate stripped on public output</text>
+<rect x="886" y="722" width="372" height="26" rx="6" fill="#E6F4EA" stroke="#34A853" stroke-width="1" data-box="pill" data-box-id="card_11_footer"/>
+<text x="1072" y="739" font-size="10.5" font-weight="600" fill="#137333" text-anchor="middle" data-owner="card_11_footer">Tier 1 $92/mo | Vector+Redis Scale-Out</text>
+<rect x="1326" y="78" width="330" height="704" rx="12" fill="#F1F3F4" stroke="#9AA0A6" stroke-width="1.6" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_12"/>
+<path d="M 1326 90 Q 1326 78 1338 78 L 1644 78 Q 1656 78 1656 90 L 1656 112 L 1326 112 Z" fill="#E8EAED"/>
+<use href="#icon-mat-shield-3c4043" x="1340" y="84" width="22" height="22"/>
+<text x="1370" y="100.1" font-size="13.5" font-weight="700" fill="#3C4043" data-owner="zone_12">Vertex AI, Security &amp; Identity</text>
+<rect x="1346" y="128" width="290" height="186" rx="10" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_13"/>
+<path d="M 1346 138 Q 1346 128 1356 128 L 1626 128 Q 1636 128 1636 138 L 1636 156 L 1346 156 Z" fill="#E8F0FE"/>
+<use href="#icon-vertex-ai" x="1360" y="133" width="18" height="18"/>
+<text x="1386" y="146.2" font-size="13.5" font-weight="700" fill="#1967D2" data-owner="card_13">Vertex AI (Global &amp; Seoul)</text>
+<text x="1360" y="172" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_13">Tiered Gemini &amp; Multimodal Embeddings</text>
+<text x="1360" y="190" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_13">• 3.5-flash-lite / 3.8-flash / 4-hydrogen / 4-neon</text>
+<text x="1360" y="209" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_13">• gemini-embedding-001 (768d B2C)</text>
+<text x="1360" y="228" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_13">• gemini-embedding-2-preview (RecSys)</text>
+<rect x="1360" y="278" width="262" height="26" rx="6" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="card_13_footer"/>
+<text x="1491" y="295" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="card_13_footer">Workload-Matched Model Tiering</text>
+<rect x="1346" y="344" width="290" height="192" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_14"/>
+<path d="M 1346 354 Q 1346 344 1356 344 L 1626 344 Q 1636 344 1636 354 L 1636 372 L 1346 372 Z" fill="#F8F9FA"/>
+<use href="#icon-secret-manager" x="1360" y="349" width="18" height="18"/>
+<text x="1386" y="362.2" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_14">Cloud IAM &amp; Secret Manager</text>
+<text x="1360" y="388" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_14">5 Dedicated SAs + Zero Shared Secrets</text>
+<text x="1360" y="406" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_14">• 3 B2E SAs + 1 B2C SA + 1 RecSys SA</text>
+<text x="1360" y="425" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_14">• Cloud IAP / Identity Platform OIDC</text>
+<text x="1360" y="444" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_14">• Secret Manager per-plane key rotation</text>
+<rect x="1360" y="500" width="262" height="26" rx="6" fill="#FEF7E0" stroke="#F9AB00" stroke-width="1" data-box="pill" data-box-id="card_14_footer"/>
+<text x="1491" y="517" font-size="10.5" font-weight="600" fill="#B06000" text-anchor="middle" data-owner="card_14_footer">Least-Privilege Isolation</text>
+<rect x="1346" y="566" width="290" height="192" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5" filter="url(#shadow-sm)" data-box="card" data-box-id="card_15"/>
+<path d="M 1346 576 Q 1346 566 1356 566 L 1626 566 Q 1636 566 1636 576 L 1636 594 L 1346 594 Z" fill="#F8F9FA"/>
+<use href="#icon-cloud-armor" x="1360" y="571" width="18" height="18"/>
+<text x="1386" y="584.2" font-size="13.5" font-weight="700" fill="#202124" data-owner="card_15">Cloud Armor &amp; Private Egress</text>
+<text x="1360" y="610" font-size="11.5" font-weight="600" fill="#3C4043" data-owner="card_15">B2C Edge WAF &amp; On-Prem ERP Link</text>
+<text x="1360" y="628" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_15">• Cloud Armor WAF + 429 IP/session limits</text>
+<text x="1360" y="647" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_15">• Direct VPC Egress → On-Prem ERP</text>
+<text x="1360" y="666" font-size="11" font-weight="400" fill="#3C4043" data-owner="card_15">• Cloud Logging structured audit trails</text>
+<rect x="1360" y="722" width="262" height="26" rx="6" fill="#E6F4EA" stroke="#34A853" stroke-width="1" data-box="pill" data-box-id="card_15_footer"/>
+<text x="1491" y="739" font-size="10.5" font-weight="600" fill="#137333" text-anchor="middle" data-owner="card_15_footer">Defense-in-Depth Perimeter</text>
+<rect x="20" y="800" width="1640" height="38" rx="8" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.2" data-box="legend" data-box-id="legend_27"/>
+<text x="36" y="823" font-size="11.5" font-weight="700" fill="#3C4043" data-owner="legend_27">범례</text>
+<line x1="76.5" y1="819" x2="102.5" y2="819" stroke="#1A73E8" stroke-width="2"/>
+<polygon points="108.5,819 101.5,815.5 101.5,822.5" fill="#1A73E8"/>
+<text x="114.5" y="823" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_27">B2E / IAM RPC</text>
+<line x1="217" y1="819" x2="243" y2="819" stroke="#1E8E3E" stroke-width="2"/>
+<polygon points="249,819 242,815.5 242,822.5" fill="#1E8E3E"/>
+<text x="255" y="823" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_27">B2C &amp; RecSys Serving</text>
+<line x1="400.9" y1="819" x2="426.9" y2="819" stroke="#E37400" stroke-width="2"/>
+<polygon points="432.9,819 425.9,815.5 425.9,822.5" fill="#E37400"/>
+<text x="438.9" y="823" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_27">TB-2 / CDC / IAM</text>
+<line x1="558.1" y1="819" x2="584.1" y2="819" stroke="#5F6368" stroke-width="2" stroke-dasharray="5 3"/>
+<polygon points="590.1,819 583.1,815.5 583.1,822.5" fill="#5F6368"/>
+<text x="596.1" y="823" font-size="11" font-weight="500" fill="#3C4043" data-owner="legend_27">Vertex AI Plane</text>
+<rect x="1300.4" y="806" width="349.6" height="26" rx="8" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="pill_28"/>
+<text x="1475.2" y="822.8" font-size="10.5" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="pill_28">13 GCP Services | 5 SAs | Tier 1 $0 Idle ($92/mo RecSys)</text>
+<path d="M 376 205.4 C 412 205.4, 412 211.7, 441 211.7" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_16"/>
+<polygon points="448,211.7 438.5,216.2 438.5,207.2" fill="#1A73E8"/>
+<rect x="386.4" y="183.6" width="51.2" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_16_label"/>
+<text x="412" y="198.3" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_16_label">BQ RO</text>
+<path d="M 376 381.4 C 412 381.4, 412 267.5, 441 267.5" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_17"/>
+<polygon points="448,267.5 438.5,272 438.5,263" fill="#1A73E8"/>
+<path d="M 376 585.8 C 412 585.8, 412 468.8, 441 468.8" fill="none" stroke="#E37400" stroke-width="2" data-role="arrow" data-arrow-id="arrow_18"/>
+<polygon points="448,468.8 438.5,473.3 438.5,464.3" fill="#E37400"/>
+<rect x="389.6" y="502.3" width="44.9" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_18_label"/>
+<text x="412" y="517.1" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_18_label">TB-2</text>
+<path d="M 376 684.2 C 412 684.2, 412 662, 441 662" fill="none" stroke="#E37400" stroke-width="2" data-role="arrow" data-arrow-id="arrow_19"/>
+<polygon points="448,662 438.5,666.5 438.5,657.5" fill="#E37400"/>
+<rect x="390" y="648.1" width="44" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_19_label"/>
+<text x="412" y="662.9" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_19_label">CDC</text>
+<line x1="848" y1="221" x2="865" y2="221" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_20"/>
+<polygon points="872,221 862.5,225.5 862.5,216.5" fill="#1A73E8"/>
+<rect x="836.3" y="196" width="47.4" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_20_label"/>
+<text x="860" y="210.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_20_label">FGAC</text>
+<line x1="848" y1="440" x2="865" y2="440" fill="none" stroke="#1E8E3E" stroke-width="2" data-role="arrow" data-arrow-id="arrow_21"/>
+<polygon points="872,440 862.5,444.5 862.5,435.5" fill="#1E8E3E"/>
+<line x1="848" y1="662" x2="865" y2="662" fill="none" stroke="#1E8E3E" stroke-width="2" data-role="arrow" data-arrow-id="arrow_22"/>
+<polygon points="872,662 862.5,666.5 862.5,657.5" fill="#1E8E3E"/>
+<line x1="1072" y1="536" x2="1072" y2="559" fill="none" stroke="#1A73E8" stroke-width="2" data-role="arrow" data-arrow-id="arrow_23"/>
+<polygon points="1072,566 1067.5,556.5 1076.5,556.5" fill="#1A73E8"/>
+<rect x="1079.5" y="540" width="101" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_23_label"/>
+<text x="1130" y="554.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_23_label">/api/recommend</text>
+<path d="M 1272 401.6 C 1309 401.6, 1309 258.2, 1339 258.2" fill="none" stroke="#5F6368" stroke-width="2" stroke-dasharray="6 4" data-role="arrow" data-arrow-id="arrow_24"/>
+<polygon points="1346,258.2 1336.5,262.7 1336.5,253.7" fill="#5F6368"/>
+<path d="M 1272 468.8 C 1309 468.8, 1309 440, 1339 440" fill="none" stroke="#E37400" stroke-width="2" data-role="arrow" data-arrow-id="arrow_25"/>
+<polygon points="1346,440 1336.5,444.5 1336.5,435.5" fill="#E37400"/>
+<rect x="1287" y="429.4" width="44" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_25_label"/>
+<text x="1309" y="444.2" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_25_label">IAM</text>
+<path d="M 1272 507.2 C 1309 507.2, 1309 633.2, 1339 633.2" fill="none" stroke="#1E8E3E" stroke-width="2" data-role="arrow" data-arrow-id="arrow_26"/>
+<polygon points="1346,633.2 1336.5,637.7 1336.5,628.7" fill="#1E8E3E"/>
+<rect x="1287" y="545.2" width="44" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_26_label"/>
+<text x="1309" y="560" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_26_label">WAF</text>
+</svg>
