@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Anthropic의 자율 SDLC 구조를 대한민국 엔터프라이즈 환경에 맞게 설계하고 구현해 본 기록"
+title: "Anthropic 자율 SDLC를 엔터프라이즈에 옮기려면"
 date: 2026-12-25 09:30:00 +0900
 categories: ai-engineering
 tags: ["Autonomous SDLC", "Multi-Agent", "Reference Architecture", "Enterprise Security", "Kubernetes", "Google Cloud", "PIPA", "ITSM"]
