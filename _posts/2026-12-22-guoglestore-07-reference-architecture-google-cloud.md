@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "구오글스토어 B2E 리테일 에이전트 7편: 범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리"
+title: "[구오글스토어 B2E 7/7] 엔터프라이즈 AI 에이전트 참조 아키텍처"
 date: 2026-12-22 18:00:00 +0900
 categories: data
 tags: ["Reference Architecture", "Google Cloud", BigQuery, "Cloud Storage", "Vertex AI", "Cloud Run", "Gemini Enterprise", Spanner, A2A, IAM, B2E, "AI Agent"]
@@ -17,13 +17,13 @@ redirect_from:
 <!--more-->
 
 > **시리즈 구성: 구오글스토어(GuogleStore) B2E(사내 임직원용) 리테일 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
-> 1. **1편 (공통 데이터 기반)**: [한국 리테일 정형 데이터 설계 및 관리 (BigQuery와 dbt Agents Schema)](/guoglestore/01-bigquery/)
-> 2. **2편 (공통 지식 기반)**: [비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)](/guoglestore/02-okf/)
-> 3. **3편 (재무·결산 LoB 에이전트)**: [LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)](/guoglestore/03-agent/)
-> 4. **4편 (재무·결산 LoB 평가)**: [에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전](/guoglestore/04-eval/)
-> 5. **5편 (전사 단일 진입점 배포)**: [Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동](/guoglestore/05-a2a/)
-> 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/guoglestore/06-graph/)
-> 7. **7편 (현재 글 · 참조 아키텍처 총정리)**: 범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리
+> 1. **1편 (공통 데이터 기반)**: [정형 데이터와 Agents Schema 설계](/guoglestore/01-bigquery/)
+> 2. **2편 (공통 지식 기반)**: [비정형 지식과 OKF v0.3 거버넌스](/guoglestore/02-okf/)
+> 3. **3편 (재무·결산 LoB 에이전트)**: [LangGraph 기반 분석 에이전트 구현](/guoglestore/03-agent/)
+> 4. **4편 (재무·결산 LoB 평가)**: [Holdout 격리 평가와 프롬프트 힐클라이밍](/guoglestore/04-eval/)
+> 5. **5편 (전사 단일 진입점 배포)**: [Cloud Run 배포와 Gemini Enterprise A2A 연동](/guoglestore/05-a2a/)
+> 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [Spanner Graph 추적과 CQRS HITL 실행](/guoglestore/06-graph/)
+> 7. **7편 (현재 글 · 참조 아키텍처 총정리)**: 엔터프라이즈 AI 에이전트 참조 아키텍처
 >
 > **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb` 기반 로컬 단위 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
 
@@ -172,7 +172,7 @@ redirect_from:
 
 엔터프라이즈 환경에서 AI 에이전트를 오래 운영하려면 모델 성능보다 **데이터·지식 SSOT, 권한 격리된 LoB 경계, 코드·IAM 기반 가드레일, 자동화된 회귀 평가 게이트**가 먼저 서야 합니다. 동반 레포지토리 [`hajekim/gougle-store`](https://github.com/hajekim/gougle-store)의 스키마, OKF 번들, A2A 서버, 단위 테스트, CI 워크플로와 [`infra/terraform/`](https://github.com/hajekim/gougle-store/tree/main/infra/terraform) 하이브리드 구성을 출발점으로 각 조직의 도메인에 맞춰 1단계부터 단계적으로 적용할 수 있습니다.
 
-* **후속 B2C 쇼핑 에이전트 시리즈 (6편 완결)**: 같은 구오글스토어 리테일 시나리오를 외부 고객 대상 온라인몰로 확장한 [구오글샵 B2C 쇼핑 에이전트 1편: B2E에서 B2C로, 신뢰 경계 분리와 카탈로그 프로젝션](/guogleshop/01-projection/)에서 하이브리드 검색, Zero-Trust 결제, 실시간 SSE GenUI, 레드팀 보안 Ablation, B2E+B2C 통합 참조 아키텍처를 이어서 다룹니다.
+* **후속 B2C 쇼핑 에이전트 시리즈 (6편 완결)**: 같은 구오글스토어 리테일 시나리오를 외부 고객 대상 온라인몰로 확장한 [[구오글샵 B2C 1/6] B2E에서 B2C로, 신뢰 경계 분리](/guogleshop/01-projection/)에서 하이브리드 검색, Zero-Trust 결제, 실시간 SSE GenUI, 레드팀 보안 Ablation, B2E+B2C 통합 참조 아키텍처를 이어서 다룹니다.
 
 ---
 

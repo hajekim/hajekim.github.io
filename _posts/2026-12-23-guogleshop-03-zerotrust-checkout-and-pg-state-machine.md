@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "구오글샵 B2C 쇼핑 에이전트 3편: Zero-Trust 가격, 부분반품, PG 비동기 상태 머신과 Firestore 핫 SKU 경합 테스트"
+title: "[구오글샵 B2C 3/6] Zero-Trust 정산과 PG 비동기 상태 머신"
 date: 2026-12-23 11:00:00 +0900
 categories: data
 tags: ["Google Cloud", Firestore, "Zero Trust", "Payment Webhook", "State Machine", "Korean Retail", Concurrency]
@@ -15,12 +15,12 @@ permalink: /guogleshop/03-transactions/
 <!--more-->
 
 > **시리즈 구성: 구오글샵(GuogleShop) 한국 리테일 B2C 쇼핑 에이전트 아키텍처 (6편 완결)**
-> 1. **1편 (신뢰 경계와 데이터 프로젝션)**: [B2E에서 B2C로, 신뢰 경계 분리와 카탈로그 프로젝션](/guogleshop/01-projection/)
-> 2. **2편 (한국어 검색과 비교 UX)**: [한국어 리테일 Hybrid RRF 검색, 상품 비교 카드와 4방식 Ablation](/guogleshop/02-search/)
-> 3. **3편 (현재 글, 결제, 재고, 정산 엔진)**: Zero-Trust 가격, 부분반품, PG 비동기 상태 머신과 Firestore 핫 SKU 경합 테스트
-> 4. **4편 (실시간 스트리밍과 멀티턴)**: [LangGraph 2티어 라우팅, 실시간 SSE GenUI와 멀티 인스턴스 Firestore 체크포인터](/guogleshop/04-streaming/)
-> 5. **5편 (보안, 성능, 유닛 이코노믹스)**: [4중 보안 레드팀 Ablation, 2티어 모델 라우팅 최적화와 B2C 유닛 이코노믹스](/guogleshop/05-redteam-perf/)
-> 6. **6편 (서버리스 배포와 통합 참조 아키텍처)**: [서울 Cloud Run 서버리스 배포, 18항목 검증과 B2E+B2C 통합 리테일 AI 참조 아키텍처](/guogleshop/06-architecture/)
+> 1. **1편 (신뢰 경계와 데이터 프로젝션)**: [B2E에서 B2C로, 신뢰 경계 분리](/guogleshop/01-projection/)
+> 2. **2편 (한국어 검색과 비교 UX)**: [한국어 하이브리드 RRF 검색과 비교 UX](/guogleshop/02-search/)
+> 3. **3편 (현재 글, 결제, 재고, 정산 엔진)**: Zero-Trust 정산과 PG 비동기 상태 머신
+> 4. **4편 (실시간 스트리밍과 멀티턴)**: [실시간 SSE 스트리밍과 멀티턴 체크포인터](/guogleshop/04-streaming/)
+> 5. **5편 (보안, 성능, 유닛 이코노믹스)**: [4중 보안 검증, 힐클라이밍과 유닛 이코노믹스](/guogleshop/05-redteam-perf/)
+> 6. **6편 (서버리스 배포와 통합 참조 아키텍처)**: [서버리스 배포와 B2E+B2C 통합 참조 아키텍처](/guogleshop/06-architecture/)
 
 ---
 
@@ -199,7 +199,7 @@ Firestore는 읽기 확장성과 768d 벡터 검색, 서버리스 `$0 Idle` 과�
 
 3편에서는 LLM을 결제, 가격 계산에서 완전히 격리하고, 한국 이커머스 실무 규칙(무료배송 채우기 번들, 연속 부분반품 중복 차감 방지, 카테고리 쿠폰 회수, 리콜 무상 처리)을 결정론적 서버 코드로 구현했습니다. 또한 2단계 PG 비동기 상태 머신과 서울 Firestore 동시성 경합 테스트를 통해 Firestore가 안전하게 버틸 수 있는 정확도 경계(과판매 0건)와 처리량 상한(단일 문서 약 2 TPS)을 수치로 확인했습니다.
 
-다음 [4편: LangGraph 2티어 라우팅, 실시간 SSE GenUI와 멀티 인스턴스 Firestore 체크포인터](/guogleshop/04-streaming/)에서는 사용자가 체감하는 응답 속도를 결정하는 **LangGraph 2티어 라우팅, 실시간 스트리밍과 멀티턴 체크포인터**로 넘어갑니다. 기존 버퍼링 SSE의 `11.3초` 빈 화면 문제를 LangGraph `astream(stream_mode=["messages", "updates"])`와 선행 `ui_card` 방출로 `2.4~3.0초`대로 끌어내린 구조, Cloud Run 멀티 인스턴스 확장을 버티는 `FirestoreCheckpointSaver(BaseCheckpointSaver)` 구현(및 `durability="exit"`로 Firestore 1쓰기/초 경합을 해소한 실전 교훈), 그리고 **A2UI 1.0** 표준과의 객관적 비교를 다룹니다.
+다음 [4편: 실시간 SSE 스트리밍과 멀티턴 체크포인터](/guogleshop/04-streaming/)에서는 사용자가 체감하는 응답 속도를 결정하는 **LangGraph 2티어 라우팅, 실시간 스트리밍과 멀티턴 체크포인터**로 넘어갑니다. 기존 버퍼링 SSE의 `11.3초` 빈 화면 문제를 LangGraph `astream(stream_mode=["messages", "updates"])`와 선행 `ui_card` 방출로 `2.4~3.0초`대로 끌어내린 구조, Cloud Run 멀티 인스턴스 확장을 버티는 `FirestoreCheckpointSaver(BaseCheckpointSaver)` 구현(및 `durability="exit"`로 Firestore 1쓰기/초 경합을 해소한 실전 교훈), 그리고 **A2UI 1.0** 표준과의 객관적 비교를 다룹니다.
 
 ---
 
@@ -213,4 +213,4 @@ Firestore는 읽기 확장성과 768d 벡터 검색, 서버리스 `$0 Idle` 과�
 
 ---
 
-다음 편: [4편: LangGraph 2티어 라우팅, 실시간 SSE GenUI와 멀티 인스턴스 Firestore 체크포인터 →](/guogleshop/04-streaming/)
+다음 편: [4편: 실시간 SSE 스트리밍과 멀티턴 체크포인터 →](/guogleshop/04-streaming/)

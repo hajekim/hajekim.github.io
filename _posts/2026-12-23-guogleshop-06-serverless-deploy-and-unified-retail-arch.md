@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "구오글샵 B2C 쇼핑 에이전트 6편: 서울 Cloud Run 서버리스 배포, 18항목 검증과 B2E+B2C 통합 리테일 AI 참조 아키텍처"
+title: "[구오글샵 B2C 6/6] 서버리스 배포와 B2E+B2C 통합 참조 아키텍처"
 date: 2026-12-23 14:00:00 +0900
 categories: data
 tags: ["Google Cloud", "Cloud Run", Firestore, "Vertex AI", LangGraph, "Reference Architecture", "Enterprise Retail", "B2E and B2C"]
@@ -17,12 +17,12 @@ redirect_from:
 <!--more-->
 
 > **시리즈 구성: 구오글샵(GuogleShop) 한국 리테일 B2C 쇼핑 에이전트 아키텍처 (6편 완결)**
-> 1. **1편 (신뢰 경계와 데이터 프로젝션)**: [B2E에서 B2C로, 신뢰 경계 분리와 카탈로그 프로젝션](/guogleshop/01-projection/)
-> 2. **2편 (한국어 검색과 비교 UX)**: [한국어 리테일 Hybrid RRF 검색, 상품 비교 카드와 4방식 Ablation](/guogleshop/02-search/)
-> 3. **3편 (결제, 재고, 정산 엔진)**: [Zero-Trust 가격, 부분반품, PG 비동기 상태 머신과 Firestore 핫 SKU 경합 테스트](/guogleshop/03-transactions/)
-> 4. **4편 (실시간 스트리밍과 멀티턴)**: [LangGraph 2티어 라우팅, 실시간 SSE GenUI와 멀티 인스턴스 Firestore 체크포인터](/guogleshop/04-streaming/)
-> 5. **5편 (보안, 성능, 유닛 이코노믹스)**: [4중 보안 레드팀 Ablation, 2티어 모델 라우팅 최적화와 B2C 유닛 이코노믹스](/guogleshop/05-redteam-perf/)
-> 6. **6편 (현재 글, 서버리스 배포와 통합 참조 아키텍처)**: 서울 Cloud Run 서버리스 배포, 18항목 검증과 B2E+B2C 통합 리테일 AI 참조 아키텍처
+> 1. **1편 (신뢰 경계와 데이터 프로젝션)**: [B2E에서 B2C로, 신뢰 경계 분리](/guogleshop/01-projection/)
+> 2. **2편 (한국어 검색과 비교 UX)**: [한국어 하이브리드 RRF 검색과 비교 UX](/guogleshop/02-search/)
+> 3. **3편 (결제, 재고, 정산 엔진)**: [Zero-Trust 정산과 PG 비동기 상태 머신](/guogleshop/03-transactions/)
+> 4. **4편 (실시간 스트리밍과 멀티턴)**: [실시간 SSE 스트리밍과 멀티턴 체크포인터](/guogleshop/04-streaming/)
+> 5. **5편 (보안, 성능, 유닛 이코노믹스)**: [4중 보안 검증, 힐클라이밍과 유닛 이코노믹스](/guogleshop/05-redteam-perf/)
+> 6. **6편 (현재 글, 서버리스 배포와 통합 참조 아키텍처)**: 서버리스 배포와 B2E+B2C 통합 참조 아키텍처
 
 ---
 
@@ -170,9 +170,9 @@ gcloud run deploy gougle-shop \
 * [Google Cloud: Cloud Armor 웹 애플리케이션 방화벽(WAF) 및 속도 제한](https://cloud.google.com/armor/docs/rate-limiting-overview)
 * [Google Cloud: AI Commerce Search (구 Vertex AI Search for Commerce)](https://cloud.google.com/solutions/retail-product-discovery)
 * [Google Cloud: Vertex AI Vector Search 2.0 공식 문서](https://cloud.google.com/vertex-ai/docs/vector-search/overview)
-* [구오글스토어 B2E 7편: 범용 엔터프라이즈 AI 에이전트 참조 아키텍처 총정리](/guoglestore/07-arch/)
+* [구오글스토어 B2E 7편: 엔터프라이즈 AI 에이전트 참조 아키텍처](/guoglestore/07-arch/)
 * [구오글샵 Cloud Run 18항목 검증 결과: `eval/results/cloudrun_smoke.json`](https://github.com/hajekim/gougle-shop/blob/main/eval/results/cloudrun_smoke.json)
 
 ---
 
-시리즈 처음부터 보기: [1편: B2E에서 B2C로, 신뢰 경계 분리와 카탈로그 프로젝션 →](/guogleshop/01-projection/) | B2E 동반 시리즈: [구오글스토어 1편: 한국 리테일 정형 데이터 설계 및 관리 →](/guoglestore/01-bigquery/)
+시리즈 처음부터 보기: [1편: B2E에서 B2C로, 신뢰 경계 분리 →](/guogleshop/01-projection/) | B2E 동반 시리즈: [구오글스토어 1편: 한국 리테일 정형 데이터 설계 및 관리 →](/guoglestore/01-bigquery/)

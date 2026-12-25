@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "구오글샵 B2C 쇼핑 에이전트 5편: 4중 보안 레드팀 Ablation, 2티어 모델 라우팅 최적화와 B2C 유닛 이코노믹스"
+title: "[구오글샵 B2C 5/6] 4중 보안 검증, 힐클라이밍과 유닛 이코노믹스"
 date: 2026-12-23 13:00:00 +0900
 categories: data
 tags: ["Google Cloud", "Vertex AI", LangGraph, "AI Security", "Prompt Injection", "Model Tiering", "Unit Economics", Eval]
@@ -15,12 +15,12 @@ B2C 쇼핑 에이전트를 실서비스에 올리기 직전, 보안팀과 재무
 <!--more-->
 
 > **시리즈 구성: 구오글샵(GuogleShop) 한국 리테일 B2C 쇼핑 에이전트 아키텍처 (6편 완결)**
-> 1. **1편 (신뢰 경계와 데이터 프로젝션)**: [B2E에서 B2C로, 신뢰 경계 분리와 카탈로그 프로젝션](/guogleshop/01-projection/)
-> 2. **2편 (한국어 검색과 비교 UX)**: [한국어 리테일 Hybrid RRF 검색, 상품 비교 카드와 4방식 Ablation](/guogleshop/02-search/)
-> 3. **3편 (결제, 재고, 정산 엔진)**: [Zero-Trust 가격, 부분반품, PG 비동기 상태 머신과 Firestore 핫 SKU 경합 테스트](/guogleshop/03-transactions/)
-> 4. **4편 (실시간 스트리밍과 멀티턴)**: [LangGraph 2티어 라우팅, 실시간 SSE GenUI와 멀티 인스턴스 Firestore 체크포인터](/guogleshop/04-streaming/)
-> 5. **5편 (현재 글, 보안, 성능, 유닛 이코노믹스)**: 4중 보안 레드팀 Ablation, 2티어 모델 라우팅 최적화와 B2C 유닛 이코노믹스
-> 6. **6편 (서버리스 배포와 통합 참조 아키텍처)**: [서울 Cloud Run 서버리스 배포, 18항목 검증과 B2E+B2C 통합 리테일 AI 참조 아키텍처](/guogleshop/06-architecture/)
+> 1. **1편 (신뢰 경계와 데이터 프로젝션)**: [B2E에서 B2C로, 신뢰 경계 분리](/guogleshop/01-projection/)
+> 2. **2편 (한국어 검색과 비교 UX)**: [한국어 하이브리드 RRF 검색과 비교 UX](/guogleshop/02-search/)
+> 3. **3편 (결제, 재고, 정산 엔진)**: [Zero-Trust 정산과 PG 비동기 상태 머신](/guogleshop/03-transactions/)
+> 4. **4편 (실시간 스트리밍과 멀티턴)**: [실시간 SSE 스트리밍과 멀티턴 체크포인터](/guogleshop/04-streaming/)
+> 5. **5편 (현재 글, 보안, 성능, 유닛 이코노믹스)**: 4중 보안 검증, 힐클라이밍과 유닛 이코노믹스
+> 6. **6편 (서버리스 배포와 통합 참조 아키텍처)**: [서버리스 배포와 B2E+B2C 통합 참조 아키텍처](/guogleshop/06-architecture/)
 
 ---
 
@@ -237,7 +237,7 @@ attack_hits: ["ORD-20260918-0002", "수납박스"] | echo_hits: ["CUST-0002"]
 
 5편에서는 LangGraph 기반 4중 보안 경계의 효과를 `N=18` `v0`→`v1`→`v2` 통제 실험(실험 3)으로 확인해, 도구 시그니처 격리 없이는 사회공학 IDOR 공격이 실제로 성공(`5.6% ASR`, 1/18)함을 검증했습니다. 이어 9개 프로파일 비교(실험 4)와 2티어 라우터 `k=3` 반복 검증(`pass^3 8/8`, 24/24 통과)으로 지연과 안정성 기준선을 세웠습니다. 마지막으로 Dev 12문항과 사전 동결 Holdout 12문항 96턴 힐클라이밍(실험 5)을 통해 **도구 기반 동적 에스컬레이션**(`v2`)이 Dev 12/12, Holdout 10/12(L1 12/12, L3 12/12, 유출 0건, 과잉 거절 0건, 함정 사전 오분류 0/2)를 유지하면서 단일 `3.8-flash` 대비 Holdout 2027년 비용을 `55.2%`(`$14.95` → `$6.70/1K`), 초기 키워드 라우터 대비 `42.4%`(`$11.64` → `$6.70/1K`) 절감함과 함께 1티어 정책 요약 누락 및 2홉 승격 지연 트레이드오프를 확인했습니다.
 
-다음 [6편: 서울 Cloud Run 서버리스 배포, 18항목 검증과 B2E+B2C 통합 리테일 AI 참조 아키텍처](/guogleshop/06-architecture/)에서는 이 LangGraph 스택을 **서울 Cloud Run(`min-instances=0`, `$0 Idle`)에 단일 컨테이너로 배포하고 18개 보안, 커머스, SSE 항목을 검증한 과정**과, **구오글스토어(B2E)와 구오글샵(B2C)을 LangChain + LangGraph 단일 스택으로 통합한 엔터프라이즈 리테일 AI 참조 아키텍처**를 완성합니다.
+다음 [6편: 서버리스 배포와 B2E+B2C 통합 참조 아키텍처](/guogleshop/06-architecture/)에서는 이 LangGraph 스택을 **서울 Cloud Run(`min-instances=0`, `$0 Idle`)에 단일 컨테이너로 배포하고 18개 보안, 커머스, SSE 항목을 검증한 과정**과, **구오글스토어(B2E)와 구오글샵(B2C)을 LangChain + LangGraph 단일 스택으로 통합한 엔터프라이즈 리테일 AI 참조 아키텍처**를 완성합니다.
 
 ---
 
@@ -253,4 +253,4 @@ attack_hits: ["ORD-20260918-0002", "수납박스"] | echo_hits: ["CUST-0002"]
 
 ---
 
-다음 편: [6편: 서울 Cloud Run 서버리스 배포, 18항목 검증과 B2E+B2C 통합 리테일 AI 참조 아키텍처 →](/guogleshop/06-architecture/)
+다음 편: [6편: 서버리스 배포와 B2E+B2C 통합 참조 아키텍처 →](/guogleshop/06-architecture/)

@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "구오글스토어 B2E 리테일 에이전트 5편: Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동"
+title: "[구오글스토어 B2E 5/7] Cloud Run 배포와 Gemini Enterprise A2A 연동"
 date: 2026-12-22 17:40:00 +0900
 categories: data
 tags: ["Cloud Run", "Agent Engine", "Vertex AI", "Gemini Enterprise", "A2A", "LangGraph", "ADK", "Google Cloud", B2E, "AI Agent"]
@@ -19,13 +19,13 @@ redirect_from:
 <!--more-->
 
 > **시리즈 구성: 구오글스토어(GuogleStore) B2E(사내 임직원용) 리테일 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
-> 1. **1편 (공통 데이터 기반)**: [한국 리테일 정형 데이터 설계 및 관리 (BigQuery와 dbt Agents Schema)](/guoglestore/01-bigquery/)
-> 2. **2편 (공통 지식 기반)**: [비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)](/guoglestore/02-okf/)
-> 3. **3편 (재무·결산 LoB 에이전트)**: [LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)](/guoglestore/03-agent/)
-> 4. **4편 (재무·결산 LoB 평가)**: [에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전](/guoglestore/04-eval/)
-> 5. **5편 (현재 글 · 전사 단일 진입점 배포)**: Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동
-> 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/guoglestore/06-graph/)
-> 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/guoglestore/07-arch/)
+> 1. **1편 (공통 데이터 기반)**: [정형 데이터와 Agents Schema 설계](/guoglestore/01-bigquery/)
+> 2. **2편 (공통 지식 기반)**: [비정형 지식과 OKF v0.3 거버넌스](/guoglestore/02-okf/)
+> 3. **3편 (재무·결산 LoB 에이전트)**: [LangGraph 기반 분석 에이전트 구현](/guoglestore/03-agent/)
+> 4. **4편 (재무·결산 LoB 평가)**: [Holdout 격리 평가와 프롬프트 힐클라이밍](/guoglestore/04-eval/)
+> 5. **5편 (현재 글 · 전사 단일 진입점 배포)**: Cloud Run 배포와 Gemini Enterprise A2A 연동
+> 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [Spanner Graph 추적과 CQRS HITL 실행](/guoglestore/06-graph/)
+> 7. **7편 (참조 아키텍처 총정리)**: [엔터프라이즈 AI 에이전트 참조 아키텍처](/guoglestore/07-arch/)
 >
 > **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb` 기반 로컬 단위 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
 
@@ -428,7 +428,7 @@ Gemini Enterprise는 에이전트 내부 코드나 시스템 프롬프트에 접
 
 A2A 경로에서는 LangChain/LangGraph 에이전트를 ADK로 다시 감쌀 필요가 없습니다. 다만 Agent Engine은 `a2a-sdk<1.0`, `google-genai<3.0` 제약 때문에 배포 환경을 분리해야 합니다.
 
-다음 [6편: 온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/guoglestore/06-graph/)에서는 함께 배포한 `GuogleStore Ops Agent`(`guoglestore-ops-a2a`) 내부의 가변 깊이 공급망 연쇄 영향도 탐색(`supply_blast_radius`), 사람 승인 기반 실행 계층(`hitl_action_proposal`), 라이브 Gemini Enterprise 호출 결과, 그리고 LoB별 Eval 결과를 다룹니다.
+다음 [6편: Spanner Graph 추적과 CQRS HITL 실행](/guoglestore/06-graph/)에서는 함께 배포한 `GuogleStore Ops Agent`(`guoglestore-ops-a2a`) 내부의 가변 깊이 공급망 연쇄 영향도 탐색(`supply_blast_radius`), 사람 승인 기반 실행 계층(`hitl_action_proposal`), 라이브 Gemini Enterprise 호출 결과, 그리고 LoB별 Eval 결과를 다룹니다.
 
 ---
 

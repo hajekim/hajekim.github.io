@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "구오글샵 B2C 쇼핑 에이전트 1편: B2E에서 B2C로, 신뢰 경계 분리와 카탈로그 프로젝션"
+title: "[구오글샵 B2C 1/6] B2E에서 B2C로, 신뢰 경계 분리"
 date: 2026-12-23 09:00:00 +0900
 categories: data
 tags: ["Google Cloud", Firestore, "Vertex AI", LangGraph, LangChain, "B2C Commerce", "Trust Boundary", "Korean Retail"]
@@ -17,12 +17,12 @@ redirect_from:
 <!--more-->
 
 > **시리즈 구성: 구오글샵(GuogleShop) 한국 리테일 B2C 쇼핑 에이전트 아키텍처 (6편 완결)**
-> 1. **1편 (현재 글, 신뢰 경계와 데이터 프로젝션)**: B2E에서 B2C로, 신뢰 경계 분리와 카탈로그 프로젝션
-> 2. **2편 (한국어 검색과 비교 UX)**: [한국어 리테일 Hybrid RRF 검색, 상품 비교 카드와 4방식 Ablation](/guogleshop/02-search/)
-> 3. **3편 (결제, 재고, 정산 엔진)**: [Zero-Trust 가격, 부분반품, PG 비동기 상태 머신과 Firestore 핫 SKU 경합 테스트](/guogleshop/03-transactions/)
-> 4. **4편 (실시간 스트리밍과 멀티턴)**: [LangGraph 2티어 라우팅, 실시간 SSE GenUI와 멀티 인스턴스 Firestore 체크포인터](/guogleshop/04-streaming/)
-> 5. **5편 (보안, 성능, 유닛 이코노믹스)**: [4중 보안 레드팀 Ablation, 2티어 모델 라우팅 최적화와 B2C 유닛 이코노믹스](/guogleshop/05-redteam-perf/)
-> 6. **6편 (서버리스 배포와 통합 참조 아키텍처)**: [서울 Cloud Run 서버리스 배포, 18항목 검증과 B2E+B2C 통합 리테일 AI 참조 아키텍처](/guogleshop/06-architecture/)
+> 1. **1편 (현재 글, 신뢰 경계와 데이터 프로젝션)**: B2E에서 B2C로, 신뢰 경계 분리
+> 2. **2편 (한국어 검색과 비교 UX)**: [한국어 하이브리드 RRF 검색과 비교 UX](/guogleshop/02-search/)
+> 3. **3편 (결제, 재고, 정산 엔진)**: [Zero-Trust 정산과 PG 비동기 상태 머신](/guogleshop/03-transactions/)
+> 4. **4편 (실시간 스트리밍과 멀티턴)**: [실시간 SSE 스트리밍과 멀티턴 체크포인터](/guogleshop/04-streaming/)
+> 5. **5편 (보안, 성능, 유닛 이코노믹스)**: [4중 보안 검증, 힐클라이밍과 유닛 이코노믹스](/guogleshop/05-redteam-perf/)
+> 6. **6편 (서버리스 배포와 통합 참조 아키텍처)**: [서버리스 배포와 B2E+B2C 통합 참조 아키텍처](/guogleshop/06-architecture/)
 >
 > **동반 코드, 실습 레포**: [github.com/hajekim/gougle-shop](https://github.com/hajekim/gougle-shop)에 60 SKU, 150 옵션, 185 후기 데이터셋, FastAPI + React 19 스토어프런트, B2E와 동일한 LangChain + LangGraph 에이전트 런타임, 라이브 통제 실험 러너, 코딩 에이전트 안내서([AGENTS.md](https://github.com/hajekim/gougle-shop/blob/main/AGENTS.md))를 함께 담았습니다. 로컬에서는 SQLite 모드로 과금 없이 전체 테스트와 데모를 재현할 수 있습니다.
 
@@ -234,7 +234,7 @@ python -m eval.run_b2c_eval
 
 프로젝션 단위 테스트([`tests/`](https://github.com/hajekim/gougle-shop/tree/main/tests))는 60개 B2E 상품 레코드에서 기밀 필드 300건이 누락 없이 제거되는지, 그리고 상품 설명이나 리콜 공지에 `SUP-OEM-01`, "정산 보류" 문자열이 하나라도 섞이면 `ProjectionLeakError`로 시딩이 즉시 중단되는지를 자동으로 검증합니다.
 
-다음 [2편: 한국어 리테일 Hybrid RRF 검색, 상품 비교 카드와 4방식 Ablation](/guogleshop/02-search/)에서는 이 B2C 카탈로그 위에서 **한국어 리테일 Hybrid RRF 검색 엔진**을 설계하고, 서울 Cloud Firestore에서 24개 한국어 리테일 질의로 수행한 **4방식 검색 Ablation 테스트 결과**와 AI 상품 비교 카드(`comparison_card`) 구현을 살펴봅니다.
+다음 [2편: 한국어 하이브리드 RRF 검색과 비교 UX](/guogleshop/02-search/)에서는 이 B2C 카탈로그 위에서 **한국어 리테일 Hybrid RRF 검색 엔진**을 설계하고, 서울 Cloud Firestore에서 24개 한국어 리테일 질의로 수행한 **4방식 검색 Ablation 테스트 결과**와 AI 상품 비교 카드(`comparison_card`) 구현을 살펴봅니다.
 
 ---
 
@@ -248,4 +248,4 @@ python -m eval.run_b2c_eval
 
 ---
 
-다음 편: [2편: 한국어 리테일 Hybrid RRF 검색, 상품 비교 카드와 4방식 Ablation →](/guogleshop/02-search/)
+다음 편: [2편: 한국어 하이브리드 RRF 검색과 비교 UX →](/guogleshop/02-search/)

@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "구오글스토어 B2E 리테일 에이전트 6편: 온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행"
+title: "[구오글스토어 B2E 6/7] Spanner Graph 추적과 CQRS HITL 실행"
 date: 2026-12-22 17:50:00 +0900
 categories: data
 tags: ["Spanner Graph", "Ontology", "LangGraph", "CQRS", "HITL", "A2A", "Multi-Agent", "Google Cloud", B2E, "AI Agent"]
@@ -17,13 +17,13 @@ redirect_from:
 <!--more-->
 
 > **시리즈 구성: 구오글스토어(GuogleStore) B2E(사내 임직원용) 리테일 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
-> 1. **1편 (공통 데이터 기반)**: [한국 리테일 정형 데이터 설계 및 관리 (BigQuery와 dbt Agents Schema)](/guoglestore/01-bigquery/)
-> 2. **2편 (공통 지식 기반)**: [비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)](/guoglestore/02-okf/)
-> 3. **3편 (재무·결산 LoB 에이전트)**: [LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)](/guoglestore/03-agent/)
-> 4. **4편 (재무·결산 LoB 평가)**: [에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전](/guoglestore/04-eval/)
-> 5. **5편 (전사 단일 진입점 배포)**: [Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동](/guoglestore/05-a2a/)
-> 6. **6편 (현재 글 · MD·품질·VIP CS 운영 LoB 확장)**: 온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행
-> 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/guoglestore/07-arch/)
+> 1. **1편 (공통 데이터 기반)**: [정형 데이터와 Agents Schema 설계](/guoglestore/01-bigquery/)
+> 2. **2편 (공통 지식 기반)**: [비정형 지식과 OKF v0.3 거버넌스](/guoglestore/02-okf/)
+> 3. **3편 (재무·결산 LoB 에이전트)**: [LangGraph 기반 분석 에이전트 구현](/guoglestore/03-agent/)
+> 4. **4편 (재무·결산 LoB 평가)**: [Holdout 격리 평가와 프롬프트 힐클라이밍](/guoglestore/04-eval/)
+> 5. **5편 (전사 단일 진입점 배포)**: [Cloud Run 배포와 Gemini Enterprise A2A 연동](/guoglestore/05-a2a/)
+> 6. **6편 (현재 글 · MD·품질·VIP CS 운영 LoB 확장)**: Spanner Graph 추적과 CQRS HITL 실행
+> 7. **7편 (참조 아키텍처 총정리)**: [엔터프라이즈 AI 에이전트 참조 아키텍처](/guoglestore/07-arch/)
 >
 > **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb` 기반 로컬 단위 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
 
@@ -468,7 +468,7 @@ CI 단계([`.github/workflows/ci.yml`](https://github.com/hajekim/gougle-store/b
 
 공통 데이터·지식 기반(`AGENTS` + `OKF v0.3`), 결정론적 평가(Eval), 표준 런타임과 단일 진입점(Cloud Run·Agent Engine·A2A·Gemini Enterprise) 위에 LoB별 권한 실행 경계(Spanner Graph + CQRS HITL)를 얹었습니다.
 
-다음 [7편: 범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/guoglestore/07-arch/)에서는 1-6편 구성을 벤더 중립 참조 아키텍처와 Google Cloud 핵심 9개 영역(10개 서비스) 매핑, 시스템 인스트럭션·코드·IAM 책임 경계, 조직 규모별 도입 로드맵으로 총정리합니다.
+다음 [7편: 엔터프라이즈 AI 에이전트 참조 아키텍처](/guoglestore/07-arch/)에서는 1-6편 구성을 벤더 중립 참조 아키텍처와 Google Cloud 핵심 9개 영역(10개 서비스) 매핑, 시스템 인스트럭션·코드·IAM 책임 경계, 조직 규모별 도입 로드맵으로 총정리합니다.
 
 ---
 

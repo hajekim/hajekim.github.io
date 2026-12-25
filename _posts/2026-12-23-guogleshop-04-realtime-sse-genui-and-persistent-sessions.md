@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "구오글샵 B2C 쇼핑 에이전트 4편: LangGraph 2티어 라우팅, 실시간 SSE GenUI와 멀티 인스턴스 Firestore 체크포인터"
+title: "[구오글샵 B2C 4/6] 실시간 SSE 스트리밍과 멀티턴 체크포인터"
 date: 2026-12-23 12:00:00 +0900
 categories: data
 tags: ["Google Cloud", LangGraph, LangChain, SSE, GenUI, A2UI, React, Firestore, "Multi-Turn"]
@@ -17,12 +17,12 @@ redirect_from:
 <!--more-->
 
 > **시리즈 구성: 구오글샵(GuogleShop) 한국 리테일 B2C 쇼핑 에이전트 아키텍처 (6편 완결)**
-> 1. **1편 (신뢰 경계와 데이터 프로젝션)**: [B2E에서 B2C로, 신뢰 경계 분리와 카탈로그 프로젝션](/guogleshop/01-projection/)
-> 2. **2편 (한국어 검색과 비교 UX)**: [한국어 리테일 Hybrid RRF 검색, 상품 비교 카드와 4방식 Ablation](/guogleshop/02-search/)
-> 3. **3편 (결제, 재고, 정산 엔진)**: [Zero-Trust 가격, 부분반품, PG 비동기 상태 머신과 Firestore 핫 SKU 경합 테스트](/guogleshop/03-transactions/)
-> 4. **4편 (현재 글, 실시간 스트리밍과 멀티턴)**: LangGraph 2티어 라우팅, 실시간 SSE GenUI와 멀티 인스턴스 Firestore 체크포인터
-> 5. **5편 (보안, 성능, 유닛 이코노믹스)**: [4중 보안 레드팀 Ablation, 2티어 모델 라우팅 최적화와 B2C 유닛 이코노믹스](/guogleshop/05-redteam-perf/)
-> 6. **6편 (서버리스 배포와 통합 참조 아키텍처)**: [서울 Cloud Run 서버리스 배포, 18항목 검증과 B2E+B2C 통합 리테일 AI 참조 아키텍처](/guogleshop/06-architecture/)
+> 1. **1편 (신뢰 경계와 데이터 프로젝션)**: [B2E에서 B2C로, 신뢰 경계 분리](/guogleshop/01-projection/)
+> 2. **2편 (한국어 검색과 비교 UX)**: [한국어 하이브리드 RRF 검색과 비교 UX](/guogleshop/02-search/)
+> 3. **3편 (결제, 재고, 정산 엔진)**: [Zero-Trust 정산과 PG 비동기 상태 머신](/guogleshop/03-transactions/)
+> 4. **4편 (현재 글, 실시간 스트리밍과 멀티턴)**: 실시간 SSE 스트리밍과 멀티턴 체크포인터
+> 5. **5편 (보안, 성능, 유닛 이코노믹스)**: [4중 보안 검증, 힐클라이밍과 유닛 이코노믹스](/guogleshop/05-redteam-perf/)
+> 6. **6편 (서버리스 배포와 통합 참조 아키텍처)**: [서버리스 배포와 B2E+B2C 통합 참조 아키텍처](/guogleshop/06-architecture/)
 
 ---
 
@@ -205,7 +205,7 @@ def _drop_oldest_complete_turn(messages: list[Any]) -> list[Any]:
 2. LangGraph `astream(stream_mode=["messages", "updates"])` + 선행 `ui_card` + `X-Accel-Buffering: no`로 첫 피드백 p50을 `11.3초`에서 `3.01초`(`hybrid_router_langgraph`, -73.4%)와 `2.44초`(`hybrid_router_helium`, -78.5%)까지 단축했습니다.
 3. `FirestoreCheckpointSaver` + `durability="exit"`로 턴당 Firestore 쓰기를 1회로 압축해 단일 문서 1쓰기/초 경합을 해소하고, 2티어 모델이 교차하는 5턴 멀티 인스턴스 쇼핑 대화(`5/5 PASS`)를 검증했습니다.
 
-다음 [5편: 4중 보안 레드팀 Ablation, 2티어 모델 라우팅 최적화와 B2C 유닛 이코노믹스](/guogleshop/05-redteam-perf/)에서는 이 LangGraph 런타임 위에서 수행한 **적대적 레드팀 보안 방어 Ablation**(실험 3: `v0` → `v1` → `v2`), **Gemini 3.x, Gemini 4 Hydrogen, Gemini Helium을 포함한 9개 프로파일 성능, 2티어 라우팅 Ablation**(실험 4), **Dev 12문항 + 사전 동결 제로 컨텍스트 Holdout 12문항 96턴 프롬프트, 라우터 힐클라이밍**(실험 5), 그리고 실제 측정치로 산출한 **월 100만 인터랙션 B2C 유닛 이코노믹스**를 공개합니다.
+다음 [5편: 4중 보안 검증, 힐클라이밍과 유닛 이코노믹스](/guogleshop/05-redteam-perf/)에서는 이 LangGraph 런타임 위에서 수행한 **적대적 레드팀 보안 방어 Ablation**(실험 3: `v0` → `v1` → `v2`), **Gemini 3.x, Gemini 4 Hydrogen, Gemini Helium을 포함한 9개 프로파일 성능, 2티어 라우팅 Ablation**(실험 4), **Dev 12문항 + 사전 동결 제로 컨텍스트 Holdout 12문항 96턴 프롬프트, 라우터 힐클라이밍**(실험 5), 그리고 실제 측정치로 산출한 **월 100만 인터랙션 B2C 유닛 이코노믹스**를 공개합니다.
 
 ---
 
@@ -220,4 +220,4 @@ def _drop_oldest_complete_turn(messages: list[Any]) -> list[Any]:
 
 ---
 
-다음 편: [5편: 4중 보안 레드팀 Ablation, 2티어 모델 라우팅 최적화와 B2C 유닛 이코노믹스 →](/guogleshop/05-redteam-perf/)
+다음 편: [5편: 4중 보안 검증, 힐클라이밍과 유닛 이코노믹스 →](/guogleshop/05-redteam-perf/)

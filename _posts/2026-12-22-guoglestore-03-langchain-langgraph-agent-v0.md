@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "구오글스토어 B2E 리테일 에이전트 3편: LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)"
+title: "[구오글스토어 B2E 3/7] LangGraph 기반 분석 에이전트 구현"
 date: 2026-12-22 17:20:00 +0900
 categories: data
 tags: [LangChain, LangGraph, "Vertex AI", Gemini, BigQuery, "Cloud Storage", B2E, "AI Agent"]
@@ -17,13 +17,13 @@ redirect_from:
 <!--more-->
 
 > **시리즈 구성: 구오글스토어(GuogleStore) B2E(사내 임직원용) 리테일 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
-> 1. **1편 (공통 데이터 기반)**: [한국 리테일 정형 데이터 설계 및 관리 (BigQuery와 dbt Agents Schema)](/guoglestore/01-bigquery/)
-> 2. **2편 (공통 지식 기반)**: [비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)](/guoglestore/02-okf/)
-> 3. **3편 (현재 글 · 재무·결산 LoB 에이전트)**: LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)
-> 4. **4편 (재무·결산 LoB 평가)**: [에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전](/guoglestore/04-eval/)
-> 5. **5편 (전사 단일 진입점 배포)**: [Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동](/guoglestore/05-a2a/)
-> 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/guoglestore/06-graph/)
-> 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/guoglestore/07-arch/)
+> 1. **1편 (공통 데이터 기반)**: [정형 데이터와 Agents Schema 설계](/guoglestore/01-bigquery/)
+> 2. **2편 (공통 지식 기반)**: [비정형 지식과 OKF v0.3 거버넌스](/guoglestore/02-okf/)
+> 3. **3편 (현재 글 · 재무·결산 LoB 에이전트)**: LangGraph 기반 분석 에이전트 구현
+> 4. **4편 (재무·결산 LoB 평가)**: [Holdout 격리 평가와 프롬프트 힐클라이밍](/guoglestore/04-eval/)
+> 5. **5편 (전사 단일 진입점 배포)**: [Cloud Run 배포와 Gemini Enterprise A2A 연동](/guoglestore/05-a2a/)
+> 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [Spanner Graph 추적과 CQRS HITL 실행](/guoglestore/06-graph/)
+> 7. **7편 (참조 아키텍처 총정리)**: [엔터프라이즈 AI 에이전트 참조 아키텍처](/guoglestore/07-arch/)
 >
 > **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb` 기반 로컬 단위 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
 
@@ -267,7 +267,7 @@ cd /path/to/gougle-store
 
 이 시점에서 프롬프트에 주의사항 몇 줄을 더 넣거나 전용 도구를 한꺼번에 얹는 식으로 수정을 시작하는 경우가 흔합니다. 하지만 어떤 변경이 정확도를 올렸고 어떤 변경이 토큰과 지연을 악화시켰는지 측정할 회귀 평가 파이프라인이 없으면, 한 문제를 고치다 다른 문제를 망가뜨리는 비단조 회귀(non-monotonic regression)를 놓치기 쉽습니다.
 
-다음 [4편: 에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전](/guoglestore/04-eval/)에서는 Dev(5)와 사전 동결 Holdout(3) 기반의 2계층 결정론적 평가 파이프라인을 구축합니다. Vertex AI `gemini-4-hydrogen` 80건(라이브 72회 에이전트 실행 · 총 412회 LLM API 호출) 평가 데이터로 `v0`에서 `v3`까지의 단계별 힐클라이밍, 4가지 도입 조합 Ablation, 비힌트 자연어 평가 결과를 공개합니다.
+다음 [4편: Holdout 격리 평가와 프롬프트 힐클라이밍](/guoglestore/04-eval/)에서는 Dev(5)와 사전 동결 Holdout(3) 기반의 2계층 결정론적 평가 파이프라인을 구축합니다. Vertex AI `gemini-4-hydrogen` 80건(라이브 72회 에이전트 실행 · 총 412회 LLM API 호출) 평가 데이터로 `v0`에서 `v3`까지의 단계별 힐클라이밍, 4가지 도입 조합 Ablation, 비힌트 자연어 평가 결과를 공개합니다.
 
 ---
 

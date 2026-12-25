@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "구오글스토어 B2E 리테일 에이전트 4편: 에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전"
+title: "[구오글스토어 B2E 4/7] Holdout 격리 평가와 프롬프트 힐클라이밍"
 date: 2026-12-22 17:30:00 +0900
 categories: data
 tags: ["Agent Eval", "Prompt Engineering", "Hill-Climbing", LangGraph, "Vertex AI", BigQuery, OKF, B2E, "AI Agent"]
@@ -17,13 +17,13 @@ redirect_from:
 <!--more-->
 
 > **시리즈 구성: 구오글스토어(GuogleStore) B2E(사내 임직원용) 리테일 에이전트 아키텍처 (OKF v0.3 + dbt Agents Schema 기반 공통 컨텍스트 + LoB별 특화 에이전트 + 단일 진입점)**
-> 1. **1편 (공통 데이터 기반)**: [한국 리테일 정형 데이터 설계 및 관리 (BigQuery와 dbt Agents Schema)](/guoglestore/01-bigquery/)
-> 2. **2편 (공통 지식 기반)**: [비정형 도메인 지식 설계 및 관리 (Cloud Storage와 OKF v0.3)](/guoglestore/02-okf/)
-> 3. **3편 (재무·결산 LoB 에이전트)**: [LangChain + LangGraph 에이전트 개발 및 운용 아키텍처 (v0 Baseline 구축과 모델·스택 선택 기준)](/guoglestore/03-agent/)
-> 4. **4편 (현재 글 · 재무·결산 LoB 평가)**: 에이전트 평가(Eval) 설계와 프롬프트 힐클라이밍(Hill-Climbing) 실전
-> 5. **5편 (전사 단일 진입점 배포)**: [Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동](/guoglestore/05-a2a/)
-> 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/guoglestore/06-graph/)
-> 7. **7편 (참조 아키텍처 총정리)**: [범용 엔터프라이즈 AI 에이전트 참조 아키텍처와 Google Cloud 구성 총정리](/guoglestore/07-arch/)
+> 1. **1편 (공통 데이터 기반)**: [정형 데이터와 Agents Schema 설계](/guoglestore/01-bigquery/)
+> 2. **2편 (공통 지식 기반)**: [비정형 지식과 OKF v0.3 거버넌스](/guoglestore/02-okf/)
+> 3. **3편 (재무·결산 LoB 에이전트)**: [LangGraph 기반 분석 에이전트 구현](/guoglestore/03-agent/)
+> 4. **4편 (현재 글 · 재무·결산 LoB 평가)**: Holdout 격리 평가와 프롬프트 힐클라이밍
+> 5. **5편 (전사 단일 진입점 배포)**: [Cloud Run 배포와 Gemini Enterprise A2A 연동](/guoglestore/05-a2a/)
+> 6. **6편 (MD·품질·VIP CS 운영 LoB 확장)**: [Spanner Graph 추적과 CQRS HITL 실행](/guoglestore/06-graph/)
+> 7. **7편 (참조 아키텍처 총정리)**: [엔터프라이즈 AI 에이전트 참조 아키텍처](/guoglestore/07-arch/)
 >
 > **동반 코드 · 에이전트 실습 레포**: [github.com/hajekim/gougle-store](https://github.com/hajekim/gougle-store)에 코딩 에이전트용 작업 가이드([AGENTS.md](https://github.com/hajekim/gougle-store/blob/main/AGENTS.md))와 `dbt-duckdb` 기반 로컬 단위 테스트를 함께 담았습니다. 독자의 개발 에이전트나 로컬 환경에서 바로 클론해 재현할 수 있습니다.
 
@@ -336,7 +336,7 @@ excluded_policies[1]: "policies/q4-2026-promo-draft-memo.md (draft, unverified, 
 2. 8월 불량 제조사(`SUP-OEM-01`)에서 최상위 지주사(`SUP-HOLD-01`)와 공유 배터리 셀 로트(`COMP-BATT-L9`)를 거쳐 형제 자회사 산하 SKU의 미확정(paid) VIP 주문까지 추적하는 운영 LoB용 가변 깊이 연쇄 영향도(Blast Radius) 탐색
 3. 분석 결과를 바탕으로 정산 보류나 VIP 보상 쿠폰을 발행하되, 사람 승인(HITL)과 Read/Write 분리를 강제하는 Closed-Loop 실행 계층(CQRS)
 
-5편은 1번을, 6편은 2·3번을 다룹니다. [5편: Agent Runtime·Cloud Run 배포와 Gemini Enterprise A2A 연동](/guoglestore/05-a2a/)에서 Cloud Run·Agent Engine 배포와 A2A 연동을, [6편: 온톨로지·Spanner Graph Blast Radius와 CQRS HITL 실행](/guoglestore/06-graph/)에서 운영 LoB 확장 아키텍처를 확인합니다.
+5편은 1번을, 6편은 2·3번을 다룹니다. [5편: Cloud Run 배포와 Gemini Enterprise A2A 연동](/guoglestore/05-a2a/)에서 Cloud Run·Agent Engine 배포와 A2A 연동을, [6편: Spanner Graph 추적과 CQRS HITL 실행](/guoglestore/06-graph/)에서 운영 LoB 확장 아키텍처를 확인합니다.
 
 ---
 

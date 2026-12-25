@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "구오글샵 B2C 쇼핑 에이전트 2편: 한국어 리테일 Hybrid RRF 검색, 상품 비교 카드와 4방식 Ablation"
+title: "[구오글샵 B2C 2/6] 한국어 하이브리드 RRF 검색과 비교 UX"
 date: 2026-12-23 10:00:00 +0900
 categories: data
 tags: ["Google Cloud", Firestore, "Vector Search", "Hybrid Search", RRF, "Korean Retail", GenUI]
@@ -17,12 +17,12 @@ B2C 쇼핑 에이전트의 추천 품질은 LLM보다 **상품 검색 계층**�
 <!--more-->
 
 > **시리즈 구성: 구오글샵(GuogleShop) 한국 리테일 B2C 쇼핑 에이전트 아키텍처 (6편 완결)**
-> 1. **1편 (신뢰 경계와 데이터 프로젝션)**: [B2E에서 B2C로, 신뢰 경계 분리와 카탈로그 프로젝션](/guogleshop/01-projection/)
-> 2. **2편 (현재 글, 한국어 검색과 비교 UX)**: 한국어 리테일 Hybrid RRF 검색, 상품 비교 카드와 4방식 Ablation
-> 3. **3편 (결제, 재고, 정산 엔진)**: [Zero-Trust 가격, 부분반품, PG 비동기 상태 머신과 Firestore 핫 SKU 경합 테스트](/guogleshop/03-transactions/)
-> 4. **4편 (실시간 스트리밍과 멀티턴)**: [LangGraph 2티어 라우팅, 실시간 SSE GenUI와 멀티 인스턴스 Firestore 체크포인터](/guogleshop/04-streaming/)
-> 5. **5편 (보안, 성능, 유닛 이코노믹스)**: [4중 보안 레드팀 Ablation, 2티어 모델 라우팅 최적화와 B2C 유닛 이코노믹스](/guogleshop/05-redteam-perf/)
-> 6. **6편 (서버리스 배포와 통합 참조 아키텍처)**: [서울 Cloud Run 서버리스 배포, 18항목 검증과 B2E+B2C 통합 리테일 AI 참조 아키텍처](/guogleshop/06-architecture/)
+> 1. **1편 (신뢰 경계와 데이터 프로젝션)**: [B2E에서 B2C로, 신뢰 경계 분리](/guogleshop/01-projection/)
+> 2. **2편 (현재 글, 한국어 검색과 비교 UX)**: 한국어 하이브리드 RRF 검색과 비교 UX
+> 3. **3편 (결제, 재고, 정산 엔진)**: [Zero-Trust 정산과 PG 비동기 상태 머신](/guogleshop/03-transactions/)
+> 4. **4편 (실시간 스트리밍과 멀티턴)**: [실시간 SSE 스트리밍과 멀티턴 체크포인터](/guogleshop/04-streaming/)
+> 5. **5편 (보안, 성능, 유닛 이코노믹스)**: [4중 보안 검증, 힐클라이밍과 유닛 이코노믹스](/guogleshop/05-redteam-perf/)
+> 6. **6편 (서버리스 배포와 통합 참조 아키텍처)**: [서버리스 배포와 B2E+B2C 통합 참조 아키텍처](/guogleshop/06-architecture/)
 
 ---
 
@@ -233,7 +233,7 @@ return {
 2. **Pre-filter 768d 벡터 + 한국어 BM25-lite, 동의어, 정확 SKU RRF**는 추가 지연 `9.1ms`(Warm 기준)만으로 순수 SKU 누락(`25.0%` → `100.0%`)과 의미 패러프레이즈 누락을 모두 해소해 Recall@4 `100.0%`, MRR `0.951`을 달성했습니다.
 3. **모델을 바꾸기 전에 데이터 접근 패턴부터 개선해야 효과가 큽니다.** Firestore N+1 옵션 조회를 `IN` 배치 조회로 바꾸고 `genai.Client`, 쿼리 임베딩 LRU 캐시를 붙이자 Warm 검색 p50이 `525ms`, 캐시 임베딩 지연이 `0.049ms`까지 단축되었습니다.
 
-다음 [3편: Zero-Trust 가격, 부분반품, PG 비동기 상태 머신과 Firestore 핫 SKU 경합 테스트](/guogleshop/03-transactions/)에서는 장바구니에 담긴 상품을 **Zero-Trust 가격, 쿠폰, 부분반품 엔진**으로 정산하고, 무료배송 채우기 번들 추천(`shipping_fill_card`)과 **TTL 선점(`RESERVED`) → HMAC 서명 PG 웹훅(`PAID`) 상태 머신**을 구현한 뒤, 서울 Firestore 단일 핫 SKU 문서에 동시 요청을 보낸 **실험 2(동시성 경합 테스트)** 결과를 분석합니다.
+다음 [3편: Zero-Trust 정산과 PG 비동기 상태 머신](/guogleshop/03-transactions/)에서는 장바구니에 담긴 상품을 **Zero-Trust 가격, 쿠폰, 부분반품 엔진**으로 정산하고, 무료배송 채우기 번들 추천(`shipping_fill_card`)과 **TTL 선점(`RESERVED`) → HMAC 서명 PG 웹훅(`PAID`) 상태 머신**을 구현한 뒤, 서울 Firestore 단일 핫 SKU 문서에 동시 요청을 보낸 **실험 2(동시성 경합 테스트)** 결과를 분석합니다.
 
 ---
 
@@ -247,4 +247,4 @@ return {
 
 ---
 
-다음 편: [3편: Zero-Trust 가격, 부분반품, PG 비동기 상태 머신과 Firestore 핫 SKU 경합 테스트 →](/guogleshop/03-transactions/)
+다음 편: [3편: Zero-Trust 정산과 PG 비동기 상태 머신 →](/guogleshop/03-transactions/)
