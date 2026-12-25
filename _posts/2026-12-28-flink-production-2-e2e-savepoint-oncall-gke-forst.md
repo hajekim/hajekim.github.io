@@ -1,0 +1,233 @@
+---
+title: "[Apache Flink 실전 2/2] E2E 2PC, Savepoint, 3 AM 런북과 GKE, ForSt"
+date: 2026-12-28 09:00:00 +0900
+description: "Apache Flink 1.20 LTS 프로덕션 생존 운영을 위한 Kafka 2PC와 BigLake Iceberg 체크포인트 주기 분리, Savepoint와 State Schema Evolution 규율, 새벽 3시 Catch-up 백프레셔 온콜 런북, Prometheus 알람 임계치, GKE Local NVMe SSD와 Flink 2.0 ForSt 전환 경계를 정리했습니다."
+categories: data
+tags: ["Apache Flink", "Exactly-Once", Savepoint, "Google Cloud", GKE, GCS, BigLake, Iceberg, ForSt, On-Call]
+---
+
+[1편](/data/2026/12/27/flink-production-3-failure-modes-break-and-fix/)에서는 로컬 Flink 1.20.1 클러스터에서 재현한 3대 장애(유휴 파티션 워터마크 정체와 Late DLQ 150건 격리, 백프레셔 체크포인트 타임아웃, RocksDB 상태 폭주 및 컴팩션 3배 쓰기 증폭)와 TaskManager 메모리 모델, RocksDB OOM, Hot-Key Skew, Flink SQL 튜닝을 다루었습니다.
+
+실제 대규모 서비스에서 스트리밍 파이프라인을 1년 이상 무중단으로 굴리다 보면, 엔진 내부 튜닝 못지않게 **외부 싱크와의 End-to-End Exactly-Once 커밋 충돌, 배포 시 Savepoint 스키마 깨짐, 장애 복구 직후 Catch-up 백프레셔 재시작 무한 루프**가 새벽 3시 온콜을 부릅니다. 2편에서는 Kafka 2PC와 BigLake Iceberg 커밋 설계, Savepoint 스키마 진화 규율, 3 AM 온콜 런북과 Prometheus 알람 임계치, 그리고 Google Cloud GKE 운영 아키텍처와 Flink 2.0 ForSt 전환 경계를 정리합니다.
+
+<!--more-->
+
+> **시리즈 구성: Apache Flink 프로덕션 실전 2부작**
+> 1. **1편**: [3대 장애 Break-and-Fix, 메모리 모델, Flink SQL 튜닝](/data/2026/12/27/flink-production-3-failure-modes-break-and-fix/)
+> 2. **2편 (현재 글)**: E2E 2PC, Savepoint, 3 AM 런북과 GKE, ForSt
+
+---
+
+## 1. End-to-End Exactly-Once 함정: Kafka 2PC와 BigLake Iceberg 커밋
+
+Flink 내부 체크포인트가 `EXACTLY_ONCE`로 동작해도, 외부 싱크와 커밋 경계를 맞추지 않으면 다운스트림에서는 중복 적재나 데이터 유실이 발생합니다.
+
+### 1.1 Kafka `KafkaSink` 2PC(Two-Phase Commit) 3대 운영 폭탄
+
+Flink의 `KafkaSink`를 `DeliveryGuarantee.EXACTLY_ONCE`로 구성하면 체크포인트마다 Kafka 트랜잭션을 열고 체크포인트 완료 시점에 커밋합니다. 현업에서 가장 자주 터지는 세 가지 설정 충돌은 다음과 같습니다.
+
+1. **트랜잭션 타임아웃 불일치 기동 실패**: Flink Kafka 커넥터의 기본 `transaction.timeout.ms`는 **1시간**인 반면, Kafka 브로커의 기본 `transaction.max.timeout.ms`는 **15분**입니다. 이를 맞추지 않고 배포하면 잡이 기동 직후 `InvalidTransactionTimeoutException`으로 실패합니다. 보통 프로덕션에서는 Flink 측 `transaction.timeout.ms`를 브로커 상한 이하(예: 10-15분)로 명시하고, 최소한 `checkpointInterval + maxCheckpointDuration + maxDowntime`보다 크게 잡습니다.
+2. **체크포인트 지연 초과 시 `ProducerFencedException` 및 데이터 유실**: 장애 복구나 장시간 GC로 인해 이전 체크포인트의 미커밋 트랜잭션이 `transaction.timeout.ms`를 넘기면, Kafka 브로커가 해당 트랜잭션을 강제 중단(Abort)합니다. 이후 Flink가 복구되며 커밋을 시도할 때 `ProducerFencedException`이 터지거나, 해당 구간의 데이터가 조용히 유실됩니다.
+3. **다운스트림 컨슈머 `isolation.level` 누락**: Flink가 2PC로 정확히 1회 커밋하더라도, 하류 Kafka 컨슈머 기본값은 `isolation.level=read_uncommitted`입니다. 하류 컨슈머에 `read_committed`를 명시하지 않으면 장애 전 롤백된 미커밋 레코드까지 그대로 읽어 중복 처리가 발생합니다. 또한 `read_committed`를 켜면 다음 체크포인트가 커밋될 때까지 하류 소비 지연이 최소 1체크포인트 주기만큼 늘어납니다.
+
+### 1.2 BigLake Iceberg 2PC 커밋과 체크포인트 주기 분리
+
+Iceberg Flink 싱크는 체크포인트가 완료될 때마다 새로운 Iceberg 스냅샷과 Parquet 파일을 커밋합니다. 여기서 흔히 저지르는 아키텍처 모순이 **저지연 Hot 경로의 10초 체크포인트를 Iceberg Cold 싱크 잡에 그대로 적용하는 구성**입니다.
+
+**10초 체크포인트 + Iceberg 싱크의 결과**
+
+* 하루 `8,640개`의 Iceberg 스냅샷과 수만 개의 소형 Parquet 파일이 생성되어 카탈로그 OCC 커밋 경합, 메타데이터 플래닝 지연, BigQuery/Trino 조회 성능 붕괴로 이어집니다.
+
+**권장 분리 구조**
+
+* 1-3초 신선도가 필요한 실시간 OLAP(ClickHouse, BigQuery Storage Write API)용 **Hot Flink 잡**은 체크포인트 주기를 10초 이하로 두고 `At-Least-Once + 멱등 업서트`로 운영합니다.
+* 이력 적재용 **Cold Iceberg Flink 잡**은 Kafka 토픽을 경계로 독립 분리해 체크포인트 주기를 **1분-5분(60-300초)**으로 늘리고, 별도 Spark/Dataproc 컴팩션 파이프라인(`rewrite_data_files`, `expire_snapshots`)을 병행합니다.
+
+---
+
+## 2. Savepoint, State Schema Evolution과 무중단 배포 규율
+
+대규모 상태(수십-수백 GiB)를 들고 있는 Flink 잡은 코드 수정이나 비즈니스 로직 추가 시 기존 상태를 잃지 않고 배포하는 규율이 핵심입니다.
+
+### 2.1 상태 보존을 위한 2가지 코드 불변식
+
+1. **모든 Stateful Operator에 `.uid()` 고정**: `.uid("order-dedup-v1")`를 지정하지 않으면 Flink가 토폴로지 구조 기반으로 해시 ID를 자동 생성합니다. 연산자 하나만 추가하거나 순서를 바꾸어도 자동 생성 ID가 달라져 Savepoint 복구가 실패합니다.
+2. **Kryo 폴백 원천 차단 (`disableGenericTypes()`)**: Flink가 POJO 규칙을 만족하지 않는 Java/Scala 클래스를 만나면 자동으로 Kryo 직렬화기로 폴백합니다. Kryo는 성능이 낮고 필드 추가, 변경 시 **State Schema Evolution을 지원하지 않아** 배포 때마다 Savepoint가 깨집니다. `env.getConfig().disableGenericTypes()`를 켜 두면 Kryo 폴백이 발생하는 즉시 잡 기동 단계에서 실패하므로 배포 전에 결함을 차단할 수 있습니다.
+
+```java
+// Kryo 폴백 원천 차단: POJO 또는 Avro/Protobuf 직렬화기만 허용
+env.getConfig().disableGenericTypes();
+
+stream
+    .keyBy(e -> e.orderId)
+    .process(new OrderStateProcessFunction())
+    .uid("order-state-proc-v1") // Savepoint 상태 매핑용 불변 ID
+    .name("order-state-processor");
+```
+
+### 2.2 POJO vs Avro 스키마 진화 호환성 매트릭스
+
+| 스키마 변경 유형 | Flink POJO (`PojoSerializer`) | Apache Avro (`AvroSerializer`) | 실무 대응 |
+| :--- | :--- | :--- | :--- |
+| **신규 필드 추가 (기본값 포함)** | 지원 (Java 기본값 초기화) | 지원 (`default` 값 필수) | 무중단 Savepoint 복구 가능 |
+| **기존 필드 삭제** | 지원 (복구 시 기존 값 무시) | 지원 (`default`가 있던 필드) | 무중단 Savepoint 복구 가능 |
+| **필드 타입 변경 (`int` → `long`)** | **불가** (직렬화기 비호환) | 제한적 지원 (Avro 프로모션 규칙 내) | 신규 필드 추가 후 이중 쓰기 마이그레이션 |
+| **클래스명, 패키지명 변경** | **불가** | 네임스페이스 변경 시 **불가** | State Processor API로 오프라인 Savepoint 변환 |
+
+### 2.3 Flink Operator `upgradeMode`: `last-state` vs `savepoint`
+
+| 구분 | `upgradeMode: last-state` | `upgradeMode: savepoint` |
+| :--- | :--- | :--- |
+| **동작 방식** | 실행 중인 잡을 즉시 중지하고 마지막 완료된 Incremental Checkpoint에서 복구 | Canonical Savepoint를 먼저 생성한 뒤 중지 및 복구 |
+| **소요 시간** | 빠름 (수 초-수십 초) | 상태 크기에 비례해 수 분 이상 소요, 백프레셔 시 타임아웃 위험 |
+| **적합한 상황** | 단순 코드 버그 수정, 리소스 조정, Autoscaler 병렬도 변경 | **Flink 메이저/마이너 버전 업그레이드**, 상태 스키마 변경, Unaligned Checkpoint 정리 |
+| **`allowNonRestoredState`** | 삭제된 오퍼레이터 상태를 무시하고 강제 기동할 때만 일시 허용 | 기본 `false` 유지 (의도치 않은 `.uid()` 오타로 인한 상태 유실 방지) |
+
+---
+
+## 3. 3 AM 온콜 런북과 Prometheus 핵심 알람 임계치
+
+### 3.1 "Catch-up 백프레셔 재시작 무한 루프" 5단계 탈출 런북
+
+새벽 3시에 다운스트림 DB 점검이나 네트워크 단절로 Flink 잡이 20분간 멈추면 Kafka에 수천만 건의 Lag이 쌓입니다. 장애가 풀려 잡이 재기동되는 순간 쌓인 Lag을 최대 속도로 빨아들이며 **Catch-up 백프레셔 → 체크포인트 타임아웃 → 잡 재시작 → 다시 Lag 읽기**의 무한 루프에 빠집니다. 다음 5단계로 루프를 끊습니다.
+
+1. **재시작 폭주 억제 (`exponential-delay`)**: 고정 지연 재시작(`fixed-delay`) 대신 `restart-strategy.type: exponential-delay`(초기 10초 → 최대 5분, backoff multiplier 2.0)를 적용해 복구 시마다 외부 DB와 GCS에 가해지는 재시도 폭탄을 줄입니다.
+2. **임시 `watermarkAlignment` 및 체크포인트 타임아웃 완화**: Lag 소화 구간에서는 파티션 간 워터마크 편차가 일시적으로 벌어지므로 `maxAllowedWatermarkDrift`를 일시 완화하고, `execution.checkpointing.timeout`을 평소 60초에서 5-10분으로 늘려 체크포인트 생존을 확보합니다.
+3. **Unaligned Checkpoints 전환 확인**: `aligned-checkpoint-timeout: 5s`가 켜져 있는지 확인해 Catch-up 백프레셔 구간에서 배리어가 버퍼에 갇히지 않도록 합니다.
+4. **병렬도 일시 확장 (Kafka 파티션 수 한도 내)**: Hot-Key Skew가 아닌 순수 처리량 부족이라면 Operator `parallelism`을 파티션 수까지 일시 확장해 Lag을 빠르게 소진한 뒤 원복합니다.
+5. **최후 수단(긴급 오프셋 컷오버)**: 실시간 대시보드처럼 최신성 복구가 과거 20분 누락보다 중요한 파이프라인이라면, 현재 오프셋(`latest`)으로 실시간 잡을 먼저 정상화하고 누락 구간은 배치 백필 잡으로 보정합니다.
+
+### 3.2 Prometheus / Grafana 핵심 알람 임계치 표
+
+| 알람 항목 | PromQL / 관측 지표 | 경보 임계치 | 1차 진단 포인트 |
+| :--- | :--- | :--- | :--- |
+| **체크포인트 지연 위험** | `flink_jobmanager_job_lastCheckpointDuration / checkpoint_interval` | `> 0.7` (3회 연속) | 백프레셔 여부, 컴팩션 직후 SST 업로드 스파이크, GCS 지연 확인 |
+| **체크포인트 연속 실패** | `increase(flink_jobmanager_job_numberOfFailedCheckpoints[10m])` | `>= 2` | `Checkpoint expired` 여부, `tolerable-failed-checkpoints` 한계 임박 |
+| **잡 재시작 루프** | `increase(flink_jobmanager_job_numRestarts[15m])` | `>= 3` | TaskManager 로그 `Exit 137`(OOMKilled), `DirectBufferMemory`, `ProducerFenced` 확인 |
+| **백프레셔 포화** | `flink_taskmanager_job_task_backPressuredTimeMsPerSecond` | `> 500` (5분 지속) | 하위 오퍼레이터 `busyTimeMsPerSecond`와 Flame Graph 확인 (단일 서브태스크면 Hot-Key) |
+| **Kafka Lag 발산** | `deriv(kafka_consumergroup_lag[10m])` | `> 0` (15분 지속) | 유입 속도 > 처리 속도. Autoscaler 상한(파티션 수) 도달 여부 확인 |
+| **RocksDB 컴팩션 적체** | `flink_taskmanager_job_task_operator_rocksdb_compaction_pending` | `> 0` (10분 지속) | L0 Write Stall 임박. `max-background-jobs` 및 Local SSD IOPS 확인 |
+| **로컬 SSD 용량** | `kubelet_volume_stats_used_bytes / capacity_bytes` | `> 70%` | Lazy Compaction 피크(약 2배) 고려 시 70% 초과면 `DiskPressure` Eviction 직전 |
+
+---
+
+## 4. Google Cloud 운영 아키텍처: GKE, Local NVMe SSD, GCS, FLIP-306
+
+### 4.1 GCS Checkpointing 연동 확인과 FLIP-306 File Merging
+
+로컬 Flink 1.20.1의 `plugins/gs-fs-hadoop/` 디렉터리에 공식 `flink-gs-fs-hadoop-1.20.1.jar`를 배치하고, `fs.gs.auth.type: APPLICATION_DEFAULT`로 실제 Google Cloud Storage(`gs://<YOUR_BUCKET>/flink-ops-lab/checkpoints`)에 체크포인트 기록을 확인했습니다.
+
+* **로컬 NVMe (`file://`)**: `0.12 MiB` 체크포인트 `12 - 30 ms`
+* **원격 GCS (`gs://`, 로컬 WAN `chk-1` 콜드스타트)**: 동일 `0.12 MiB` 체크포인트 **`3,282 ms`**
+
+이 수치는 로컬 PC(WAN)에서 인증, 커넥션 초기화가 포함된 첫 체크포인트(`chk-1`) 1회 측정이므로, 동일 리전 GKE → GCS의 정상 상태(Steady-State) 절대 지연으로 일반화할 수는 없습니다. 다만 동일 리전 GKE 환경에서도 GCS 오브젝트 메타데이터 커밋 비용, API 스로틀링, 그리고 1편 4.2절에서 확인한 컴팩션 직후 SST 3배 재업로드 스파이크가 존재합니다.
+
+Flink 1.20에서는 **FLIP-306 Checkpoint File Merging**(`execution.checkpointing.file-merging.enabled: true`)으로 소형 체크포인트 파일 폭증과 GCS Class A/B API 호출 비용을 줄일 수 있으며, 강제 종료 시 남는 고아 파일을 정리하도록 **GCS Bucket Lifecycle 정책**(예: 7-14일 경과 미참조 경로 삭제)을 함께 설정합니다.
+
+### 4.2 Google Cloud 프로덕션 구성 (GKE + Local SSD + Flink Operator + BigLake)
+
+![Google Cloud 기반 Apache Flink 운영 아키텍처](/assets/image/posts/data-engineering/flink-03-google-cloud-gke-flink-arch.svg)
+
+Google Cloud에서 Flink를 안정적으로 운영할 때는 다음 4가지 조합이 표준 패턴입니다.
+
+1. **이벤트 백본**: `Google Cloud Managed Service for Apache Kafka` 또는 `Datastream` CDC로 이벤트를 수집합니다.
+2. **GKE + Local NVMe SSD + Workload Identity**: 기본 컨테이너 Overlay FS에 RocksDB를 쓰면 I/O 병목과 `DiskPressure` Eviction이 발생합니다. GKE 노드풀에 Local NVMe SSD 기반 `ephemeral-storage`를 붙이고 `emptyDir` 볼륨을 `state.backend.rocksdb.localdir`로 마운트합니다(영구 디스크 PD 대비 IOPS가 높고 비용이 낮은 대신, 파드 재스케줄링 시 GCS에서 상태를 다시 내려받는 리하이드레이션 시간이 소요됩니다). 인증은 정적 JSON 키 없이 **GKE Workload Identity**로 위임합니다.
+3. **Operator Autoscaler**: `job.autoscaler.enabled: "true"`와 `jobmanager.scheduler: adaptive`로 부하에 맞춰 병렬도를 조정하되, 잦은 스케일링(Flapping)을 막기 위해 `stabilization.interval`, `metrics.window`, `scale-down.interval`을 명시합니다(소스 병렬도는 Kafka 토픽 파티션 수를 넘을 수 없습니다).
+4. **이중 서빙 분리**: 1.2절에서 짚었듯 Hot OLAP(ClickHouse, BigQuery) 잡은 10초 체크포인트로, Cold `BigLake Iceberg REST Catalog`(`GCSFileIO` + 테이블 단위 단기 임시 자격증명 `vended-credentials`, 체크포인트 기반 Iceberg 스냅샷 2PC 커밋) 잡은 120-300초 체크포인트로 별도 `FlinkDeployment`로 분리해 운영합니다.
+
+```yaml
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkDeployment
+metadata:
+  name: flink-ops-cold-iceberg-pipeline
+  namespace: flink-ops
+spec:
+  image: us-central1-docker.pkg.dev/YOUR_PROJECT/flink-ops/flink-1.20.1-gcs:latest
+  flinkVersion: v1_20
+  serviceAccount: flink-workload-sa # GKE Workload Identity 바인딩
+  flinkConfiguration:
+    # RocksDB & Local NVMe SSD + 메모리 안전장치
+    state.backend.type: rocksdb
+    state.backend.rocksdb.localdir: /var/lib/flink/rocksdb
+    state.backend.rocksdb.memory.managed: "true"
+    state.backend.rocksdb.metrics.estimate-live-data-size: "true"
+    state.backend.rocksdb.metrics.compaction-pending: "true"
+    taskmanager.memory.jvm-overhead.fraction: "0.15"
+    taskmanager.memory.network.fraction: "0.15"
+
+    # GCS Checkpointing + FLIP-306 File Merging + K8s HA
+    # Cold Iceberg 2PC 싱크는 소형 파일 방지를 위해 120s 권장 (Hot OLAP 전용 잡은 10s 별도 배포)
+    execution.checkpointing.incremental: "true"
+    execution.checkpointing.interval: 120s
+    execution.checkpointing.min-pause: 30s
+    execution.checkpointing.timeout: 300s
+    execution.checkpointing.tolerable-failed-checkpoints: "3"
+    execution.checkpointing.externalized-checkpoint-retention: RETAIN_ON_CANCELLATION
+    execution.checkpointing.unaligned.enabled: "true"
+    execution.checkpointing.aligned-checkpoint-timeout: 15s
+    execution.checkpointing.file-merging.enabled: "true"
+    taskmanager.network.memory.buffer-debloat.enabled: "true"
+    restart-strategy.type: exponential-delay
+    state.checkpoints.dir: gs://YOUR_BUCKET/flink-ops/checkpoints
+    state.savepoints.dir: gs://YOUR_BUCKET/flink-ops/savepoints
+    high-availability.type: kubernetes
+    high-availability.storageDir: gs://YOUR_BUCKET/flink-ops/ha
+
+    # Operator Autoscaler (플랩핑 방지 설정 포함)
+    jobmanager.scheduler: adaptive
+    job.autoscaler.enabled: "true"
+    job.autoscaler.stabilization.interval: 2m
+    job.autoscaler.metrics.window: 10m
+    job.autoscaler.target.utilization: "0.7"
+    job.autoscaler.scale-down.interval: 15m
+  jobManager:
+    resource: { memory: "2048m", cpu: 1 }
+  taskManager:
+    resource: { memory: "4096m", cpu: 2 }
+    podTemplate:
+      spec:
+        nodeSelector:
+          cloud.google.com/gke-ephemeral-storage-local-ssd: "true"
+        containers:
+          - name: flink-main-container
+            volumeMounts:
+              - name: rocksdb-local-ssd
+                mountPath: /var/lib/flink/rocksdb
+        volumes:
+          - name: rocksdb-local-ssd
+            emptyDir:
+              sizeLimit: 100Gi # DiskPressure Eviction 방어용 상한 지정
+  job:
+    jarURI: local:///opt/flink/usrlib/flink-ops-playbook.jar
+    parallelism: 4
+    upgradeMode: last-state # 빠른 복구 우선; 버전 업그레이드, 상태 스키마 변경 시 savepoint 사용
+    state: running
+```
+
+---
+
+## 5. Flink 2.0+ ForSt 분리형 상태 백엔드의 제약과 1.20 LTS 전환 경계
+
+1편에서 확인했듯 Flink 1.x의 `EmbeddedRocksDBStateBackend`는 상태가 TaskManager 로컬 SSD에 묶여 있어, 수백 GiB-수 TiB 상태 잡에서는 Local SSD 과다 프로비저닝과 리스케일링 시 대규모 SST 다운로드 지연이 피할 수 없습니다.
+
+2025년 3월 출시된 **Apache Flink 2.0**(FLIP-423-428)과 후속 2.x 릴리스는 **ForSt(For Streaming)** 분리형 상태 백엔드를 도입해 기본 상태 저장소를 GCS, S3에 직접 두고 로컬 디스크는 캐시로만 쓰는 구조로 전환했습니다. ForSt는 네 가지 구조적 제약 위에서 동작합니다.
+
+1. **Async State API v2 (`StateFuture`) 필수**: ForSt의 비동기 원격 I/O 이점은 내부 연산자가 단계적으로 비동기 전환 중인 Flink SQL이나, 신규 **Asynchronous State API(FLIP-424/425)**로 재작성한 DataStream 잡에서만 발휘됩니다. 기존 동기식 DataStream State API 그대로 ForSt를 쓰면 원격 읽기마다 스레드가 블로킹되어 오히려 레이턴시가 악화될 수 있습니다.
+2. **새로운 병목: 원격 스토리지 API 비용과 Tail Latency**: 로컬 디스크 의존성은 줄지만, 로컬 캐시 미스 시 GCS/S3 GET, PUT, LIST 호출 비용과 Tail Latency가 새 병목이 되므로 `state.backend.forst.cache.*` 계층 튜닝이 필수입니다.
+3. **2.0 Breaking Changes**: Legacy `SourceFunction`/`SinkFunction` 완전 제거, Java 17+ 필수(Java 11 드롭), 기존 1.x Savepoint 호환성 단절 등 마이그레이션 비용이 큽니다.
+4. **현실적 도입 경계**: Flink 2.0.0 시점의 ForSt는 초기 검증 단계였고 2.1-2.2를 거치며 SQL 커버리지와 안정성이 확장되는 과도기입니다. 상태 크기가 TaskManager당 수십 GiB 이하이고 리스케일링 빈도가 낮다면 검증된 **1.20 LTS + GKE Local SSD** 조합이 운영 부담이 적고, 수백 GiB-수 TiB 상태에 잦은 오토스케일링이 필요한 신규 Flink SQL 파이프라인부터 2.x ForSt를 파일럿하는 전략이 현실적입니다.
+
+* **이전 글**: [1편: 3대 장애 Break-and-Fix, 메모리 모델, Flink SQL 튜닝](/data/2026/12/27/flink-production-3-failure-modes-break-and-fix/)
+
+---
+
+## 참고 자료
+
+* [Apache Flink 1.20 Docs: End-to-End Exactly-Once Kafka Connector](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/datastream/kafka/)
+* [Apache Flink 1.20 Docs: State Schema Evolution](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/fault-tolerance/serialization/schema_evolution/)
+* [Apache Flink 1.20 Docs: Savepoints & Upgrading Applications](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/state/savepoints/)
+* [Apache Flink 1.20 Docs: Google Cloud Storage FileSystem (`flink-gs-fs-hadoop`)](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/deployment/filesystems/gcs/)
+* [Apache Flink Kubernetes Operator Docs: Autoscaler](https://nightlies.apache.org/flink/flink-kubernetes-operator-docs-main/docs/custom-resource/autoscaler/)
+* [Apache Flink Blog: Apache Flink 2.0.0: A New Era of Real-Time Data Processing (ForSt)](https://flink.apache.org/2025/03/24/apache-flink-2.0.0-a-new-era-of-real-time-data-processing/)
+* [Google Cloud Docs: Managed Service for Apache Kafka Overview](https://cloud.google.com/managed-service-for-apache-kafka/docs/overview)
+* [Google Cloud BigLake (Lakehouse)](https://cloud.google.com/products/lakehouse)

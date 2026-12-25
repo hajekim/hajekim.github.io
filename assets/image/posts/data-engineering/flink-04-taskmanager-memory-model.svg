@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400">
+  <defs>
+    <style>
+      .bg { fill: #0d1117; }
+      .panel { fill: #161b22; stroke: #30363d; stroke-width: 1.4; rx: 10; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 18px; font-weight: 700; fill: #e6edf3; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #8b949e; }
+      .h4 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 700; fill: #e6edf3; }
+      .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.5px; fill: #c9d1d9; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; fill: #79c0ff; }
+      .z-heap { fill: #1c2d42; stroke: #38bdf8; stroke-width: 1.4; rx: 6; }
+      .z-net { fill: #2b2112; stroke: #fb923c; stroke-width: 1.4; rx: 6; }
+      .z-mgd { fill: #2c1518; stroke: #f87171; stroke-width: 1.6; rx: 6; }
+      .z-meta { fill: #1f242c; stroke: #8b949e; stroke-width: 1.2; rx: 6; }
+      .z-ovh { fill: #152b22; stroke: #34d399; stroke-width: 1.4; rx: 6; }
+      .warn { font-family: -apple-system, sans-serif; font-size: 11.5px; font-weight: 700; fill: #f87171; }
+      .orange { font-family: -apple-system, sans-serif; font-size: 11.5px; font-weight: 700; fill: #fb923c; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="960" height="400"/>
+  <text x="32" y="36" class="title">Flink TaskManager 6개 메모리 영역과 OOM 장애 지점 (process.size = 4096m 예시)</text>
+  <text x="32" y="56" class="sub">JVM Heap 외 Off-Heap 영역(Managed RocksDB, Network Direct, JVM Overhead)이 컨테이너 OOMKilled(Exit 137)의 주원인</text>
+
+  <!-- Left: Memory Stack -->
+  <rect x="32" y="76" width="440" height="296" class="panel"/>
+  <text x="50" y="102" class="h4">TaskManager Total Process Memory (100%)</text>
+
+  <rect x="50" y="116" width="404" height="44" class="z-heap"/>
+  <text x="64" y="135" class="h4">1. Task + Framework Heap (~25-30%)</text>
+  <text x="64" y="151" class="lbl">사용자 객체, 윈도우 컬렉션, HashMap 백엔드 (G1GC/ZGC 대상)</text>
+
+  <rect x="50" y="168" width="404" height="58" class="z-mgd"/>
+  <text x="64" y="187" class="warn">2. Managed Memory (기본 40%, Native Off-Heap)</text>
+  <text x="64" y="204" class="lbl">RocksDB Block Cache + Write Buffer(MemTable) + Index/Filter</text>
+  <text x="64" y="219" class="mono">state.backend.rocksdb.memory.managed: true</text>
+
+  <rect x="50" y="234" width="404" height="44" class="z-net"/>
+  <text x="64" y="253" class="orange">3. Network + Framework Off-Heap (기본 10-15%, Direct)</text>
+  <text x="64" y="269" class="lbl">Netty 셔플 버퍼 (keyBy, rebalance) → 부족 시 DirectBufferMemory OOM</text>
+
+  <rect x="50" y="286" width="196" height="36" class="z-meta"/>
+  <text x="62" y="303" class="h4">4. JVM Metaspace</text>
+  <text x="62" y="317" class="mono">기본 256m (클래스 메타)</text>
+
+  <rect x="258" y="286" width="196" height="36" class="z-ovh"/>
+  <text x="270" y="303" class="h4">5. JVM Overhead (10-20%)</text>
+  <text x="270" y="317" class="mono">스레드 스택, JNI, Native RSS 버퍼</text>
+
+  <text x="50" y="352" class="sub">참고: K8s Pod limits.memory는 Total Process Memory와 1:1로 일치시킴</text>
+
+  <!-- Right: OOM Diagnostic Matrix -->
+  <rect x="492" y="76" width="436" height="296" class="panel"/>
+  <text x="510" y="102" class="h4">프로덕션 2대 OOM 진단 및 대응 분기</text>
+
+  <rect x="510" y="118" width="400" height="114" class="z-mgd"/>
+  <text x="524" y="139" class="warn">Case A: K8s OOMKilled (Exit Code 137)</text>
+  <text x="524" y="158" class="lbl">• 증상: JVM OOM 로그 없이 커널이 컨테이너 즉시 종료</text>
+  <text x="524" y="175" class="lbl">• 원인: RocksDB Native RSS 폭증 + glibc malloc arena 단편화</text>
+  <text x="524" y="192" class="lbl">• 대응: jemalloc(LD_PRELOAD) 유지, jvm-overhead 0.15-0.20 상향</text>
+  <text x="524" y="209" class="mono">write-buffer-ratio / high-prio-pool-ratio 튜닝</text>
+
+  <rect x="510" y="246" width="400" height="110" class="z-net"/>
+  <text x="524" y="267" class="orange">Case B: OutOfMemoryError: Direct buffer memory</text>
+  <text x="524" y="286" class="lbl">• 증상: 대규모 keyBy, rebalance 셔플 시 JVM 예외 발생</text>
+  <text x="524" y="303" class="lbl">• 원인: 병렬도 증가 대비 Network Memory 풀 부족</text>
+  <text x="524" y="320" class="lbl">• 대응: taskmanager.memory.network.fraction 0.15-0.20 상향</text>
+  <text x="524" y="337" class="mono">buffer-debloat.enabled: true + network.max 상한 조정</text>
+</svg>
