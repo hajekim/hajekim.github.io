@@ -12,7 +12,7 @@ redirect_from:
 
 로컬 SQLite와 테스트 코드에서 100% 통과한 쇼핑 에이전트라도 실제 퍼블릭 클라우드 리전(서울 `asia-northeast3`)에 컨테이너를 올리고 나면 전혀 다른 문제들이 튀어나옵니다. 글로벌 Vertex AI 추론 엔드포인트와 서울 리전 임베딩 엔드포인트의 리전 불일치, Cloud Run 앞단 프록시의 SSE 버퍼링, 4종 복합 벡터 인덱스의 `CREATING` 상태, 그리고 데모용 자가 승인 API나 기본 시크릿이 프로덕션에 그대로 열려 있는 실수가 대표적입니다.
 
-마지막 6편에서는 [`Dockerfile`](https://github.com/hajekim/gougle-shop/blob/main/Dockerfile)과 [`eval/run_b2c_live_eval.py`](https://github.com/hajekim/gougle-shop/blob/main/eval/run_b2c_live_eval.py)를 기준으로 **서울 Cloud Run(`$0 Idle`) + Firestore 배포 런북**, **18항목 라이브 E2E 보안, 커머스, SSE 검증 결과**, **프로덕션 전환 시 반드시 교체해야 할 실서비스 경계 체크리스트**, 그리고 앞서 완성한 **구오글스토어**(B2E 7편)와 **구오글샵**(B2C 6편)을 LangChain + LangGraph 단일 스택으로 묶은 **엔터프라이즈 리테일 AI 통합 참조 아키텍처**를 정리합니다.
+마지막 6편에서는 [`Dockerfile`](https://github.com/hajekim/gougle-shop/blob/main/Dockerfile)과 [`eval/run_b2c_live_eval.py`](https://github.com/hajekim/gougle-shop/blob/main/eval/run_b2c_live_eval.py)를 기준으로 **서울 Cloud Run(`$0 Idle`) + Firestore 배포 런북**, **18항목 라이브 E2E 보안, 커머스, SSE 검증 결과**, **프로덕션 전환 시 실서비스 매니지드 구성으로 교체하는 경계 항목**, 그리고 앞서 완성한 **구오글스토어**(B2E 7편)와 **구오글샵**(B2C 6편)을 LangChain + LangGraph 단일 스택으로 묶은 **엔터프라이즈 리테일 AI 통합 참조 아키텍처**를 정리합니다.
 
 <!--more-->
 
@@ -106,7 +106,7 @@ gcloud run deploy gougle-shop \
 
 ## 3. 프로덕션 전환 체크리스트 (데모 경계와 실서비스 교체 항목)
 
-구오글샵 레포지토리는 로컬/클라우드 실습을 위해 몇 가지 인증, 인프라 지점을 단순화했습니다. 실서비스 오픈 전에는 아래 6개 항목을 반드시 프로덕션 매니지드 구성으로 교체해야 합니다.
+구오글샵 레포지토리는 로컬/클라우드 실습을 위해 몇 가지 인증, 인프라 지점을 단순화했습니다. 실서비스 전환 시에는 아래 6개 항목을 프로덕션 매니지드 구성으로 교체합니다.
 
 | 현재 데모/레포 구현 | 실서비스(Production) 교체 대상 | 교체 이유 |
 | :--- | :--- | :--- |
