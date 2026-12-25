@@ -8,7 +8,7 @@ description: "패션 추천 Stage 2에서 시점 누수를 차단한 19개 컨�
 permalink: /gouglestyle/03-ranking/
 ---
 
-Stage 1이 2ms 안에 추려낸 후보군에는 사용자가 실제로 클릭할 만한 상품도 있지만, 지금 계절과 맞지 않는 아우터나 평소 구매 가격대를 크게 벗어나는 상품도 함께 섞여 있습니다. Stage 2(Ranking)는 이 후보군을 현재 시점 문맥에 맞게 줄 세우고, Stage 3 Decision Model이 기대 마진(`P(click) × margin_rate`)을 계산할 수 있도록 **실제 클릭 확률로 보정된 점수**를 출력합니다.
+Stage 1이 2 ms 안에 추려낸 후보군에는 사용자가 실제로 클릭할 만한 상품도 있지만, 지금 계절과 맞지 않는 아우터나 평소 구매 가격대를 크게 벗어나는 상품도 함께 섞여 있습니다. Stage 2(Ranking)는 이 후보군을 현재 시점 문맥에 맞게 줄 세우고, Stage 3 Decision Model이 기대 마진(`P(click) × margin_rate`)을 계산할 수 있도록 **실제 클릭 확률로 보정된 점수**를 출력합니다.
 
 3편에서는 [`style_models/features.py`](https://github.com/hajekim/gougle-style/blob/main/style_models/features.py)의 인과 피처 생성 코드, [`style_models/ranker.py`](https://github.com/hajekim/gougle-style/blob/main/style_models/ranker.py)의 LightGBM + Isotonic 확률 보정 구현, [`eval/run_exp2_ranking.py`](https://github.com/hajekim/gougle-style/blob/main/eval/run_exp2_ranking.py)에서 발견해 바로잡은 두 가지 평가 함정, 그리고 프로덕션 확장을 위한 Multi-Task 분해와 Training-Serving Skew 대응을 정리합니다.
 
@@ -52,7 +52,7 @@ for row in history_df.sort_values("timestamp_ms").itertuples(index=False):
     self.user_prices[uid].append(self.item_price[iid])
 ```
 
-### 1.1 왜 LambdaRank가 아니라 Pointwise Binary LogLoss + Isotonic인가
+### 1.1 Pointwise Binary LogLoss + Isotonic 선택 근거
 
 랭킹 모델로 Pairwise/Listwise 손실(`LGBMRanker`, LambdaRank)을 쓰면 NDCG 자체는 소폭 유리할 수 있지만, 출력값이 임의의 실수 스코어(Margin Score)이므로 실제 클릭 확률 `P(click)`로 해석할 수 없습니다. 구오글스타일의 Stage 3 Decision Model은 `0.50 * P(click) + 0.25 * (P(click) * margin_rate)`처럼 확률과 마진율을 직접 곱해 기대 수익을 계산합니다. 따라서 확률 해석이 가능한 **Pointwise Binary LogLoss** (`LGBMClassifier`)로 학습한 뒤, 별도 시점 창(`T3`)에서 **Isotonic Regression**으로 확률 편차를 한 번 더 보정하는 구조를 선택했습니다.
 
@@ -91,9 +91,9 @@ grp_s = grp.sort_values(["score", "tiebreak"], ascending=[False, False])
 | `lgbm_context_uncalibrated` | **0.3270** | 48.86% | 0.7053 | **0.01499** | 0.1930 | 9.85 | 0.01 ms |
 | `lgbm_context_calibrated` | **0.3270** | 48.86% | 0.7053 | **0.00877** | 0.2097 | 9.85 | 0.01 ms |
 
-비교 결과는 세 가지로 요약됩니다.
+세 가지 변화가 확인됩니다.
 
-1. **Stage 1 단독 대비 LightGBM 랭커의 순위 개선**: `stage1_fusion_only`의 `NDCG@10`은 `0.0466`, `Recall@10`은 `8.60%`에 머물렀지만, 컨텍스트 피처를 결합한 `lgbm_context_calibrated`는 `NDCG@10 0.3270`(약 7배), `Recall@10 48.86%`(약 5.7배), `Unique Brands@10 9.85개`로 올라갔습니다. 사용자당 CPU 스코어링 지연은 `0.01ms` 수준입니다.
+1. **Stage 1 단독 대비 LightGBM 랭커의 순위 개선**: `stage1_fusion_only`의 `NDCG@10`은 `0.0466`, `Recall@10`은 `8.60%`에 머물렀지만, 컨텍스트 피처를 결합한 `lgbm_context_calibrated`는 `NDCG@10 0.3270`(약 7배), `Recall@10 48.86%`(약 5.7배), `Unique Brands@10 9.85개`로 올라갔습니다. 사용자당 CPU 스코어링 지연은 `0.01 ms` 수준입니다.
 2. **컨텍스트 피처 추가 효과**: Stage 1 점수와 기본 인기도만 쓴 `lgbm_basic_calibrated`는 `Season-Fit@10`이 `0.6785`로 오히려 Stage 1(`0.7024`)보다 떨어졌으나, 계절 적합도와 브랜드, 가격, 사이즈 가용 비율, 시각 유사도를 추가한 `lgbm_context_calibrated`는 `NDCG@10`(`0.3202 → 0.3270`)과 `Season-Fit@10`(`0.6785 → 0.7053`, `+0.0268`)을 동시에 끌어올렸습니다.
 3. **Isotonic 확률 보정의 효과와 LogLoss 트레이드오프**: `stage1_fusion_only`의 원시 점수에 고정 시그모이드(`1 / (1 + exp(-25 * score))`)를 씌운 기준선은 `Test ECE 0.77451`로 실제 클릭 확률과 큰 차이를 보입니다. 비보정 LightGBM(`lgbm_context_uncalibrated`) 역시 `ECE 0.01499`의 편차를 보였지만, `T3` 별도 검증 창에서 Isotonic 보정을 적용한 `lgbm_context_calibrated`는 `NDCG@10(0.3270)`과 `Recall@10(48.86%)`을 손실 없이 그대로 유지하면서 `Test ECE`를 **`0.00877`** (-41.5%)로 낮췄습니다. 다만 유한한 `T3` 구간에서 피팅된 계단형 Isotonic 함수는 미래 `T4`의 극단 표본에 지나치게 낮은 경계 확률을 부여해 `Test LogLoss`가 `0.1930`에서 `0.2097`로 소폭 올라갔습니다. LogLoss 자체가 핵심 SLA인 운영 환경에서는 확률 클리핑 하한을 높이거나 Platt Scaling을 병행해 꼬리 손실을 제어합니다.
 
@@ -124,6 +124,6 @@ $$E[\text{NetMargin}] = P(\text{click}) \times P(\text{purchase} \mid \text{clic
 
 ### 3.2 Training-Serving Skew 방지
 
-오프라인 학습 시 `CausalFeatureBuilder`가 계산한 `brand_affinity`나 `price_ratio_to_user`가 온라인 서빙 시점의 피처 저장소(Redis, Firestore) 집계와 어긋나면 모델 성능이 급격히 저하됩니다. 프로덕션에서는 **서빙 시점 피처 로깅(Log-and-Wait)** 패턴을 적용해 실제 온라인 추론에 들어간 피처 벡터를 그대로 BigQuery에 적재한 뒤 다음 학습 셋(`T2`)으로 재사용함으로써 학습-서빙 편차를 구조적으로 차단합니다.
+오프라인 학습 시 `CausalFeatureBuilder`가 계산한 `brand_affinity`나 `price_ratio_to_user`가 온라인 서빙 시점의 피처 저장소(Redis, Firestore) 집계와 어긋나면 모델 성능이 급격히 저하됩니다. 프로덕션에서는 **서빙 시점 피처 로깅(Log-and-Wait)** 패턴을 적용해 실제 온라인 추론에 들어간 피처 벡터를 그대로 BigQuery에 적재한 뒤 다음 학습 셋(`T2`)으로 재사용함으로써 학습-서빙 편차를 방지합니다.
 
 다음 4편에서는 Stage 2 랭킹이나 Top-20 리랭킹을 실제 Vertex AI Gemini 모델(`gemini-3.5-flash-lite`, `gemini-3.8-flash`)로 대체했을 때의 정확도, 계절 적합도, 지연, 비용 트레이드오프(Exp 3)를 다룹니다.

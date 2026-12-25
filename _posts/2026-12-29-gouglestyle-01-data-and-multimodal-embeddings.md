@@ -118,7 +118,7 @@ def build_item_business_overlay(item_id: str, title: str, category: str, price_u
 
 ## 3. 공개 데이터셋의 한계와 한국 패션 커머스 실무 경계
 
-공개 벤치마크 위에 오버레이를 얹은 PoC 데이터셋과 실제 한국 패션 플랫폼(무신사, 29CM, 지그재그, 에이블리 등)의 운영 로그 사이에는 분명한 구조적 차이가 있습니다. 이 경계를 먼저 짚고 넘어가야 이후 실험 수치를 과대해석하지 않습니다.
+공개 벤치마크 위에 오버레이를 얹은 PoC 데이터셋과 실제 한국 패션 플랫폼(무신사, 29CM, 지그재그, 에이블리 등)의 운영 로그 사이에는 분명한 구조적 차이가 있습니다. 이후 실험 수치도 이 전제 안에서 해석하는 편이 맞습니다.
 
 | 실무 영역 | 구오글스타일 PoC 구현 범위 | 한국 패션 커머스 프로덕션 확장 과제 |
 | :--- | :--- | :--- |
@@ -128,7 +128,7 @@ def build_item_business_overlay(item_id: str, title: str, category: str, price_u
 | **추천 관계 유형** | 유사 상품(Substitute) 중심 추천 + LLM 코디 텍스트 | 상의, 하의, 아우터 조합(Complementary/Outfit) 그래프 및 스냅, 룩북 연계 |
 | **트렌드 및 프로모션** | 정적 가격 기반 개인화 | 시즌오프 할인 탄력성, 1시간 단위 급상승 랭킹, 쿠폰 실구매가, 광고(CPC)+오가닉 블렌딩 |
 
-특히 Amazon 리뷰 타임스탬프는 고객이 옷을 구매하고 배송받아 입어 본 뒤 1-4주 뒤에 남긴 시점이므로, 환절기 경계(예: 2월 말 구매 → 3월 중순 리뷰)에서 계절 라벨 노이즈가 섞입니다. 프로덕션 환경에서는 리뷰 시점이 아닌 장바구니 담기와 결제 완료 이벤트를 학습 타깃으로 사용합니다.
+특히 Amazon 리뷰 타임스탬프는 고객이 옷을 구매하고 배송받아 입어 본 뒤 1-4주 뒤에 남긴 시점이므로, 환절기 경계(예: 2월 말 구매 → 3월 중순 리뷰)에서 계절 라벨 노이즈가 섞입니다. 프로덕션 환경에서는 장바구니 담기와 결제 완료 이벤트를 학습 타깃으로 사용합니다.
 
 ---
 
@@ -136,7 +136,7 @@ def build_item_business_overlay(item_id: str, title: str, category: str, price_u
 
 패션 추천에서 이미지 임베딩은 신상품(Cold-Start)을 메타데이터와 함께 개인화 복원하는 핵심 신호입니다. 사용자가 최근에 본 코트나 니트 이미지의 평균 벡터로 유사한 실루엣과 컬러의 신상품을 찾아냅니다.
 
-[`style_data/multimodal.py`](https://github.com/hajekim/gougle-style/blob/main/style_data/multimodal.py)는 먼저 12,000 SKU 중 유효한 실제 의류 JPEG 썸네일이 존재하는 `11,952`건(커버리지 `99.6%`)을 로컬 Apple Silicon MPS 환경에서 `openclip:ViT-B-32/laion2b_s34b_b79k`(512차원)로 전수 인코딩했습니다. 전체 11,952장 인코딩에는 `96.81초`(상품당 평균 `8.1ms`, p50 `4.8ms`)가 소요되었습니다.
+[`style_data/multimodal.py`](https://github.com/hajekim/gougle-style/blob/main/style_data/multimodal.py)는 먼저 12,000 SKU 중 유효한 실제 의류 JPEG 썸네일이 존재하는 `11,952`건(커버리지 `99.6%`)을 로컬 Apple Silicon MPS 환경에서 `openclip:ViT-B-32/laion2b_s34b_b79k`(512차원)로 전수 인코딩했습니다. 전체 11,952장 인코딩에는 `96.81초`(상품당 평균 `8.1 ms`, p50 `4.8 ms`)가 걸렸습니다.
 
 여기에 클라우드 관리형 최신 멀티모달 임베딩 모델과의 품질, 지연 차이를 확인하기 위해 [`eval/run_exp5_cloud_tco.py`](https://github.com/hajekim/gougle-style/blob/main/eval/run_exp5_cloud_tco.py)로 검증된 실제 의류 JPEG 60장을 샘플링해 Vertex AI `gemini-embedding-2-preview`(768차원, 이미지+텍스트 동시 입력)와 동일 조건에서 최근접 이웃(k-NN, Top-5) 정확도를 비교했습니다.
 
@@ -145,9 +145,9 @@ def build_item_business_overlay(item_id: str, title: str, category: str, price_u
 | `openclip:ViT-B-32` (로컬 MPS) | 512 | **52.3%** | **42.3%** | 1.0% | **4.8 ms** |
 | `vertex:gemini-embedding-2-preview` | 768 | **54.7%** (+2.4%p) | **47.0%** (+4.7%p) | 1.3% | 659.3 ms |
 
-두 모델의 운영 배치 기준은 다음과 같이 갈립니다.
+두 모델은 역할과 배치 시점이 다릅니다.
 
 1. **의미, 계절 표현력은 Vertex AI `gemini-embedding-2-preview`가 앞섭니다.** 동일 카테고리 P@5는 `+2.4%p`, 의류에서 중요한 동일 계절 P@5는 `42.3%`에서 `47.0%`로 `+4.7%p` 높게 나왔습니다. 이미지 픽셀 패턴과 상품 텍스트(소재, 계절 키워드)를 단일 768차원 공간에 통합 인코딩한 결과입니다. 다만 60건 라이브 샘플은 상품당 지연과 방향성 확인용 소규모 프로브이므로, 소수점 단위 정확도 격차는 전체 카탈로그 배치 평가에서 추가 확인이 필요합니다.
-2. **인코딩 지연(`659.3ms`)은 오프라인 등록 배치로 흡수합니다.** 상품 이미지 임베딩은 홈 피드 요청 시점이 아니라 신상품 카탈로그 등록 시 1회 생성해 벡터 인덱스에 적재하는 자산입니다. 로컬 개발이나 수십만 SKU 대량 백필 단계에서는 `4.8ms` 속도의 OpenCLIP을 GPU/MPS에서 돌리는 편이 비용과 처리량 측면에서 유리합니다.
+2. **인코딩 지연(`659.3 ms`)은 오프라인 등록 배치로 흡수합니다.** 상품 이미지 임베딩은 신상품 카탈로그 등록 시 1회 생성해 벡터 인덱스에 적재합니다. 로컬 개발이나 수십만 SKU 대량 백필 단계에서는 `4.8 ms` 속도의 OpenCLIP을 GPU/MPS에서 돌리는 편이 비용과 처리량 측면에서 유리합니다.
 
 다음 2편에서는 여기서 구축한 4-Window 데이터셋과 11,952장 실제 의류 이미지 임베딩을 바탕으로 Stage 1 4-Channel 후보 추출기(Popularity, Implicit ALS, Visual Multimodal, PyTorch Two-Tower)의 코드 구현, Cold-Start Item 및 Cold-Start User(비로그인 인세션) 복원 전략, 그리고 Exp 1 벤치마크 결과를 분석합니다.

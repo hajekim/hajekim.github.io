@@ -61,15 +61,15 @@ denom = float(np.sum(exp_u)) or 1.0
 prop_by_item = {c.item_id: float(exp_u[i] / denom) for i, c in enumerate(cands)}
 ```
 
-### 1.2 온라인 지연 예산 분해 (Warm ML 경로 `p95 < 50ms`)
+### 1.2 온라인 지연 예산 분해 (Warm ML 경로 `p95 < 50 ms`)
 
 | 서빙 구간 | 목표 지연 예산 | 주요 연산 및 병목 제어 |
 | :--- | :---: | :--- |
-| **네트워크 + 세션, 프로필 조회** | `5 - 12 ms` | Memorystore(Redis) 파이프라인 단일 왕복으로 최근 클릭 벡터 및 Bandit 파라미터 로드 |
-| **Stage 1: Multi-Channel Retrieval** | `2 - 15 ms` | 1만-10만 SKU는 인메모리 FAISS(`~2ms`), 100만+ SKU는 Vector Search 2.0 병렬 호출 |
-| **Stage 2: LightGBM + Isotonic** | `1 - 10 ms` | CPU 벡터화 배치 추론(Exp 2 기준 순수 스코어링 `0.01 ms`, 피처 조립 포함 `< 10ms`) |
-| **Stage 3: LinUCB + 3-Pass Slate** | `1 - 5 ms` | 6차원 행렬곱 + 1회 정렬 + 3-Pass 필터링 + Propensity 계산 |
-| **Stage 4: LLM (기본 피드 제외)** | `0 ms` (홈 피드) | 코디 질의, PDP 10% 경로만 분기(`1.3 - 2.9초`) 또는 비동기 1줄 사유 스트리밍 |
+| **네트워크 + 세션, 프로필 조회** | `5-12 ms` | Memorystore(Redis) 파이프라인 단일 왕복으로 최근 클릭 벡터 및 Bandit 파라미터 로드 |
+| **Stage 1: Multi-Channel Retrieval** | `2-15 ms` | 1만-10만 SKU는 인메모리 FAISS(`~2 ms`), 100만+ SKU는 Vector Search 2.0 병렬 호출 |
+| **Stage 2: LightGBM + Isotonic** | `1-10 ms` | CPU 벡터화 배치 추론(Exp 2 기준 순수 스코어링 `0.01 ms`, 피처 조립 포함 `< 10 ms`) |
+| **Stage 3: LinUCB + 3-Pass Slate** | `1-5 ms` | 6차원 행렬곱 + 1회 정렬 + 3-Pass 필터링 + Propensity 계산 |
+| **Stage 4: LLM (기본 피드 제외)** | `0 ms` (홈 피드) | 코디 질의, PDP 10% 경로만 분기(`1.3-2.9초`) 또는 비동기 1줄 사유 스트리밍 |
 
 ---
 
@@ -79,7 +79,7 @@ prop_by_item = {c.item_id: float(exp_u[i] / denom) for i, c in enumerate(cands)}
 
 ![Google Cloud 패션 AI 추천 및 Decision Model 참조 아키텍처](/assets/image/posts/gouglestyle/06a-gcp-fashion-recsys-reference-arch.svg)
 
-프로덕션 설계에서 가장 중요한 수정 지점은 **온라인 상태 저장소의 이원화**입니다. 로컬 단일 프로세스(`StyleRecService`)에서는 `self.bandit`을 메모리에 두고 `/api/feedback`으로 바로 갱신하지만, Cloud Run 멀티 인스턴스 환경에서는 공유 상태 저장소가 필요합니다.
+로컬 PoC에서 프로덕션 멀티 인스턴스로 옮길 때 가장 먼저 분리할 영역은 **온라인 상태 저장소**입니다. 로컬 단일 프로세스(`StyleRecService`)에서는 `self.bandit`을 메모리에 두고 `/api/feedback`으로 바로 갱신하지만, Cloud Run 멀티 인스턴스 환경에서는 공유 상태 저장소가 필요합니다.
 
 이때 Bandit 역행렬($A^{-1}, b$)이나 비로그인 세션 벡터를 **Cloud Firestore** 단일 문서에 직접 쓰면, 인기 상품(Hot SKU)이나 타임세일에 클릭이 몰리는 순간 Firestore 단일 문서 쓰기 한도(초당 1회 권장)에서 즉시 경합(Contention)과 지연 스파이크가 발생합니다. 따라서 역할을 아래처럼 물리 분리합니다.
 
@@ -88,12 +88,12 @@ prop_by_item = {c.item_id: float(exp_u[i] / denom) for i, c in enumerate(cands)}
 - **BigQuery**는 Point-in-Time 시계열 피처 마트, Propensity 기반 OPE(IPS/DR) 정책 검증, 4-Window 평가 리포트를 담당합니다.
 - BigQuery ML의 `MATRIX_FACTORIZATION`은 On-Demand 과금에서 지원되지 않고 Enterprise 이상 슬롯 예약 환경에서만 동작하므로, 소규모 서버리스 환경에서는 Cloud Run 배치에서 `implicit` ALS나 LightGBM을 직접 학습하는 편이 비용 효율적입니다.
 
-**온라인 실시간 서빙 계층 (Warm ML 경로 `p95 < 50ms`)**
+**온라인 실시간 서빙 계층 (Warm ML 경로 `p95 < 50 ms`)**
 - Stage 1은 1만-10만 SKU 규모에서는 **Cloud Run** 인메모리 FAISS로 유휴 비용 없이 돌리고, 10만-100만 SKU 이상으로 확장할 때 사용량 기반 과금인 **Vertex AI Vector Search 2.0**으로 전환합니다.
-- Stage 2(LightGBM + Isotonic)와 Stage 3(LinUCB/Thompson + 3-Pass Slate)는 Cloud Run CPU 컨테이너에서 합산 15ms 미만으로 처리합니다.
+- Stage 2(LightGBM + Isotonic)와 Stage 3(LinUCB/Thompson + 3-Pass Slate)는 Cloud Run CPU 컨테이너에서 합산 15 ms 미만으로 처리합니다.
 
 **이원화된 온라인 상태 저장소 및 Stage 4 선택적 LLM**
-- **Memorystore (Redis)**: 고빈도 쓰기가 발생하는 Bandit 파라미터($A^{-1}, b$)와 비로그인 최근 클릭 세션 벡터를 서브밀리초(`< 2ms`)로 갱신하며, 멀티 인스턴스 간 동시성은 1-5초 단위 미니배치 병합으로 일관성을 맞춥니다.
+- **Memorystore (Redis)**: 고빈도 쓰기가 발생하는 Bandit 파라미터($A^{-1}, b$)와 비로그인 최근 클릭 세션 벡터를 서브밀리초(`< 2 ms`)로 갱신하며, 멀티 인스턴스 간 동시성은 1-5초 단위 미니배치 병합으로 일관성을 맞춥니다.
 - **Cloud Firestore**: 읽기 비중이 높은 SKU 실시간 품절 플래그, 사이즈 가용 비율, 마진 티어, 그리고 Redis Bandit 상태의 비동기 영속 스냅샷을 보관하며 구오글샵 B2C 카탈로그 저장소와 공유합니다.
 - **Vertex AI Gemini (Stage 4)**: 홈 피드 직렬 경로에서 완전히 격리하고, 구오글샵 대화형 코디 질의나 상세페이지(PDP) 한정 Top-20 리랭킹과 비동기 1줄 추천 사유 생성만 분기합니다.
 
@@ -122,7 +122,7 @@ prop_by_item = {c.item_id: float(exp_u[i] / denom) for i, c in enumerate(cands)}
 
 월 100만 요청은 초기 중소형 패션 몰 기준입니다. 트래픽이 10배, 100배로 성장할 때 비용 구조와 필수 컴포넌트가 어떻게 바뀌는지 정리했습니다.
 
-| 월 추천 요청 수 (평균 QPS) | 권장 아키텍처 단계 | Bandit, 세션 상태 저장소 | 10% Top-20 리랭킹 단독 비용 (`3.5-flash-lite`) | 인프라 전환 핵심 포인트 |
+| 월 추천 요청 수 (평균 QPS) | 권장 아키텍처 단계 | Bandit, 세션 상태 저장소 | 10% Top-20 리랭킹 단독 비용 (`3.5-flash-lite`) | 주요 전환 사항 |
 | :--- | :--- | :--- | :---: | :--- |
 | **100만 req/월 (`0.38 QPS`)** | Serverless Hybrid (비동기 사유 `~$92/월`, Top-20 리랭킹 포함 `~$130-$150/월`) | Cloud Run 인메모리 + Firestore 스냅샷 | `~$99` | 유휴 비용 `$0` 유지, 인메모리 FAISS로 충분 |
 | **1,000만 req/월 (`3.8 QPS`)** | Managed Vector + Redis (10% 리랭킹 `~$1,100-$1,500/월`, 5% 축소 시 `~$600-$900/월`) | **Memorystore (Redis)** 필수 도입 | `~$986` | Hot SKU 쓰기 경합 해소, Vector Search 2.0 도입, LLM 트리거 비율 5% 조정 검토 |
@@ -132,9 +132,9 @@ prop_by_item = {c.item_id: float(exp_u[i] / denom) for i, c in enumerate(cands)}
 
 ## 4. 시리즈를 마치며: 세 가지 모델이 함께 일하는 방식
 
-6편의 실험과 아키텍처 검증이 보여 주는 결론은 ML 모델, Decision Model, LLM의 역할을 명확히 분리해 조합하는 구조가 정확도, 비즈니스 목표, 지연, 비용을 동시에 지킨다는 점입니다.
+6편의 실험 결과를 종합하면 ML 모델, Decision Model, LLM의 역할을 분리해 조합할 때 정확도, 비즈니스 목표, 지연, 비용을 함께 맞출 수 있습니다.
 
-- **멀티모달 + 기존 ML 모델 (OpenCLIP/Gemini Embedding 2, ALS, Two-Tower, LightGBM)**: 수만 개 카탈로그에서 2ms 만에 후보를 추리고, 과거 행동과 계절, 사이즈 문맥을 결합해 보정된 클릭 확률(`ECE 0.00877`)을 예측합니다.
+- **멀티모달 + 기존 ML 모델 (OpenCLIP/Gemini Embedding 2, ALS, Two-Tower, LightGBM)**: 수만 개 카탈로그에서 2 ms 만에 후보를 추리고, 과거 행동과 계절, 사이즈 문맥을 결합해 보정된 클릭 확률(`ECE 0.00877`)을 예측합니다.
 - **Decision Model (LinUCB/Thompson Sampling + 3-Pass Slate + OPE)**: 보정된 확률 위에 마진, 계절, 브랜드 다양성, 신상품 탐색(`0% → 19.5%`), 주력 사이즈 결품 패널티를 결합하고 Propensity 로깅과 A/B 가드레일로 안전하게 정책을 개선합니다.
 - **LLM (Vertex AI Gemini)**: 온라인 홈 피드 직렬 경로에서 빠져, 1만 SKU당 `$2.18`의 오프라인 신상품 태깅, 고의도 코디 보완재 리랭킹(`Season-Fit@10 0.8506-0.8996`), 비동기 1줄 추천 사유 생성에 집중합니다.
 

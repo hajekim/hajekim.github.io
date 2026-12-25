@@ -10,7 +10,7 @@ permalink: /gouglestyle/05-decision-model/
 
 정확도가 높고 확률 보정까지 마친 Stage 2 LightGBM 랭커가 있더라도, 클릭 확률(`P(click)`) 1위부터 10위까지를 그대로 화면에 뿌리는 탐욕적(Greedy CTR) 방식은 패션 커머스 운영에서 곧바로 한계에 부딪힙니다. 과거 클릭 데이터가 쌓인 인기 브랜드만 상단을 독점하고, 막 입고된 시즌 신상품(Cold-Start)은 클릭 확률 추정치가 낮아 노출 기회가 0%로 고착됩니다. 또한 클릭은 잘 나오지만 마진이 박하거나 주력 사이즈(M, L)가 결품 직전인 상품이 상단을 차지해 실제 수익성과 구매 전환율이 함께 떨어집니다.
 
-5편에서는 **예측**(Prediction)과 **의사결정**(Decision)을 분리하는 Stage 3 Decision Model([`style_decision/`](https://github.com/hajekim/gougle-style/tree/main/style_decision))의 수식과 구현 코드를 해부하고, `Held-Out T4` 600세션 시뮬레이션 결과(Exp 4)와 함께 프로덕션 검증을 위한 **반사실 평가(OPE: IPS, DR)** 및 **온라인 A/B 가드레일** 설계를 다룹니다.
+5편에서는 **예측**(Prediction)과 **의사결정**(Decision)을 분리하는 Stage 3 Decision Model([`style_decision/`](https://github.com/hajekim/gougle-style/tree/main/style_decision))의 수식과 구현 코드를 살펴보고, `Held-Out T4` 600세션 시뮬레이션 결과(Exp 4)와 함께 프로덕션 검증을 위한 **반사실 평가(OPE: IPS, DR)** 및 **온라인 A/B 가드레일** 설계를 다룹니다.
 
 <!--more-->
 
@@ -107,19 +107,19 @@ def _utility(c: CandidateItem) -> float:
 
 600개 세션 누적 결과에서 세 가지 변화가 확인됩니다.
 
-1. **Cold-Start 신상품 노출 0.00% 고착 해소**: `greedy_ctr`은 600개 세션(6,000개 슬롯) 동안 신상품을 단 한 번도 노출하지 못했습니다(`0.00%`, 클릭 `0건`). 다양성만 추가한 `mmr_diversity`도 신상품 노출이 `1.03%`(클릭 `0건`)에 그쳤습니다. 반면 `linucb_slate`와 `thompson_slate`는 신상품 노출 비중을 `19.53%`까지 확보하면서 실제 Cold-Start 클릭 `11건`을 만들어 냈습니다.
-2. **기대 마진 `+26.0%`, 계절 적합도 `+27.6%p` 동시 개선**: 시뮬레이션 환경에서 `linucb_slate`는 세션당 CTR(`0.4350 → 0.4533`, `+4.2%`), 세션당 기대 마진(`0.1435 → 0.1808`, **`+26.0%`**), `Season-Fit@10`(`0.6752 → 0.9508`, **`+27.6%p`**)을 모두 끌어올렸습니다. 다만 반합성 Oracle 보상 모델이 계절 적합도와 결품 제약을 반영하므로 슬레이트 최적화기에 유리하게 작용하는 측면이 있습니다. 실제 온라인 A/B 테스트에서는 신상품 20% 쿼터(`min_cold_start_slots=2`)를 강제할 때 단기 탐색 CTR 비용(Exploration Tax)이 발생할 수 있으므로, 온라인 가드레일 지표와 함께 쿼터 비중을 점진적으로 조정합니다.
+1. **Cold-Start 신상품 노출 0.00% 고착 해소**: `greedy_ctr`은 600개 세션(6,000개 슬롯) 동안 신상품을 단 한 번도 노출하지 못했습니다(`0.00%`, 클릭 `0건`). 다양성만 추가한 `mmr_diversity`도 신상품 노출이 `1.03%`(클릭 `0건`)에 그쳤습니다. 반면 `linucb_slate`와 `thompson_slate`는 신상품 노출 비중을 `19.53%`까지 확보하면서 실제 Cold-Start 클릭 `11건`을 기록했습니다.
+2. **기대 마진 `+26.0%`, 계절 적합도 `+0.276` 동시 개선**: 시뮬레이션 환경에서 `linucb_slate`는 세션당 CTR(`0.4350 → 0.4533`, `+4.2%`), 세션당 기대 마진(`0.1435 → 0.1808`, **`+26.0%`**), `Season-Fit@10`(`0.6752 → 0.9508`, **`+0.276`**)을 모두 끌어올렸습니다. 다만 반합성 Oracle 보상 모델이 계절 적합도와 결품 제약을 반영하므로 슬레이트 최적화기에 유리하게 작용하는 측면이 있습니다. 실제 온라인 A/B 테스트에서는 신상품 20% 쿼터(`min_cold_start_slots=2`)를 강제할 때 단기 탐색 CTR 비용(Exploration Tax)이 발생할 수 있으므로, 온라인 가드레일 지표와 함께 쿼터 비중을 점진적으로 조정합니다.
 3. **주력 사이즈 결품 노출 92.7% 감소 및 Regret 최소화**: 주력 사이즈 결품 위험 상품 노출률이 `2.47%`에서 `0.18%`로 줄었고, 누적 의사결정 손실인 평균 Regret도 `thompson_slate`가 `0.0499`로 가장 낮았습니다.
 
 ---
 
 ## 4. 프로덕션 검증: 반사실 평가(OPE)와 온라인 A/B 가드레일
 
-반합성 시뮬레이터는 정책 간 방향성을 검증하는 출발점일 뿐, 프로덕션 배포 전후에는 실제 트래픽 로그 기반의 **반사실 평가**(Off-Policy Evaluation, OPE)와 **온라인 A/B 가드레일**이 뒤따릅니다.
+반합성 시뮬레이터는 정책 간 방향성을 확인하는 출발점이며, 프로덕션 배포 전후에는 실제 트래픽 로그 기반의 **반사실 평가**(Off-Policy Evaluation, OPE)와 **온라인 A/B 가드레일**이 뒤따릅니다.
 
 ### 4.1 Propensity 로깅과 IPS / Doubly Robust(DR) 추정
 
-정적 클릭 로그에는 기존 로깅 정책 $\pi_0$가 노출한 상품의 결과만 기록되어 있어 새로운 정책 $\pi$를 단순 평균으로 평가하면 선택 편향(Selection Bias)이 생깁니다. 6편에서 다루는 `/api/recommend` 응답은 모든 노출 아이템에 `propensity` 필드를 함께 기록합니다. 다만 현재 PoC API는 결정론적 3-Pass 선택 위에 로깅 스키마 검증용 softmax 프록시를 기록하므로, 프로덕션 OPE(IPS, Doubly Robust)에서는 로깅 정책 $\pi_0$를 Plackett-Luce, Boltzmann 샘플링이나 Thompson Sampling Monte Carlo 확률로 확률화해 공통 지지(Positivity) 가정을 충족시킵니다. 이 확률 로그가 BigQuery에 쌓이면 온라인 트래픽을 태우기 전에 **IPS**(Inverse Propensity Scoring)와 **Doubly Robust**(DR) 추정량으로 신규 정책의 기대 보상을 사전 검증합니다.
+정적 클릭 로그에는 기존 로깅 정책 $\pi_0$가 노출한 상품의 결과만 기록되어 있어 새로운 정책 $\pi$를 단순 평균으로 평가하면 선택 편향(Selection Bias)이 생깁니다. 6편에서 다루는 `/api/recommend` 응답은 모든 노출 아이템에 `propensity` 필드를 함께 기록합니다. 다만 현재 PoC API는 결정론적 3-Pass 선택 위에 로깅 스키마 검증용 softmax 프록시를 기록하므로, 프로덕션 OPE(IPS, Doubly Robust)에서는 로깅 정책 $\pi_0$를 Plackett-Luce, Boltzmann 샘플링이나 Thompson Sampling Monte Carlo 확률로 확률화해 공통 지지(Positivity) 가정을 충족시킵니다. 이 확률 로그가 BigQuery에 쌓이면 온라인 트래픽을 태우기 전에 **IPS**(Inverse Propensity Scoring)와 **Doubly Robust**(DR) 추정량으로 신규 정책의 기대 보상을 사전 평가합니다.
 
 $$\hat{V}_{\text{DR}}(\pi) = \frac{1}{N} \sum_{i=1}^{N} \left[ \hat{r}(x_i, \pi(x_i)) + \frac{\pi(a_i \mid x_i)}{\max(\pi_0(a_i \mid x_i), \epsilon)} \big(r_i - \hat{r}(x_i, a_i)\big) \right]$$
 
@@ -136,4 +136,4 @@ OPE를 통과한 정책을 실제 트래픽(예: 5% → 20% → 50%)에 배포�
 | **실험 무결성 (SRM)** | Sample Ratio Mismatch 카이제곱 검정 `p < 0.001` 여부 | 트래픽 해시 분배기 및 봇 필터링 즉시 점검 |
 | **계절 전환기 Concept Drift** | 3월(봄 전환), 9월(가을 전환) 구간 주간 ECE `> 0.02` 또는 `Season-Fit` 클릭률 급변 | Discounted LinUCB 감쇠율($\gamma=0.98$) 적용 및 `T2-T3` 재학습 주기 단축 |
 
-다음 마지막 6편에서는 지금까지 구축한 4-Stage 전체를 하나로 묶는 **FastAPI 실시간 서빙 계약(`/api/recommend`, `/api/similar-image`, `/api/feedback`)**, Hot SKU 쓰기 경합을 피하는 **Memorystore(Redis) + Cloud Firestore + BigQuery 참조 아키텍처**, **벤더 중립 블루프린트**, 그리고 **월 100만에서 1억 요청까지 규모별 TCO 매트릭스**를 정리합니다.
+마지막 6편에서는 지금까지 구축한 4-Stage 전체를 하나로 묶는 **FastAPI 실시간 서빙 계약(`/api/recommend`, `/api/similar-image`, `/api/feedback`)**, Hot SKU 쓰기 경합을 피하는 **Memorystore(Redis) + Cloud Firestore + BigQuery 참조 아키텍처**, **벤더 중립 블루프린트**, 그리고 **월 100만에서 1억 요청까지 규모별 TCO 매트릭스**를 정리합니다.
