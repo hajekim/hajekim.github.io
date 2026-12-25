@@ -8,7 +8,7 @@ description: "구버전 SDK·모델·엔드포인트를 자동 차단하는 4단
 permalink: /cloud-agent-ops/03-freshness-multicloud-governance/
 ---
 
-[1편](/cloud-agent-ops/01-architecture-skills-mcp/)과 [2편](/cloud-agent-ops/02-role-service-playbooks/)에서 4계층 Google Cloud 에이전트 운영 아키텍처와 직군별 실무 가드레일을 다뤘습니다. 실제 엔터프라이즈 조직에 이 체계를 안착시키려면 세 가지 질문에 답해야 합니다. 분기마다 바뀌는 클라우드 SDK·모델의 최신성을 어떻게 자동으로 유지할 것인가, Google Cloud를 넘어 AWS·Azure·온프레미스 K8s까지 벤더 중립적으로 확장할 수 있는가, 그리고 보안팀·감사팀이 승인할 수 있는 최소 권한·네트워크·공급망 경계를 어떻게 세울 것인가입니다.
+[1편](/cloud-agent-ops/01-architecture-skills-mcp/)과 [2편](/cloud-agent-ops/02-role-service-playbooks/)에서 4계층 Google Cloud 에이전트 운영 아키텍처와 직군별 실무 가드레일을 다뤘습니다. 실무 운영에서는 세 가지 과제가 바로 이어집니다. 분기마다 바뀌는 클라우드 SDK·모델의 최신성 유지, AWS·Azure·온프레미스 K8s까지 포괄하는 멀티클라우드 확장, 그리고 보안·감사 요건을 충족하는 최소 권한·네트워크·공급망 경계입니다.
 
 <!--more-->
 
@@ -36,7 +36,7 @@ permalink: /cloud-agent-ops/03-freshness-multicloud-governance/
 
 ## 2. 벤더 중립성 평가와 AWS·GCP·Azure 멀티클라우드 확장 패턴
 
-Google Cloud 중심의 방법론을 조직 표준으로 채택하기 전에, 어느 계층까지 벤더 중립적이며 어떤 한계를 갖는지 분리해 검토해야 합니다.
+1-2편의 Google Cloud 운영 구조는 에이전트·프로토콜 계층과 클라우드 실행 계층의 벤더 중립성 수준이 서로 다릅니다.
 
 ### 2.1 에이전트 중립성과 클라우드 중립성 분리
 
@@ -59,7 +59,7 @@ Google Cloud 중심의 방법론을 조직 표준으로 채택하기 전에, 어
 | **정책·보안·FinOps** | OPA/Conftest · Checkov/Trivy · Infracost (PR 사전 비용 diff) · FOCUS 표준 과금 스키마 | AWS IAM/SCP · GCP Org Policy/VPC-SC · Azure Policy/RBAC |
 | **데이터·SQL** | dbt · SQLMesh · MCP Toolbox for Databases (읽기 전용·바이트 상한) | Redshift/Athena · BigQuery · Synapse/Fabric |
 
-멀티클라우드 환경에서 에이전트 운영 체계를 설계할 때 지켜야 할 세 가지 실무 원칙은 다음과 같습니다.
+멀티클라우드 어댑터 구조는 세 가지 경계 위에서 동작합니다.
 
 1. **단일 사내 MCP Gateway 경유**: 개발자 로컬에 AWS·GCP·Azure·Grafana MCP 자격 증명을 분산 저장하지 않고, 사내 MCP Gateway(`configs/mcp/clients_multicloud_gateway.json`) 뒤로 통합해 사번 기반 인증, 읽기 전용 스코프 강제, PII 마스킹, 통합 감사 로그를 한 곳에서 통제합니다.
 2. **프롬프트와 Skills의 추상화**: 장애 조사·비용 점검·보안 감사 스킬은 특정 클라우드 콘솔 용어 대신 공통 텔레메트리(`grafana/mcp-grafana`), Kubernetes 상태, `terraform plan` JSON, FOCUS 과금 컬럼(`agent-ops check-focus`) 기준으로 작성합니다. 클라우드별 API 차이는 하위 어댑터 스킬(`aws-*`, `gcp-*`, `azure-*`)로만 분리합니다.
@@ -69,7 +69,7 @@ Google Cloud 중심의 방법론을 조직 표준으로 채택하기 전에, 어
 
 ## 3. 엔터프라이즈 보안·거버넌스 경계와 도입 로드맵
 
-한국 엔터프라이즈 및 금융·규제 환경에서 클라우드 에이전트 운영 체계를 실제로 안착시키려면 다음 네 가지 거버넌스 요건을 인프라 수준에서 먼저 고정해야 합니다.
+한국 엔터프라이즈와 금융·규제 환경에서는 네 가지 거버넌스 통제를 인프라 수준에서 먼저 고정합니다.
 
 ### 3.1 필수 거버넌스 점검 항목
 

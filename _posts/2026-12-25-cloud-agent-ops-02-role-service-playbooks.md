@@ -44,7 +44,7 @@ DevOps와 SRE의 핵심 과제는 장애 원인 격리 시간(MTTR)을 줄이면
 
 ## 2. Cloud / Platform / Security Engineer: Terraform · IAM · VPC-SC · CAI
 
-Cloud·Platform 엔지니어는 조직 전체의 랜딩 존, 네트워크 경계, IAM 최소 권한, 비용 거버넌스를 책임집니다. 이 영역에서 에이전트는 리소스를 직접 프로비저닝하는 주체가 아니라 **드리프트 탐지기이자 승인 모듈 기반 IaC 작성기**로 동작해야 합니다.
+Cloud·Platform 엔지니어는 조직 전체의 랜딩 존, 네트워크 경계, IAM 최소 권한, 비용 거버넌스를 책임집니다. 이 영역에서 에이전트는 리소스를 직접 프로비저닝하지 않고, **드리프트 탐지기와 승인 모듈 기반 IaC 작성기**로만 동작합니다.
 
 * **타겟 서비스**: Terraform (`hashicorp/google` v8.x), Infrastructure Manager, Cloud Asset Inventory (CAI), IAM & Organization Policy, VPC Service Controls, Cloud Billing / Active Assist Recommender.
 * **권장 MCP & Skills**: HashiCorp Terraform MCP Server (Private Registry 연동), `cloudcli.googleapis.com/mcp`, `google-cloud-recipe-auth`, `.agents/skills/cloud-platform-iac-cai/SKILL.md`.
