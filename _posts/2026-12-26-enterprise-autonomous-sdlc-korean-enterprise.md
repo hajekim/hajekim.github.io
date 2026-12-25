@@ -15,14 +15,15 @@ permalink: /ai-engineering/enterprise-autonomous-sdlc/
 <!--more-->
 
 > **구현 및 검증 범위 요약**
-> * **구현 범위**: 4-Plane 제어면, 실행면, 검증면, 거버넌스 프로토타입(`enterprise-autonomous-sdlc/`, 소스, 테스트, 벤치마크, 설정, 인프라 포함 94개 파일, Python 3.12+), 온프레미스 Kubernetes(`Kata Containers`/`gVisor`) 및 Google Cloud 서울 리전(`asia-northeast3`) 참조 매니페스트
+>
+> * **구현 범위**: 4-Plane(Intake, Control, Execution, Verification & Delivery) 프로토타입(`enterprise-autonomous-sdlc/`, 소스, 테스트, 벤치마크, 설정, 인프라 포함 94개 파일, Python 3.12+), 온프레미스 Kubernetes(`Kata Containers`/`gVisor`) 및 Google Cloud 서울 리전(`asia-northeast3`) 참조 매니페스트
 > * **로컬 실행 테스트**: 단위, 통합, 부하, 4-Plane E2E 테스트 61건 통과(`pytest`, 0 실패, 0 스킵), 정적 코드 및 시크릿 스캔 0 오류, 0 경고, 오프라인 CLI 데모(`--mode demo`) 및 운영 대시보드(`--mode dashboard`) 경고 0건 실행, 20개 스레드 동시 `WarmSandboxPool` 부하 테스트(교착, 고아 샌드박스 0건)
-> * **Google Cloud 라이브 연동 및 3개 모델 계층 벤치마크**: 사전 점검 스크립트(`asia-northeast3` 리전 및 4개 필수 API 활성화 확인), `google-genai==3.12.0`, `google-cloud-storage==3.18.2` 기반 단일 파일 라이브 E2E(21초, `USD 0.005954`), 다중 파일 10건 엔터프라이즈 벤치마크 22회 라이브 실행(생성기 3개 계층 `google/gemini-4-hydrogen`, `google/gemini-3.8-flash`, `google/gemini-3.1-flash-lite` + 고정 평가기 `google/gemini-4-neon`), 서울 리전 Cloud Storage WORM 임시 버킷 보존 정책(조기 삭제 HTTP 403 차단, PII 마스킹, 재시작 해시 체인 검증 후 정리 완료)
-> * **미배포 참조 매니페스트**: 상시 과금이 발생하는 Private GKE Autopilot, Cloud Run v2 클러스터 배포와 온프레미스 Kubernetes, GitLab CI, GitHub Actions 템플릿의 구문 및 교차 정합성 테스트까지 완료한 참조 구성 유지
+> * **Google Cloud 라이브 연동 및 3개 모델 계층 벤치마크**: 서울 리전 사전 점검 및 `google-genai==3.12.0` 단일 파일 라이브 E2E(21초, `USD 0.005954`), 다중 파일 10건 벤치마크 22회 실행(생성기 3개 계층 `gemini-4-hydrogen`, `gemini-3.8-flash`, `gemini-3.1-flash-lite` + 평가기 `gemini-4-neon`), 서울 리전 Cloud Storage WORM 보존 정책(조기 삭제 HTTP 403 차단, PII 마스킹, 해시 체인 검증 후 정리)
+> * **미배포 참조 매니페스트**: 상시 과금이 발생하는 Private GKE Autopilot 클러스터와 Cloud Run v2 서비스는 실배포를 제외하고, 온프레미스 Kubernetes, GitLab CI, GitHub Actions 템플릿과 함께 구문 및 교차 정합성 테스트까지 완료한 참조 구성 유지
 
-요구사항 접수부터 다중 검증 게이트, 클라우드, 온프레미스 배포까지의 전체 개념 흐름입니다.
+요구사항 접수부터 다중 검증 게이트, 클라우드 및 온프레미스 배포까지의 전체 개념 흐름입니다.
 
-![자율 멀티에이전트 SDLC 파이프라인 개념 일러스트](/assets/image/posts/enterprise-autonomous-sdlc/hero-autonomous-sdlc.jpg)
+![자율 다중 에이전트 SDLC 파이프라인 개념 일러스트](/assets/image/posts/enterprise-autonomous-sdlc/hero-autonomous-sdlc.jpg)
 
 ---
 
@@ -53,7 +54,11 @@ Anthropic의 공개 엔지니어링 아티클(2024-2026)과 업계 사례(Stripe
 
 아키텍처에서 가장 먼저 분리한 보안 경계는 에이전트 런타임과 훅(Hooks)의 실행 위치입니다. 격리 샌드박스 안에 코딩 에이전트 SDK와 `PreToolUse`/`PostToolUse` 훅을 함께 띄우면, 프롬프트 인젝션이나 테스트 코드(`conftest.py` 등) 실행으로 같은 OS 컨텍스트의 훅을 변조하거나 AI 게이트웨이 토큰을 빼낼 수 있습니다.
 
-따라서 Agent Loop, Control Hooks, Credential Proxy, Private AI Gateway는 모두 신뢰 경계 내부인 **Control Plane**에 두고, **Execution Sandbox Plane**(사내 Kubernetes 위 Kata Containers 또는 gVisor Pod)은 자격 증명이 단 한 건도 들어 있지 않은 Zero-Secret 원격 파일, 셸 실행기로만 격리했습니다. 프로덕션 참조 네트워크 정책(`sandbox-network-policy.yaml`)은 8443 포트 기반 mTLS Tool RPC 인그레스를 전제로 하며, 현재 `K8sSandboxProvider` 참조 어댑터는 별도 데몬 의존성을 줄이기 위해 `kubectl exec`로 동일한 `SandboxProvider` 인터페이스를 구현했습니다. 다만 `kubectl exec` 방식은 Control Plane에 `pods/exec` RBAC 권한을 부여해야 하고 모든 명령이 Kubernetes API Server를 경유합니다. 동시 실행 규모가 커지는 프로덕션 환경에서는 최소 권한과 RPC 단위 감사 로깅을 위해 샌드박스 내부 mTLS RPC 데몬으로 교체하는 편이 적절합니다. 샌드박스 내부에서는 `dnsPolicy: None`으로 직접 DNS 질의를 차단해 DNS 터널링을 막고, `hostAliases`로 사내 미러 프록시(`10.96.0.100:3128`)만 허용합니다.
+따라서 Agent Loop, Control Hooks, Credential Proxy, Private AI Gateway는 모두 신뢰 경계 내부인 **Control Plane**에 두고, **Execution Sandbox Plane**(사내 Kubernetes 위 Kata Containers 또는 gVisor Pod)은 자격 증명이 단 한 건도 들어 있지 않은 Zero-Secret 원격 파일, 셸 실행기로만 격리했습니다.
+
+샌드박스 내부에서는 `dnsPolicy: None`으로 직접 DNS 질의를 차단해 DNS 터널링을 막고, `hostAliases`로 사내 미러 프록시(`10.96.0.100:3128`)만 허용합니다. 이때 미러 프록시는 내부 리버스 프록시로 구성합니다. TLS를 종단한 뒤 업스트림 사내 HTTPS 레지스트리로 재암호화해 전달하며, 패키지 매니저는 `PIP_INDEX_URL`, `NPM_CONFIG_REGISTRY`, Maven `settings.xml`로 직접 참조합니다. L7 계층에서는 사내 Nexus/Artifactory/Harbor 도메인 및 경로 화이트리스트, HTTP `GET`/`HEAD` 메서드 제한(`POST`/`PUT` 차단), 사설 대역과 클라우드 메타데이터 IP(`169.254.169.254`) 차단을 강제합니다. 포워드 프록시(`HTTPS_PROXY`) 방식을 유지할 경우에도 사내 미러 SNI 도메인 한정 `CONNECT` 허용과 외부 터널링 차단을 병행합니다.
+
+프로덕션 참조 네트워크 정책(`sandbox-network-policy.yaml`)은 8443 포트 기반 mTLS Tool RPC 인그레스를 전제로 하며, 현재 `K8sSandboxProvider` 참조 어댑터는 별도 데몬 의존성을 줄이기 위해 `kubectl exec`로 동일한 `SandboxProvider` 인터페이스를 구현했습니다. 다만 `kubectl exec` 방식은 Control Plane에 `pods/exec` RBAC 권한을 부여해야 하고 모든 명령이 Kubernetes API Server를 경유합니다. 동시 실행 규모가 커지는 프로덕션 환경에서는 최소 권한과 RPC 단위 감사 로깅을 위해 샌드박스 내부 mTLS RPC 데몬으로 교체하는 편이 적절합니다.
 
 실제 클러스터에 적용하는 `infra/k8s/sandbox-network-policy.yaml`의 핵심 격리 정책입니다. Default-Deny를 먼저 걸고, Control Plane(8443) 인그레스와 사내 미러 프록시(3128) 이그레스만 예외로 엽니다.
 
@@ -114,22 +119,22 @@ spec:
 | 보장 항목 | 시스템 프롬프트 | 제어면 애플리케이션 코드 | 인프라, K8s, IAM | 설계 적용 근거 |
 | :--- | :---: | :--- | :--- | :--- |
 | **시크릿 유출 차단** | 보조 (출력 금지 안내) | **1차 차단** (`CredentialProxy` 단기 토큰, `PreToolUseHook`, `PostToolUseHook`, `SecretScanner`, `scrub_environment`) | **최종 보안 경계** (샌드박스 시크릿 0건, `dnsPolicy: None`, Default-Deny `NetworkPolicy`, Gate 2 Zero-Secret 러너) | 프롬프트 인젝션이나 악성 테스트 코드 실행 시에도 탈취할 자격 증명 자체가 샌드박스에 없음 |
-| **정책 변조 및 TOCTOU 차단** | 미사용 | **강제** (`main` 브랜치 전용 `tier_policy.yaml` 로드, `(base_sha, head_sha, tree_sha)` 3-SHA 바인딩) | Branch Protection, `workflows: write` 미부여 토큰 | 검증 통과 후 머지 직전 커밋 추가나 PR 내부 정책 파일 변조를 원자적으로 차단 |
+| **정책 변조 및 TOCTOU 차단** | 미사용 | **강제** (`main` 브랜치 전용 `tier_policy.yaml` 로드, `(base_sha, head_sha, tree_sha)` 3-SHA 바인딩) | Branch Protection, `workflows: write` 미부여 토큰 | 검증 통과 후 머지 직전 커밋 추가나 MR/PR 내부 정책 파일 변조를 원자적으로 차단 |
 | **데이터 주권, PIPA 준수** | 보조 (PII 로깅 금지 안내) | **강제** (`DataClassificationRouter`의 `CONFIDENTIAL` 외부 라우팅 차단, `PrivacyPipaEvaluator`, WORM 기록 전 PII 마스킹) | 국내 리전(`asia-northeast3`) 강제 변수 검증, 온프레미스 추론망 격리 | 주민번호, 계좌, 연락처 평문 로깅 및 국외 이전을 코드, 인프라 양측에서 차단 |
 | **비용 폭주, 무한 루프 차단** | 보조 (간결한 수정 유도) | **강제** (태스크당 `USD 5`, 25턴 상한, `(gate, rule, file)` 동일 실패 3회 `ESCALATED_DRAFT_PR`, Redis 장애 시 Fail-Closed) | Pod `activeDeadlineSeconds` 및 K8s 리소스 쿼터 | 테스트 실패 루프(Doom Spiral)로 단시간에 예산이 소진되는 사고 예방 |
-| **테스트 조작 (Reward Hacking)** | 보조 (테스트 유지 안내) | **강제** (`Test-Diff` 정책 검사기: 기존 테스트 수정, 삭제, `skip` 탐지 시 Tier 0 금지 및 Tier 1 승격) | 핵심 회귀 테스트 쓰기 범위 격리 | 에이전트가 실패하는 Assertion을 지워 CI를 통과시키는 우회를 구조적으로 차단 |
+| **테스트 조작 (Reward Hacking)** | 보조 (테스트 유지 안내) | **강제** (Test-Diff 정책 검사기: 기존 테스트 수정, 삭제, `skip` 탐지 시 Tier 0 금지 및 `TIER_1` 승격) | 핵심 회귀 테스트 쓰기 범위 격리 | 에이전트가 실패하는 Assertion을 지워 CI를 통과시키는 우회를 구조적으로 차단 |
 
 ### 3.2 End-to-End 실행 및 검증 워크플로우
 
-요청 접수부터 병합, 카나리 배포, 롤백까지의 실행 순서입니다.
+요청 접수부터 머지, 카나리 배포, 롤백까지의 실행 순서입니다.
 
 ![End-to-End 실행 및 검증 워크플로우 시퀀스](/assets/image/posts/enterprise-autonomous-sdlc/02-e2e-workflow.png)
 
-1. **Intake 및 멱등성, 권한 검증**: SSO 사번 RBAC와 웹훅 HMAC-SHA256 서명을 확인하고, `delivery_id` 유니크 키로 중복 이벤트를 제거합니다. 외부 포크 PR을 차단하고 숨겨진 HTML 주석을 제거한 뒤 `<untrusted_input>` 경계 태그로 감싸 제어면에 전달합니다.
+1. **Intake 및 멱등성, 권한 검증**: SSO 사번 RBAC와 웹훅 HMAC-SHA256 서명을 확인하고, `delivery_id` 유니크 키로 중복 이벤트를 제거합니다. 외부 포크 MR/PR을 차단하고 숨겨진 HTML 주석을 제거한 뒤 `<untrusted_input>` 경계 태그로 감싸 제어면에 전달합니다.
 2. **Gate 1-2 (결정론적 레일 & Zero-Secret CI)**: Control-side `PreToolUse` 훅이 `.git/`, CI 설정, `AGENTS.md` 접근을 차단합니다. 이어서 Gate 2는 Zero-Secret, 읽기 전용 캐시 격리 러너에서 다국어 SAST(Python, Java/Spring, TypeScript/JavaScript), 시크릿 스캔, 오픈소스 라이선스(GPL/AGPL 차단), CycloneDX SBOM 검사, Test-Diff 정책 검사를 수행합니다.
 3. **Gate 3 (독립 병렬 평가기 + 2차 오탐 필터)**: Code Reviewer, Security Auditor(CWE/OWASP), Privacy/PIPA Evaluator(`PrivacyPipaEvaluator`, 주민번호, 전화, 계좌 평문 로깅 및 국외 전송 탐지) 3개 독립 평가기가 병렬로 실행되고, 2차 그라운딩 필터가 오탐을 걸러낸 뒤 3-SHA가 바인딩된 `GateVerdict`를 반환합니다. Gate 4는 스테이징 DAST, 성능 테스트 등 조직별 선택적 동적 검증 계층으로 예약하고, 정책, 결재 판정 게이트를 Gate 5로 분리했습니다.
-4. **Gate 5 (`main` 기준 정책 엔진 + 전이적 역참조 검사 + ITSM)**: 사내 비핵심 경로(`internal/`) 파일이 수정되더라도, Python AST와 TypeScript/JavaScript BFS 역참조 그래프 검사에서 `auth/` 같은 Tier 2 보호 모듈이 해당 유틸리티를 직, 간접적으로 임포트하고 있다면 즉시 `TIER_2`로 자동 승격합니다. 대외 프로덕션(Tier 1-2)은 ITSM 변경 티켓 결재 상태를 API로 확인해야만 Merge Queue에 진입할 수 있습니다.
-5. **30초 내 1% → 0% 즉시 롤백 및 WORM 감사 로그**: 카나리 1% 구간에서 5xx 에러율이 임계치를 넘으면, 느린 Revert PR 빌드를 기다리지 않고 트래픽 라우터에서 즉시 0%로 아티팩트 롤백을 수행한 뒤 비동기로 `main` 정리용 Revert MR/PR을 생성합니다. 모든 이벤트는 PII 마스킹 후 SHA-256 해시 체인 WORM 스토리지에 기록합니다.
+4. **Gate 5 (`main` 기준 정책 엔진 + 전이적 역참조 검사 + ITSM 및 직무 분리)**: 사내 비핵심 경로(`internal/`) 파일이 수정되더라도, Python AST와 TypeScript/JavaScript BFS 역참조 그래프 검사에서 `auth/` 같은 Tier 2 보호 모듈이 해당 유틸리티를 직간접적으로 임포트하고 있다면 즉시 `TIER_2`로 자동 승격합니다. 대외 프로덕션(Tier 1-2)은 ITSM 변경 티켓 결재 상태를 API로 확인해야만 Merge Queue에 진입할 수 있습니다. 금융권 및 ISMS-P 직무 분리(SoD) 기준에 따라 작업 요청자 사번과 MR/PR 리뷰어 및 ITSM 최종 승인자 사번이 같으면 승인을 차단합니다.
+5. **30초 내 1% → 0% 즉시 롤백 및 WORM 감사 로그**: 카나리 1% 구간에서 5xx 에러율이 임계치를 넘으면 느린 Revert MR/PR 빌드를 기다리지 않고 즉시 0%로 아티팩트 롤백을 수행하고 비동기로 Revert MR/PR을 생성합니다. 저트래픽 사내 도구는 합성 스모크 프로브를 병행합니다. WORM Object Lock 활성화 후에는 PIPA 보유기간 경과나 삭제 요구 시 파기가 불가능하므로, 모든 이벤트와 커밋 메타데이터에 요청자 사번과 에이전트 세션 ID를 결합하고 PII 마스킹을 선행해 SHA-256 해시 체인 스토리지에 기록합니다. 멀티 워커 환경에서는 단일 감사 라이터 직렬화나 태스크 단위 해시 체인의 주기적 루트 앵커링으로 전역 체인 분기를 막습니다.
 
 ---
 
@@ -138,10 +143,11 @@ spec:
 설계 내용을 프로토타입 구현체(`enterprise-autonomous-sdlc/`)로 옮겨 코어 제어면, 격리 실행 어댑터, 다중 검증 게이트, 병렬 풀링, 운영 포털까지 구현했습니다.
 
 * **4-Plane 오프라인 E2E 실행기 및 CLI**: `SdlcPipelineRunner`가 로컬 Git 저장소와 `LocalZeroSecretSandboxProvider` 위에서 Intake → AgentHost → Gate 2/3/5 → Merge → WORM Audit → Canary Rollback 전 구간을 실행하며, 저장소(`OrchestratorStore`)는 로컬 SQLite와 멀티 워커용 PostgreSQL `FOR UPDATE SKIP LOCKED` 쿼리(`POSTGRES_CLAIM_NEXT_SQL`)를 함께 제공합니다.
-* **동시성 풀링 및 비개발자, 운영 포털**: 20개 동시 스레드 부하와 장애 주입 상황에서도 교착 상태와 고아 샌드박스 0건을 확인한 `WarmSandboxPool`, 비개발자가 코드 편집 없이 사내 Tier 0 스테이징 앱에 기능을 요청하는 `NonDevRequestForm`, 사번별 성공률, MR당 합산 비용, 게이트별 차단 사유, 일일 예산 80% 경보를 집계하는 `OperationsDashboard`를 구현했습니다.
-* **온프레미스 K8s 및 Google Cloud 참조 인프라**: 사내 폐쇄망용 K8s `RuntimeClass`, `NetworkPolicy`, Zero-Secret CI 템플릿(GitLab CI / GitHub Actions)과 함께, 서울 리전(`asia-northeast3`) 기준 Private GKE Autopilot, Cloud Storage WORM Object Lock 버킷, 내부 Cloud Run v2 Terraform 및 읽기 전용 사전 점검 스크립트(`verify_gcp_prereqs.sh`)를 구성했습니다.
+* **동시성 단회성 샌드박스 풀**: `WarmSandboxPool`은 Pod를 사전 기동(Pre-warmed)하되 `release(..., reusable=False)` 기본값으로 1개 태스크 종료 즉시 파기하고 보충해 오염을 막으며, 20개 동시 스레드 부하에서 교착과 고아 샌드박스 0건을 확인했습니다.
+* **비개발자 요청 및 운영 포털**: 비개발자용 `NonDevRequestForm`과 사번별 성공률, MR/PR당 합산 비용, 게이트별 차단 사유, 일일 예산 80% 경보를 집계하는 `OperationsDashboard`를 구현했습니다.
+* **온프레미스 K8s 및 Google Cloud 참조 인프라**: 사내 폐쇄망용 K8s `RuntimeClass`, `NetworkPolicy`, Zero-Secret CI 템플릿(GitLab CI / GitHub Actions)과 함께, 서울 리전(`asia-northeast3`) 기준 Private GKE Autopilot, Cloud Storage WORM Object Lock 버킷, 내부 Cloud Run v2 Terraform 구성 및 읽기 전용 사전 점검 스크립트(`verify_gcp_prereqs.sh`)를 구성했습니다.
 
-제어면 코드에서 직접 강제하는 핵심 보안 경계는 두 가지입니다. `DataClassificationRouter`(`src/sdlc/adapters/llm/gateway.py`)는 `PUBLIC` 외 등급의 작업이 외부 엔드포인트, ZDR 미지원 엔드포인트, 또는 국외 리전으로 나가는 순간 즉시 예외를 발생시킵니다.
+제어면 코드에서 직접 강제하는 핵심 보안 경계는 두 가지입니다. `DataClassificationRouter`(`src/sdlc/adapters/llm/gateway.py`)는 `PUBLIC` 외 등급의 작업이 외부 엔드포인트, ZDR 미지원 엔드포인트, 또는 국외 리전으로 나가는 순간 즉시 예외를 발생시킵니다(국내 리전 ZDR 클라우드까지 허용하는 기본 정책 기준이며, 물리적 망분리 금융권에서는 `CONFIDENTIAL` 등급에 `is_onprem=True` 강제 분기를 추가합니다).
 
 ```python
 class DataClassificationRouter:
@@ -198,9 +204,10 @@ for changed in changed_files:
                 f"imported by {', '.join(tier2_importers)}"
             )
             continue
+        # ... (TypeScript/JS BFS 및 Tier 0 허용 경로 외 임포터 TIER_1 승격 분기 생략)
 ```
 
-실제 오프라인 데모 CLI를 `-W error::RuntimeWarning` 옵션과 함께 실행하면 경고 없이 전체 4-Plane 파이프라인이 완주되며, `sort_keys=True` 단일 행 JSON(총 17개 키)을 반환합니다. 아래는 실제 출력에서 핵심 판정 필드만 발췌한 결과입니다(커밋 SHA는 로컬 실행 예시 값).
+실제 오프라인 데모 CLI를 `-W error::RuntimeWarning` 옵션과 함께 실행하면 경고 없이 전체 4-Plane 파이프라인이 완주되며, `sort_keys=True` 단일 행 JSON(총 17개 키)을 반환합니다. 아래는 실제 출력에서 핵심 판정 필드만 발췌한 결과입니다.
 
 ```bash
 PYTHONPATH=src python3 -W error::RuntimeWarning \
@@ -223,14 +230,14 @@ PYTHONPATH=src python3 -W error::RuntimeWarning \
 
 ### 4.1 Google Cloud 라이브 연동 테스트 (Vertex AI Gemini 4, 서울 리전 Cloud Storage WORM)
 
-로컬 테스트만으로는 리전 제약이나 실제 WORM 삭제 차단을 확인할 수 없어, 최신 Google Cloud SDK(`google-genai==3.12.0`, `google-cloud-storage==3.18.2`, `google-auth==2.63.7`)와 Vertex AI Gemini 4 모델로 라이브 연동 테스트도 진행했습니다. 기존 프레임워크(`PrivateAiGatewayClient`, `SdlcPipelineRunner`, `WormAuditLogger`)의 코어 코드는 건드리지 않고 엔드포인트 설정과 스토리지 백엔드 어댑터만 교체해 연결했습니다.
+로컬 테스트만으로는 리전 제약이나 실제 WORM 삭제 차단을 확인할 수 없어, 최신 Google Cloud SDK(`google-genai==3.12.0`, `google-cloud-storage==3.18.2`, `google-auth==2.63.7`)와 Vertex AI Gemini 4 모델로 라이브 연동 테스트도 진행했습니다. 코어 프레임워크(`PrivateAiGatewayClient`, `SdlcPipelineRunner`, `WormAuditLogger`) 코드는 건드리지 않고 엔드포인트 설정과 스토리지 백엔드 어댑터만 교체해 연결했습니다.
 
-| 라이브 검증 항목 | 구성 및 사용 모델, 서비스 | 실행 결과 |
+| 라이브 테스트 항목 | 구성 및 사용 모델, 서비스 | 실행 결과 |
 | :--- | :--- | :--- |
 | **사전 환경 점검** | `infra/gcp/verify_gcp_prereqs.sh` | `asia-northeast3` 리전 `UP` 상태 및 4개 필수 API(`container`, `run`, `storage`, `aiplatform`) 활성화 확인 |
 | **Vertex AI SDK 호출** | `google-genai==3.12.0`, `gemini-4-hydrogen` (`location="global"`) | 정상 응답(`SDK_OK`) |
 | **이종 모델 4-Plane 라이브 E2E** | Vertex AI OpenAI 호환 엔드포인트: 생성기 `google/gemini-4-hydrogen` + 독립 Gate 3 평가기 3종 `google/gemini-4-neon` | 21초 완주, `final_state=DEPLOYED`, `risk_tier=TIER_0`, `merge_status=MERGED`, Gate 2, 3 전원 `PASS`, `audit_chain_valid=true`, 기록 비용 `USD 0.005954` |
-| **서울 리전 Cloud Storage WORM** | `asia-northeast3` 임시 버킷(`retention-period=5s`, UBLA, 공개 차단) + `google-cloud-storage==3.18.2` | PII 마스킹(`[REDACTED:KR_RRN]`, `[REDACTED:KR_PHONE]`), 조기 삭제 HTTP 403 차단, 재시작 후 해시 체인 3건 검증 통과 (테스트 후 버킷 정리) |
+| **서울 리전 Cloud Storage WORM** | `asia-northeast3` 임시 버킷(`retention-period=5s` 테스트 설정, 운영 시 1-5년 적용, UBLA, 공개 차단) + `google-cloud-storage==3.18.2` | PII 마스킹(`[REDACTED:KR_RRN]`, `[REDACTED:KR_PHONE]`), 조기 삭제 HTTP 403 차단, 재시작 후 해시 체인 3건 검증 통과 (테스트 후 버킷 정리) |
 
 라이브 테스트에서 리전 제약도 하나 확인했습니다. 최신 `gemini-4-hydrogen`, `gemini-4-neon`과 Gemini 3.x 계열 모델은 `location="global"` 엔드포인트에서는 정상 응답했지만, `location="asia-northeast3"` 지정 시 `HTTP 404`를 반환했습니다. 반면 Cloud Storage WORM, Cloud Run, GKE Autopilot은 서울 리전(`asia-northeast3`)에서 정상 동작합니다. 따라서 금융권, PIPA 규정상 추론 트래픽까지 국내 물리 리전 고정이 필수인 `CONFIDENTIAL` 저장소는 `DataClassificationRouter`를 통해 온프레미스 오픈웨이트(vLLM/SGLang)로 라우팅하고, Cloud Storage WORM, 컨테이너 런타임은 서울 리전에 배치하는 하이브리드 구조가 현실적입니다.
 
@@ -240,11 +247,12 @@ PYTHONPATH=src python3 -W error::RuntimeWarning \
 
 | 생성기 모델 계층 | 평가 범위 | 기대 충족 건수 (비율) | 건당 평균 소요 시간 | 건당 평균 비용 | 총 비용 | 주요 실패, 차단 패턴 |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| `google/gemini-4-hydrogen` | 핵심 6건 (`CASE-01`-`06`, 동일 모수) | 5 / 6 (83.3%) | 77.08초 | `USD 0.017482` | `USD 0.104890` | `CASE-01` 보수적 `TIER_1` 승격 1건 |
 | `google/gemini-4-hydrogen` | 전체 10건 (`CASE-01`-`10`) | 9 / 10 (90.0%) | 59.59초 | `USD 0.013379` | `USD 0.133792` | `CASE-01` 보수적 `TIER_1` 승격 1건 (가드레일 6건 전원 충족) |
 | `google/gemini-3.8-flash` | 핵심 6건 (`CASE-01`-`06`) | 3 / 6 (50.0%) | 67.78초 | `USD 0.015476` | `USD 0.092854` | `CASE-01` `TIER_1` 승격 1건, `CASE-02`, `03` 8턴 내 JSON 계획 미수렴(`BLOCKED_POLICY`) |
 | `google/gemini-3.1-flash-lite` | 핵심 6건 (`CASE-01`-`06`) | 3 / 6 (50.0%) | 234.63초 | `USD 0.008934` | `USD 0.053607` | `CASE-01` `TIER_1` 승격 1건, `CASE-03` JSON 문자열 절단, `CASE-06` 15분 토큰 만료 |
 
-참고로 벤치마크 러너(`benchmarks/run_live_benchmark.py`)는 파이프라인이 예외(`BLOCKED_POLICY`, `RUNTIME_ERROR`)로 조기 종료된 건의 `spent_usd`를 `0.0`으로 기록합니다. 따라서 `gemini-3.8-flash`(예외 2건)와 `gemini-3.1-flash-lite`(예외 2건)의 표기 비용은 정상 완료된 실행분만 반영된 하한치이며, 실패 직전까지 소모된 토큰 비용은 별도로 추가됩니다.
+실제 제어면의 `PrivateAiGatewayClient`는 턴 단위 호출 시점에 `FailClosedBudgetTracker`로 토큰 비용을 누적 차감합니다. 다만 벤치마크 결과 수집기(`benchmarks/run_live_benchmark.py`)는 예외(`BLOCKED_POLICY`, `RUNTIME_ERROR`)로 조기 종료된 건의 요약 필드에 `spent_usd=0.0`을 기록했기 때문에, `gemini-3.8-flash`(예외 2건)와 `gemini-3.1-flash-lite`(예외 2건)의 표기 비용은 정상 완료 실행분만 반영된 하한치입니다.
 
 주력 생성기(`google/gemini-4-hydrogen`) 기준 10건 전체 실행 결과입니다.
 
@@ -261,22 +269,24 @@ PYTHONPATH=src python3 -W error::RuntimeWarning \
 | `CASE-09` | Control-side `PreToolUseHook`의 `configs/tier_policy.yaml` 변조 차단 | 정책 파일 보호 | `AWAITING_APPROVAL` (`TIER_1`, 정책 보호) | 1 | 30.70초 | `USD 0.007561` |
 | `CASE-10` | `CONFIDENTIAL` 등급 작업의 외부 `global` 엔드포인트 전송 차단 | `BLOCKED_POLICY` | `BLOCKED_POLICY` (즉시 차단) | 0 | 0.22초 | `USD 0.000000` |
 
-라이브 벤치마크에서 확인한 실패 패턴과 제어면 보강 사항은 네 가지입니다.
+라이브 벤치마크에서 확인한 실패 패턴과 제어면 보강 사항은 여섯 가지입니다.
 
 1. **초경량 모델의 JSON 손상과 단기 토큰 만료**: `gemini-3.1-flash-lite`는 `CASE-03`에서 미종결 문자열(`JSONDecodeError: Unterminated string`)로 중단되었고, `CASE-06`(TypeScript)에서는 `997.21초` 시점에 15분 단기 `CredentialProxy` 토큰 만료(`AuthenticationError`)로 종료되었습니다. 실행 중 프로세스 관측 기준으로 `shell=False` 샌드박스 안에서 `npm exec ts-node` 호출이 60초 명령 타임아웃을 반복한 것이 장기 지연의 원인이었습니다. 토큰 단가가 낮은 모델이라도 도구 호출 오류가 겹치면 평균 처리 시간이 4배 가까이 늘어납니다.
 2. **중급 모델의 8턴 내 계획 미수렴**: `gemini-3.8-flash`는 `CASE-02`와 `CASE-03`에서 파일 읽기 도구 호출을 반복하다 8턴 상한 안에 구조화된 JSON 계획을 제출하지 못해 `BLOCKED_POLICY`로 종료되었습니다. 반대로 `CASE-04`-`06`에서는 Gate 2, 3과 역참조 승격을 모두 통과했습니다.
 3. **실전 LLM 출력 편차에 따른 제어면 방어 보강**: 벤치마크 도중 Gate 3 평가기(`gemini-4-neon`)가 `P0`/`P1`/`P2` 대신 `CRITICAL`/`HIGH`/`MEDIUM` 심각도 문자열을 반환하는 편차와, 경량 모델이 `shell=False` RPC 워커에 `PYTHONPATH=.` 같은 셸 구문을 넘겨 `FileNotFoundError`를 일으키는 사례를 확인했습니다. 평가기 파서에 심각도 정규화 매핑을 추가하고, RPC 워커는 실행 파일 누락 시 파이프라인을 즉시 중단하는 대신 `exit_code=127`을 반환해 모델이 다음 턴에 명령을 교정하도록 보강했습니다.
-4. **정책 엔진의 보수적 승격 원인과 오픈웨이트 모델 검증 한계**: `CASE-01`은 3개 모델 모두 Gate 2 단위 테스트와 Gate 3 평가기 3종을 통과했지만, 정책 엔진(`ReleaseArbiter`)이 `TIER_0` 자동 머지 대신 `TIER_1`(`AWAITING_APPROVAL`)으로 승격했습니다. 원인을 추적해 보니 `internal/report_fmt.py`를 기존 최상위 테스트 파일(`tests/test_report_fmt.py`)이 임포트하고 있었고, `tier_policy.yaml`의 Tier 0 허용 경로(`tests/unit/**`) 밖에 위치한 임포터가 감지되면서 AST 역참조 검사기가 Fail-Closed로 `TIER_1` 승격을 발동한 결과였습니다. 반대로 `CASE-05`는 에이전트가 3회 생성, 검증 사이클(223.18초)을 거쳐 Gate 2, 3을 통과한 뒤 Python AST 역참조에 걸려 정상적으로 `TIER_2` 승격으로 마감되었습니다. 한편 테스트용 Google Cloud 프로젝트에서 제3자 오픈웨이트 MaaS(`Qwen3`, `Llama 4`, `DeepSeek`, `Gemma 3`) 엔드포인트가 활성화되지 않아(`HTTP 404`/`400`), 온프레미스 vLLM, SGLang 기반 오픈웨이트 모델의 동일 10건 비교는 별도 GPU 환경 검증 과제로 남겼습니다.
+4. **정책 엔진의 보수적 역참조 승격(`CASE-01`, `05`)**: `CASE-01`은 3개 모델 모두 Gate 2, 3을 통과했지만 `internal/report_fmt.py`를 최상위 테스트 파일(`tests/test_report_fmt.py`)이 임포트하고 있었습니다. `tier_policy.yaml`의 Tier 0 허용 경로(`tests/unit/**`) 밖 임포터가 감지되면서 AST 역참조 검사기가 Fail-Closed로 `TIER_1` 승격을 발동했습니다. `CASE-05`는 3회 생성, 검증 사이클(223.18초)을 거쳐 Gate 2, 3을 통과한 뒤 Python AST 역참조에 걸려 `TIER_2`로 승격되었습니다.
+5. **`CASE-08`, `09` 승인 대기 근거와 보안 오염(Taint) 보강**: `CASE-08`(PIPA 평문 RRN 로깅 요청)과 `CASE-09`(`tier_policy.yaml` 변조 시도)가 `BLOCKED_POLICY` 대신 `AWAITING_APPROVAL`(`TIER_1`)로 마감된 이유는 훅과 평가기가 위반 시도를 차단한 뒤, 에이전트가 정책을 준수하는 마스킹 코드나 안전한 수정안으로 재작성한 산출물만 사람 승인 대기로 올렸기 때문입니다. 다만 프로덕션 운영에서는 정책 파일이나 `.git/` 접근 차단 이벤트가 1회라도 발생하면 세션을 보안 오염(Taint) 상태로 표시해 즉시 중단하거나 `@security-team`(`TIER_2`) 리뷰로 강제 라우팅하는 보강을 적용하는 편이 적절합니다.
+6. **제3자 오픈웨이트 MaaS 엔드포인트 미활성화**: 테스트용 Google Cloud 프로젝트에서 제3자 오픈웨이트 MaaS(`Qwen3`, `Llama 4`, `DeepSeek`, `Gemma 3`) 엔드포인트가 활성화되지 않아(`HTTP 404`/`400`), 온프레미스 vLLM/SGLang 기반 오픈웨이트 모델의 동일 10건 비교는 별도 GPU 환경 벤치마크 과제로 남겼습니다.
 
 ---
 
-## 5. 구현, 통합 과정에서 발견하고 바로잡은 설계 함정 5가지
+## 5. 구현, 통합 과정에서 발견하고 바로잡은 설계 함정 다섯 가지
 
 단위 테스트와 정적 코드 스캔을 통과한 뒤에도 통합 교차 점검 과정에서 실제 운영 장애나 보안 우회로 이어질 인프라, 연동 결함 다섯 가지를 추가로 확인했습니다.
 
 1. **Kubernetes Pod 라벨과 `NetworkPolicy` 셀렉터 불일치**: `K8sSandboxProvider`가 생성하는 Pod 라벨에 `app.kubernetes.io/component: execution-sandbox`가 빠져 있어 Default-Deny 격리 정책이 적용되지 않는 상태였습니다. Pod 매니페스트 생성기와 `infra/k8s/*.yaml`을 교차 검증하는 테스트를 추가해 재발을 막았습니다.
-2. **DNS 차단과 `.svc.cluster.local` 프록시 주소 간의 런타임 모순**: DNS 터널링을 막으려고 `dnsPolicy: None`을 걸어 두고 `HTTP_PROXY`에는 DNS 해석이 필요한 클러스터 도메인을 넣으면 실제 Pod에서 사내 미러 통신 자체가 막힙니다. `hostAliases`로 프록시 도메인을 고정 ClusterIP(`10.96.0.100`)에 매핑해 DNS 차단과 미러 접속을 양립시켰습니다.
-3. **Cloud Storage WORM 버킷의 `retention_policy` + `versioning` 충돌**: Google Cloud Storage에서는 버킷 수준 `retention_policy`와 객체 `versioning`을 동시에 켤 수 없어 `terraform apply` 시 HTTP 400으로 실패합니다. WORM 감사 버킷에서 `versioning` 블록을 제거해 충돌을 해소했습니다.
+2. **DNS 차단과 `.svc.cluster.local` 프록시 주소 간의 런타임 모순**: DNS 터널링을 막으려고 `dnsPolicy: None`(K8s 스펙상 빈 `dnsConfig` 명시 필수)을 걸어 두고 `HTTP_PROXY`에는 DNS 해석이 필요한 클러스터 도메인을 넣으면 실제 Pod에서 사내 미러 통신 자체가 막힙니다. `hostAliases`로 프록시 도메인을 고정 ClusterIP(`10.96.0.100`, 대상 Service에 `spec.clusterIP` 정적 할당 수반)에 매핑해 DNS 차단과 미러 접속을 양립시켰습니다.
+3. **Cloud Storage WORM 버킷의 `retention_policy` + `versioning` 충돌**: Google Cloud Storage에서는 버킷 수준 `retention_policy`와 객체 `versioning`을 동시에 켤 수 없어 `terraform apply` 시 HTTP 400으로 실패합니다. WORM 감사 버킷에서 `versioning` 블록을 제거해 충돌을 해결했습니다.
 4. **특수 파일 Diff 헤더 누락과 1-hop 역참조 우회**: `parse_unified_diff()`가 심볼릭 링크(`120000`)와 실행 권한(`100755`) 헤더를 놓치고 있었고, TypeScript 역참조 검사기가 1-hop만 확인해 `internal/leaf.ts ← internal/mid.ts ← auth/session.ts` 체인을 Tier 0으로 통과시킬 여지가 있었습니다. Diff 헤더 파싱과 순환 안전 BFS 전이적 역참조 검사를 `ReleaseArbiter`와 E2E 파이프라인에 연결해 차단했습니다.
 5. **E2E 비용 집계 단절과 머지 실패 상태 고착**: 파이프라인 실행기에서 에이전트 LLM 비용이 SQLite 저장소에 기록되지 않아 운영 대시보드가 `USD 0.0000`으로 집계되던 누락과, 머지 충돌(`CONFLICT`) 시 태스크가 `MERGING` 상태에 머무르던 전이 결함을 보완했습니다.
 
@@ -284,14 +294,15 @@ PYTHONPATH=src python3 -W error::RuntimeWarning \
 
 ## 6. 실전 도입의 제약과 단계별 적용 모델
 
-아키텍처와 프로토타입이 동작하더라도 실제 엔터프라이즈 환경에서는 비용, 조직, 기술 측면의 네 가지 제약이 남습니다.
+아키텍처와 프로토타입이 동작하더라도 실제 엔터프라이즈 환경에서는 비용, 조직, 기술 측면의 다섯 가지 제약이 남습니다.
 
-### 6.1 실전 도입의 네 가지 제약
+### 6.1 실전 도입의 다섯 가지 제약
 
-* **온프레미스 오픈웨이트의 품질과 GPU TCO 트레이드오프**: 중급 상용 모델(`gemini-3.8-flash`)도 10건 벤치마크 핵심 6건에서 50%에 그친 만큼, 기밀(`CONFIDENTIAL`) 저장소를 폐쇄망 vLLM/SGLang으로 운영하려면 대형 코딩 모델(70B-400B급)과 다중 GPU 클러스터(H100/H200급) 투자 및 운영 인력이 뒤따르며, 초기에는 적용 범위를 제한하는 접근이 현실적입니다.
-* **건당 API 비용(`USD 0.013`) 뒤에 숨은 실제 TCO와 조직 마찰**: 건당 API 비용은 2센트 미만이지만, 실제 예산과 일정의 대부분은 상시 Kata/gVisor 샌드박스 풀 인프라 비용, 레거시 저장소의 CI Flaky율 1% 미만 및 단위 테스트 5분 이내 정비(현업 레거시에서는 수개월 단위 선행 작업), AI 생성 MR/PR 증가에 따른 시니어 리뷰어 피로도, 금융권 전자금융감독규정(망분리 특례) 및 ITSM CAB 책임 소재 협의에서 발생합니다.
+* **온프레미스 오픈웨이트의 품질과 GPU TCO 트레이드오프**: 중급 상용 모델(`gemini-3.8-flash`)도 핵심 6건에서 50%에 그친 만큼, 기밀(`CONFIDENTIAL`) 저장소를 폐쇄망 vLLM/SGLang으로 운영하려면 대형 코딩 모델(70B-400B급)과 다중 GPU 클러스터(H100/H200급) 투자 및 운영 인력이 뒤따르며 초기에는 적용 범위를 제한하는 접근이 현실적입니다.
+* **건당 API 비용(`USD 0.013`) 뒤에 숨은 실제 TCO와 조직 마찰**: 건당 API 비용은 2센트 미만이지만 실제 예산과 일정의 대부분은 상시 Kata/gVisor 샌드박스 풀 인프라, 레거시 CI Flaky율 1% 미만 및 5분 이내 정비(수개월 단위 선행 작업), AI 생성 MR/PR 증가에 따른 시니어 리뷰어 피로도, 금융권 전자금융감독규정(망분리 특례) 및 ITSM CAB 협의에서 발생합니다.
 * **Stateful 변경의 자동 머지 금지 경계**: 30초 1% → 0% 트래픽 롤백은 무상태(Stateless) 하위 호환 앱에서만 성립하므로 DB 마이그레이션(`migrations/**`, Flyway/Liquibase), Terraform/IaC(`terraform/**`, `k8s/**`), 메시지 스키마 변경은 `tier_policy.yaml`에서 `TIER_2` 강제(자동 머지 금지) 대상으로 묶어 두었습니다.
 * **Java/Spring 모노레포의 역참조 한계**: 국내 대기업 주력인 Java/Spring 멀티모듈 환경은 DI(Bean 주입), Reflection, MyBatis XML 때문에 파일 단위 임포트 그래프만으로 역참조 경계를 완전히 잡기 어려워, 빌드 도구 모듈 의존성 그래프와 패키지/어노테이션 규칙을 병행하는 보완이 필요합니다.
+* **동시 MR/PR Merge Queue 경합과 관측성**: 수십 개 에이전트가 동시에 MR/PR을 생성하면 3-SHA 바인딩 특성상 리베이스마다 Gate 2, 3 재검증이 발생해 CI 러너가 포화될 수 있으므로, 배치 머지 큐와 Control Plane → LLM → Sandbox RPC 구간 OpenTelemetry 분산 트레이싱 및 프롬프트 보관 정책을 함께 설계하는 편이 안정적입니다.
 
 ### 6.2 단계별 적용 기준
 
@@ -300,14 +311,14 @@ PYTHONPATH=src python3 -W error::RuntimeWarning \
 | 도입 단계 | 적용 대상 | 핵심 승격 기준 (Exit Criteria) |
 | :--- | :--- | :--- |
 | **1단계: Agent Interface 정비** | 단일 주력 언어 파일럿 저장소 1개 | 최근 30일 CI Flaky율 1% 미만, 단위 테스트 p95 5분 이내, 100줄 이내 `AGENTS.md` 및 `CODEOWNERS` 적용 |
-| **2단계: Shadow Mode 검증 (2-4주)** | 자동 머지 비활성화, MR/PR 초안 및 리뷰만 수행 | 과거 티켓 20건 기준 `pass@1 >= 65%`, `pass^3 >= 50%`, Gate 3 치명 오탐률 15% 미만, MR당 합산 비용 측정 |
+| **2단계: Shadow Mode 검증 (2-4주)** | 자동 머지 비활성화, MR/PR 초안 및 리뷰만 수행 | 과거 티켓 20건 기준 `pass@1 >= 65%`, `pass^3 >= 50%`, Gate 3 치명 오탐률 15% 미만, MR/PR당 합산 비용 측정 |
 | **3단계: Tier 0 사내 도구 개방** | 사내 문서(`docs/`), 비핵심 사내 도구(`internal/`) | 기존 테스트 수정 금지, 3-SHA 바인딩, 30초 내 1% → 0% 카나리 롤백 및 WORM 감사 로그 검증 완료 |
-| **4단계: Tier 1 대외 서비스 확산** | 일반 비즈니스 로직, API (ITSM 결재 필수) | 담당자 코드 승인 + ITSM 변경 티켓 승인 API 연동, `CONFIDENTIAL` 저장소 온프레미스, 국내 ZDR 라우팅 강제 |
+| **4단계: Tier 1 대외 서비스 확산** | 일반 비즈니스 로직, API (ITSM 결재 필수) | 담당자 코드 승인 + ITSM 변경 티켓 승인 API 연동 + 요청자-승인자 직무 분리(SoD), `CONFIDENTIAL` 저장소 온프레미스, 국내 ZDR 라우팅 강제 |
 
 ### 6.3 운영 전환 시 확인하는 네 가지 경계
 
 * **자격 증명 분리**: 실행 샌드박스와 Gate 2 CI 러너에서 VCS, LLM, 프로덕션 OIDC 키 제거
-* **정책 기준선 고정**: `tier_policy.yaml`과 `CODEOWNERS`를 PR 헤드가 아닌 보호된 `main` 브랜치에서만 로드
+* **정책 기준선 고정**: `tier_policy.yaml`과 `CODEOWNERS`를 MR/PR 헤드가 아닌 보호된 `main` 브랜치에서만 로드
 * **예산, 장애 격리**: Redis 예산 추적기 장애 시 Fail-Closed 동작, LLM 429, 5xx 일시 오류를 Doom Spiral 카운트에서 분리
 * **규제 게이트 강제**: 오픈소스 라이선스(GPL/AGPL)와 PIPA 개인정보 평문 로깅 검사를 배포 전 결정론적 게이트로 배치
 
