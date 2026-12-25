@@ -10,7 +10,7 @@ permalink: /cloud-agent-ops/01-architecture-skills-mcp/
 
 과거 DevOps, Cloud, Data 엔지니어의 일상은 `gcloud` 플래그를 외우고, Terraform HCL 모듈과 Shell 스크립트를 작성하며, BigQuery SQL과 Kubernetes YAML의 문법 오류를 수동으로 잡는 작업이 대부분을 차지했습니다. 코딩 에이전트가 터미널과 IDE에 깊이 통합된 지금은 구문 작성과 반복 조회의 상당 부분을 에이전트에 위임하고, 엔지니어는 아키텍처 경계 설계, 검증 레일 구축, 정책·권한 통제에 집중하는 구조로 업무가 재편되었습니다.
 
-다만 애플리케이션 코드 생성과 클라우드 인프라·데이터 운영은 실패 시 피해 반경이 다릅니다. 코드 저장소의 오작동은 테스트 실패나 PR 반려로 끝나지만, 클라우드 운영 에이전트의 환각이나 권한 오남용은 프로덕션 리소스 삭제, IAM 잠금(Lockout), VPC Service Controls 경계 위반, 테라바이트 단위 BigQuery 스캔 과금으로 직결됩니다. [앤스로픽의 자율 SDLC 구조를 대한민국 엔터프라이즈 환경에 맞게 설계하고 구현해 본 기록](/ai-engineering/enterprise-autonomous-sdlc/)에서 정립한 **생성과 검증의 분리**, **결정론적 레일 우선**, **제어면과 실행면의 분리** 원칙을 클라우드 운영·데이터 영역으로 확장해 3부작 시리즈와 실행 가능한 동반 레포로 정리합니다.
+다만 애플리케이션 코드 생성과 클라우드 인프라·데이터 운영은 실패 시 피해 반경이 다릅니다. 코드 저장소의 오작동은 테스트 실패나 PR 반려로 끝나지만, 클라우드 운영 에이전트의 환각이나 권한 오남용은 프로덕션 리소스 삭제, IAM 잠금(Lockout), VPC Service Controls 경계 위반, 테라바이트 단위 BigQuery 스캔 과금으로 직결됩니다. [Anthropic의 자율 SDLC 구조를 대한민국 엔터프라이즈 환경에 맞게 설계하고 구현해 본 기록](/ai-engineering/enterprise-autonomous-sdlc/)에서 정립한 **생성과 검증의 분리**, **결정론적 레일 우선**, **제어면과 실행면의 분리** 원칙을 클라우드 운영·데이터 영역으로 확장해 3부작 시리즈와 실행 가능한 동반 레포로 정리합니다.
 
 <!--more-->
 
@@ -110,4 +110,4 @@ python3 -m venv .venv
 * [Google Developer Knowledge API & MCP 서버 공식 문서](https://developers.google.com/knowledge)
 * [GitHub: google/skills (Google Cloud 공식 Agent Skills 카탈로그)](https://github.com/google/skills)
 * [GitHub: googleapis/gcloud-mcp (gcloud CLI 및 Observability MCP 서버)](https://github.com/googleapis/gcloud-mcp)
-* [관련 글: 앤스로픽의 자율 SDLC 구조를 대한민국 엔터프라이즈 환경에 맞게 설계하고 구현해 본 기록](/ai-engineering/enterprise-autonomous-sdlc/)
+* [관련 글: Anthropic의 자율 SDLC 구조를 대한민국 엔터프라이즈 환경에 맞게 설계하고 구현해 본 기록](/ai-engineering/enterprise-autonomous-sdlc/)
