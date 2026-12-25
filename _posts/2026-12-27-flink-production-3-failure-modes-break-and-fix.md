@@ -125,15 +125,15 @@ conf.setString("taskmanager.network.memory.buffer-debloat.threshold-percentages"
 | **소스 백프레셔 수준** | `high` | `high` (백프레셔 자체는 동일 유지) |
 | **체크포인트 성공 / 실패** | 완료 6건 중 성공 3 / 실패 3 (실패율 **50%**, 진행 중 1건 제외) | 성공 13 / 실패 0 (완료율 **100%**) |
 | **실패 사유** | `Checkpoint expired before completing.` | 없음 |
-| **완료 체크포인트 소요 시간** | `3,860 - 3,978 ms` (4초 타임아웃 직전) | `391 - 905 ms` (**4-10배 단축**) |
-| **체크포인트 크기 (`state_size`)** | `0.00 MiB` | **`1.21 - 1.45 MiB`** (인플라이트 버퍼 직렬화) |
+| **완료 체크포인트 소요 시간** | `3,860-3,978ms` (4초 타임아웃 직전) | `391-905ms` (**4-10배 단축**) |
+| **체크포인트 크기 (`state_size`)** | `0.00 MiB` | **`1.21-1.45 MiB`** (인플라이트 버퍼 직렬화) |
 | **종료 시점 누적 처리 건수** | `5,459건` (`t=24.2s`) | `2,960건` (`t=24.1s`, 버퍼 축소, 스냅샷 I/O 영향) |
 
 표에서 보듯 `fix=true` 적용 후에도 소스 백프레셔는 여전히 `high`이며, Buffer Debloating(`target=500ms`)에 의한 네트워크 버퍼 축소와 2초 주기 인플라이트 스냅샷 I/O가 겹치며 누적 처리량도 `5,459건 → 2,960건`으로 줄었습니다. 대규모 병렬도(수십-수백) 환경에서는 인플라이트 스냅샷이 수백 MiB-수 GiB까지 커질 수 있으며, 다음 4가지 제약을 함께 관리합니다.
 
 1. **`EXACTLY_ONCE` 모드 전용**: `AT_LEAST_ONCE`에서는 동작하지 않습니다.
 2. **버전 업그레이드 복구 불가**: Flink 메이저, 마이너 버전 업그레이드 시 Unaligned Checkpoint에서는 복구할 수 없으며 반드시 Aligned Canonical Savepoint를 거쳐야 합니다.
-3. **복구, 리스케일링 지연 및 비-2PC 싱크 중복 호출**: Flink 1.13+에서 Unaligned 기반 리스케일링 자체는 지원되지만, 인플라이트 채널 상태 재분배로 복구 시간이 길어지며 2PC를 지원하지 않는 외부 API, 싱크는 재처리 시 중복 호출이 발생합니다.
+3. **복구, 리스케일링 지연 및 2PC 미지원 싱크 중복 호출**: Flink 1.13+에서 Unaligned 기반 리스케일링 자체는 지원되지만, 인플라이트 채널 상태 재분배로 복구 시간이 길어지며 2PC를 지원하지 않는 외부 API, 싱크는 재처리 시 중복 호출이 발생합니다.
 4. **Canonical Savepoint는 여전히 Aligned 동작**: 무중단 배포 전 수동 Savepoint를 잡을 때 심한 백프레셔가 걸려 있으면 여전히 타임아웃이 날 수 있어, 평상시에는 `aligned-checkpoint-timeout`(5-10초)을 두는 하이브리드 설정이 표준입니다.
 
 ---
@@ -169,7 +169,7 @@ desc.enableTimeToLive(ttlConfig);
 
 1. **쓰기량 기반 지연 회수(Lazy Compaction Reclamation)**: 그래프의 톱니는 고정 시간(20초) 타이머가 아닌 쓰기량 기준입니다. **RocksDB L0 SST 파일 개수 임계치**가 찰 때마다 컴팩션이 발동하며 나타난 패턴입니다. 피크(`168.1 MiB`)가 바닥(`83.7 MiB`)의 약 2배까지 치솟으므로 로컬 SSD는 정상 상태의 2-2.5배 여유가 필요하며, 트래픽이 끊기는 야간에는 쓰기가 없어 만료된 상태가 수 시간 동안 디스크에 남을 수 있어 `periodicCompactionTime` 설정이 중요합니다.
 2. **컴팩션 직후 증분 체크포인트 3배 쓰기 증폭(Write Amplification)**: `fix=true`의 원본 측정 로그에서 평상시 체크포인트당 원격 업로드 크기(`checkpointed_size`)는 `28.0-28.4 MiB`였으나, 1차, 2차 컴팩션 직후인 `chk-5`(`t=25.1s`)와 `chk-9`(`t=45.1s`)에서는 **`83.8 MiB`와 `83.7 MiB`로 3배 급증**했습니다. 컴팩션으로 기존 SST 파일이 새로운 L1 SST 파일로 재작성되면서 Flink가 새 파일 전체를 원격 스토리지(GCS/S3)에 재업로드하기 때문입니다. 대규모 상태 잡에서 컴팩션과 체크포인트가 겹치면 네트워크 대역폭과 GCS PUT 트래픽이 순간 폭증합니다.
-3. **Processing Time 전용 제약과 Timer Coalescing**: `StateTtlConfig`는 Processing Time만 지원합니다. 장애 복구로 Kafka 과거 오프셋을 대량 리플레이하면 이미 지난 이벤트가 현재 시각으로 다시 쓰이며 TTL이 연장됩니다. Event Time 기준 정밀 만료가 필요해 `KeyedProcessFunction`의 `registerEventTimeTimer()`를 쓸 때는, 수천만 키마다 개별 타이머를 등록하면 Timer State 폭주와 동시 Firing 스파이크가 생기므로 **Timer Coalescing**(예: 1분, 5분 버킷으로 반올림해 묶기)을 적용합니다.
+3. **Processing Time 전용 제약, Timer Coalescing, Timer Service 선택**: `StateTtlConfig`는 Processing Time만 지원합니다. 장애 복구로 Kafka 과거 오프셋을 대량 리플레이하면 이미 지난 이벤트가 현재 시각으로 다시 쓰이며 TTL이 연장됩니다. Event Time 기준 정밀 만료가 필요해 `KeyedProcessFunction`의 `registerEventTimeTimer()`를 쓸 때는, 수천만 키마다 개별 타이머를 등록하면 Timer State 폭주와 동시 Firing 스파이크가 생기므로 **Timer Coalescing**(`long bucketTs = ((eventTs / 60_000L) + 1) * 60_000L;`처럼 1분, 5분 버킷으로 반올림해 묶기)을 적용합니다. 또한 `state.backend.rocksdb.timer-service.factory` 기본값인 `ROCKSDB`는 디스크 I/O가 증가하는 대신 메모리가 안전하고, `HEAP`으로 바꾸면 Firing이 빨라지지만 수천만 타이머가 쌓일 때 JVM Heap OOM 위험이 생깁니다.
 
 ---
 
@@ -213,7 +213,7 @@ public class ProductionRocksDBOptionsFactory implements ConfigurableRocksDBOptio
     public DBOptions createDBOptions(DBOptions currentOptions, Collection<AutoCloseable> handlesToClose) {
         return currentOptions
             .setMaxBackgroundJobs(4)              // Flush + Compaction 백그라운드 스레드
-            .setMaxOpenFiles(-1);                 // 파일 핸들 캐시 무제한 (ulimit -n 65536 이상 전제)
+            .setMaxOpenFiles(-1);                 // 파일 핸들 캐시 무제한 (반드시 cacheIndexAndFilterBlocks=true와 쌍으로 사용)
     }
 
     @Override
@@ -246,7 +246,25 @@ public class ProductionRocksDBOptionsFactory implements ConfigurableRocksDBOptio
 }
 ```
 
-운영 관측 시에는 `rocksdb_cur_size_all_mem_tables`(쓰기 버퍼 점유), `rocksdb_compaction_pending`(컴팩션 적체 여부), `rocksdb_block_cache_hit`/`miss`(캐시 적중률)를 Prometheus로 수집해 `write-buffer-ratio`(기본 0.5)와 `high-prio-pool-ratio`(기본 0.1)를 조정합니다.
+`.setMaxOpenFiles(-1)`은 `ulimit -n 65536` 이상 환경에서 파일 열기, 닫기 오버헤드를 없애 주지만, 열려 있는 모든 SST의 Index, Filter 블록이 Native 메모리에 상주할 수 있으므로 반드시 `setCacheIndexAndFilterBlocks(true)`와 쌍으로 써야 Native RSS 폭주(Exit 137)를 막을 수 있습니다. 작성한 팩토리는 `config.yaml`에 바인딩해 활성화합니다.
+
+```yaml
+# config.yaml (RocksDB 팩토리 바인딩 및 Managed Memory 비중 조정)
+state.backend.type: rocksdb
+state.backend.rocksdb.predefined-options: FLASH_SSD_OPTIMIZED
+state.backend.rocksdb.options-factory: com.example.flink.ProductionRocksDBOptionsFactory
+state.backend.rocksdb.memory.managed: "true"
+state.backend.rocksdb.memory.write-buffer-ratio: "0.5"
+state.backend.rocksdb.memory.high-prio-pool-ratio: "0.1"
+
+# RocksDB 내부 메트릭은 기본 비활성(OFF)이므로 필요한 항목만 선택 활성화 (전체 활성화 시 JNI 오버헤드 주의)
+state.backend.rocksdb.metrics.cur-size-all-mem-tables: "true"
+state.backend.rocksdb.metrics.compaction-pending: "true"
+state.backend.rocksdb.metrics.block-cache-hit: "true"
+state.backend.rocksdb.metrics.block-cache-miss: "true"
+```
+
+위 옵션을 켠 항목은 Prometheus에 `flink_taskmanager_job_task_operator_rocksdb_*` 접두사로 노출되며, `cur_size_all_mem_tables`(쓰기 버퍼 점유), `compaction_pending`(컴팩션 적체 여부), `block_cache_hit`/`miss`(캐시 적중률)를 기준으로 `write-buffer-ratio`와 `high-prio-pool-ratio`를 조정합니다.
 
 ---
 
@@ -274,6 +292,7 @@ SET 'table.exec.mini-batch.allow-latency' = '2 s';
 SET 'table.exec.mini-batch.size' = '5000';
 
 -- 3. Local-Global Two-Phase Aggregation: 셔플 전 로컬 사전 집계로 Hot-Key Skew 완화
+-- 주의: 반드시 table.exec.mini-batch.enabled = 'true'가 켜져 있어야 실제로 활성화됩니다
 SET 'table.optimizer.agg-phase-strategy' = 'TWO_PHASE';
 
 -- 4. COUNT(DISTINCT user_id) 편향 해소를 위한 Partial-Final 2단계 분할
@@ -281,17 +300,46 @@ SET 'table.optimizer.distinct-agg.split.enabled' = 'true';
 SET 'table.optimizer.distinct-agg.split.bucket-num' = '1024';
 ```
 
-**Unbounded Regular Join 상태 영구 누적**
+**Unbounded Regular Join 상태 영구 누적과 Interval Join, `STATE_TTL` 힌트**
 
-* `SELECT * FROM orders o JOIN payments p ON o.id = p.order_id`처럼 시간 경계 없는 일반 조인은 양쪽 테이블의 모든 이력을 RocksDB에 영구 보관합니다.
-* `table.exec.state.ttl`을 지정하거나, 시간 범위가 명확하다면 **Interval Join**(`p.ts BETWEEN o.ts AND o.ts + INTERVAL '10' MINUTE`)으로 작성해 워터마크 기준으로 만료 상태를 자동 정리합니다.
+* 시간 경계 없는 일반 조인은 양쪽 테이블의 모든 이력을 RocksDB에 영구 보관하므로, 시간 범위가 명확하면 **Interval Join**으로 작성하고, 일반 조인이 불가피하면 Flink 1.18+의 오퍼레이터별 `STATE_TTL` 힌트로 양쪽 테이블의 보존 기간을 다르게 지정합니다.
 
-**Changelog Normalize 숨겨진 상태 비용**
+```sql
+-- 권장 1: 시간 경계가 명확한 Interval Join (워터마크 기준 만료 상태 자동 정리)
+SELECT o.order_id, o.amount, p.paid_at
+FROM orders o
+JOIN payments p
+  ON o.order_id = p.order_id
+ AND p.event_time BETWEEN o.event_time AND o.event_time + INTERVAL '10' MINUTE;
 
-* Upsert-Kafka 소스를 읽을 때 Flink SQL은 이전 값(`UPDATE_BEFORE`)을 복원하기 위해 내부적으로 `ChangelogNormalize` 오퍼레이터를 자동 삽입해 전체 키의 최신 행을 RocksDB에 저장합니다.
-* 단순 추가(Append-Only) 이벤트라면 Upsert-Kafka 대신 일반 Kafka 커넥터를 써야 불필요한 상태 복제와 메모리 소모를 피할 수 있습니다.
+-- 권장 2: 일반 조인이 불가피할 때 오퍼레이터별 차등 TTL 힌트 (Flink 1.18+)
+SELECT /*+ STATE_TTL('o' = '1h', 'p' = '24h') */
+  o.order_id, o.amount, p.status
+FROM orders o
+JOIN payments p ON o.order_id = p.order_id;
+```
 
-이어지는 2편에서는 Kafka 2PC와 BigLake Iceberg 체크포인트 주기의 충돌 해소, Savepoint와 State Schema Evolution 규율, 새벽 3시 Catch-up 백프레셔 재시작 루프를 끊는 온콜 런북, 그리고 GKE Local NVMe SSD와 Flink 2.0 ForSt 운영 아키텍처를 다룹니다.
+**Changelog Normalize 숨겨진 상태 비용 (`upsert-kafka` vs `kafka`)**
+
+* `connector = 'upsert-kafka'` 소스를 읽을 때 Flink SQL은 이전 값(`UPDATE_BEFORE`)을 복원하기 위해 `EXPLAIN` 플랜에 `ChangelogNormalize` 오퍼레이터를 자동 삽입해 전체 키의 최신 행을 RocksDB에 저장합니다.
+* 단순 추가(Append-Only) 이벤트라면 `connector = 'kafka'`를 써야 `ChangelogNormalize`의 상태 복제와 메모리 소모를 피할 수 있습니다.
+
+```sql
+-- Append-Only 이벤트는 'kafka' 커넥터 사용 (ChangelogNormalize 미생성)
+CREATE TABLE order_events (
+  order_id STRING,
+  amount DECIMAL(12, 2),
+  event_time TIMESTAMP_LTZ(3),
+  WATERMARK FOR event_time AS event_time - INTERVAL '5' SECOND
+) WITH (
+  'connector' = 'kafka',
+  'topic' = 'orders.raw',
+  'properties.bootstrap.servers' = 'kafka:9092',
+  'format' = 'json'
+);
+```
+
+이어지는 2편에서는 Kafka 2PC와 BigLake Iceberg 체크포인트 주기 분리, Savepoint와 State Schema Evolution 규율, 새벽 3시 Catch-up 백프레셔 재시작 루프를 끊는 온콜 런북, 그리고 GKE Local NVMe SSD와 Flink 2.0 ForSt 운영 아키텍처를 다룹니다.
 
 * **다음 글**: [2편: E2E 2PC, Savepoint, 3 AM 런북과 GKE, ForSt](/data/2026/12/28/flink-production-2-e2e-savepoint-oncall-gke-forst/)
 
