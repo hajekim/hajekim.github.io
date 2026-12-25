@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[구오글스타일 RecSys 5/6] Decision Model 최적화, OPE와 A/B 가드레일"
-date: 2026-12-28 08:05:00 +0900
+date: 2027-01-02 08:00:00 +0900
 categories: data
 tags: ["RecSys", "Decision Model", "Contextual Bandit", "LinUCB", "Thompson Sampling", "OPE", "A/B Testing"]
 description: "패션 추천 Stage 3에서 공유 선형 LinUCB(Sherman-Morrison)와 Thompson Sampling, 3-Pass 다목적 슬레이트 최적화 코드, Exp 4 600세션 시뮬레이션 결과(신상품 0% → 19.5%, 기대 마진 +26.0%), 그리고 반사실 평가(IPS/DR)와 온라인 A/B 가드레일 설계를 정리합니다."

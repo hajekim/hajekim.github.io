@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[구오글스타일 RecSys 6/6] 실시간 서빙 계약, 참조 아키텍처와 TCO"
-date: 2026-12-28 08:06:00 +0900
+date: 2027-01-03 08:00:00 +0900
 categories: data
 tags: ["RecSys", "FastAPI", "Google Cloud", "Memorystore", "Firestore", "Reference Architecture", "TCO"]
 description: "구오글스타일 4-Stage 패션 AI 추천 파이프라인의 FastAPI 실시간 서빙 계약(/api/recommend, /api/feedback, 비로그인 인세션 검색), Firestore Hot-SKU 쓰기 경합을 해소한 Memorystore(Redis) 분리 참조 아키텍처, 벤더 중립 블루프린트, 그리고 월 100만-1억 요청 규모별 TCO를 정리합니다."

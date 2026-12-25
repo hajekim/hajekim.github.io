@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[구오글스타일 RecSys 1/6] 패션 추천 데이터셋과 멀티모달 임베딩"
-date: 2026-12-28 08:01:00 +0900
+date: 2026-12-29 08:00:00 +0900
 categories: data
 tags: ["RecSys", "Multimodal", "OpenCLIP", "Vertex AI", "Fashion AI", "Out-of-Time Evaluation", "Google Cloud"]
 description: "구오글스토어(B2E)와 구오글샵(B2C)에 이은 패션 AI 추천 시스템 시리즈 1편으로, 실제 의류 12,000 SKU 기반 4-Window 시계열 분할, 한국 계절 및 사이즈 오버레이 구현 코드, 원천 데이터셋의 현실적 한계, 그리고 로컬 OpenCLIP과 Vertex AI Gemini Embedding 2 비교 결과를 정리합니다."
