@@ -42,7 +42,7 @@ tags: ["Apache Flink", Streaming, RocksDB, "Flink SQL", Checkpoints, Watermark, 
 
 ### 2.1 장애 메커니즘과 FLIP-27 KafkaSource의 차이
 
-Flink의 이벤트 시간(Event Time) 윈도우는 업스트림에서 들어오는 워터마크 중 **최솟값(`min`)**을 기준으로 전진합니다. Kafka 토픽에 여러 파티션이 있고 트래픽이 적은 새벽 시간대나 특정 지역 파티션 하나에 메시지가 끊기면, 나머지 파티션에 초당 수천 건이 들어와도 전체 워터마크가 멈춥니다. 결과적으로 집계와 경보가 정지했다가, 유휴 파티션에 뒤늦게 메시지 1건이 들어오는 순간 쌓여 있던 수십 개의 윈도우가 한꺼번에 쏟아지며 다운스트림 DB에 스파이크를 일으킵니다.
+Flink의 이벤트 시간(Event Time) 윈도우는 업스트림에서 들어오는 워터마크 중 **최솟값**(`min`)을 기준으로 전진합니다. Kafka 토픽에 여러 파티션이 있고 트래픽이 적은 새벽 시간대나 특정 지역 파티션 하나에 메시지가 끊기면, 나머지 파티션에 초당 수천 건이 들어와도 전체 워터마크가 멈춥니다. 결과적으로 집계와 경보가 정지했다가, 유휴 파티션에 뒤늦게 메시지 1건이 들어오는 순간 쌓여 있던 수십 개의 윈도우가 한꺼번에 쏟아지며 다운스트림 DB에 스파이크를 일으킵니다.
 
 실무에서 주의할 지점은 **워터마크 할당 위치**입니다. 보통 병렬도보다 Kafka 파티션 수가 많습니다(예: 파티션 32개, 병렬도 8 → 서브태스크당 4개 파티션). Flink 1.20의 FLIP-27 `KafkaSource`를 쓸 때 `env.fromSource(kafkaSource, strategy, ...)`로 `WatermarkStrategy`를 직접 넘기면 **개별 파티션(Split) 단위**로 워터마크와 idleness를 추적합니다. 반면 구형 `SourceFunction`이나 다운스트림 `.assignTimestampsAndWatermarks(strategy)`로 붙이면 **서브태스크 단위**로만 동작하므로, 같은 서브태스크 안의 4개 파티션 중 1개만 살아 있어도 나머지 유휴 파티션의 워터마크 정체를 감지하지 못하는 격차가 생깁니다.
 
@@ -50,7 +50,7 @@ Flink의 이벤트 시간(Event Time) 윈도우는 업스트림에서 들어오�
 
 `withIdleness()`만 단독으로 쓰면 빠른 파티션이 앞서나가며 느린 파티션의 정상 데이터를 대량 Late Drop시키거나 윈도우 상태를 폭증시킬 수 있습니다. Flink 1.15+에서 도입된 **Watermark Alignment**(`withWatermarkAlignment`, FLIP-182/217)를 함께 두어 파티션 간 최대 워터마크 편차(Drift)를 제한합니다. `withIdleness` 임계치는 가장 한산한 파티션의 평시 메시지 간격(p99)보다 넉넉하게(예: 1-5분) 잡는 것이 실무 기준입니다.
 
-또한 `allowedLateness`를 켜면 이미 닫힌 윈도우에 지연 레코드가 도착할 때마다 윈도우가 **재방출(Late Firing)**됩니다. 다운스트림 싱크(ClickHouse, RDB, Kafka)가 멱등 Upsert나 Retraction을 지원하지 않으면 매출, 정산 수치가 중복 집계됩니다. 멱등 싱크가 없는 환경에서는 `allowedLateness` 대신 `sideOutputLateData` DLQ 격리와 `numLateRecordsDropped` 메트릭 알람으로 처리합니다.
+또한 `allowedLateness`를 켜면 이미 닫힌 윈도우에 지연 레코드가 도착할 때마다 윈도우가 **재방출**(Late Firing)됩니다. 다운스트림 싱크(ClickHouse, RDB, Kafka)가 멱등 Upsert나 Retraction을 지원하지 않으면 매출, 정산 수치가 중복 집계됩니다. 멱등 싱크가 없는 환경에서는 `allowedLateness` 대신 `sideOutputLateData` DLQ 격리와 `numLateRecordsDropped` 메트릭 알람으로 처리합니다.
 
 ```java
 WatermarkStrategy<OrderEvent> strategy = WatermarkStrategy
@@ -76,7 +76,7 @@ SingleOutputStreamOperator<String> windowed = stream
 
 **`fix=false` (기본 워터마크)**
 
-* `t=4.0s`부터 `t=25.2s`까지 **21초 이상 `window_emitted = 0`**이 유지되며 워터마크가 정지했습니다.
+* `t=4.0s`부터 `t=25.2s`까지 **21초 이상** `window_emitted = 0`이 유지되며 워터마크가 정지했습니다.
 * 3번 파티션이 재개된 `t=29.2s`에 누적된 윈도우 **36개가 단일 버스트로 한꺼번에 방출**되었습니다.
 
 **`fix=true` (`withIdleness(5s)` + `allowedLateness(2s)` + `sideOutputLateData`)**
@@ -167,15 +167,15 @@ desc.enableTimeToLive(ttlConfig);
 
 테스트 결과에는 대규모 운영에서 자주 놓치는 **세 가지 함정**이 드러납니다.
 
-1. **쓰기량 기반 지연 회수(Lazy Compaction Reclamation)**: 그래프의 톱니는 20초 타이머가 아니라 **RocksDB L0 SST 파일 개수 임계치(쓰기량)**가 찼을 때 컴팩션이 발동해 만들어진 결과입니다. 피크(`168.1 MiB`)가 바닥(`83.7 MiB`)의 약 2배까지 치솟으므로 로컬 SSD는 정상 상태의 2-2.5배 여유가 필요하며, 트래픽이 끊기는 야간에는 쓰기가 없어 만료된 상태가 수 시간 동안 디스크에 남을 수 있어 `periodicCompactionTime` 설정이 중요합니다.
-2. **컴팩션 직후 증분 체크포인트 3배 쓰기 증폭(Write Amplification)**: `fix=true`의 원본 측정 로그에서 평상시 체크포인트당 원격 업로드 크기(`checkpointed_size`)는 **`28.0-28.4 MiB`**였으나, 1차, 2차 컴팩션 직후인 `chk-5`(`t=25.1s`)와 `chk-9`(`t=45.1s`)에서는 **`83.8 MiB`와 `83.7 MiB`로 3배 급증**했습니다. 컴팩션으로 기존 SST 파일이 새로운 L1 SST 파일로 재작성되면서 Flink가 새 파일 전체를 원격 스토리지(GCS/S3)에 재업로드하기 때문입니다. 대규모 상태 잡에서 컴팩션과 체크포인트가 겹치면 네트워크 대역폭과 GCS PUT 트래픽이 순간 폭증합니다.
+1. **쓰기량 기반 지연 회수(Lazy Compaction Reclamation)**: 그래프의 톱니는 20초 타이머가 아니라 **RocksDB L0 SST 파일 개수 임계치**(쓰기량)가 찼을 때 컴팩션이 발동해 만들어진 결과입니다. 피크(`168.1 MiB`)가 바닥(`83.7 MiB`)의 약 2배까지 치솟으므로 로컬 SSD는 정상 상태의 2-2.5배 여유가 필요하며, 트래픽이 끊기는 야간에는 쓰기가 없어 만료된 상태가 수 시간 동안 디스크에 남을 수 있어 `periodicCompactionTime` 설정이 중요합니다.
+2. **컴팩션 직후 증분 체크포인트 3배 쓰기 증폭(Write Amplification)**: `fix=true`의 원본 측정 로그에서 평상시 체크포인트당 원격 업로드 크기(`checkpointed_size`)는 `28.0-28.4 MiB`였으나, 1차, 2차 컴팩션 직후인 `chk-5`(`t=25.1s`)와 `chk-9`(`t=45.1s`)에서는 **`83.8 MiB`와 `83.7 MiB`로 3배 급증**했습니다. 컴팩션으로 기존 SST 파일이 새로운 L1 SST 파일로 재작성되면서 Flink가 새 파일 전체를 원격 스토리지(GCS/S3)에 재업로드하기 때문입니다. 대규모 상태 잡에서 컴팩션과 체크포인트가 겹치면 네트워크 대역폭과 GCS PUT 트래픽이 순간 폭증합니다.
 3. **Processing Time 전용 제약과 Timer Coalescing**: `StateTtlConfig`는 Processing Time만 지원합니다. 장애 복구로 Kafka 과거 오프셋을 대량 리플레이하면 이미 지난 이벤트가 현재 시각으로 다시 쓰이며 TTL이 연장됩니다. Event Time 기준 정밀 만료가 필요해 `KeyedProcessFunction`의 `registerEventTimeTimer()`를 쓸 때는, 수천만 키마다 개별 타이머를 등록하면 Timer State 폭주와 동시 Firing 스파이크가 생기므로 **Timer Coalescing**(예: 1분, 5분 버킷으로 반올림해 묶기)을 적용합니다.
 
 ---
 
 ## 5. TaskManager 6개 메모리 영역과 RocksDB, DirectBuffer OOM 튜닝
 
-토스, 쿠팡, 네이버 같은 대규모 Flink 운영팀이 디스크 용량보다 더 자주 겪는 장애는 쿠버네티스 컨테이너의 **`OOMKilled (Exit 137)`**과 Netty 셔플 구간의 **`OutOfMemoryError: Direct buffer memory`**입니다. JVM Heap만 보면 문제가 없어 보이는데 파드가 계속 죽는 이유는 Flink TaskManager 프로세스 메모리가 6개 영역으로 나뉘며 Off-Heap 비중이 매우 크기 때문입니다.
+토스, 쿠팡, 네이버 같은 대규모 Flink 운영팀이 디스크 용량보다 더 자주 겪는 장애는 쿠버네티스 컨테이너의 `OOMKilled (Exit 137)`과 Netty 셔플 구간의 `OutOfMemoryError: Direct buffer memory`입니다. JVM Heap만 보면 문제가 없어 보이는데 파드가 계속 죽는 이유는 Flink TaskManager 프로세스 메모리가 6개 영역으로 나뉘며 Off-Heap 비중이 매우 크기 때문입니다.
 
 ![Flink TaskManager 6개 메모리 영역과 OOM 장애 지점](/assets/image/posts/data-engineering/flink-04-taskmanager-memory-model.svg)
 
@@ -253,7 +253,7 @@ public class ProductionRocksDBOptionsFactory implements ConfigurableRocksDBOptio
 
 이 상태에서 Flink Kubernetes Operator Autoscaler를 켜 두면 치명적인 역효과가 발생합니다. Autoscaler는 병목 버텍스의 최대 부하를 보고 전체 병렬도를 32 → 64 → 128로 끝없이 늘리지만, 해시 파티셔닝 구조상 해당 핫 키는 여전히 **단일 서브태스크 1개**로만 라우팅되므로 병목은 전혀 풀리지 않고 클러스터 비용만 수 배로 늘어납니다.
 
-DataStream에서는 핫 키에 랜덤 접두사(`0..N-1`)를 붙여 1차 부분 집계를 분산한 뒤 접두사를 떼고 2차 최종 집계를 수행하는 **2단계 Salting(Local-Global Aggregation)**으로 단일 서브태스크 병목을 분산합니다.
+DataStream에서는 핫 키에 랜덤 접두사(`0..N-1`)를 붙여 1차 부분 집계를 분산한 뒤 접두사를 떼고 2차 최종 집계를 수행하는 **2단계 Salting**(Local-Global Aggregation)으로 단일 서브태스크 병목을 분산합니다.
 
 ### 6.2 Flink SQL 프로덕션 필수 튜닝 4가지
 

@@ -235,7 +235,7 @@ Jordan Tigani가 2023년 "Big Data is Dead"에서 분석한 BigQuery 텔레메�
 ### 3.1 Apache Arrow Zero-Copy와 DuckDB·Polars·DuckLake 생태계
 
 * **Apache Arrow Zero-Copy**: DuckDB와 Polars가 모두 Arrow C Data Interface(`__arrow_c_stream__`)를 지원하므로, 메모리 복사 없이 포인터만 넘겨 두 엔진을 밀리초 단위로 연결합니다.
-* **DuckDB (2.0 LTS) & DuckLake**: 벡터화 실행과 Out-of-Core(Disk Spill)로 RAM보다 큰 Parquet·Iceberg 파일을 처리합니다. 2026년 1.0이 정식 출시된 **DuckLake**는 데이터는 GCS/S3 Parquet에 두되 카탈로그(스키마·스냅샷·파일 매핑)를 표준 SQL DB(PostgreSQL 등)에 저장해 Iceberg의 다단계 매니페스트 탐색과 Small Files 경합을 단순화합니다. 별도 카탈로그 서버가 없는 대신 Iceberg 수준의 멀티 엔진 쓰기 호환성과 Credential Vending은 지원하지 않으며, 메타데이터 부하가 집중되는 PostgreSQL의 고가용성과 Vacuum 관리가 운영 과제로 남습니다. 하이브리드 클라우드 **MotherDuck**과 Postgres 내장 분석 확장 **`pg_duckdb`**가 클라우드·운영 DB 연계를 보완합니다.
+* **DuckDB (2.0 LTS) & DuckLake**: 벡터화 실행과 Out-of-Core(Disk Spill)로 RAM보다 큰 Parquet·Iceberg 파일을 처리합니다. 2026년 1.0이 정식 출시된 **DuckLake**는 데이터는 GCS/S3 Parquet에 두되 카탈로그(스키마·스냅샷·파일 매핑)를 표준 SQL DB(PostgreSQL 등)에 저장해 Iceberg의 다단계 매니페스트 탐색과 Small Files 경합을 단순화합니다. 별도 카탈로그 서버가 없는 대신 Iceberg 수준의 멀티 엔진 쓰기 호환성과 Credential Vending은 지원하지 않으며, 메타데이터 부하가 집중되는 PostgreSQL의 고가용성과 Vacuum 관리가 운영 과제로 남습니다. 하이브리드 클라우드 **MotherDuck**과 Postgres 내장 분석 확장 `pg_duckdb`가 클라우드·운영 DB 연계를 보완합니다.
 * **Polars (2.0 스트리밍 엔진)**: Rust 기반 멀티코어 실행과 Lazy 옵티마이저를 제공하며, Polars 2.0부터는 Morsel-Driven Parallelism 스트리밍 엔진이 `.collect()` 기본값으로 동작하고, 결과 자체가 RAM을 초과할 때는 `.sink_parquet()`으로 디스크에 바로 출력합니다.
 
 ![메타데이터 조회 경로 비교: Apache Iceberg vs DuckLake](/assets/image/posts/data-engineering/12-ducklake-vs-iceberg-metadata.svg)

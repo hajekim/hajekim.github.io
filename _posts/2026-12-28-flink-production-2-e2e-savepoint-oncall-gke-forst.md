@@ -41,7 +41,7 @@ Iceberg Flink 싱크는 체크포인트가 완료될 때마다 새로운 Iceberg
 **권장 분리 구조**
 
 * 1-3초 신선도가 필요한 실시간 OLAP(ClickHouse, BigQuery Storage Write API)용 **Hot Flink 잡**은 체크포인트 주기를 10초 이하로 두고 `At-Least-Once + 멱등 업서트`로 운영합니다.
-* 이력 적재용 **Cold Iceberg Flink 잡**은 Kafka 토픽을 경계로 독립 분리해 체크포인트 주기를 **1분-5분(60-300초)**으로 늘리고, 별도 Spark/Dataproc 컴팩션 파이프라인(`rewrite_data_files`, `expire_snapshots`)을 병행합니다.
+* 이력 적재용 **Cold Iceberg Flink 잡**은 Kafka 토픽을 경계로 독립 분리해 체크포인트 주기를 **1분-5분**(60-300초)으로 늘리고, 별도 Spark/Dataproc 컴팩션 파이프라인(`rewrite_data_files`, `expire_snapshots`)을 병행합니다.
 
 ---
 
@@ -212,7 +212,7 @@ spec:
 
 2025년 3월 출시된 **Apache Flink 2.0**(FLIP-423-428)과 후속 2.x 릴리스는 **ForSt(For Streaming)** 분리형 상태 백엔드를 도입해 기본 상태 저장소를 GCS, S3에 직접 두고 로컬 디스크는 캐시로만 쓰는 구조로 전환했습니다. ForSt는 네 가지 구조적 제약 위에서 동작합니다.
 
-1. **Async State API v2 (`StateFuture`) 필수**: ForSt의 비동기 원격 I/O 이점은 내부 연산자가 단계적으로 비동기 전환 중인 Flink SQL이나, 신규 **Asynchronous State API(FLIP-424/425)**로 재작성한 DataStream 잡에서만 발휘됩니다. 기존 동기식 DataStream State API 그대로 ForSt를 쓰면 원격 읽기마다 스레드가 블로킹되어 오히려 레이턴시가 악화될 수 있습니다.
+1. **Async State API v2 (`StateFuture`) 필수**: ForSt의 비동기 원격 I/O 이점은 내부 연산자가 단계적으로 비동기 전환 중인 Flink SQL이나, 신규 **Asynchronous State API**(FLIP-424/425)로 재작성한 DataStream 잡에서만 발휘됩니다. 기존 동기식 DataStream State API 그대로 ForSt를 쓰면 원격 읽기마다 스레드가 블로킹되어 오히려 레이턴시가 악화될 수 있습니다.
 2. **새로운 병목: 원격 스토리지 API 비용과 Tail Latency**: 로컬 디스크 의존성은 줄지만, 로컬 캐시 미스 시 GCS/S3 GET, PUT, LIST 호출 비용과 Tail Latency가 새 병목이 되므로 `state.backend.forst.cache.*` 계층 튜닝이 필수입니다.
 3. **2.0 Breaking Changes**: Legacy `SourceFunction`/`SinkFunction` 완전 제거, Java 17+ 필수(Java 11 드롭), 기존 1.x Savepoint 호환성 단절 등 마이그레이션 비용이 큽니다.
 4. **현실적 도입 경계**: Flink 2.0.0 시점의 ForSt는 초기 검증 단계였고 2.1-2.2를 거치며 SQL 커버리지와 안정성이 확장되는 과도기입니다. 상태 크기가 TaskManager당 수십 GiB 이하이고 리스케일링 빈도가 낮다면 검증된 **1.20 LTS + GKE Local SSD** 조합이 운영 부담이 적고, 수백 GiB-수 TiB 상태에 잦은 오토스케일링이 필요한 신규 Flink SQL 파이프라인부터 2.x ForSt를 파일럿하는 전략이 현실적입니다.
