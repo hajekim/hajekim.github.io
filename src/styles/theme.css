@@ -1,4 +1,5 @@
-/* Register design tokens for Tailwind v4 — Tan 499 (#847A65, FS 20180) */
+/* Register design tokens for Tailwind v4 — Tactical Earth Triad
+   Tan 499 (#847A65) · Coyote 498 (#796852) · Ranger Green (#6A8472 / #3F5243) */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -8,35 +9,45 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-tan-499: #847a65;
+  --color-coyote-498: #796852;
+  --color-ranger-green: #6a8472;
   --font-app:
     "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
     "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
   --font-mono: var(--font-google-sans-code), ui-monospace, monospace;
 }
 
-/* Light theme — Warm Field Paper + Tan 499 */
+/* Light theme — Warm Field Paper (Tan 499 surface + Ranger Green accent + Coyote 498 trim) */
 :root,
 [data-theme="light"] {
-  --background: #f7f5f0;
-  --foreground: #221f1a;
-  --accent: #6b614d;
-  --accent-foreground: #fcfbf8;
-  --muted: #ebe6db;
-  --muted-foreground: #5f584b;
-  --border: #ddd6c8;
+  --background: #f7f5ef;
+  --foreground: #21201c;
+  --accent: #3f5243;
+  --accent-foreground: #f7f5ef;
+  --muted: #ece8dd;
+  --muted-foreground: #5b5246;
+  --border: #d9d2c2;
   --tan-499-brand: #847a65;
-  --tan-499-surface: #f0ece3;
+  --coyote-498-brand: #796852;
+  --ranger-green-brand: #6a8472;
+  --tan-499-surface: #ece8dd;
+  --badge-border: #6a8472;
+  --badge-text: #3f5243;
 }
 
-/* Dark theme — Warm Tactical Charcoal + Tan 499 */
+/* Dark theme — Tactical Ranger-Charcoal (Ranger dark bg + Tan 499 accent + Coyote 498 trim) */
 [data-theme="dark"] {
-  --background: #141311;
-  --foreground: #e6e1d6;
-  --accent: #c8bda4;
-  --accent-foreground: #141311;
-  --muted: #24211c;
-  --muted-foreground: #a69e8c;
-  --border: #332f27;
+  --background: #131613;
+  --foreground: #e5e1d8;
+  --accent: #cfc3a8;
+  --accent-foreground: #131613;
+  --muted: #1d211c;
+  --muted-foreground: #a8a08e;
+  --border: #2c332b;
   --tan-499-brand: #847a65;
-  --tan-499-surface: #1c1a16;
+  --coyote-498-brand: #796852;
+  --ranger-green-brand: #6a8472;
+  --tan-499-surface: #1d211c;
+  --badge-border: #6a8472;
+  --badge-text: #9bb5a2;
 }

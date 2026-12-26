@@ -79,7 +79,7 @@ export default defineConfig({
       ],
     }),
     shikiConfig: {
-      themes: { light: "min-light", dark: "vitesse-dark" },
+      themes: { light: "github-light", dark: "vitesse-dark" },
       defaultColor: false,
       wrap: false,
       transformers: [
@@ -101,7 +101,7 @@ export default defineConfig({
       fallbacks: ["monospace"],
       weights: [300, 400, 500, 600, 700],
       styles: ["normal", "italic"],
-      formats: ["woff"],
+      formats: ["woff2"],
     },
   ],
   env: {
