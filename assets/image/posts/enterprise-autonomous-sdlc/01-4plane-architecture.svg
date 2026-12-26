@@ -162,6 +162,6 @@
 <text x="200.4" y="823.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_24_label">MR/PR (Proxy 경유)</text>
 <line x1="659.6" y1="838" x2="659.6" y2="809" fill="none" stroke="#C5221F" stroke-width="2" stroke-dasharray="6 4" data-role="arrow" data-arrow-id="arrow_25"/>
 <polygon points="659.6,802 664.1,811.5 655.1,811.5" fill="#C5221F"/>
-<rect x="588.4" y="809" width="142.3" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_25_label"/>
-<text x="659.6" y="823.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_25_label">P0/P1 피드백 (최대 3회)</text>
+<rect x="556.6" y="809" width="206" height="22" rx="5" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1" data-box="arrow-label" data-box-id="arrow_25_label"/>
+<text x="659.6" y="823.8" font-size="10.5" font-weight="600" fill="#3C4043" text-anchor="middle" data-owner="arrow_25_label">P0/P1 피드백 (Control 경유, 최대 3회)</text>
 </svg>
