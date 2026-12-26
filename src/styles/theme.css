@@ -33,6 +33,11 @@
   --tan-499-surface: #ece8dd;
   --badge-border: #6a8472;
   --badge-text: #3f5243;
+  --ranger-btn: #46594a;
+  --ranger-btn-fg: #f7f5ef;
+  --search-mark-bg: rgb(121 104 82 / 22%);
+  --search-mark-fg: #21201c;
+  --search-mark-border: #796852;
 }
 
 /* Dark theme — Tactical Ranger-Charcoal (Ranger dark bg + Tan 499 accent + Coyote 498 trim) */
@@ -50,4 +55,9 @@
   --tan-499-surface: #1d211c;
   --badge-border: #6a8472;
   --badge-text: #9bb5a2;
+  --ranger-btn: #46594a;
+  --ranger-btn-fg: #f4f1ea;
+  --search-mark-bg: rgb(132 122 101 / 34%);
+  --search-mark-fg: #f4f1ea;
+  --search-mark-border: #c9b396;
 }

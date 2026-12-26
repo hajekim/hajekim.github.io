@@ -71,10 +71,19 @@ const {
   pubDatetime,
   modDatetime,
   timezone,
+  categories = [],
   tags,
   hideEditPost,
   hideToc,
 } = post.data;
+
+const isoDate = pubDatetime.toISOString().slice(0, 10);
+const displayDate = pubDatetime.toLocaleDateString("ko-KR", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  timeZone: "Asia/Seoul",
+});
 
 const { Content, headings } = await render(post);
 const tocHeadings = config.features.toc && !hideToc ? headings : [];
@@ -120,11 +129,24 @@ const ogImage = ogImageUrl
     <h1
       style={{ viewTransitionName: toTransitionName(post.id) }}
       class="text-accent inline-block text-2xl font-bold sm:text-3xl"
+      data-pagefind-meta="title"
+      data-pagefind-weight="10"
     >
       {title}
     </h1>
 
-    <div class="my-2 flex items-center gap-2">
+    <span class="sr-only" data-pagefind-meta={`date:${displayDate}`} data-pagefind-sort={`date:${isoDate}`}></span>
+    {
+      categories.map(cat => (
+        <span
+          class="sr-only"
+          data-pagefind-filter={`category:${cat}`}
+          data-pagefind-meta={`category:${cat}`}
+        />
+      ))
+    }
+
+    <div class="my-2 flex items-center gap-2" data-pagefind-ignore>
       <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
       <span
         aria-hidden="true"
@@ -156,7 +178,7 @@ const ogImage = ogImageUrl
 
     <BackToTopButton headings={tocHeadings} />
 
-    <div class="sm:my-8 sm:flex sm:items-start sm:justify-between sm:gap-8">
+    <div class="sm:my-8 sm:flex sm:items-start sm:justify-between sm:gap-8" data-pagefind-ignore>
       <div class="mt-4 mb-8 flex items-start justify-between gap-4 sm:my-0">
         <ul class="flex flex-wrap gap-4">
           {
@@ -177,7 +199,9 @@ const ogImage = ogImageUrl
 
     <hr class="my-8 border-dashed" />
 
-    <AdjacentPostNav {prevPost} {nextPost} />
+    <div data-pagefind-ignore>
+      <AdjacentPostNav {prevPost} {nextPost} />
+    </div>
   </main>
   <Footer />
   {

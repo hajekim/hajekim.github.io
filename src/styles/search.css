@@ -1,0 +1,449 @@
+/* Shared Search Modal & /search/ Page Styles — Tactical Earth Triad */
+
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+.search-modal {
+  padding: 0;
+  margin: 8vh auto auto;
+  width: min(44rem, calc(100vw - 1.5rem));
+  max-height: 82dvh;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 45%);
+  overflow: hidden;
+}
+
+.search-modal::backdrop {
+  background: rgb(12 14 12 / 65%);
+  backdrop-filter: blur(3px);
+}
+
+.search-modal-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: 82dvh;
+}
+
+.search-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.search-modal-header:focus-within {
+  border-bottom-color: var(--ranger-green-brand);
+  box-shadow: inset 0 -2px 0 0 var(--ranger-green-brand);
+}
+
+.search-modal-input,
+.search-page-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: var(--foreground);
+  font-size: 1rem;
+  outline: none;
+}
+
+.search-modal-input::placeholder,
+.search-page-input::placeholder {
+  color: var(--muted-foreground);
+}
+
+.search-clear-btn {
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+  padding: 0.25rem 0.6rem;
+  min-height: 2rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.search-clear-btn:hover {
+  color: var(--foreground);
+  border-color: var(--tan-499-brand);
+}
+
+.search-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.375rem;
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+}
+
+.search-modal-close:hover {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+.search-modal-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--tan-499-surface);
+}
+
+.search-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.28rem 0.72rem;
+  min-height: 2rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--muted-foreground);
+  transition: all 0.15s ease;
+}
+
+.search-chip:hover {
+  border-color: var(--ranger-green-brand);
+  color: var(--foreground);
+}
+
+.search-chip.is-active {
+  background: var(--ranger-btn);
+  border-color: var(--ranger-btn);
+  color: var(--ranger-btn-fg);
+}
+
+.search-modal-status {
+  padding: 0.45rem 1rem 0.25rem;
+  font-size: 0.78rem;
+  color: var(--muted-foreground);
+  min-height: 1.4rem;
+}
+
+.search-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.25rem 0.75rem 0.75rem;
+}
+
+.search-modal-empty {
+  padding: 0.75rem 0.35rem 1rem;
+}
+
+.search-quick-kw {
+  font-size: 0.82rem;
+  padding: 0.35rem 0.8rem;
+  min-height: 2.1rem;
+  border-radius: 9999px;
+  border: 1px solid var(--badge-border);
+  background: var(--tan-499-surface);
+  color: var(--badge-text);
+}
+
+.search-quick-kw:hover {
+  border-color: var(--coyote-498-brand);
+  color: var(--foreground);
+}
+
+.search-modal-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.search-result-item {
+  border-radius: 0.55rem;
+  border: 1px solid transparent;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.search-result-item:hover,
+.search-result-item.is-selected {
+  background: var(--tan-499-surface);
+  border-color: var(--ranger-green-brand);
+}
+
+.search-result-link {
+  display: block;
+  padding: 0.65rem 0.8rem 0.5rem;
+  text-decoration: none;
+}
+
+.search-result-title {
+  display: block;
+  font-weight: 600;
+  font-size: 0.94rem;
+  line-height: 1.45;
+  color: var(--accent);
+}
+
+.search-result-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.3rem;
+}
+
+.search-result-cat {
+  font-size: 0.72rem;
+  padding: 0.08rem 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--badge-border);
+  color: var(--badge-text);
+}
+
+.search-result-date {
+  font-size: 0.74rem;
+  color: var(--muted-foreground);
+}
+
+.search-result-excerpt {
+  margin: 0.4rem 0 0;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--foreground);
+}
+
+.search-sub-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.35rem 0.8rem 0.6rem 1.2rem;
+  border-top: 1px dashed var(--border);
+}
+
+.search-sub-link {
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+  text-decoration: none;
+}
+
+.search-sub-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* Tactical Earth Triad highlight mark — replaces browser neon yellow */
+.search-modal mark,
+#pagefind-search mark {
+  background-color: var(--search-mark-bg);
+  color: var(--search-mark-fg);
+  border-bottom: 1.5px solid var(--search-mark-border);
+  padding: 0 0.15rem;
+  border-radius: 0.15rem;
+  font-weight: 600;
+}
+
+.search-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--tan-499-surface);
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.search-modal-hints {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.search-modal-hints kbd {
+  display: inline-block;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  margin-inline-end: 0.15rem;
+}
+
+.search-modal-full-link {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.search-modal-full-link:hover {
+  text-decoration: underline;
+}
+
+/* Dedicated /search/ page */
+.search-page {
+  max-width: 56rem;
+}
+
+.search-page-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--tan-499-surface);
+}
+
+.search-page-bar:focus-within {
+  border-color: var(--ranger-green-brand);
+  box-shadow: 0 0 0 2px rgb(106 132 114 / 22%);
+}
+
+.search-page-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+}
+
+.search-page-status {
+  margin: 1rem 0 0.75rem;
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+  min-height: 1.25rem;
+}
+
+.search-page-empty {
+  padding: 1.25rem 0;
+}
+
+.search-page-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.search-page-card {
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--background);
+  transition: border-color 0.15s ease;
+}
+
+.search-page-card:hover {
+  border-color: var(--ranger-green-brand);
+}
+
+.search-page-card-title {
+  display: inline-block;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.search-page-card-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.search-page-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.search-page-card-excerpt {
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--foreground);
+}
+
+.search-page-subs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed var(--border);
+}
+
+.search-page-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  text-decoration: none;
+}
+
+.search-page-sub-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.search-page-sub:hover .search-page-sub-title {
+  text-decoration: underline;
+}
+
+.search-page-sub-excerpt {
+  font-size: 0.82rem;
+  color: var(--muted-foreground);
+  padding-inline-start: 1rem;
+}
+
+.search-page-more {
+  padding: 0.55rem 1.5rem;
+  min-height: 2.6rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--ranger-green-brand);
+  background: var(--tan-499-surface);
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.search-page-more:hover {
+  background: var(--ranger-btn);
+  border-color: var(--ranger-btn);
+  color: var(--ranger-btn-fg);
+}
+
+@media (max-width: 640px) {
+  .search-modal {
+    margin: 3vh auto auto;
+    width: calc(100vw - 1rem);
+    max-height: 90dvh;
+  }
+  .search-modal-hints {
+    display: none;
+  }
+  .search-modal-close {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .search-clear-btn,
+  .search-chip,
+  .search-quick-kw {
+    min-height: 2.5rem;
+    padding-inline: 0.85rem;
+  }
+}
