@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[클라우드 에이전트 운영 1/3] CLI, HCL, SQL에서 4계층 Google Cloud 에이전트 운영 아키텍처로"
-date: 2026-12-26 12:30:00 +0900
+date: 2026-12-25 12:30:00 +0900
 categories: ai-engineering
 tags: ["Google Cloud", "AI Coding Agent", "MCP", "Agent Skills", "Enterprise Security", "GitOps", "Reference Architecture"]
 description: "CLI, HCL, Shell, SQL을 직접 작성하던 DevOps, Cloud, Data 엔지니어가 코딩 에이전트 시대에 Google Cloud 환경을 안전하게 운영하기 위한 4계층 아키텍처, gcloud_guard 레드팀 우회 방어, PreToolUse 훅과 위협 모델, 무과금 동반 레포(cloud-agent-ops)를 정리합니다."

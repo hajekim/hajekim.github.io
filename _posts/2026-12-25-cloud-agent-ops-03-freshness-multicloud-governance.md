@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[클라우드 에이전트 운영 3/3] 최신성 레이더, AWS, GCP, Azure 멀티클라우드 어댑터와 엔터프라이즈 거버넌스"
-date: 2026-12-26 12:40:00 +0900
+date: 2026-12-25 12:40:00 +0900
 categories: ai-engineering
 tags: ["Google Cloud", "Multi-Cloud", "AWS", "Azure", "MCP", "FinOps", "FOCUS", "Zero-Context Audit", "Enterprise Governance"]
 description: "구버전 SDK, 모델, 엔드포인트를 자동 차단하는 4단계 최신성 검증 파이프라인과 CLI 출력, AWS/GCP/Azure 멀티클라우드 읽기 전용 어댑터 및 MCP Gateway 설정, 엔터프라이즈와 SMB 규모별 거버넌스 로드맵을 정리합니다."

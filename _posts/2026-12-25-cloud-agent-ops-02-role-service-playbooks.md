@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[클라우드 에이전트 운영 2/3] DevOps, Cloud, Data, AI 직군별 Google Cloud 실무 방법론과 가드레일 구현"
-date: 2026-12-26 12:35:00 +0900
+date: 2026-12-25 12:35:00 +0900
 categories: ai-engineering
 tags: ["Google Cloud", "DevOps", "Cloud Engineering", "Data Engineering", "GKE", "Terraform", "BigQuery", "Vertex AI", "OPA"]
 description: "DevOps/SRE, Cloud/Platform/Security, Data/Analytics, AI/ML 플랫폼 네 개 직군의 대표 실패 모드와 GitOps PR, Terraform State Lock 및 OPA Rego 3종 정책, BigQuery MCP Toolbox v1.0+ 및 Dataform Assertion, google-genai SDK 실전 가드레일을 정리합니다."
