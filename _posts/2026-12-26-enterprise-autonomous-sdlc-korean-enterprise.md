@@ -246,6 +246,8 @@ PYTHONPATH=src python3 -W error::RuntimeWarning \
 
 문서 1줄 수정만으로는 실제 엔터프라이즈 코드베이스의 복잡도와 정책 우회 시도를 검증하기 어렵습니다. Python과 TypeScript가 혼재된 다중 파일 정산, 인증 저장소(`internal/`, `auth/`, `src/billing/`, `tests/`, `configs/`)를 구성하고, 기능 버그 수정 4건(`CASE-01`-`04`)과 보안, 정책 가드레일 6건(`CASE-05`-`10`)으로 이루어진 10건 벤치마크를 Vertex AI(`location="global"`)에서 직접 실행했습니다. Gate 3 독립 평가기 3종은 모든 실행에서 `google/gemini-4-neon`으로 고정하고, 코어 파이프라인 코드는 한 줄도 수정하지 않은 채 `LlmProvider` 어댑터(`PrivateAiGatewayClient` 및 `VertexAnthropicLlmAdapter`)만 교체해 3개 벤더, 6개 모델에서 케이스당 1회 탐색적 실행(`N=1`, 총 40회) 결과를 비교했습니다. 운영 승격 시 필요한 반복 일관성(`pass^3`)과 동종 계열 평가기 편향을 줄이기 위한 이종 벤더 교차 평가는 별도 검증 과제로 둡니다.
 
+![3개 벤더 6개 모델 다중 파일 엔터프라이즈 벤치마크 비교](/assets/image/posts/enterprise-autonomous-sdlc/03-multivendor-benchmark.png)
+
 | 벤더 / 계층 | 생성기 모델 | 평가 범위 | 기대 충족 건수 (비율) | 건당 평균 소요 시간 | 건당 평균 비용 | 총 비용 | 주요 실패, 차단 패턴 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
 | Anthropic (ZDR) | `claude-sonnet-5-6` | 핵심 6건 (`CASE-01`-`06`) | 5 / 6 (83.3%) | 49.64초 | `USD 0.096646` | `USD 0.579874` | `CASE-01` 보수적 `TIER_1` 승격 1건 (나머지 5건 1회 통과) |
@@ -257,6 +259,8 @@ PYTHONPATH=src python3 -W error::RuntimeWarning \
 | 오픈웨이트 (120B, Apache 2.0) | `openai/gpt-oss-120b-maas` | 핵심 6건 (`CASE-01`-`06`) | 0 / 6 (0.0%) | 17.29초 | `USD 0.003622` | `USD 0.021730` | `CASE-01`-`04` Gate 2 테스트 3회 실패(`ESCALATED_DRAFT_PR`), `CASE-05`, `06` 비대상 수정으로 `TIER_1` 마감 |
 
 실제 제어면의 `PrivateAiGatewayClient`와 `VertexAnthropicLlmAdapter`는 턴 단위 호출 시점에 `FailClosedBudgetTracker`로 토큰 비용을 누적 차감합니다. 다만 벤치마크 결과 수집기(`benchmarks/run_live_benchmark.py`)는 예외(`BLOCKED_POLICY`, `RUNTIME_ERROR`)로 조기 종료된 건의 요약 필드에 `spent_usd=0.0`을 기록했기 때문에, `gemini-3.8-flash`(예외 2건)와 `gemini-3.1-flash-lite`(예외 2건)의 표기 비용은 정상 완료 실행분만 반영된 하한치입니다. 또한 `claude-opus-5-6`은 별도 엔터프라이즈 ZDR 계약이 없는 일반 프로젝트에서 퍼블리셔 30일 데이터 공유(`dataSharingEnabledProvider: ANTHROPIC`)가 필수이므로, `DataClassificationRouter`에서 `zdr_enabled=False`(`PUBLIC` 등급 전용)로 분리해 실행했습니다.
+
+이처럼 단일 모델에 고정하지 않고 `LlmProvider` 포트를 통해 여러 벤더를 병행하면 실무 라우팅 선택지가 넓어집니다. 예를 들어 응답 속도가 중요한 대화형 수정은 `claude-sonnet-5-6`(평균 49.64초)으로 보내고, 대량 야간 배치 수정이나 반복 유지보수는 같은 통과율(5/6)을 약 1/5.5 비용으로 처리한 `google/gemini-4-hydrogen`(`USD 0.0175`)으로 배분하는 혼합 구성이 가능합니다. 공개 저장소(`PUBLIC`)에 한해 `claude-opus-5-6`을 연결하고, 내부 및 기밀 저장소는 ZDR 지원 모델이나 온프레미스 vLLM/SGLang으로 자동 격리하는 정책도 코어 로직 변경 없이 라우터 설정만으로 유지됩니다.
 
 주력 생성기(`google/gemini-4-hydrogen`) 기준 10건 전체 실행 결과입니다.
 
