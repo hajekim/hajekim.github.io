@@ -5,7 +5,7 @@ export default defineAstroPaperConfig({
     url: "https://haje.dev/",
     title: "haje.log",
     description:
-      "13+년 경력의 Cloud & Data Engineer. Gemini와 Google Cloud를 주로 다룹니다.",
+      "Google Cloud 기반 데이터 플랫폼과 AI 에이전트 아키텍처를 다루며, 설계와 테스트 과정을 기록합니다.",
     author: "Haje Kim",
     profile: "https://github.com/hajekim",
     ogImage: "default-og.jpg",
