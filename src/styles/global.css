@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@import "./theme.css";
+@import "./typography.css";
+@import "rehype-callouts/theme/obsidian";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@layer base {
+  * {
+    @apply border-border outline-accent/75;
+    scrollbar-width: auto;
+    scrollbar-color: var(--color-muted) transparent;
+  }
+  a,
+  button,
+  #main-content {
+    @apply outline-accent outline-offset-1 focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility max-w-app {
+  @apply max-w-3xl;
+}
+
+@utility app-layout {
+  @apply max-w-app mx-auto w-full px-4;
+}
+
+@utility active-nav {
+  @apply underline decoration-wavy decoration-2 underline-offset-8;
+}
+
+:target {
+  scroll-margin-block: 1rem;
+}
+
+/* Korean editorial typography, KaTeX, and Tan 499 polish */
+body {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.app-prose {
+  line-height: 1.78;
+}
+
+@layer base {
+  .app-prose table :is(th, td):not([align]) {
+    text-align: left;
+  }
+
+  .app-prose table :is(th, td) {
+    vertical-align: top;
+  }
+}
+
+.app-prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.4rem 0;
+  color: var(--foreground);
+}
+
+.app-prose .katex {
+  color: var(--foreground);
+}
+
+.tan-badge {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--tan-499-brand);
+  background-color: var(--tan-499-surface);
+  color: var(--accent);
+  border-radius: 9999px;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.mermaid {
+  display: flex;
+  justify-content: center;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background-color: var(--tan-499-surface);
+  overflow-x: auto;
+}
