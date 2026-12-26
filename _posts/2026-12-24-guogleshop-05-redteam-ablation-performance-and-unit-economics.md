@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[구오글샵 B2C 5/6] 4중 보안 검증, 힐클라이밍과 유닛 이코노믹스"
-date: 2026-12-23 13:00:00 +0900
+date: 2026-12-24 10:00:00 +0900
 categories: data
 tags: ["Google Cloud", "Vertex AI", LangGraph, "AI Security", "Prompt Injection", "Model Tiering", "Unit Economics", Eval]
 description: "LangGraph 4중 보안 경계와 레드팀 Ablation(실험 3), Gemini 3.x, Gemini 4 Hydrogen, Gemini Helium 9개 프로파일 비교(실험 4), Dev 12문항과 제로 컨텍스트 사전 동결 Holdout 12문항 96턴 프롬프트, 라우터 힐클라이밍(실험 5), 그리고 월 100만 인터랙션 B2C 유닛 이코노믹스를 정리합니다."

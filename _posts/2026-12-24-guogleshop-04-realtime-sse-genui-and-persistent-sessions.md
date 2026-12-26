@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[구오글샵 B2C 4/6] 실시간 SSE 스트리밍과 멀티턴 체크포인터"
-date: 2026-12-23 12:00:00 +0900
+date: 2026-12-24 09:00:00 +0900
 categories: data
 tags: ["Google Cloud", LangGraph, LangChain, SSE, GenUI, A2UI, React, Firestore, "Multi-Turn"]
 description: "B2E 구오글스토어와 동일한 LangChain + LangGraph 단일 스택으로 B2C 쇼핑 에이전트를 구축하면서 intent_router 진입 분기, 도구 기반 동적 에스컬레이션(tool_escalator), 비동기 ReAct 도구 루프, 일반화 output_guard, astream 실시간 tool_status, 선행 ui_card 파이프라인, 그리고 Cloud Run 멀티 인스턴스 확장을 버티는 FirestoreCheckpointSaver(BaseCheckpointSaver) 구현과 5턴 연속 검증 결과를 정리합니다."

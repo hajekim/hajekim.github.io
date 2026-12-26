@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[구오글샵 B2C 6/6] 서버리스 배포와 B2E+B2C 통합 참조 아키텍처"
-date: 2026-12-23 14:00:00 +0900
+date: 2026-12-24 11:00:00 +0900
 categories: data
 tags: ["Google Cloud", "Cloud Run", Firestore, "Vertex AI", LangGraph, "Reference Architecture", "Enterprise Retail", "B2E and B2C"]
 description: "LangChain + LangGraph 단일 스택으로 구축한 구오글샵 B2C 쇼핑 에이전트를 서울 Cloud Run($0 Idle)과 Cloud Firestore 4종 768d 복합 벡터 인덱스에 단일 컨테이너로 배포해 18항목 라이브 보안, 커머스, SSE 스모크를 통과한 과정, 프로덕션 전환 체크리스트, 그리고 B2E+B2C 통합 리테일 AI 참조 아키텍처를 정리합니다."
