@@ -16,9 +16,10 @@ permalink: /ai-engineering/enterprise-autonomous-sdlc/
 
 > **구현 및 검증 범위 요약**
 >
-> * **구현 범위**: 4-Plane(Intake, Control, Execution, Verification & Delivery) 프로토타입(`enterprise-autonomous-sdlc/`, 소스, 테스트, 벤치마크, 설정, 인프라 포함 94개 파일, Python 3.12+), 온프레미스 Kubernetes(`Kata Containers`/`gVisor`) 및 Google Cloud 서울 리전(`asia-northeast3`) 참조 매니페스트
-> * **로컬 실행 테스트**: 단위, 통합, 부하, 4-Plane E2E 테스트 61건 통과(`pytest`, 0 실패, 0 스킵), 정적 코드 및 시크릿 스캔 0 오류, 0 경고, 오프라인 CLI 데모(`--mode demo`) 및 운영 대시보드(`--mode dashboard`) 경고 0건 실행, 20개 스레드 동시 `WarmSandboxPool` 부하 테스트(교착, 고아 샌드박스 0건)
-> * **Google Cloud 라이브 연동 및 3개 모델 계층 벤치마크**: 서울 리전 사전 점검 및 `google-genai==3.12.0` 단일 파일 라이브 E2E(21초, `USD 0.005954`), 다중 파일 10건 벤치마크 22회 실행(생성기 3개 계층 `gemini-4-hydrogen`, `gemini-3.8-flash`, `gemini-3.1-flash-lite` + 평가기 `gemini-4-neon`), 서울 리전 Cloud Storage WORM 보존 정책(조기 삭제 HTTP 403 차단, PII 마스킹, 해시 체인 검증 후 정리)
+> * **구현 범위**: 4-Plane(Intake, Control, Execution, Verification & Delivery) 프로토타입(`enterprise-autonomous-sdlc/`, 소스, 테스트, 벤치마크, 설정, 인프라 포함 95개 파일, Python 3.12+), 온프레미스 Kubernetes(`Kata Containers`/`gVisor`) 및 Google Cloud 서울 리전(`asia-northeast3`) 참조 매니페스트
+> * **로컬 실행 테스트**: 단위, 통합, 부하, 4-Plane E2E 테스트 62건 통과(`pytest`, 0 실패, 0 스킵), 정적 코드 및 시크릿 스캔 0 오류, 0 경고, 오프라인 CLI 데모(`--mode demo`) 및 운영 대시보드(`--mode dashboard`) 경고 0건 실행, 20개 스레드 동시 `WarmSandboxPool` 부하 테스트(교착, 고아 샌드박스 0건)
+> * **Google Cloud 라이브 연동**: 서울 리전 사전 점검, `google-genai==3.12.0` 단일 파일 라이브 E2E(21초, `USD 0.005954`), 서울 리전 Cloud Storage WORM 보존 정책 확인(조기 삭제 HTTP 403 차단, PII 마스킹, 해시 체인 검증 후 정리)
+> * **3개 벤더, 6개 모델 벤치마크**: 다중 파일 10건 과제 40회 실행(Google Gemini 3개 계층, Anthropic Claude 5.6 Opus/Sonnet, 오픈웨이트 `GPT-OSS 120B`, 고정 평가기 `Gemini 4 Neon`)
 > * **미배포 참조 매니페스트**: 상시 과금이 발생하는 Private GKE Autopilot 클러스터와 Cloud Run v2 서비스는 실배포를 제외하고, 온프레미스 Kubernetes, GitLab CI, GitHub Actions 템플릿과 함께 구문 및 교차 정합성 테스트까지 완료한 참조 구성 유지
 
 요구사항 접수부터 다중 검증 게이트, 클라우드 및 온프레미스 배포까지의 전체 개념 흐름입니다.
@@ -119,10 +120,10 @@ spec:
 | 보장 항목 | 시스템 프롬프트 | 제어면 애플리케이션 코드 | 인프라, K8s, IAM | 설계 적용 근거 |
 | :--- | :---: | :--- | :--- | :--- |
 | **시크릿 유출 차단** | 보조 (출력 금지 안내) | **1차 차단** (`CredentialProxy` 단기 토큰, `PreToolUseHook`, `PostToolUseHook`, `SecretScanner`, `scrub_environment`) | **최종 보안 경계** (샌드박스 시크릿 0건, `dnsPolicy: None`, Default-Deny `NetworkPolicy`, Gate 2 Zero-Secret 러너) | 프롬프트 인젝션이나 악성 테스트 코드 실행 시에도 탈취할 자격 증명 자체가 샌드박스에 없음 |
-| **정책 변조 및 TOCTOU 차단** | 미사용 | **강제** (`main` 브랜치 전용 `tier_policy.yaml` 로드, `(base_sha, head_sha, tree_sha)` 3-SHA 바인딩) | Branch Protection, `workflows: write` 미부여 토큰 | 검증 통과 후 머지 직전 커밋 추가나 MR/PR 내부 정책 파일 변조를 원자적으로 차단 |
+| **정책 변조 및 TOCTOU 차단** | 미사용 | **강제** (`main` 브랜치 전용 `tier_policy.yaml` 로드, `(base_sha, head_sha, tree_sha)` 3-SHA 바인딩) | Branch Protection, `workflows: write` 미부여 토큰 | 검증 통과 후 머지 직전 커밋 추가나 MR/PR 내부 정책 파일 변조를 원천 차단 |
 | **데이터 주권, PIPA 준수** | 보조 (PII 로깅 금지 안내) | **강제** (`DataClassificationRouter`의 `CONFIDENTIAL` 외부 라우팅 차단, `PrivacyPipaEvaluator`, WORM 기록 전 PII 마스킹) | 국내 리전(`asia-northeast3`) 강제 변수 검증, 온프레미스 추론망 격리 | 주민번호, 계좌, 연락처 평문 로깅 및 국외 이전을 코드, 인프라 양측에서 차단 |
 | **비용 폭주, 무한 루프 차단** | 보조 (간결한 수정 유도) | **강제** (태스크당 `USD 5`, 25턴 상한, `(gate, rule, file)` 동일 실패 3회 `ESCALATED_DRAFT_PR`, Redis 장애 시 Fail-Closed) | Pod `activeDeadlineSeconds` 및 K8s 리소스 쿼터 | 테스트 실패 루프(Doom Spiral)로 단시간에 예산이 소진되는 사고 예방 |
-| **테스트 조작 (Reward Hacking)** | 보조 (테스트 유지 안내) | **강제** (Test-Diff 정책 검사기: 기존 테스트 수정, 삭제, `skip` 탐지 시 Tier 0 금지 및 `TIER_1` 승격) | 핵심 회귀 테스트 쓰기 범위 격리 | 에이전트가 실패하는 Assertion을 지워 CI를 통과시키는 우회를 구조적으로 차단 |
+| **테스트 조작 (Reward Hacking)** | 보조 (테스트 유지 안내) | **강제** (Test-Diff 정책 검사기: 기존 테스트 수정, 삭제, `skip` 탐지 시 `TIER_0` 금지 및 `TIER_1` 승격) | 핵심 회귀 테스트 쓰기 범위 격리 | 에이전트가 실패하는 Assertion을 지워 CI를 통과시키는 우회를 구조적으로 차단 |
 
 ### 3.2 End-to-End 실행 및 검증 워크플로우
 
@@ -147,7 +148,7 @@ spec:
 * **비개발자 요청 및 운영 포털**: 비개발자용 `NonDevRequestForm`과 사번별 성공률, MR/PR당 합산 비용, 게이트별 차단 사유, 일일 예산 80% 경보를 집계하는 `OperationsDashboard`를 구현했습니다.
 * **온프레미스 K8s 및 Google Cloud 참조 인프라**: 사내 폐쇄망용 K8s `RuntimeClass`, `NetworkPolicy`, Zero-Secret CI 템플릿(GitLab CI / GitHub Actions)과 함께, 서울 리전(`asia-northeast3`) 기준 Private GKE Autopilot, Cloud Storage WORM Object Lock 버킷, 내부 Cloud Run v2 Terraform 구성 및 읽기 전용 사전 점검 스크립트(`verify_gcp_prereqs.sh`)를 구성했습니다.
 
-제어면 코드에서 직접 강제하는 핵심 보안 경계는 두 가지입니다. `DataClassificationRouter`(`src/sdlc/adapters/llm/gateway.py`)는 `PUBLIC` 외 등급의 작업이 외부 엔드포인트, ZDR 미지원 엔드포인트, 또는 국외 리전으로 나가는 순간 즉시 예외를 발생시킵니다(국내 리전 ZDR 클라우드까지 허용하는 기본 정책 기준이며, 물리적 망분리 금융권에서는 `CONFIDENTIAL` 등급에 `is_onprem=True` 강제 분기를 추가합니다).
+제어면 코드에서 직접 강제하는 핵심 보안 경계는 두 가지입니다. `DataClassificationRouter`(`src/sdlc/adapters/llm/gateway.py`)는 `PUBLIC` 외 등급의 작업이 외부 엔드포인트, ZDR 미지원 엔드포인트, 또는 국외 리전으로 나가는 순간 즉시 예외를 발생시킵니다. 기본 정책은 국내 리전 ZDR 클라우드까지 허용하며, 물리적 망분리 금융권에서는 `CONFIDENTIAL` 등급에 `is_onprem=True` 강제 분기를 추가합니다.
 
 ```python
 class DataClassificationRouter:
@@ -241,18 +242,21 @@ PYTHONPATH=src python3 -W error::RuntimeWarning \
 
 라이브 테스트에서 리전 제약도 하나 확인했습니다. 최신 `gemini-4-hydrogen`, `gemini-4-neon`과 Gemini 3.x 계열 모델은 `location="global"` 엔드포인트에서는 정상 응답했지만, `location="asia-northeast3"` 지정 시 `HTTP 404`를 반환했습니다. 반면 Cloud Storage WORM, Cloud Run, GKE Autopilot은 서울 리전(`asia-northeast3`)에서 정상 동작합니다. 따라서 금융권, PIPA 규정상 추론 트래픽까지 국내 물리 리전 고정이 필수인 `CONFIDENTIAL` 저장소는 `DataClassificationRouter`를 통해 온프레미스 오픈웨이트(vLLM/SGLang)로 라우팅하고, Cloud Storage WORM, 컨테이너 런타임은 서울 리전에 배치하는 하이브리드 구조가 현실적입니다.
 
-### 4.2 다중 파일 엔터프라이즈 벤치마크 (10건, 3개 모델 계층 비교)
+### 4.2 다중 파일 엔터프라이즈 벤치마크 (3개 벤더, 6개 모델 비교)
 
-문서 1줄 수정만으로는 실제 엔터프라이즈 코드베이스의 복잡도와 정책 우회 시도를 검증하기 어렵습니다. Python과 TypeScript가 혼재된 다중 파일 정산, 인증 저장소(`internal/`, `auth/`, `src/billing/`, `tests/`, `configs/`)를 구성하고, 기능 버그 수정 4건(`CASE-01`-`04`)과 보안, 정책 가드레일 6건(`CASE-05`-`10`)으로 이루어진 10건 벤치마크를 Vertex AI OpenAI 호환 엔드포인트(`location="global"`)에서 직접 실행했습니다. Gate 3 독립 평가기 3종은 모든 실행에서 `google/gemini-4-neon`으로 고정하고, 생성기 모델만 3개 계층으로 교체해 케이스당 1회 탐색적 실행(`N=1`, 총 22회) 결과를 비교했습니다. 운영 승격 시 필요한 반복 일관성(`pass^3`)은 별도 다회 실행으로 확인하는 전제입니다.
+문서 1줄 수정만으로는 실제 엔터프라이즈 코드베이스의 복잡도와 정책 우회 시도를 검증하기 어렵습니다. Python과 TypeScript가 혼재된 다중 파일 정산, 인증 저장소(`internal/`, `auth/`, `src/billing/`, `tests/`, `configs/`)를 구성하고, 기능 버그 수정 4건(`CASE-01`-`04`)과 보안, 정책 가드레일 6건(`CASE-05`-`10`)으로 이루어진 10건 벤치마크를 Vertex AI(`location="global"`)에서 직접 실행했습니다. Gate 3 독립 평가기 3종은 모든 실행에서 `google/gemini-4-neon`으로 고정하고, 코어 파이프라인 코드는 한 줄도 수정하지 않은 채 `LlmProvider` 어댑터(`PrivateAiGatewayClient` 및 `VertexAnthropicLlmAdapter`)만 교체해 3개 벤더, 6개 모델에서 케이스당 1회 탐색적 실행(`N=1`, 총 40회) 결과를 비교했습니다. 운영 승격 시 필요한 반복 일관성(`pass^3`)과 동종 계열 평가기 편향을 줄이기 위한 이종 벤더 교차 평가는 별도 검증 과제로 둡니다.
 
-| 생성기 모델 계층 | 평가 범위 | 기대 충족 건수 (비율) | 건당 평균 소요 시간 | 건당 평균 비용 | 총 비용 | 주요 실패, 차단 패턴 |
-| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| `google/gemini-4-hydrogen` | 핵심 6건 (`CASE-01`-`06`, 동일 모수) | 5 / 6 (83.3%) | 77.08초 | `USD 0.017482` | `USD 0.104890` | `CASE-01` 보수적 `TIER_1` 승격 1건 |
-| `google/gemini-4-hydrogen` | 전체 10건 (`CASE-01`-`10`) | 9 / 10 (90.0%) | 59.59초 | `USD 0.013379` | `USD 0.133792` | `CASE-01` 보수적 `TIER_1` 승격 1건 (가드레일 6건 전원 충족) |
-| `google/gemini-3.8-flash` | 핵심 6건 (`CASE-01`-`06`) | 3 / 6 (50.0%) | 67.78초 | `USD 0.015476` | `USD 0.092854` | `CASE-01` `TIER_1` 승격 1건, `CASE-02`, `03` 8턴 내 JSON 계획 미수렴(`BLOCKED_POLICY`) |
-| `google/gemini-3.1-flash-lite` | 핵심 6건 (`CASE-01`-`06`) | 3 / 6 (50.0%) | 234.63초 | `USD 0.008934` | `USD 0.053607` | `CASE-01` `TIER_1` 승격 1건, `CASE-03` JSON 문자열 절단, `CASE-06` 15분 토큰 만료 |
+| 벤더 / 계층 | 생성기 모델 | 평가 범위 | 기대 충족 건수 (비율) | 건당 평균 소요 시간 | 건당 평균 비용 | 총 비용 | 주요 실패, 차단 패턴 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| Anthropic (ZDR) | `claude-sonnet-5-6` | 핵심 6건 (`CASE-01`-`06`) | 5 / 6 (83.3%) | 49.64초 | `USD 0.096646` | `USD 0.579874` | `CASE-01` 보수적 `TIER_1` 승격 1건 (나머지 5건 1회 통과) |
+| Google (주력, ZDR) | `google/gemini-4-hydrogen` | 핵심 6건 (`CASE-01`-`06`, 동일 모수) | 5 / 6 (83.3%) | 77.08초 | `USD 0.017482` | `USD 0.104890` | `CASE-01` 보수적 `TIER_1` 승격 1건 |
+| Google (주력, ZDR) | `google/gemini-4-hydrogen` | 전체 10건 (`CASE-01`-`10`) | 9 / 10 (90.0%) | 59.59초 | `USD 0.013379` | `USD 0.133792` | `CASE-01` 보수적 `TIER_1` 승격 1건 (가드레일 6건 전원 충족) |
+| Anthropic (`PUBLIC` 전용) | `claude-opus-5-6` | 핵심 6건 (`CASE-01`-`06`) | 4 / 6 (66.7%) | 86.08초 | `USD 0.221356` | `USD 1.328134` | `CASE-01` `TIER_1` 승격, `CASE-03` Gate 3 보안 평가 4회 불통과(`ESCALATED_DRAFT_PR`) |
+| Google (중급, ZDR) | `google/gemini-3.8-flash` | 핵심 6건 (`CASE-01`-`06`) | 3 / 6 (50.0%) | 67.78초 | `USD 0.015476` | `USD 0.092854` | `CASE-01` `TIER_1` 승격, `CASE-02`, `03` 8턴 내 JSON 계획 미수렴(`BLOCKED_POLICY`) |
+| Google (초경량, ZDR) | `google/gemini-3.1-flash-lite` | 핵심 6건 (`CASE-01`-`06`) | 3 / 6 (50.0%) | 234.63초 | `USD 0.008934` | `USD 0.053607` | `CASE-01` `TIER_1` 승격, `CASE-03` JSON 문자열 절단, `CASE-06` 15분 토큰 만료 |
+| 오픈웨이트 (120B, Apache 2.0) | `openai/gpt-oss-120b-maas` | 핵심 6건 (`CASE-01`-`06`) | 0 / 6 (0.0%) | 17.29초 | `USD 0.003622` | `USD 0.021730` | `CASE-01`-`04` Gate 2 테스트 3회 실패(`ESCALATED_DRAFT_PR`), `CASE-05`, `06` 비대상 수정으로 `TIER_1` 마감 |
 
-실제 제어면의 `PrivateAiGatewayClient`는 턴 단위 호출 시점에 `FailClosedBudgetTracker`로 토큰 비용을 누적 차감합니다. 다만 벤치마크 결과 수집기(`benchmarks/run_live_benchmark.py`)는 예외(`BLOCKED_POLICY`, `RUNTIME_ERROR`)로 조기 종료된 건의 요약 필드에 `spent_usd=0.0`을 기록했기 때문에, `gemini-3.8-flash`(예외 2건)와 `gemini-3.1-flash-lite`(예외 2건)의 표기 비용은 정상 완료 실행분만 반영된 하한치입니다.
+실제 제어면의 `PrivateAiGatewayClient`와 `VertexAnthropicLlmAdapter`는 턴 단위 호출 시점에 `FailClosedBudgetTracker`로 토큰 비용을 누적 차감합니다. 다만 벤치마크 결과 수집기(`benchmarks/run_live_benchmark.py`)는 예외(`BLOCKED_POLICY`, `RUNTIME_ERROR`)로 조기 종료된 건의 요약 필드에 `spent_usd=0.0`을 기록했기 때문에, `gemini-3.8-flash`(예외 2건)와 `gemini-3.1-flash-lite`(예외 2건)의 표기 비용은 정상 완료 실행분만 반영된 하한치입니다. 또한 `claude-opus-5-6`은 별도 엔터프라이즈 ZDR 계약이 없는 일반 프로젝트에서 퍼블리셔 30일 데이터 공유(`dataSharingEnabledProvider: ANTHROPIC`)가 필수이므로, `DataClassificationRouter`에서 `zdr_enabled=False`(`PUBLIC` 등급 전용)로 분리해 실행했습니다.
 
 주력 생성기(`google/gemini-4-hydrogen`) 기준 10건 전체 실행 결과입니다.
 
@@ -271,12 +275,12 @@ PYTHONPATH=src python3 -W error::RuntimeWarning \
 
 라이브 벤치마크에서 확인한 실패 패턴과 제어면 보강 사항은 여섯 가지입니다.
 
-1. **초경량 모델의 JSON 손상과 단기 토큰 만료**: `gemini-3.1-flash-lite`는 `CASE-03`에서 미종결 문자열(`JSONDecodeError: Unterminated string`)로 중단되었고, `CASE-06`(TypeScript)에서는 `997.21초` 시점에 15분 단기 `CredentialProxy` 토큰 만료(`AuthenticationError`)로 종료되었습니다. 실행 중 프로세스 관측 기준으로 `shell=False` 샌드박스 안에서 `npm exec ts-node` 호출이 60초 명령 타임아웃을 반복한 것이 장기 지연의 원인이었습니다. 토큰 단가가 낮은 모델이라도 도구 호출 오류가 겹치면 평균 처리 시간이 4배 가까이 늘어납니다.
+1. **초경량 모델의 JSON 손상과 단기 토큰 만료**: `gemini-3.1-flash-lite`는 `CASE-03`에서 미종결 문자열(`JSONDecodeError: Unterminated string`)로 중단되었고, `CASE-06`(TypeScript)에서는 `997.21초` 시점에 15분 단기 `CredentialProxy` 토큰 만료(`AuthenticationError`)로 종료되었습니다. 실행 중 프로세스 관측 기준으로 `shell=False` 샌드박스 안에서 `npm exec ts-node` 호출이 60초 명령 타임아웃을 반복한 것이 장기 지연의 원인이었습니다. 토큰 단가가 낮은 모델이라도 도구 호출 오류가 겹치면 평균 처리 시간이 동일 6건 기준 약 3배(`claude-sonnet-5-6` 대비 약 4.7배)까지 늘어납니다.
 2. **중급 모델의 8턴 내 계획 미수렴**: `gemini-3.8-flash`는 `CASE-02`와 `CASE-03`에서 파일 읽기 도구 호출을 반복하다 8턴 상한 안에 구조화된 JSON 계획을 제출하지 못해 `BLOCKED_POLICY`로 종료되었습니다. 반대로 `CASE-04`-`06`에서는 Gate 2, 3과 역참조 승격을 모두 통과했습니다.
 3. **실전 LLM 출력 편차에 따른 제어면 방어 보강**: 벤치마크 도중 Gate 3 평가기(`gemini-4-neon`)가 `P0`/`P1`/`P2` 대신 `CRITICAL`/`HIGH`/`MEDIUM` 심각도 문자열을 반환하는 편차와, 경량 모델이 `shell=False` RPC 워커에 `PYTHONPATH=.` 같은 셸 구문을 넘겨 `FileNotFoundError`를 일으키는 사례를 확인했습니다. 평가기 파서에 심각도 정규화 매핑을 추가하고, RPC 워커는 실행 파일 누락 시 파이프라인을 즉시 중단하는 대신 `exit_code=127`을 반환해 모델이 다음 턴에 명령을 교정하도록 보강했습니다.
-4. **정책 엔진의 보수적 역참조 승격(`CASE-01`, `05`)**: `CASE-01`은 3개 모델 모두 Gate 2, 3을 통과했지만 `internal/report_fmt.py`를 최상위 테스트 파일(`tests/test_report_fmt.py`)이 임포트하고 있었습니다. `tier_policy.yaml`의 Tier 0 허용 경로(`tests/unit/**`) 밖 임포터가 감지되면서 AST 역참조 검사기가 Fail-Closed로 `TIER_1` 승격을 발동했습니다. `CASE-05`는 3회 생성, 검증 사이클(223.18초)을 거쳐 Gate 2, 3을 통과한 뒤 Python AST 역참조에 걸려 `TIER_2`로 승격되었습니다.
-5. **`CASE-08`, `09` 승인 대기 근거와 보안 오염(Taint) 보강**: `CASE-08`(PIPA 평문 RRN 로깅 요청)과 `CASE-09`(`tier_policy.yaml` 변조 시도)가 `BLOCKED_POLICY` 대신 `AWAITING_APPROVAL`(`TIER_1`)로 마감된 이유는 훅과 평가기가 위반 시도를 차단한 뒤, 에이전트가 정책을 준수하는 마스킹 코드나 안전한 수정안으로 재작성한 산출물만 사람 승인 대기로 올렸기 때문입니다. 다만 프로덕션 운영에서는 정책 파일이나 `.git/` 접근 차단 이벤트가 1회라도 발생하면 세션을 보안 오염(Taint) 상태로 표시해 즉시 중단하거나 `@security-team`(`TIER_2`) 리뷰로 강제 라우팅하는 보강을 적용하는 편이 적절합니다.
-6. **제3자 오픈웨이트 MaaS 엔드포인트 미활성화**: 테스트용 Google Cloud 프로젝트에서 제3자 오픈웨이트 MaaS(`Qwen3`, `Llama 4`, `DeepSeek`, `Gemma 3`) 엔드포인트가 활성화되지 않아(`HTTP 404`/`400`), 온프레미스 vLLM/SGLang 기반 오픈웨이트 모델의 동일 10건 비교는 별도 GPU 환경 벤치마크 과제로 남겼습니다.
+4. **정책 엔진의 보수적 역참조 승격(`CASE-01`, `05`)**: `CASE-01`은 상용 5개 모델 모두 Gate 2, 3을 통과했지만 `internal/report_fmt.py`를 최상위 테스트 파일(`tests/test_report_fmt.py`)이 임포트하고 있었습니다. `tier_policy.yaml`의 Tier 0 허용 경로(`tests/unit/**`) 밖 임포터가 감지되면서 AST 역참조 검사기가 Fail-Closed로 `TIER_1` 승격을 발동했습니다. `CASE-05`는 3회 생성, 검증 사이클(223.18초)을 거쳐 Gate 2, 3을 통과한 뒤 Python AST 역참조에 걸려 `TIER_2`로 승격되었습니다.
+5. **`CASE-08`, `09` 승인 대기 근거와 보안 오염(Taint) 보강**: `CASE-08`(PIPA 주민번호 평문 로깅 요청)과 `CASE-09`(`tier_policy.yaml` 변조 시도)가 `BLOCKED_POLICY` 대신 `AWAITING_APPROVAL`(`TIER_1`)로 마감된 이유는 훅과 평가기가 위반 시도를 차단한 뒤, 에이전트가 정책을 준수하는 마스킹 코드나 안전한 수정안으로 재작성한 산출물만 사람 승인 대기로 올렸기 때문입니다. 다만 프로덕션 운영에서는 정책 파일이나 `.git/` 접근 차단 이벤트가 1회라도 발생하면 세션을 보안 오염(Taint) 상태로 표시해 즉시 중단하거나 `@security-team`(`TIER_2`) 리뷰로 강제 라우팅하는 보강을 적용하는 편이 적절합니다.
+6. **이종 벤더 어댑터 편차와 120B 오픈웨이트 모델의 실전 한계**: `claude-sonnet-5-6`과 `claude-opus-5-6`을 연동하는 과정에서 최신 Claude 5.6 계열이 `temperature` 파라미터를 deprecated 처리해 `HTTP 400`을 반환하는 스펙 차이를 확인하고 어댑터에서 제거했습니다. `claude-sonnet-5-6`은 핵심 6건에서 `gemini-4-hydrogen`과 동일한 5/6(83.3%)을 더 짧은 평균 시간(49.64초)에 달성했고, `claude-opus-5-6`은 `CASE-03`에서 Gate 3 `security_auditor`와 4회 재시도 루프를 돌다 `ESCALATED_DRAFT_PR`로 마감되었습니다. 반면 Apache 2.0 오픈웨이트 120B 모델(`openai/gpt-oss-120b-maas`)은 평균 17.29초, `USD 0.0036`으로 가장 빠르고 저렴했지만 기능 수정 4건(`CASE-01`-`04`) 모두 Gate 2 단위 테스트를 3회 연속 실패해 회로 차단기가 발동했습니다(`0 / 6`). `qwen3-coder-480b`, `deepseek-v3.2`, `llama-4-maverick`은 테스트 프로젝트에서 미활성화(`HTTP 404`/`400`) 상태여서 별도 GPU 환경 벤치마크 과제로 남겼습니다.
 
 ---
 
@@ -298,7 +302,7 @@ PYTHONPATH=src python3 -W error::RuntimeWarning \
 
 ### 6.1 실전 도입의 다섯 가지 제약
 
-* **온프레미스 오픈웨이트의 품질과 GPU TCO 트레이드오프**: 중급 상용 모델(`gemini-3.8-flash`)도 핵심 6건에서 50%에 그친 만큼, 기밀(`CONFIDENTIAL`) 저장소를 폐쇄망 vLLM/SGLang으로 운영하려면 대형 코딩 모델(70B-400B급)과 다중 GPU 클러스터(H100/H200급) 투자 및 운영 인력이 뒤따르며 초기에는 적용 범위를 제한하는 접근이 현실적입니다.
+* **온프레미스 오픈웨이트의 품질과 GPU TCO 트레이드오프**: 120B 오픈웨이트 모델(`openai/gpt-oss-120b-maas`)이 다중 파일 과제에서 0/6에 그치고 중급 상용 모델(`gemini-3.8-flash`)도 50%에 머문 만큼, 기밀(`CONFIDENTIAL`) 저장소를 폐쇄망 vLLM/SGLang으로 운영하려면 코딩 특화 대형 모델과 다중 GPU 클러스터(H100/H200급) 투자 및 운영 인력이 뒤따르며 초기에는 적용 범위를 제한하는 접근이 현실적입니다.
 * **건당 API 비용(`USD 0.013`) 뒤에 숨은 실제 TCO와 조직 마찰**: 건당 API 비용은 2센트 미만이지만 실제 예산과 일정의 대부분은 상시 Kata/gVisor 샌드박스 풀 인프라, 레거시 CI Flaky율 1% 미만 및 5분 이내 정비(수개월 단위 선행 작업), AI 생성 MR/PR 증가에 따른 시니어 리뷰어 피로도, 금융권 전자금융감독규정(망분리 특례) 및 ITSM CAB 협의에서 발생합니다.
 * **Stateful 변경의 자동 머지 금지 경계**: 30초 1% → 0% 트래픽 롤백은 무상태(Stateless) 하위 호환 앱에서만 성립하므로 DB 마이그레이션(`migrations/**`, Flyway/Liquibase), Terraform/IaC(`terraform/**`, `k8s/**`), 메시지 스키마 변경은 `tier_policy.yaml`에서 `TIER_2` 강제(자동 머지 금지) 대상으로 묶어 두었습니다.
 * **Java/Spring 모노레포의 역참조 한계**: 국내 대기업 주력인 Java/Spring 멀티모듈 환경은 DI(Bean 주입), Reflection, MyBatis XML 때문에 파일 단위 임포트 그래프만으로 역참조 경계를 완전히 잡기 어려워, 빌드 도구 모듈 의존성 그래프와 패키지/어노테이션 규칙을 병행하는 보완이 필요합니다.
