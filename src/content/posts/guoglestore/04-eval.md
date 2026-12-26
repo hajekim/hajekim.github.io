@@ -18,6 +18,8 @@ tags:
 permalink: /guoglestore/04-eval/
 redirect_from:
 - /data/2026/12/22/guoglestore-04-agent-eval-prompt-hill-climbing/
+series: guoglestore
+seriesOrder: 4
 ---
 
 [3편](/guoglestore/03-agent/)에서 구축한 재무, 결산 LoB용 Read-Only `v0` Baseline은 BigQuery와 OKF v0.3 도구를 안전하게 호출하지만, 복합 질의에서 반복 SQL 탐색과 후행 진단 SQL로 감사 로그 계약이 깨지는 문제가 발생했습니다. 여기서 감으로 프롬프트와 도구를 한꺼번에 고치면 어떤 변경이 실제로 성능을 개선했는지, 혹은 Dev 몇 문항에만 과적합되었는지 알 수 없습니다.

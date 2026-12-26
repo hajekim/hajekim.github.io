@@ -15,6 +15,8 @@ tags:
 - Unit Economics
 - Reranking
 permalink: /gouglestyle/04-llm-role/
+series: gouglestyle
+seriesOrder: 4
 ---
 
 추천 시스템 설계에서는 ML 모델 대신 사용자 이력과 상품 후보를 LLM 프롬프트에 넣어 직접 정렬할 수 있는지 자주 논의됩니다.

@@ -27,6 +27,8 @@ import config from "./astro-paper.config";
 export default defineConfig({
   site: config.site.url,
   redirects: {
+    "/about/": "/",
+    "/tags/": "/series/",
     "/data/2026/12/22/guoglestore-01-bigquery-agents-schema/":
       "/guoglestore/01-bigquery/",
     "/data/2026/12/22/guoglestore-02-gcs-okf-v03-knowledge/":

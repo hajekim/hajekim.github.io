@@ -16,6 +16,8 @@ tags:
 - Zero-Context Audit
 - Enterprise Governance
 permalink: /cloud-agent-ops/03-freshness-multicloud-governance/
+series: cloud-agent-ops
+seriesOrder: 3
 ---
 
 [1편](/cloud-agent-ops/01-architecture-skills-mcp/)과 [2편](/cloud-agent-ops/02-role-service-playbooks/)에서 4계층 Google Cloud 에이전트 운영 아키텍처와 직군별 실무 가드레일을 다뤘습니다. 실무 운영에서는 세 가지 과제가 바로 이어집니다. 분기마다 바뀌는 클라우드 SDK와 모델의 최신성 유지, AWS와 Azure 및 온프레미스 K8s까지 포괄하는 멀티클라우드 확장, 그리고 보안과 감사 요건을 충족하는 최소 권한, 네트워크, 공급망 경계입니다.

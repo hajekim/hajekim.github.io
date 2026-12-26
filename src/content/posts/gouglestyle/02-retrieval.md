@@ -15,6 +15,8 @@ tags:
 - Cold-Start
 - PyTorch
 permalink: /gouglestyle/02-retrieval/
+series: gouglestyle
+seriesOrder: 2
 ---
 
 추천 시스템에서 Stage 1(후보 추출, Retrieval)의 역할은 수만 개에서 수백만 개에 달하는 전체 카탈로그 중 사용자와 관련 있을 법한 상위 수백 개(기본 `top_k=200`, 채널당 `per_channel_k=250`)를 수 ms 안에 골라내는 것입니다. Stage 1에서 탈락한 상품은 뒤따르는 정교한 LightGBM 랭커나 Decision Model이 아무리 뛰어나도 사용자 화면에 노출될 수 없습니다.

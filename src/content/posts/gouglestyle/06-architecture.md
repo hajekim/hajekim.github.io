@@ -15,6 +15,8 @@ tags:
 - Reference Architecture
 - TCO
 permalink: /gouglestyle/06-architecture/
+series: gouglestyle
+seriesOrder: 6
 ---
 
 오프라인 노트북과 배치 스크립트에서 검증된 추천 모델이라도 온라인 서빙 계층으로 옮기는 순간 전혀 다른 운영 문제가 드러납니다. Stage 1 후보 채널이 중복 호출되어 지연이 두 배로 튀거나, 비로그인 신규 방문자(Cold-Start User)에게 인기 상품만 반복 노출되거나, 인기 상품(Hot SKU)에 클릭 피드백이 몰릴 때 문서형 DB 단일 문서 쓰기 한도에서 경합(Contention)이 발생하는 문제가 대표적입니다.

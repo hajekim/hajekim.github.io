@@ -18,6 +18,8 @@ tags:
 permalink: /guogleshop/01-projection/
 redirect_from:
 - /data/2026/12/23/guogleshop-01-b2c-trust-boundary-and-catalog/
+series: guogleshop
+seriesOrder: 1
 ---
 
 사내 임직원용 데이터 분석 에이전트(B2E)를 먼저 만든 조직이 대고객 쇼핑 에이전트(B2C)로 확장할 때 가장 흔히 저지르는 실수는 기존 사내 DW나 정책 저장소에 고객 채팅 UI만 덧씌우는 것입니다. 사내 재무/운영 에이전트는 인증된 임직원이 BigQuery 원천 테이블과 내부 공급사 원가, 정산 보류 문서를 조회하는 전제 위에서 동작합니다. 반면 B2C 쇼핑 에이전트는 불특정 익명 트래픽과 악성 상품 후기(UGC)에 상시 노출되는 적대적 환경에서 밀리초 단위 재고, 가격 정합성과 결제 안전성을 동시에 지켜야 합니다.

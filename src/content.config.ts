@@ -17,6 +17,8 @@ const posts = defineCollection({
       draft: z.boolean().optional(),
       tags: z.array(z.string()).default(["others"]),
       categories: z.array(z.string()).default([]),
+      series: z.string().optional(),
+      seriesOrder: z.number().optional(),
       mermaid: z.boolean().optional(),
       permalink: z.string().optional(),
       redirect_from: z.array(z.string()).optional(),
@@ -33,14 +35,4 @@ const posts = defineCollection({
     }),
 });
 
-const pages = defineCollection({
-  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/pages" }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string().optional(),
-    ogImage: z.string().optional(),
-    canonicalURL: z.string().optional(),
-  }),
-});
-
-export const collections = { posts, pages };
+export const collections = { posts };

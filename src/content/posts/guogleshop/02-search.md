@@ -17,6 +17,8 @@ tags:
 permalink: /guogleshop/02-search/
 redirect_from:
 - /data/2026/12/23/guogleshop-02-hybrid-search-and-zerotrust-checkout/
+series: guogleshop
+seriesOrder: 2
 ---
 
 B2C 쇼핑 에이전트의 추천 품질은 LLM보다 **상품 검색 계층**에 먼저 좌우됩니다. 고객이 "5만원 이하 집들이 선물"을 물었을 때 69,000원짜리 냄비나 품절 상품이 검색 결과로 넘어오면, 아무리 뛰어난 모델이라도 잘못된 추천 카드를 띄우거나 없는 재고를 팔게 됩니다. 반대로 고객이 `SKU-ELEC-005`처럼 정확한 모델 코드만 입력했는데 의미 벡터가 비슷한 다른 청소기를 반환하면 쇼핑몰 기본 검색보다도 못한 경험이 됩니다.

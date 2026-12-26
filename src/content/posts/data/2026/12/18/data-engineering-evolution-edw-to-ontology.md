@@ -15,6 +15,8 @@ tags:
 - DuckDB
 - AI Agent
 - Architecture
+series: data-engineering
+seriesOrder: 1
 ---
 
 데이터 엔지니어링 생태계는 몇 년마다 주류 도구와 아키텍처 이름이 바뀌어 왔습니다. 과거 온프레미스 RDBMS와 하둡 클러스터를 관리하던 시절에서 클라우드 데이터 웨어하우스, 데이터 레이크하우스, 오픈 테이블 포맷을 거쳐 2026년 현재는 AI 에이전트와 온톨로지가 주요 화두로 떠올랐습니다.

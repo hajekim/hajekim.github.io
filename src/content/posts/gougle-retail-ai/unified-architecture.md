@@ -17,6 +17,8 @@ tags:
 - Trust Boundary
 - Terraform
 permalink: /gougle-retail-ai/unified-architecture/
+series: gouglestyle
+seriesOrder: 7
 ---
 
 가상의 한국 리테일 기업 구오글을 무대로 세 개의 시리즈를 연재했습니다. 사내 재무, 운영 에이전트([구오글스토어 B2E 7편](https://haje.dev/guoglestore/01-bigquery/)), 고객 대상 쇼핑 에이전트([구오글샵 B2C 6편](https://haje.dev/guogleshop/01-projection/)), 멀티스테이지 패션 AI 추천 엔진([구오글스타일 RecSys 6편](https://haje.dev/gouglestyle/01-data-multimodal/))까지 총 19편입니다.

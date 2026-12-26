@@ -19,6 +19,8 @@ tags:
 permalink: /guoglestore/01-bigquery/
 redirect_from:
 - /data/2026/12/22/guoglestore-01-bigquery-agents-schema/
+series: guoglestore
+seriesOrder: 1
 ---
 
 기업 데이터 웨어하우스 위에 AI 분석 에이전트를 올릴 때 가장 먼저 부딪히는 벽은 LLM 성능이 아니라 **정형 데이터와 메타데이터의 설계 상태**입니다. 원천 테이블에 결제 웹훅 중복이 섞여 있거나, 부가가치세와 쿠폰 차감 규칙이 SQL 바깥의 구두 관행으로만 남아 있으면 어떤 최신 모델을 붙여도 매출 숫자가 틀어집니다.

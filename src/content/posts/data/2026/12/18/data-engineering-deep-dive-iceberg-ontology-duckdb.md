@@ -15,6 +15,8 @@ tags:
 - DuckDB
 - Polars
 - DuckLake
+series: data-engineering
+seriesOrder: 2
 ---
 
 실제 데이터 플랫폼 아키텍처는 규모와 요구에 따라 두 축으로 갈립니다. 멀티 엔진 공유와 AI 에이전트 거버넌스가 필요한 환경에서는 Iceberg 오픈 카탈로그와 시맨틱·온톨로지 계층이 쓰이고, 중소규모 워크로드에서는 분산 클러스터 비용을 줄이는 단일 노드 경량 스택(DuckDB·Polars)이 널리 쓰입니다.

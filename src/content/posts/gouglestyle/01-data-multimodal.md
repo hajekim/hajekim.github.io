@@ -15,6 +15,8 @@ tags:
 - Out-of-Time Evaluation
 - Google Cloud
 permalink: /gouglestyle/01-data-multimodal/
+series: gouglestyle
+seriesOrder: 1
 ---
 
 실제 의류 데이터로 추천 파이프라인을 돌려보면 문서 설계 단계에서 놓치기 쉬운 데이터 구조와 평가 방식의 문제가 먼저 드러납니다. 무작위(Random) 8:2 분할로 학습한 추천 모델은 미래 구매 이력과 인기 편향이 학습 셋에 스며들어 오프라인 지표가 과대평가됩니다. 반대로 실제 패션 커머스 현장에서는 매주 수백 개의 신상품(Cold-Start SKU)이 입고되고, 계절이 바뀔 때마다 여름 반팔에서 겨울 패딩으로 수요가 이동하며, 인기 상품의 주력 사이즈가 수시로 품절됩니다.

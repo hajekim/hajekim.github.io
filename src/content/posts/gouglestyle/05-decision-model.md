@@ -15,6 +15,8 @@ tags:
 - OPE
 - A/B Testing
 permalink: /gouglestyle/05-decision-model/
+series: gouglestyle
+seriesOrder: 5
 ---
 
 정확도가 높고 확률 보정까지 마친 Stage 2 LightGBM 랭커가 있더라도, 클릭 확률(`P(click)`) 1위부터 10위까지를 그대로 화면에 뿌리는 탐욕적(Greedy CTR) 방식은 패션 커머스 운영에서 곧바로 한계에 부딪힙니다. 과거 클릭 데이터가 쌓인 인기 브랜드만 상단을 독점하고, 막 입고된 시즌 신상품(Cold-Start)은 클릭 확률 추정치가 낮아 노출 기회가 0%로 고착됩니다. 또한 클릭은 잘 나오지만 마진이 박하거나 주력 사이즈(M, L)가 결품 직전인 상품이 상단을 차지해 실제 수익성과 구매 전환율이 함께 떨어집니다.

@@ -14,6 +14,8 @@ tags:
 - Feature Engineering
 - ECE
 permalink: /gouglestyle/03-ranking/
+series: gouglestyle
+seriesOrder: 3
 ---
 
 Stage 1이 2 ms 안에 추려낸 후보군에는 사용자가 실제로 클릭할 만한 상품도 있지만, 지금 계절과 맞지 않는 아우터나 평소 구매 가격대를 크게 벗어나는 상품도 함께 섞여 있습니다. Stage 2(Ranking)는 이 후보군을 현재 시점 문맥에 맞게 줄 세우고, Stage 3 Decision Model이 기대 마진(`P(click) × margin_rate`)을 계산할 수 있도록 **실제 클릭 확률로 보정된 점수**를 출력합니다.

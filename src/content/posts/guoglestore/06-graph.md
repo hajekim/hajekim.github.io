@@ -20,6 +20,8 @@ tags:
 permalink: /guoglestore/06-graph/
 redirect_from:
 - /data/2026/12/22/guoglestore-06-ontology-spanner-graph-cqrs-hitl/
+series: guoglestore
+seriesOrder: 6
 ---
 
 [5편](/guoglestore/05-a2a/)에서는 [4편](/guoglestore/04-eval/)에서 테스트한 재무, 결산 LoB의 Read-Only 분석 에이전트(`v3`)와 MD, 품질, VIP CS 운영 LoB(이하 운영 LoB) 에이전트를 Cloud Run과 Vertex AI Agent Engine(`A2aAgent`, ADK 미사용)에 각각 배포했습니다. A2A(`v0.3.0 + v1.0`) 프로토콜로 Gemini Enterprise에 두 에이전트를 등록하는 과정까지 마쳤습니다. 5편이 배포, 등록 경로를 다뤘다면, 6편은 운영 LoB 에이전트의 내부 설계와 라이브 테스트 결과를 다룹니다. 운영 LoB가 품질 장애에 실시간으로 대응하려면 사후 집계를 넘어 공급망 연쇄 영향 탐색과 승인 기반 실행 경계가 필요합니다.

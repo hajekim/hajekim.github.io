@@ -18,6 +18,8 @@ tags:
 permalink: /guoglestore/03-agent/
 redirect_from:
 - /data/2026/12/22/guoglestore-03-langchain-langgraph-agent-v0/
+series: guoglestore
+seriesOrder: 3
 ---
 
 [1편](/guoglestore/01-bigquery/)과 [2편](/guoglestore/02-okf/)에서 BigQuery `AGENTS` 데이터셋과 Cloud Storage `OKF v0.3` 번들로 데이터, 지식 계층의 SSOT를 구축했습니다. 3편에서는 동반 코드 레포지토리 [`hajekim/gougle-store`](https://github.com/hajekim/gougle-store)의 [`phase2_agent/`](https://github.com/hajekim/gougle-store/tree/main/phase2_agent) 구현을 기준으로 두 계층을 호출하는 에이전트 런타임과 도구, 출력 계약을 설계합니다.

@@ -22,6 +22,8 @@ tags:
 permalink: /guoglestore/07-arch/
 redirect_from:
 - /data/2026/12/22/guoglestore-07-reference-architecture-google-cloud/
+series: guoglestore
+seriesOrder: 7
 ---
 
 [1편](/guoglestore/01-bigquery/)부터 [6편](/guoglestore/06-graph/)까지 가상 리테일 기업 구오글스토어(GuogleStore)를 대상으로 정형 데이터 카탈로그, 비정형 지식 거버넌스, Read-Only 분석 에이전트, 평가, 힐클라이밍, A2A 기반 멀티 LoB 배포, 운영 Property Graph와 사람 승인(HITL, Human-in-the-Loop) 실행 경계를 코드와 라이브 테스트로 확인했습니다. 개별 구성 요소는 Google Cloud 서비스 기준으로 구현했지만, 계층별 책임과 권한 경계는 다른 클라우드나 온프레미스 환경에도 같은 구조로 적용할 수 있습니다.

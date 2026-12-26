@@ -15,6 +15,8 @@ tags:
 - AI Agent
 - dbt
 - Google Cloud
+series: data-engineering
+seriesOrder: 4
 ---
 
 실무에서 온톨로지와 AI 에이전트 아키텍처를 검토할 때 가장 먼저 부딪히는 질문은 두 가지입니다. "온톨로지와 그래프 DB는 같은 것인가", 그리고 "전용 온톨로지 플랫폼이나 별도 그래프 DB 없이 기존 데이터 웨어하우스와 Git 환경만으로 가볍게 시작할 방법은 없는가"입니다.

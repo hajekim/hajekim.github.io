@@ -15,6 +15,8 @@ tags:
 - GitOps
 - Reference Architecture
 permalink: /cloud-agent-ops/01-architecture-skills-mcp/
+series: cloud-agent-ops
+seriesOrder: 1
 ---
 
 과거 DevOps, Cloud, Data 엔지니어의 일상은 `gcloud` 플래그를 외우고, Terraform HCL 모듈과 Shell 스크립트를 작성하며, BigQuery SQL과 Kubernetes YAML의 문법 오류를 수동으로 잡는 작업이 대부분을 차지했습니다. 코딩 에이전트가 터미널과 IDE에 깊이 통합된 지금은 구문 작성과 반복 조회의 상당 부분을 에이전트에 위임하고, 엔지니어는 아키텍처 경계 설계, 검증 레일 구축, 정책 및 권한 통제에 집중하는 구조로 업무가 재편되었습니다.

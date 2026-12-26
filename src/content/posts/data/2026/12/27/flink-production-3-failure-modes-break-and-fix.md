@@ -15,6 +15,8 @@ tags:
 - Watermark
 - OOM
 - Data Skew
+series: apache-flink
+seriesOrder: 1
 ---
 
 전체 데이터 팀 기준으로 보면 Apache Flink는 대중적인 도구가 아닙니다. 대다수 기업은 15분-1시간 증분 배치(BigQuery, Snowflake, dbt)나 관리형 Cloud Dataflow, 단순 Kafka Consumer로 요구사항을 충족합니다. 그러나 초당 수만 건 이상의 이벤트에서 상태(State)를 유지하며 수 초 이내에 집계, 조인, 이상 탐지를 처리해야 하는 대규모 트래픽 환경에서는 이야기가 달라집니다.

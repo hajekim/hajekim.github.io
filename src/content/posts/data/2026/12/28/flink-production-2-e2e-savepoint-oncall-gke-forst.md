@@ -17,6 +17,8 @@ tags:
 - Iceberg
 - ForSt
 - On-Call
+series: apache-flink
+seriesOrder: 2
 ---
 
 [1편](/data/2026/12/27/flink-production-3-failure-modes-break-and-fix/)에서는 로컬 Flink 1.20.1 클러스터에서 재현한 3대 장애(유휴 파티션 워터마크 정체와 Late DLQ 150건 격리, 백프레셔 체크포인트 타임아웃, RocksDB 상태 폭주 및 컴팩션 3배 쓰기 증폭)와 TaskManager 메모리 모델, RocksDB OOM, Hot-Key Skew, Flink SQL 튜닝을 다루었습니다.

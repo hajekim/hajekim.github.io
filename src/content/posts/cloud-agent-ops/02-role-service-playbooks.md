@@ -17,6 +17,8 @@ tags:
 - Vertex AI
 - OPA
 permalink: /cloud-agent-ops/02-role-service-playbooks/
+series: cloud-agent-ops
+seriesOrder: 2
 ---
 
 엔터프라이즈 조직에서는 단일 범용 프롬프트로 모든 클라우드 직군을 커버할 수 없습니다. DevOps, Cloud, Data, AI 플랫폼 직군마다 타겟 서비스, 최소 권한 모델, 장애 유형, 비용 폭주 경로가 다르기 때문입니다. [1편](/cloud-agent-ops/01-architecture-skills-mcp/)에서 설계한 4계층 아키텍처 위에 직군별 `.agents/skills/`와 MCP 설정, 그리고 동반 레포([`hajekim/cloud-agent-ops`](https://github.com/hajekim/cloud-agent-ops))에 구현한 결정론적 가드레일을 결합하는 실무 패턴을 직군별 대표 실패 모드 중심으로 풀어냅니다.

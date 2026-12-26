@@ -18,6 +18,8 @@ tags:
 permalink: /guoglestore/02-okf/
 redirect_from:
 - /data/2026/12/22/guoglestore-02-gcs-okf-v03-knowledge/
+series: guoglestore
+seriesOrder: 2
 ---
 
 [1편](/guoglestore/01-bigquery/)에서 BigQuery 원천, 마트 테이블과 `dbt-labs/agents_schema` 기반 `AGENTS` 5개 테이블로 정형 데이터 계층의 SSOT를 세웠습니다. 하지만 실제 리테일 분석 현장에서는 테이블 스키마만 잘 정리되어 있어도 에이전트가 엉뚱한 숫자를 내놓는 일이 흔합니다.

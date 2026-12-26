@@ -1,0 +1,105 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import { getPublishedSeries } from "@/utils/getSeries";
+import { getPostUrl } from "@/utils/getPostPaths";
+import config from "@/config";
+
+const seriesList = await getPublishedSeries();
+const locale = Astro.currentLocale ?? config.site.lang;
+
+function formatDate(d: Date) {
+  return d.toLocaleDateString("ko-KR", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: "Asia/Seoul",
+  });
+}
+---
+
+<Layout
+  title={`시리즈 | ${config.site.title}`}
+  description="주제별로 묶어 순서대로 읽는 기술 아키텍처 시리즈 재생목록"
+>
+  <Header />
+
+  <nav class="app-layout mt-8 mb-1" aria-label="탐색 경로">
+    <ul class="text-muted-foreground flex items-center gap-1.5 text-sm">
+      <li><a href="/" class="hover:text-accent">홈</a></li>
+      <li aria-hidden="true">»</li>
+      <li aria-current="page" class="text-foreground font-medium">시리즈</li>
+    </ul>
+  </nav>
+
+  <Main
+    pageTitle="시리즈"
+    pageDesc="연재 포스트를 주제별 재생목록으로 묶었습니다. 시리즈를 누르면 1편부터 순서대로 이어서 읽을 수 있습니다."
+  >
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+      {
+        seriesList.map(series => (
+          <article class="border-border bg-background hover:border-ranger-green flex flex-col justify-between rounded-xl border p-5 transition-colors">
+            <div>
+              <div class="mb-2.5 flex items-center justify-between gap-2">
+                <span class="tan-badge">총 {series.posts.length}편</span>
+                <span class="text-muted-foreground text-xs">
+                  최근 업데이트 {formatDate(series.latestDate)}
+                </span>
+              </div>
+
+              <h2 class="text-xl font-bold leading-snug">
+                <a
+                  href={`/series/${series.slug}/`}
+                  class="text-accent hover:underline decoration-dashed underline-offset-4"
+                >
+                  {series.title}
+                </a>
+              </h2>
+
+              {series.description && (
+                <p class="text-muted-foreground mt-2 text-sm leading-relaxed">
+                  {series.description}
+                </p>
+              )}
+
+              <ol class="border-border mt-4 space-y-1.5 border-t border-dashed pt-3 text-sm">
+                {series.posts.slice(0, 3).map((post, idx) => (
+                  <li class="flex items-baseline gap-2">
+                    <span class="text-muted-foreground font-mono text-xs shrink-0">
+                      {String(post.data.seriesOrder ?? idx + 1).padStart(2, "0")}
+                    </span>
+                    <a
+                      href={getPostUrl(post.id, post.filePath, locale)}
+                      class="text-foreground hover:text-accent line-clamp-1 hover:underline"
+                    >
+                      {post.data.title}
+                    </a>
+                  </li>
+                ))}
+                {series.posts.length > 3 && (
+                  <li class="text-muted-foreground pt-0.5 text-xs">
+                    + {series.posts.length - 3}편 더 보기
+                  </li>
+                )}
+              </ol>
+            </div>
+
+            <div class="mt-5 flex justify-end">
+              <a
+                href={`/series/${series.slug}/`}
+                class="text-accent text-sm font-semibold hover:underline"
+              >
+                시리즈 전체 보기 →
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </Main>
+
+  <Footer />
+</Layout>

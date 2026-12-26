@@ -4,10 +4,8 @@ import PostLayout from "@/layouts/PostLayout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Datetime from "@/components/Datetime.astro";
-import Tag from "@/components/Tag.astro";
 import { getPostSlug, getPostUrl } from "@/utils/getPostPaths";
 import { getSortedPosts } from "@/utils/getSortedPosts";
-import { slugifyStr } from "@/utils/slugify";
 import { toTransitionName } from "@/utils/toTransitionName";
 import EditPost from "./_components/EditPost.astro";
 import ShareLinks from "./_components/ShareLinks.astro";
@@ -15,6 +13,7 @@ import BackButton from "./_components/BackButton.astro";
 import BackToTopButton from "./_components/BackToTopButton.astro";
 import AdjacentPostNav from "./_components/AdjacentPostNav.astro";
 import PostToc from "./_components/PostToc.astro";
+import SeriesBox from "./_components/SeriesBox.astro";
 import PostEnd from "@/custom/PostEnd.astro";
 import config from "@/config";
 
@@ -72,7 +71,6 @@ const {
   modDatetime,
   timezone,
   categories = [],
-  tags,
   hideEditPost,
   hideToc,
 } = post.data;
@@ -170,6 +168,7 @@ const ogImage = ogImageUrl
           "prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)",
         ]}
       >
+        <SeriesBox {post} />
         <Content />
       </article>
     </div>
@@ -178,18 +177,8 @@ const ogImage = ogImageUrl
 
     <BackToTopButton headings={tocHeadings} />
 
-    <div class="sm:my-8 sm:flex sm:items-start sm:justify-between sm:gap-8" data-pagefind-ignore>
-      <div class="mt-4 mb-8 flex items-start justify-between gap-4 sm:my-0">
-        <ul class="flex flex-wrap gap-4">
-          {
-            tags.map(tag => (
-              <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />
-            ))
-          }
-        </ul>
-        <EditPost class="flex-none sm:hidden" {hideEditPost} {post} />
-      </div>
-
+    <div class="sm:my-8 sm:flex sm:items-center sm:justify-between sm:gap-8" data-pagefind-ignore>
+      <EditPost class="flex-none sm:hidden" {hideEditPost} {post} />
       <ShareLinks />
     </div>
 
