@@ -3,7 +3,7 @@ layout: post
 title: "[구오글 리테일 AI 총정리] B2E, B2C, 추천 모델을 하나로 잇는 3-Plane 통합 아키텍처"
 subtitle: "구오글스토어(B2E), 구오글샵(B2C), 구오글스타일(RecSys) 19편의 설계, 신뢰 경계, 크로스 플레인 계약과 운영 거버넌스 총정리"
 description: "B2E 엔터프라이즈 에이전트(구오글스토어), B2C 쇼핑 에이전트(구오글샵), 4-Stage 패션 추천 엔진(구오글스타일)을 하나의 3-Plane 아키텍처로 통합할 때 필요한 4대 신뢰 경계, 크로스 플레인 계약, 장애 격리, PIPA 거버넌스, 13개 클라우드 서비스 매핑과 월간 TCO를 정리합니다."
-date: 2027-01-05 08:00:00 +0900
+date: 2027-01-01 08:00:00 +0900
 categories: data
 tags: [Retail AI, B2E, B2C, RecSys, AI Agent, Reference Architecture, Google Cloud, Trust Boundary, Terraform]
 permalink: /gougle-retail-ai/unified-architecture/

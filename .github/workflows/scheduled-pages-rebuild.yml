@@ -2,12 +2,10 @@ name: Scheduled GitHub Pages Rebuild (09:00 KST)
 
 on:
   schedule:
-    # 2026-12-26 09:00 KST == 2026-12-26 00:00 UTC
-    - cron: "0 0 26 12 *"
-    # 2026-12-29..31 09:00 KST == 00:00 UTC (GougleStyle Parts 1-3)
-    - cron: "0 0 29-31 12 *"
-    # 2027-01-01..03,05 09:00 KST == 00:00 UTC (GougleStyle Parts 4-6 + 01/05 Unified Wrap-Up)
-    - cron: "0 0 1-3,5 1 *"
+    # 2026-12-26..31 09:00 KST == 00:00 UTC (Autonomous SDLC, Flink Parts 1-2, GougleStyle Parts 1-6)
+    - cron: "0 0 26-31 12 *"
+    # 2027-01-01 09:00 KST == 00:00 UTC (Unified 3-Plane Wrap-Up)
+    - cron: "0 0 1 1 *"
   workflow_dispatch:
 
 permissions:

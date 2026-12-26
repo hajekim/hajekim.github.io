@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[구오글스타일 RecSys 3/6] 컨텍스트 랭킹(LightGBM)과 확률 보정"
-date: 2026-12-31 08:00:00 +0900
+date: 2026-12-30 08:00:00 +0900
 categories: data
 tags: ["RecSys", "LightGBM", "Probability Calibration", "Isotonic Regression", "Feature Engineering", "ECE"]
 description: "패션 추천 Stage 2에서 시점 누수를 차단한 19개 컨텍스트 피처 코드, LightGBM과 Isotonic 확률 보정(ECE 0.77451(Stage 1) → 0.01499(비보정) → 0.00877(보정)), Gain 0.0% 피처 진단과 Negative Sampling Prior Shift 복원, 그리고 Multi-Task(ESMM)와 Calibration Drift 대응을 정리합니다."

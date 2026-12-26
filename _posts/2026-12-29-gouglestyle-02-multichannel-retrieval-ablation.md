@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[구오글스타일 RecSys 2/6] 4-Channel 후보 추출과 Cold-Start 복원"
-date: 2026-12-30 08:00:00 +0900
+date: 2026-12-29 08:10:00 +0900
 categories: data
 tags: ["RecSys", "Retrieval", "Two-Tower", "Implicit ALS", "OpenCLIP", "Cold-Start", "PyTorch"]
 description: "패션 추천 Stage 1에서 Popularity, Implicit ALS, OpenCLIP 벡터 검색, PyTorch Two-Tower 4개 후보 추출 채널의 구현 코드(InfoNCE, LogQ, Weighted RRF, Hard Stockout Filter), 오프라인 대비 온라인 인세션 Cold-Start User 폴백 구조, Filtered-ANN 확장과 한국 패션 실전 과제를 분석합니다."

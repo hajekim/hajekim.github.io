@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[구오글스타일 RecSys 4/6] 추천에서 LLM의 역할과 지연, 비용 한계"
-date: 2027-01-01 08:00:00 +0900
+date: 2026-12-30 08:10:00 +0900
 categories: data
 tags: ["RecSys", "LLM", "Vertex AI", "Gemini", "Latency", "Unit Economics", "Reranking"]
 description: "패션 추천 파이프라인에서 Vertex AI Gemini(gemini-3.5-flash-lite, gemini-3.8-flash)를 직접 랭킹, Top-20 리랭킹, 오프라인 신상품 태깅으로 라이브 테스트한 Exp 3 결과, 4단계 JSON 폴백 및 환각 ID 차단 코드, 그리고 Structured Output, Batch API, 캐싱, 표시광고법 가드레일까지 프로덕션 LLM Ops를 정리합니다."
