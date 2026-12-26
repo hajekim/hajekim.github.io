@@ -30,7 +30,7 @@ Athena에서 테이블을 생성하고자 하는 버킷에 저장된 CSV 파일�
 
 스키마가 전부 동일한가요?
 
-그렇다면, 아래 파라미터를 추가하여 테이블 생성할 때 헤더를 생성할 수 있도록 설정합시다.
+그렇다면, 아래 파라미터를 추가하여 테이블 생성할 때 헤더 행을 제외할 수 있도록 설정합시다.
 
 ### Ignoring Headers
 ```SQL
@@ -51,10 +51,10 @@ ROW FORMAT SERDE 'org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe'
 WITH SERDEPROPERTIES (
     'serialization.format' = ',',
     'field.delim' = ','
-) LOCATION 's3://athena-examples-myregion/flight/csv/';
+) LOCATION 's3://athena-examples-myregion/flight/csv/'
 TBLPROPERTIES (
     'skip.header.line.count' = '1'
-)
+);
 ```
 
 Athena에서 External Table을 생성해서 테스트해봅시다.

@@ -275,7 +275,7 @@ IAM 프록시(`gcloud run services proxy`, `127.0.0.1:8082` → 서울 Cloud Run
 
 | 단계 | 활성화 범위 및 인프라 구성 | 월간 고정(유휴) 하한 | 예상 월간 총 TCO | 비고 |
 | :--- | :--- | :---: | :---: | :--- |
-| **Tier 0: 로컬 테스트** | 통합 계약 + 3개 레포 로컬 테스트 (`DuckDB`, `SQLite`, `OpenCLIP`) | `$0` | `$0` (`0원`) | 로컬 테스트 **96건** (B2E 62 + B2C 21 + RecSys 4 + 통합 계약 9) |
+| **Tier 0: 로컬 테스트** | 통합 계약 + 3개 레포 로컬 테스트 (`DuckDB`, `SQLite`, `OpenCLIP`) | `$0` | `$0` (`0원`) | 로컬 테스트 **97건** (B2E 63 + B2C 21 + RecSys 4 + 통합 계약 9) |
 | **Tier 1: 서버리스 B2C + RecSys** | `enable_b2c_shop`, `enable_recsys` (Cloud Run `min-instances=0`, Firestore, Serverless Hybrid RecSys) | `$0` | `$600-$760` (`84-106만원`) | B2C 10만 턴 `$512-$670` + RecSys `$92/월` |
 | **Tier 2: + B2E 재무 & 상시 웜** | Tier 1 + `enable_b2e_finance` + Cloud Run `min-instances=1` + Memorystore Redis 기본형 | `$70-$115` | `$720-$950` (`101-133만원`) | 콜드스타트 제거 + Redis 핫 상태 + BigQuery 스캔 |
 | **Tier 3: 전사 3-Plane 엔터프라이즈** | 4개 플래그 전체 + Cloud Spanner Enterprise 100 PU (서울) + Vector Search 2.0 | `$170-$245` | `$950-$1,350` (`133-189만원`) | Spanner 100 PU (`~$100-$130/월`) + 공급망 그래프 및 HITL 포함 |

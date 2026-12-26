@@ -37,7 +37,7 @@ permalink: /gouglestyle/04-llm-role/
 
 Exp 3(`eval/run_exp3_llm_role.py`)은 `Held-Out T4` 20개 세션마다 사용자당 음성 39개를 포함한 후보 풀을 구성합니다. `llm_direct_top40_lite`는 Stage 1 `s1_fusion_score` Top-40을 LLM에 바로 넘기고, `lgbm_plus_*` 두 모드는 Stage 2 LightGBM Top-20을 넘깁니다. 프롬프트에는 사용자 요약(선호 브랜드 상위 3개, 선호 카테고리 상위 2개, 평균 구매가)과 현재 월, 서울 평균 기온, 그리고 후보별 `item_id`, `brand`, `price`, `season`, `title[:90]`을 직렬화해 입력합니다.
 
-비용 환산에는 Vertex AI Global 공개 단가(`fashion_llm.py`)를 적용했습니다. 출력 과금 토큰은 `bill_out = candidates_token_count + thoughts_token_count`로 합산되므로, 온라인 추천에서 `ThinkingConfig(thinking_budget=0)`을 강제하지 않으면 지연과 출력 비용이 동시에 급증합니다.
+비용 환산에는 Vertex AI Global 공개 단가(`fashion_llm.py`)를 적용했습니다. 출력 과금 토큰은 `bill_out = candidates_token_count + thoughts_token_count`로 합산되므로, 온라인 추천에서는 추론(thinking) 토큰을 최소화하거나 비활성화하지 않으면 지연과 출력 비용이 동시에 급증합니다. *(참고: 아래 Exp 3 실험 코드는 실행 시점 설정대로 `ThinkingConfig(thinking_budget=0)`을 사용했으나, Gemini 3.x 이상 신규 프로덕션 구현에서는 deprecated된 `thinking_budget` 대신 `thinking_level` 파라미터 사용을 권장합니다.)*
 
 | 모델 ID | 2026년 단가 (입력 / 출력, 1M 토큰) | 2027년 표준 단가 (입력 / 출력, 1M 토큰) | `thinking_budget` 설정 |
 | :--- | :---: | :---: | :---: |

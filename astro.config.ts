@@ -49,6 +49,8 @@ export default defineConfig({
       "/guogleshop/04-streaming/",
     "/data/2026/12/23/guogleshop-04-b2c-redteam-eval-and-cloudrun-deploy/":
       "/guogleshop/06-architecture/",
+    "/ai/2026/02/12/gemini-cli-antigravity-guide/":
+      "/ai/2026/11/20/antigravity-2-web-guide/",
   },
   integrations: [
     mdx(),

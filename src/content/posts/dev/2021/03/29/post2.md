@@ -19,9 +19,10 @@ tags:
 
 ### Code
 
+> **참고**: 아래 `prompt_context()` 오버라이드는 Oh My ZSH의 `agnoster` 테마 기준입니다. 기존 `~/.zshrc` 내용을 유지하려면 반드시 추가 리다이렉션(`>>`)을 사용하세요.
 
-```
-cat << EOF > ~/.zshrc
+```bash
+cat << 'EOF' >> ~/.zshrc
 # Hide Hostname
 prompt_context() {
  if [[ "$USER" != "$DEFAULT_USER" || -n "$SSH_CLIENT" ]]; then

@@ -262,7 +262,7 @@ spec:
 1. **Async State API v2 (`StateFuture`) 필수**: ForSt의 비동기 원격 I/O 이점은 내부 연산자가 단계적으로 비동기 전환 중인 Flink SQL이나, 신규 **Asynchronous State API**(FLIP-424/425)로 재작성한 DataStream 잡에서만 발휘됩니다. 기존 동기식 DataStream State API 그대로 ForSt를 쓰면 원격 읽기마다 스레드가 블로킹되어 오히려 레이턴시가 악화될 수 있습니다.
 2. **새로운 병목: 원격 스토리지 API 비용과 Tail Latency**: 로컬 디스크 의존성은 줄지만, 로컬 캐시 미스 시 GCS/S3 GET, PUT, LIST 호출 비용과 Tail Latency가 새 병목이 되므로 `state.backend.forst.cache.*` 계층 튜닝이 필수입니다.
 3. **2.0 Breaking Changes**: Legacy `SourceFunction`/`SinkFunction` 완전 제거, Java 17+ 필수(Java 11 드롭), 기존 1.x Savepoint 호환성 단절 등 마이그레이션 비용이 큽니다.
-4. **현실적 도입 경계**: Flink 2.0.0 시점의 ForSt는 초기 검증 단계였고 2.1-2.2를 거치며 SQL 커버리지와 안정성이 확장되는 과도기입니다. 상태 크기가 TaskManager당 수십 GiB 이하이고 리스케일링 빈도가 낮다면 검증된 **1.20 LTS + GKE Local SSD** 조합이 운영 부담이 적고, 수백 GiB-수 TiB 상태에 잦은 오토스케일링이 필요한 신규 Flink SQL 파이프라인부터 2.x ForSt를 파일럿하는 전략이 현실적입니다.
+4. **현실적 도입 경계**: Flink 2.0.0 시점의 ForSt는 초기 검증 단계였고, 2.1-2.2를 거쳐 2026년 12월 기준 **2.3.x 및 2.4.0**까지 출시되며 SQL 커버리지와 안정성이 빠르게 성숙하고 있습니다. 다만 상태 크기가 TaskManager당 수십 GiB 이하이고 리스케일링 빈도가 낮다면 검증된 **1.20 LTS + GKE Local SSD** 조합이 여전히 마이그레이션 부담이 적고, 수백 GiB-수 TiB 상태에 잦은 오토스케일링이 필요한 신규 Flink SQL 파이프라인부터 2.x ForSt를 파일럿하는 전략이 현실적입니다.
 
 | 비교 항목 | EmbeddedRocksDB (Flink 1.20 LTS) | ForSt 분리형 상태 백엔드 (Flink 2.x) |
 | :--- | :--- | :--- |
