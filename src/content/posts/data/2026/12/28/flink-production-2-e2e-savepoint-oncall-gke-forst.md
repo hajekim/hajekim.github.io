@@ -27,10 +27,6 @@ seriesOrder: 2
 
 <!--more-->
 
-> **시리즈 구성: Apache Flink 프로덕션 실전 2부작**
-> 1. **1편**: [3대 장애 Break-and-Fix, 메모리 모델, Flink SQL 튜닝](/data/2026/12/27/flink-production-3-failure-modes-break-and-fix/)
-> 2. **2편 (현재 글)**: E2E 2PC, Savepoint, 3 AM 런북과 GKE, ForSt
-
 ---
 
 ## 1. End-to-End Exactly-Once 함정: Kafka 2PC와 BigLake Iceberg 커밋

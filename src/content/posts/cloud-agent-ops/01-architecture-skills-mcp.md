@@ -25,13 +25,6 @@ seriesOrder: 1
 
 <!--more-->
 
-> **시리즈 구성: 코딩 에이전트 시대의 클라우드 운영과 점검 방법론 (3편 완결)**
-> 1. **1편 [현재 글] 아키텍처, Skills, MCP**: CLI, HCL, SQL에서 4계층 Google Cloud 에이전트 운영 아키텍처로
-> 2. **2편 (역할별 및 서비스별 실무)**: [DevOps, Cloud, Data, AI 직군별 Google Cloud 실무 방법론과 가드레일 구현](/cloud-agent-ops/02-role-service-playbooks/)
-> 3. **3편 (최신성, 멀티클라우드, 거버넌스)**: [최신성 레이더, AWS, GCP, Azure 멀티클라우드 어댑터와 엔터프라이즈 거버넌스](/cloud-agent-ops/03-freshness-multicloud-governance/)
->
-> **동반 코드 및 실습 레포**: [`hajekim/cloud-agent-ops`](https://github.com/hajekim/cloud-agent-ops)에 5종 역할별 Agent Skills(`.agents/skills/`), `googleapis/mcp-toolbox` v1.0+ 플랫 YAML과 멀티클라우드 MCP Gateway 설정(`configs/mcp/`), 결정론적 가드레일 및 최신성 감사 CLI(`src/agent_ops/`), Terraform과 OPA 정책, 55개 단위/레드팀 테스트(`tests/`), 코딩 에이전트 안내서(`AGENTS.md`)를 함께 담았습니다. 보안 및 기술 리더는 3절의 책임 경계표부터 바로 확인하실 수 있습니다.
-
 ---
 
 ## 1. 수동 스크립팅에서 에이전트 기반 클라우드 운영으로

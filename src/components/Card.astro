@@ -1,7 +1,10 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
 import { getPostUrl } from "@/utils/getPostPaths";
 import { toTransitionName } from "@/utils/toTransitionName";
+import { SERIES_MAP } from "@/data/series";
+import config from "@/config";
 import Datetime from "./Datetime.astro";
 
 type Props = {
@@ -9,13 +12,14 @@ type Props = {
 } & CollectionEntry<"posts">;
 
 const { variant: Heading = "h2", id, data, filePath } = Astro.props;
-
-const { title, description, ...props } = data;
+const locale = Astro.currentLocale ?? config.site.lang;
+const { title, description, series, ...props } = data;
+const seriesMeta = series ? SERIES_MAP.get(series) : undefined;
 ---
 
 <li class="my-6">
   <a
-    href={getPostUrl(id, filePath, Astro.currentLocale)}
+    href={getPostUrl(id, filePath, locale)}
     class:list={[
       "text-accent inline-block text-lg font-medium",
       "decoration-dashed underline-offset-4 hover:underline",
@@ -26,6 +30,18 @@ const { title, description, ...props } = data;
       {title}
     </Heading>
   </a>
-  <Datetime {...props} />
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <Datetime {...props} />
+    {
+      seriesMeta && (
+        <a
+          href={getRelativeLocaleUrl(locale, `series/${seriesMeta.slug}`)}
+          class="tan-badge hover:border-accent text-xs transition-colors"
+        >
+          시리즈 · {seriesMeta.title}
+        </a>
+      )
+    }
+  </div>
   <p>{description}</p>
 </li>

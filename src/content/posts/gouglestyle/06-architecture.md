@@ -1,5 +1,5 @@
 ---
-title: '[구오글스타일 RecSys 6/6] 실시간 서빙 계약, 참조 아키텍처와 TCO'
+title: '[구오글스타일 RecSys 6/7] 실시간 서빙 계약, 참조 아키텍처와 TCO'
 pubDatetime: 2026-12-31T08:10:00+0900
 description: 구오글스타일 4-Stage 패션 AI 추천 파이프라인의 FastAPI 실시간 서빙 계약과 JSON 예시, 분산 LinUCB
   충분 통계량 병합(Memorystore Redis)과 Firestore 분리 참조 아키텍처, 멀티클라우드 매핑표, 장애 폴백 매트릭스, 그리고
@@ -24,14 +24,6 @@ seriesOrder: 6
 마지막 6편에서는 [`style_api/app.py`](https://github.com/hajekim/gougle-style/blob/main/style_api/app.py)의 **실시간 서빙 API 계약과 JSON 입출력, Stage별 지연 분해**, Hot-SKU Bandit 쓰기 병목과 분산 역행렬 병합 문제를 해소한 **Google Cloud 참조 아키텍처**, **벤더 중립 멀티클라우드 블루프린트**, **장애 폴백 및 SLI/SLO**, 그리고 **월 100만에서 1억 요청까지 규모별 TCO 매트릭스**를 정리합니다.
 
 <!--more-->
-
-> **시리즈 구성: 구오글스타일(GougleStyle) 패션 AI 추천 시스템 아키텍처 (6편 완결)**
-> 1. **1편 (데이터와 멀티모달)**: [패션 추천 데이터셋과 멀티모달 임베딩](/gouglestyle/01-data-multimodal/)
-> 2. **2편 (Stage 1 후보 추출)**: [4-Channel 후보 추출과 Cold-Start 복원](/gouglestyle/02-retrieval/)
-> 3. **3편 (Stage 2 랭킹과 보정)**: [컨텍스트 랭킹(LightGBM)과 확률 보정](/gouglestyle/03-ranking/)
-> 4. **4편 (Stage 4 LLM 역할과 한계)**: [추천에서 LLM의 역할과 지연, 비용 한계](/gouglestyle/04-llm-role/)
-> 5. **5편 (Stage 3 Decision Model과 평가)**: [Decision Model 최적화, OPE와 A/B 가드레일](/gouglestyle/05-decision-model/)
-> 6. **6편 (현재 글, 서빙 계약과 참조 아키텍처)**: 실시간 서빙 계약, 참조 아키텍처와 TCO
 
 ---
 

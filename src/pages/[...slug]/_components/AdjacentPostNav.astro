@@ -14,11 +14,14 @@ type AdjacentPost = {
 type Props = {
   prevPost: AdjacentPost;
   nextPost: AdjacentPost;
+  isSeriesNav?: boolean;
 };
 
-const { prevPost, nextPost } = Astro.props;
+const { prevPost, nextPost, isSeriesNav = false } = Astro.props;
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
+const prevLabel = isSeriesNav ? "이전 편" : t.post.previousPost;
+const nextLabel = isSeriesNav ? "다음 편" : t.post.nextPost;
 ---
 
 <div data-pagefind-ignore class="my-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -30,7 +33,7 @@ const t = useTranslations(locale);
       >
         <IconArrowLeft class="inline-block flex-none rtl:rotate-180" />
         <div>
-          <span>{t.post.previousPost}</span>
+          <span>{prevLabel}</span>
           <div class="text-accent/85 text-sm">{prevPost.title}</div>
         </div>
       </a>
@@ -43,7 +46,7 @@ const t = useTranslations(locale);
         class="flex w-full justify-end gap-1 text-end hover:opacity-75 sm:col-start-2"
       >
         <div>
-          <span>{t.post.nextPost}</span>
+          <span>{nextLabel}</span>
           <div class="text-accent/85 text-sm">{nextPost.title}</div>
         </div>
         <IconArrowRight class="inline-block flex-none rtl:rotate-180" />

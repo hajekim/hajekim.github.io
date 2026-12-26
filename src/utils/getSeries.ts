@@ -1,17 +1,36 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import { postFilter } from "./postFilter";
-import { SERIES_MAP, type SeriesMeta } from "@/data/series";
+import { SERIES_MAP, type SeriesMeta, type SeriesSlug } from "@/data/series";
 
 export type ResolvedSeries = SeriesMeta & {
   posts: CollectionEntry<"posts">[];
+  plannedCount: number;
   latestDate: Date;
 };
 
-export async function getPublishedSeries(): Promise<ResolvedSeries[]> {
-  const allPosts = (await getCollection("posts")).filter(postFilter);
-  const grouped = new Map<string, CollectionEntry<"posts">[]>();
+/**
+ * Strip repetitive "[Series Name N/M] " or "[Series Name] " prefixes
+ * when rendering compact episode rows inside a series card or playlist box.
+ */
+export function stripSeriesTitlePrefix(title: string): string {
+  return title.replace(/^\[[^\]]+\]\s*/, "").trim() || title;
+}
 
-  for (const post of allPosts) {
+export async function getPublishedSeries(): Promise<ResolvedSeries[]> {
+  const allEntries = await getCollection("posts");
+
+  const plannedCounts = new Map<SeriesSlug, number>();
+  for (const post of allEntries) {
+    if (post.data.draft) continue;
+    const slug = post.data.series;
+    if (!slug) continue;
+    plannedCounts.set(slug, (plannedCounts.get(slug) ?? 0) + 1);
+  }
+
+  const publishedPosts = allEntries.filter(postFilter);
+  const grouped = new Map<SeriesSlug, CollectionEntry<"posts">[]>();
+
+  for (const post of publishedPosts) {
     const slug = post.data.series;
     if (!slug) continue;
     const list = grouped.get(slug) ?? [];
@@ -33,16 +52,13 @@ export async function getPublishedSeries(): Promise<ResolvedSeries[]> {
       posts[0].data.pubDatetime
     );
 
-    const meta = SERIES_MAP.get(slug) ?? {
-      slug,
-      title: slug,
-      description: "",
-      category: posts[0].data.categories?.[0] ?? "",
-    };
+    const meta = SERIES_MAP.get(slug);
+    if (!meta) continue;
 
     result.push({
       ...meta,
       posts,
+      plannedCount: Math.max(posts.length, plannedCounts.get(slug) ?? posts.length),
       latestDate,
     });
   }

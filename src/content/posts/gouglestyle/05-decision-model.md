@@ -1,5 +1,5 @@
 ---
-title: '[구오글스타일 RecSys 5/6] Decision Model 최적화, OPE와 A/B 가드레일'
+title: '[구오글스타일 RecSys 5/7] Decision Model 최적화, OPE와 A/B 가드레일'
 pubDatetime: 2026-12-31T08:00:00+0900
 description: 패션 추천 Stage 3에서 공유 선형 LinUCB(Sherman-Morrison)와 Thompson Sampling 코드,
   3-Pass 다목적 슬레이트 최적화와 MMR 비교, 한국 패션 공헌이익 및 Pass 0 광고 핀닝 현실화, Exp 4 Oracle 수식, 그리고
@@ -24,14 +24,6 @@ seriesOrder: 5
 5편에서는 **예측**(Prediction)과 **의사결정**(Decision)을 분리하는 Stage 3 Decision Model([`style_decision/`](https://github.com/hajekim/gougle-style/tree/main/style_decision))의 수식과 구현 코드를 살펴보고, `Held-Out T4` 600세션 시뮬레이션 결과(Exp 4)와 함께 프로덕션 평가를 위한 **반사실 평가(OPE: DM, IPS, SNIPS, DR)** 및 **온라인 A/B 가드레일** 설계를 다룹니다.
 
 <!--more-->
-
-> **시리즈 구성: 구오글스타일(GougleStyle) 패션 AI 추천 시스템 아키텍처 (6편 완결)**
-> 1. **1편 (데이터와 멀티모달)**: [패션 추천 데이터셋과 멀티모달 임베딩](/gouglestyle/01-data-multimodal/)
-> 2. **2편 (Stage 1 후보 추출)**: [4-Channel 후보 추출과 Cold-Start 복원](/gouglestyle/02-retrieval/)
-> 3. **3편 (Stage 2 랭킹과 보정)**: [컨텍스트 랭킹(LightGBM)과 확률 보정](/gouglestyle/03-ranking/)
-> 4. **4편 (Stage 4 LLM 역할과 한계)**: [추천에서 LLM의 역할과 지연, 비용 한계](/gouglestyle/04-llm-role/)
-> 5. **5편 (현재 글, Stage 3 Decision Model과 평가)**: Decision Model 최적화, OPE와 A/B 가드레일
-> 6. **6편 (서빙 계약과 참조 아키텍처)**: [실시간 서빙 계약, 참조 아키텍처와 TCO](/gouglestyle/06-architecture/)
 
 ---
 

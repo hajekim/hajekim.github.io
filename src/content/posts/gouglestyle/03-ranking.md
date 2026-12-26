@@ -1,5 +1,5 @@
 ---
-title: '[구오글스타일 RecSys 3/6] 컨텍스트 랭킹(LightGBM)과 확률 보정'
+title: '[구오글스타일 RecSys 3/7] 컨텍스트 랭킹(LightGBM)과 확률 보정'
 pubDatetime: 2026-12-30T08:00:00+0900
 description: 패션 추천 Stage 2에서 시점 누수를 차단한 19개 컨텍스트 피처 코드, LightGBM과 Isotonic 확률 보정(ECE
   0.77451(Stage 1) → 0.01499(비보정) → 0.00877(보정)), Gain 0.0% 피처 진단과 Negative Sampling
@@ -23,14 +23,6 @@ Stage 1이 2 ms 안에 추려낸 후보군에는 사용자가 실제로 클릭�
 3편에서는 [`style_models/features.py`](https://github.com/hajekim/gougle-style/blob/main/style_models/features.py)의 인과 피처 생성 코드와 [`style_models/ranker.py`](https://github.com/hajekim/gougle-style/blob/main/style_models/ranker.py)의 LightGBM + Isotonic 확률 보정 구현을 살펴봅니다. 이어서 [`eval/run_exp2_ranking.py`](https://github.com/hajekim/gougle-style/blob/main/eval/run_exp2_ranking.py)에서 발견해 바로잡은 두 가지 평가 함정, Gain `0.0%` 피처 4종 진단, Prior Shift 보정, 그리고 프로덕션 Multi-Task(ESMM)와 Calibration Drift 대응을 정리합니다.
 
 <!--more-->
-
-> **시리즈 구성: 구오글스타일(GougleStyle) 패션 AI 추천 시스템 아키텍처 (6편 완결)**
-> 1. **1편 (데이터와 멀티모달)**: [패션 추천 데이터셋과 멀티모달 임베딩](/gouglestyle/01-data-multimodal/)
-> 2. **2편 (Stage 1 후보 추출)**: [4-Channel 후보 추출과 Cold-Start 복원](/gouglestyle/02-retrieval/)
-> 3. **3편 (현재 글, Stage 2 랭킹과 보정)**: 컨텍스트 랭킹(LightGBM)과 확률 보정
-> 4. **4편 (Stage 4 LLM 역할과 한계)**: [추천에서 LLM의 역할과 지연, 비용 한계](/gouglestyle/04-llm-role/)
-> 5. **5편 (Stage 3 Decision Model과 평가)**: [Decision Model 최적화, OPE와 A/B 가드레일](/gouglestyle/05-decision-model/)
-> 6. **6편 (서빙 계약과 참조 아키텍처)**: [실시간 서빙 계약, 참조 아키텍처와 TCO](/gouglestyle/06-architecture/)
 
 ---
 

@@ -4,8 +4,6 @@ export default {
   nav: {
     home: "Home",
     posts: "Posts",
-    tags: "Tags",
-    about: "About",
     archives: "Archives",
     search: "Search",
   },
@@ -15,7 +13,6 @@ export default {
     sharePostIntro: "Share this post:",
     sharePostOn: "Share this post on {{platform}}",
     sharePostViaEmail: "Share this post via email",
-    tagLabel: "Tags",
     backToTop: "Back to top",
     tableOfContents: "Table of contents",
     goBack: "Go back",
@@ -39,12 +36,6 @@ export default {
     allRightsReserved: "All rights reserved.",
   },
   pages: {
-    tagTitle: "Tag",
-    tagDesc: "All the articles with the tag",
-
-    tagsTitle: "Tags",
-    tagsDesc: "All the tags used in posts.",
-
     postsTitle: "Posts",
     postsDesc: "All the articles I've posted.",
 

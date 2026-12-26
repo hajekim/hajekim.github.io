@@ -28,16 +28,6 @@ seriesOrder: 1
 
 <!--more-->
 
-> **시리즈 구성: 구오글샵(GuogleShop) 한국 리테일 B2C 쇼핑 에이전트 아키텍처 (6편 완결)**
-> 1. **1편 (현재 글, 신뢰 경계와 데이터 프로젝션)**: B2E에서 B2C로, 신뢰 경계 분리
-> 2. **2편 (한국어 검색과 비교 UX)**: [한국어 하이브리드 RRF 검색과 비교 UX](/guogleshop/02-search/)
-> 3. **3편 (결제, 재고, 정산 엔진)**: [Zero-Trust 정산과 PG 비동기 상태 머신](/guogleshop/03-transactions/)
-> 4. **4편 (실시간 스트리밍과 멀티턴)**: [실시간 SSE 스트리밍과 멀티턴 체크포인터](/guogleshop/04-streaming/)
-> 5. **5편 (보안, 성능, 유닛 이코노믹스)**: [4중 보안 검증, 힐클라이밍과 유닛 이코노믹스](/guogleshop/05-redteam-perf/)
-> 6. **6편 (서버리스 배포와 통합 참조 아키텍처)**: [서버리스 배포와 B2E+B2C 통합 참조 아키텍처](/guogleshop/06-architecture/)
->
-> **동반 코드, 실습 레포**: [github.com/hajekim/gougle-shop](https://github.com/hajekim/gougle-shop)에 60 SKU, 150 옵션, 185 후기 데이터셋, FastAPI + React 19 스토어프런트, B2E와 동일한 LangChain + LangGraph 에이전트 런타임, 라이브 통제 실험 러너, 코딩 에이전트 안내서([AGENTS.md](https://github.com/hajekim/gougle-shop/blob/main/AGENTS.md))를 함께 담았습니다. 로컬에서는 SQLite 모드로 과금 없이 전체 테스트와 데모를 재현할 수 있습니다.
-
 ---
 
 ## 1. B2E 분석 에이전트와 B2C 쇼핑 에이전트의 5가지 구조 차이

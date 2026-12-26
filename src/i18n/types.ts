@@ -2,8 +2,6 @@ export interface UIStrings {
   nav: {
     home: string;
     posts: string;
-    tags: string;
-    about: string;
     archives: string;
     search: string;
   };
@@ -13,7 +11,6 @@ export interface UIStrings {
     sharePostIntro: string;
     sharePostOn: string;
     sharePostViaEmail: string;
-    tagLabel: string;
     backToTop: string;
     /** Optional until v8, so older locale files still type-check. */
     tableOfContents?: string;
@@ -38,12 +35,6 @@ export interface UIStrings {
     allRightsReserved: string;
   };
   pages: {
-    tagTitle: string;
-    tagDesc: string;
-
-    tagsTitle: string;
-    tagsDesc: string;
-
     postsTitle: string;
     postsDesc: string;
 

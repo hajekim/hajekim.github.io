@@ -1,5 +1,5 @@
 ---
-title: '[구오글스타일 RecSys 1/6] 패션 추천 데이터셋과 멀티모달 임베딩'
+title: '[구오글스타일 RecSys 1/7] 패션 추천 데이터셋과 멀티모달 임베딩'
 pubDatetime: 2026-12-29T08:00:00+0900
 description: 구오글스토어(B2E)와 구오글샵(B2C)에 이은 패션 AI 추천 시스템 시리즈 1편으로, 실제 의류 12,000 SKU 기반
   4-Window 시계열 분할과 3종 누수 차단, 한국 계절 및 사이즈 오버레이 코드, 한국 패션 실무 경계, 그리고 OpenCLIP Late Fusion과
@@ -24,16 +24,6 @@ seriesOrder: 1
 구오글스토어(B2E 7편)와 구오글샵(B2C 6편)에 이어 **구오글스타일(GougleStyle)** 시리즈에서는 같은 리테일 도메인 위에 패션 의류 AI 추천 시스템을 구축하고 테스트합니다. 동반 레포지토리 [`hajekim/gougle-style`](https://github.com/hajekim/gougle-style)을 기준으로 ML 모델(ALS, Two-Tower, LightGBM), Decision Model(Contextual Bandit, 다목적 슬레이트 최적화), 멀티모달 및 LLM 모델, 그리고 실시간 서빙 아키텍처의 역할을 나누어 실험으로 확인합니다. 1편에서는 **4-Window 시계열 분할과 3종 누수 차단**, **한국 패션 도메인 제약 오버레이 구현**, **공개 데이터셋과 한국 패션 실무 간 경계**, 그리고 **OpenCLIP Late Fusion과 Vertex AI Gemini Embedding 2 비교 결과**를 다룹니다.
 
 <!--more-->
-
-> **시리즈 구성: 구오글스타일(GougleStyle) 패션 AI 추천 시스템 아키텍처 (6편 완결)**
-> 1. **1편 (현재 글, 데이터와 멀티모달)**: 패션 추천 데이터셋과 멀티모달 임베딩
-> 2. **2편 (Stage 1 후보 추출)**: [4-Channel 후보 추출과 Cold-Start 복원](/gouglestyle/02-retrieval/)
-> 3. **3편 (Stage 2 랭킹과 보정)**: [컨텍스트 랭킹(LightGBM)과 확률 보정](/gouglestyle/03-ranking/)
-> 4. **4편 (Stage 4 LLM 역할과 한계)**: [추천에서 LLM의 역할과 지연, 비용 한계](/gouglestyle/04-llm-role/)
-> 5. **5편 (Stage 3 Decision Model과 평가)**: [Decision Model 최적화, OPE와 A/B 가드레일](/gouglestyle/05-decision-model/)
-> 6. **6편 (서빙 계약과 참조 아키텍처)**: [실시간 서빙 계약, 참조 아키텍처와 TCO](/gouglestyle/06-architecture/)
->
-> **동반 코드, 실습 레포**: [github.com/hajekim/gougle-style](https://github.com/hajekim/gougle-style)에 4-Window 데이터 빌더, OpenCLIP 임베딩 파이프라인, 4-Channel Retrieval, 보정 LightGBM 랭커, LinUCB 및 Thompson Sampling 의사결정 시뮬레이터, FastAPI 서빙 코드, 5개 통제 실험 스크립트(`eval/run_exp1..5_*.py`)를 담았습니다. 클라우드 과금 없이 로컬 환경에서 단위 테스트와 오프라인 실험을 재현할 수 있습니다.
 
 ---
 

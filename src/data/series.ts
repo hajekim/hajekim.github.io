@@ -1,5 +1,16 @@
+export const SERIES_SLUGS = [
+  "gouglestyle",
+  "apache-flink",
+  "cloud-agent-ops",
+  "guogleshop",
+  "guoglestore",
+  "data-engineering",
+] as const;
+
+export type SeriesSlug = (typeof SERIES_SLUGS)[number];
+
 export type SeriesMeta = {
-  slug: string;
+  slug: SeriesSlug;
   title: string;
   description: string;
   category: string;
@@ -50,6 +61,6 @@ export const SERIES_LIST: SeriesMeta[] = [
   },
 ];
 
-export const SERIES_MAP = new Map<string, SeriesMeta>(
+export const SERIES_MAP = new Map<SeriesSlug, SeriesMeta>(
   SERIES_LIST.map(s => [s.slug, s])
 );

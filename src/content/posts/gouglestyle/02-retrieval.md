@@ -1,5 +1,5 @@
 ---
-title: '[구오글스타일 RecSys 2/6] 4-Channel 후보 추출과 Cold-Start 복원'
+title: '[구오글스타일 RecSys 2/7] 4-Channel 후보 추출과 Cold-Start 복원'
 pubDatetime: 2026-12-29T08:10:00+0900
 description: 패션 추천 Stage 1에서 Popularity, Implicit ALS, OpenCLIP 벡터 검색, PyTorch Two-Tower
   4개 후보 추출 채널의 구현 코드(InfoNCE, LogQ, Weighted RRF, Hard Stockout Filter), 오프라인 대비 온라인
@@ -24,14 +24,6 @@ seriesOrder: 2
 구오글스타일 Stage 1([`style_models/retrieval.py`](https://github.com/hajekim/gougle-style/blob/main/style_models/retrieval.py))은 Popularity, Implicit ALS, OpenCLIP Visual, PyTorch Two-Tower 네 채널을 독립 실행하고 품절 Hard Filter와 Weighted RRF로 후보를 합칩니다. 아래에서 각 채널 구현과 [`eval/run_exp1_retrieval.py`](https://github.com/hajekim/gougle-style/blob/main/eval/run_exp1_retrieval.py)의 Held-Out T4 2,000명 테스트 결과, 오프라인 대비 온라인 비로그인 인세션 검색 구조, 그리고 한국 패션 실전 과제와 ANN 확장 기준을 살펴봅니다.
 
 <!--more-->
-
-> **시리즈 구성: 구오글스타일(GougleStyle) 패션 AI 추천 시스템 아키텍처 (6편 완결)**
-> 1. **1편 (데이터와 멀티모달)**: [패션 추천 데이터셋과 멀티모달 임베딩](/gouglestyle/01-data-multimodal/)
-> 2. **2편 (현재 글, Stage 1 후보 추출)**: 4-Channel 후보 추출과 Cold-Start 복원
-> 3. **3편 (Stage 2 랭킹과 보정)**: [컨텍스트 랭킹(LightGBM)과 확률 보정](/gouglestyle/03-ranking/)
-> 4. **4편 (Stage 4 LLM 역할과 한계)**: [추천에서 LLM의 역할과 지연, 비용 한계](/gouglestyle/04-llm-role/)
-> 5. **5편 (Stage 3 Decision Model과 평가)**: [Decision Model 최적화, OPE와 A/B 가드레일](/gouglestyle/05-decision-model/)
-> 6. **6편 (서빙 계약과 참조 아키텍처)**: [실시간 서빙 계약, 참조 아키텍처와 TCO](/gouglestyle/06-architecture/)
 
 ---
 

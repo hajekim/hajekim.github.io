@@ -24,11 +24,6 @@ seriesOrder: 3
 
 <!--more-->
 
-> **시리즈 구성: 코딩 에이전트 시대의 클라우드 운영과 점검 방법론 (3편 완결)**
-> 1. **1편 (아키텍처, Skills, MCP)**: [CLI, HCL, SQL에서 4계층 Google Cloud 에이전트 운영 아키텍처로](/cloud-agent-ops/01-architecture-skills-mcp/)
-> 2. **2편 (역할별 및 서비스별 실무)**: [DevOps, Cloud, Data, AI 직군별 Google Cloud 실무 방법론과 가드레일 구현](/cloud-agent-ops/02-role-service-playbooks/)
-> 3. **3편 [현재 글] 최신성, 멀티클라우드, 거버넌스**: 최신성 레이더, AWS, GCP, Azure 멀티클라우드 어댑터와 엔터프라이즈 거버넌스
-
 ---
 
 ## 1. 최신 모델, 서비스, 라이브러리 상시 검증 파이프라인

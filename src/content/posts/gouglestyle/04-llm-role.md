@@ -1,5 +1,5 @@
 ---
-title: '[구오글스타일 RecSys 4/6] 추천에서 LLM의 역할과 지연, 비용 한계'
+title: '[구오글스타일 RecSys 4/7] 추천에서 LLM의 역할과 지연, 비용 한계'
 pubDatetime: 2026-12-30T08:10:00+0900
 description: 패션 추천 파이프라인에서 Vertex AI Gemini(gemini-3.5-flash-lite, gemini-3.8-flash)를
   직접 랭킹, Top-20 리랭킹, 오프라인 신상품 태깅으로 라이브 테스트한 Exp 3 결과, 4단계 JSON 폴백 및 환각 ID 차단 코드, 그리고
@@ -24,14 +24,6 @@ seriesOrder: 4
 이를 수치로 확인하기 위해 [`style_llm/fashion_llm.py`](https://github.com/hajekim/gougle-style/blob/main/style_llm/fashion_llm.py)와 [`eval/run_exp3_llm_role.py`](https://github.com/hajekim/gougle-style/blob/main/eval/run_exp3_llm_role.py)를 작성해 실제 Vertex AI 엔드포인트(`gemini-3.5-flash-lite`, `gemini-3.8-flash`)를 `Held-Out T4` 20개 사용자 세션에 대해 라이브 호출했습니다. 모든 온라인 호출은 지연과 출력 비용을 제어하기 위해 `thinking_budget=0`으로 설정했고, 실제 입출력 토큰(`usage_metadata`)을 기준으로 월 100만 추천 요청당 비용(2026년 도입 단가 및 2027년 표준 단가)을 환산했습니다.
 
 <!--more-->
-
-> **시리즈 구성: 구오글스타일(GougleStyle) 패션 AI 추천 시스템 아키텍처 (6편 완결)**
-> 1. **1편 (데이터와 멀티모달)**: [패션 추천 데이터셋과 멀티모달 임베딩](/gouglestyle/01-data-multimodal/)
-> 2. **2편 (Stage 1 후보 추출)**: [4-Channel 후보 추출과 Cold-Start 복원](/gouglestyle/02-retrieval/)
-> 3. **3편 (Stage 2 랭킹과 보정)**: [컨텍스트 랭킹(LightGBM)과 확률 보정](/gouglestyle/03-ranking/)
-> 4. **4편 (현재 글, Stage 4 LLM 역할과 한계)**: 추천에서 LLM의 역할과 지연, 비용 한계
-> 5. **5편 (Stage 3 Decision Model과 평가)**: [Decision Model 최적화, OPE와 A/B 가드레일](/gouglestyle/05-decision-model/)
-> 6. **6편 (서빙 계약과 참조 아키텍처)**: [실시간 서빙 계약, 참조 아키텍처와 TCO](/gouglestyle/06-architecture/)
 
 ---
 

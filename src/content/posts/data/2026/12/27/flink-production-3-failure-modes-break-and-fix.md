@@ -29,10 +29,6 @@ seriesOrder: 1
 
 <!--more-->
 
-> **시리즈 구성: Apache Flink 프로덕션 실전 2부작**
-> 1. **1편 (현재 글)**: 3대 장애 Break-and-Fix, 메모리 모델, Flink SQL 튜닝
-> 2. **2편**: [E2E 2PC, Savepoint, 3 AM 런북과 GKE, ForSt](/data/2026/12/28/flink-production-2-e2e-savepoint-oncall-gke-forst/)
-
 ---
 
 ## 1. 실험 환경과 경계 조건, 3대 장애 요약

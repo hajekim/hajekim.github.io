@@ -11,6 +11,8 @@
   --color-tan-499: #847a65;
   --color-coyote-498: #796852;
   --color-ranger-green: #6a8472;
+  --color-badge-border: var(--badge-border);
+  --color-badge-text: var(--badge-text);
   --font-app:
     "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
     "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;

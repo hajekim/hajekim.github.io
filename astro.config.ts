@@ -29,6 +29,16 @@ export default defineConfig({
   redirects: {
     "/about/": "/",
     "/tags/": "/series/",
+    "/tags/google-cloud/": "/search/?q=Google+Cloud",
+    "/tags/ai-agent/": "/search/?q=AI+Agent",
+    "/tags/vertex-ai/": "/search/?q=Vertex+AI",
+    "/tags/bigquery/": "/search/?q=BigQuery",
+    "/tags/langgraph/": "/search/?q=LangGraph",
+    "/tags/gemini/": "/search/?q=Gemini",
+    "/tags/mcp/": "/search/?q=MCP",
+    "/tags/ontology/": "/search/?q=Ontology",
+    "/tags/firestore/": "/search/?q=Firestore",
+    "/tags/recsys/": "/search/?q=RecSys",
     "/data/2026/12/22/guoglestore-01-bigquery-agents-schema/":
       "/guoglestore/01-bigquery/",
     "/data/2026/12/22/guoglestore-02-gcs-okf-v03-knowledge/":

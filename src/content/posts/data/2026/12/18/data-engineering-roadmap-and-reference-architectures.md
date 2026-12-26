@@ -22,12 +22,6 @@ seriesOrder: 3
 
 <!--more-->
 
-> **시리즈 구성: 데이터 엔지니어링**
-> 1. **1편**: [EDW에서 온톨로지까지, 6세대 진화](/data/2026/12/18/data-engineering-evolution-edw-to-ontology/)
-> 2. **2편**: [Iceberg, 온톨로지, DuckDB 핵심 계층](/data/2026/12/18/data-engineering-deep-dive-iceberg-ontology-duckdb/)
-> 3. **3편 (현재 글)**: 역량 로드맵과 AI, 실시간 참조 아키텍처
-> 4. **4편**: [OKF, Agents Schema와 온톨로지](/data/2026/12/18/data-engineering-lightweight-context-okf-agents-schema/)
-
 ---
 
 ## 1. 2026년 데이터 엔지니어링 역할 분화와 역량 재편

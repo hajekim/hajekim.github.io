@@ -70,10 +70,14 @@ const homePath = getRelativeLocaleUrl(locale, "");
             설계와 테스트 과정을 기록합니다.
           </p>
           <div class="mt-3 flex flex-wrap gap-2">
-            <span class="tan-badge">Google Cloud</span>
-            <span class="tan-badge">Gemini</span>
-            <span class="tan-badge">BigQuery</span>
-            <span class="tan-badge">Vertex AI</span>
+            {["Google Cloud", "Gemini", "BigQuery", "Vertex AI"].map(topic => (
+              <a
+                href={`${getRelativeLocaleUrl(locale, "search")}?q=${encodeURIComponent(topic)}`}
+                class="tan-badge hover:border-accent transition-colors"
+              >
+                {topic}
+              </a>
+            ))}
           </div>
         </div>
       </div>
