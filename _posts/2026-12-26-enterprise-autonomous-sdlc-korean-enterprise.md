@@ -51,7 +51,7 @@ Anthropic의 공개 엔지니어링 아티클(2024-2026)과 업계 사례(Stripe
 
 특정 LLM, 클라우드, 형상관리(VCS) 벤더에 묶이지 않도록 전체 시스템을 **Intake**, **Control**, **Execution**, **Verification & Delivery** 네 개 평면으로 나누고 모든 외부 연동을 Python `Protocol` 포트로 추상화했습니다. 아래 그림은 온프레미스 폐쇄망 Kubernetes와 Google Cloud VPC 어디에나 동일 제어면 코드를 배치할 수 있는 4-Plane 전체 구조입니다.
 
-![벤더 중립 4-Plane 자율 SDLC 아키텍처](/assets/image/posts/enterprise-autonomous-sdlc/01-4plane-architecture.png)
+![벤더 중립 4-Plane 자율 SDLC 아키텍처](/assets/image/posts/enterprise-autonomous-sdlc/01-4plane-architecture.svg)
 
 아키텍처에서 가장 먼저 분리한 보안 경계는 에이전트 런타임과 훅(Hooks)의 실행 위치입니다. 격리 샌드박스 안에 코딩 에이전트 SDK와 `PreToolUse`/`PostToolUse` 훅을 함께 띄우면, 프롬프트 인젝션이나 테스트 코드(`conftest.py` 등) 실행으로 같은 OS 컨텍스트의 훅을 변조하거나 AI 게이트웨이 토큰을 빼낼 수 있습니다.
 
@@ -129,7 +129,7 @@ spec:
 
 요청 접수부터 머지, 카나리 배포, 롤백까지의 실행 순서입니다.
 
-![End-to-End 실행 및 검증 워크플로우 시퀀스](/assets/image/posts/enterprise-autonomous-sdlc/02-e2e-workflow.png)
+![End-to-End 실행 및 검증 워크플로우 시퀀스](/assets/image/posts/enterprise-autonomous-sdlc/02-e2e-workflow.svg)
 
 1. **Intake 및 멱등성, 권한 검증**: SSO 사번 RBAC와 웹훅 HMAC-SHA256 서명을 확인하고, `delivery_id` 유니크 키로 중복 이벤트를 제거합니다. 외부 포크 MR/PR을 차단하고 숨겨진 HTML 주석을 제거한 뒤 `<untrusted_input>` 경계 태그로 감싸 제어면에 전달합니다.
 2. **Gate 1-2 (결정론적 레일 & Zero-Secret CI)**: Control-side `PreToolUse` 훅이 `.git/`, CI 설정, `AGENTS.md` 접근을 차단합니다. 이어서 Gate 2는 Zero-Secret, 읽기 전용 캐시 격리 러너에서 다국어 SAST(Python, Java/Spring, TypeScript/JavaScript), 시크릿 스캔, 오픈소스 라이선스(GPL/AGPL 차단), CycloneDX SBOM 검사, Test-Diff 정책 검사를 수행합니다.
