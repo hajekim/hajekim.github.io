@@ -23,11 +23,11 @@
 }
 
 @utility max-w-app {
-  @apply max-w-3xl;
+  @apply max-w-7xl;
 }
 
 @utility app-layout {
-  @apply max-w-app mx-auto w-full px-4;
+  @apply max-w-app mx-auto w-full px-4 sm:px-6 lg:px-8;
 }
 
 @utility active-nav {
@@ -46,6 +46,17 @@ body {
 
 .app-prose {
   line-height: 1.78;
+  max-width: 100%;
+}
+
+/* Ergonomic prose measure (~780px) while letting tables, code, diagrams use full column width (~880px) */
+.app-prose > :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6, hr) {
+  max-width: 48.75rem;
+}
+
+.app-prose > p:has(> img),
+.app-prose > :is(.table-wrapper, pre, figure, img, .mermaid, .katex-display, div) {
+  max-width: 100%;
 }
 
 @layer base {
