@@ -3,7 +3,7 @@ import { defineAstroPaperConfig } from "./src/types/config";
 export default defineAstroPaperConfig({
   site: {
     url: "https://haje.dev/",
-    title: "haje.log",
+    title: "haje.dev",
     description:
       "Google Cloud 기반 데이터 플랫폼과 AI 에이전트 아키텍처를 다루며, 설계와 테스트 과정을 기록합니다.",
     author: "Haje Kim",
