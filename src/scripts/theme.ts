@@ -47,14 +47,18 @@ setup();
 // Re-run after View Transitions navigation.
 document.addEventListener("astro:after-swap", setup);
 
-// Carry the theme-color value across View Transitions to prevent the
-// Android navigation bar from flashing during page transitions.
+// Carry theme attributes and theme-color across View Transitions to prevent
+// light/dark flashes during page transitions.
 document.addEventListener("astro:before-swap", event => {
+  const newDoc = (event as { newDocument: Document }).newDocument;
+  newDoc.documentElement.setAttribute("data-theme", themeValue);
+  newDoc.documentElement.classList.toggle("dark", themeValue === DARK);
+
   const color = document
     .querySelector("meta[name='theme-color']")
     ?.getAttribute("content");
   if (color) {
-    (event as { newDocument: Document }).newDocument
+    newDoc
       .querySelector("meta[name='theme-color']")
       ?.setAttribute("content", color);
   }

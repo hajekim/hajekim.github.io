@@ -98,6 +98,29 @@ body {
   font-style: normal;
 }
 
+/* Light / Dark automatic SVG switching driven by <html data-theme> */
+.themed-svg-dark {
+  display: none;
+}
+
+html[data-theme="dark"] .themed-svg-light {
+  display: none;
+}
+
+html[data-theme="dark"] .themed-svg-dark {
+  display: block;
+}
+
+@media print {
+  html[data-theme="dark"] .themed-svg-light {
+    display: block;
+  }
+
+  html[data-theme="dark"] .themed-svg-dark {
+    display: none;
+  }
+}
+
 .mermaid {
   display: flex;
   justify-content: center;

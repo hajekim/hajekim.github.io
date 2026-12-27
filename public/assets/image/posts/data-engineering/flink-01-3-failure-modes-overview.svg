@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460">
   <defs>
     <style>
-      .bg { fill: #0d1117; }
-      .card { fill: #161b22; stroke: #30363d; stroke-width: 1.5; rx: 10; }
-      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 19px; font-weight: 700; fill: #e6edf3; }
-      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #8b949e; }
-      .h3 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; font-weight: 700; fill: #e6edf3; }
-      .label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.5px; fill: #c9d1d9; }
-      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; fill: #fb923c; }
-      .bad { fill: #f87171; font-weight: 700; font-family: -apple-system, sans-serif; font-size: 12px; }
-      .good { fill: #34d399; font-weight: 700; font-family: -apple-system, sans-serif; font-size: 12px; }
-      .warn { fill: #fbbf24; font-weight: 700; font-family: -apple-system, sans-serif; font-size: 11.5px; }
-      .box-bad { fill: #2a1215; stroke: #f87171; stroke-width: 1.2; rx: 6; }
-      .box-good { fill: #0d281e; stroke: #34d399; stroke-width: 1.2; rx: 6; }
-      .box-warn { fill: #261f0d; stroke: #fbbf24; stroke-width: 1.2; rx: 6; }
+      .bg { fill: #f7f5ef; }
+      .card { fill: #ffffff; stroke: #d9d2c2; stroke-width: 1.5; rx: 10; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 19px; font-weight: 700; fill: #21201c; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #5b5246; }
+      .h3 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; font-weight: 700; fill: #21201c; }
+      .label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.5px; fill: #36332c; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; fill: #b85614; }
+      .bad { fill: #b83232; font-weight: 700; font-family: -apple-system, sans-serif; font-size: 12px; }
+      .good { fill: #267355; font-weight: 700; font-family: -apple-system, sans-serif; font-size: 12px; }
+      .warn { fill: #9a6700; font-weight: 700; font-family: -apple-system, sans-serif; font-size: 11.5px; }
+      .box-bad { fill: #faeaea; stroke: #b83232; stroke-width: 1.2; rx: 6; }
+      .box-good { fill: #e6f2ea; stroke: #267355; stroke-width: 1.2; rx: 6; }
+      .box-warn { fill: #faf3e0; stroke: #9a6700; stroke-width: 1.2; rx: 6; }
     </style>
   </defs>
 

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-label="2026년 데이터 엔지니어 4대 역량 트랙 핸즈온 로드맵 및 검증 게이트">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a8a08e"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d9a268"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#78adc9"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7ec296"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b89fd6"/>
+    </marker>
+  </defs>
+  <rect width="960" height="430" rx="12" fill="#131613" stroke="#343c32" stroke-width="1"/>
+  <text x="32" y="34" fill="#e5e1d8" font-size="17" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">2026년 데이터 엔지니어 4대 역량 트랙 핸즈온 로드맵 및 검증 게이트</text>
+  <text x="32" y="56" fill="#a8a08e" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">로컬 경량 스택에서 오픈 레이크하우스, 실시간 스트리밍, 에이전틱 컨텍스트 플랫폼까지</text>
+  <rect x="32" y="88" width="470" height="68" rx="8" fill="#1d211c" stroke="#78adc9" stroke-width="1.4"/>
+  <rect x="32" y="88" width="4" height="68" rx="2" fill="#78adc9"/>
+  <text x="267.0" y="108.0" text-anchor="middle" fill="#78adc9" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">트랙 1 · 로컬 경량 파이프라인 (4-6주)</text>
+  <text x="267.0" y="126.0" text-anchor="middle" fill="#e5e1d8" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Lean 로컬 분석 파이프라인</text>
+  <text x="267.0" y="144.0" text-anchor="middle" fill="#a8a08e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">dlt · DuckDB · dbt · Parquet</text>
+  <rect x="546" y="94" width="382" height="56" rx="8" fill="#242922" stroke="#78adc9" stroke-width="1.4"/>
+  <rect x="546" y="94" width="4" height="56" rx="2" fill="#78adc9"/>
+  <text x="737.0" y="126.0" text-anchor="middle" fill="#e5e1d8" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">게이트 1: 멱등성 · dbt test · CI 린팅 · EXPLAIN</text>
+  <line x1="502" y1="122" x2="542" y2="122" stroke="#78adc9" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="267" y1="156" x2="267" y2="172" stroke="#78adc9" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="32" y="174" width="470" height="68" rx="8" fill="#1d211c" stroke="#7ec296" stroke-width="1.4"/>
+  <rect x="32" y="174" width="4" height="68" rx="2" fill="#7ec296"/>
+  <text x="267.0" y="194.0" text-anchor="middle" fill="#7ec296" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">트랙 2 · 오픈 레이크하우스 (6-8주)</text>
+  <text x="267.0" y="212.0" text-anchor="middle" fill="#e5e1d8" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">오픈 레이크하우스 · 메타데이터</text>
+  <text x="267.0" y="230.0" text-anchor="middle" fill="#a8a08e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">MinIO · Iceberg · Polaris · Dagster/Airflow · OpenLineage</text>
+  <rect x="546" y="180" width="382" height="56" rx="8" fill="#242922" stroke="#7ec296" stroke-width="1.4"/>
+  <rect x="546" y="180" width="4" height="56" rx="2" fill="#7ec296"/>
+  <text x="737.0" y="212.0" text-anchor="middle" fill="#e5e1d8" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">게이트 2: ODCS 스키마 계약 · 컴팩션 · 멀티 엔진 공유</text>
+  <line x1="502" y1="208" x2="542" y2="208" stroke="#7ec296" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="267" y1="242" x2="267" y2="258" stroke="#7ec296" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="32" y="260" width="470" height="68" rx="8" fill="#1d211c" stroke="#b89fd6" stroke-width="1.4"/>
+  <rect x="32" y="260" width="4" height="68" rx="2" fill="#b89fd6"/>
+  <text x="267.0" y="280.0" text-anchor="middle" fill="#b89fd6" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">트랙 3 · 실시간 CDC · OLAP (6-8주)</text>
+  <text x="267.0" y="298.0" text-anchor="middle" fill="#e5e1d8" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">실시간 CDC · 초저지연 OLAP</text>
+  <text x="267.0" y="316.0" text-anchor="middle" fill="#a8a08e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Debezium · Kafka/Redpanda · Flink · ClickHouse</text>
+  <rect x="546" y="266" width="382" height="56" rx="8" fill="#242922" stroke="#b89fd6" stroke-width="1.4"/>
+  <rect x="546" y="266" width="4" height="56" rx="2" fill="#b89fd6"/>
+  <text x="737.0" y="298.0" text-anchor="middle" fill="#e5e1d8" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">게이트 3: 워터마크 격리 · 복구 · 정렬 키 p95</text>
+  <line x1="502" y1="294" x2="542" y2="294" stroke="#b89fd6" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="267" y1="328" x2="267" y2="344" stroke="#b89fd6" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="32" y="346" width="470" height="68" rx="8" fill="#1d211c" stroke="#d9a268" stroke-width="1.4"/>
+  <rect x="32" y="346" width="4" height="68" rx="2" fill="#d9a268"/>
+  <text x="267.0" y="366.0" text-anchor="middle" fill="#d9a268" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">트랙 4 · 에이전틱 · 컨텍스트 (6-8주)</text>
+  <text x="267.0" y="384.0" text-anchor="middle" fill="#e5e1d8" font-size="13" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">에이전틱 · 컨텍스트 플랫폼</text>
+  <text x="267.0" y="402.0" text-anchor="middle" fill="#a8a08e" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">Semantic Layer · GraphRAG · 읽기 전용 MCP</text>
+  <rect x="546" y="352" width="382" height="56" rx="8" fill="#242922" stroke="#d9a268" stroke-width="1.4"/>
+  <rect x="546" y="352" width="4" height="56" rx="2" fill="#d9a268"/>
+  <text x="737.0" y="384.0" text-anchor="middle" fill="#e5e1d8" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif">게이트 4: RBAC · 인젝션 완화 · 30문항 스모크 Eval</text>
+  <line x1="502" y1="380" x2="542" y2="380" stroke="#d9a268" stroke-width="1.6" marker-end="url(#arrow)"/>
+</svg>

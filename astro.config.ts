@@ -18,6 +18,7 @@ import {
 } from "@shikijs/transformers";
 import { transformerFileName } from "./src/utils/transformers/fileName";
 import { rehypeTableWrapper } from "./src/utils/rehypeTableWrapper";
+import { rehypeThemedSvg } from "./src/utils/rehypeThemedSvg";
 import {
   inlineTocDeprecation,
   rehypeInlineToc,
@@ -89,6 +90,7 @@ export default defineConfig({
         rehypeInlineToc,
         rehypeCallouts,
         rehypeTableWrapper,
+        rehypeThemedSvg,
         [rehypeKatex, { strict: false }],
       ],
     }),

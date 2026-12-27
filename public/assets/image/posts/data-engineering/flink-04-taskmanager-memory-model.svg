@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400">
   <defs>
     <style>
-      .bg { fill: #0d1117; }
-      .panel { fill: #161b22; stroke: #30363d; stroke-width: 1.4; rx: 10; }
-      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 18px; font-weight: 700; fill: #e6edf3; }
-      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #8b949e; }
-      .h4 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 700; fill: #e6edf3; }
-      .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.5px; fill: #c9d1d9; }
-      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; fill: #79c0ff; }
-      .z-heap { fill: #1c2d42; stroke: #38bdf8; stroke-width: 1.4; rx: 6; }
-      .z-net { fill: #2b2112; stroke: #fb923c; stroke-width: 1.4; rx: 6; }
-      .z-mgd { fill: #2c1518; stroke: #f87171; stroke-width: 1.6; rx: 6; }
-      .z-meta { fill: #1f242c; stroke: #8b949e; stroke-width: 1.2; rx: 6; }
-      .z-ovh { fill: #152b22; stroke: #34d399; stroke-width: 1.4; rx: 6; }
-      .warn { font-family: -apple-system, sans-serif; font-size: 11.5px; font-weight: 700; fill: #f87171; }
-      .orange { font-family: -apple-system, sans-serif; font-size: 11.5px; font-weight: 700; fill: #fb923c; }
+      .bg { fill: #f7f5ef; }
+      .panel { fill: #ffffff; stroke: #d9d2c2; stroke-width: 1.4; rx: 10; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 18px; font-weight: 700; fill: #21201c; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #5b5246; }
+      .h4 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 700; fill: #21201c; }
+      .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.5px; fill: #36332c; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; fill: #2563a6; }
+      .z-heap { fill: #e8f0fa; stroke: #17699c; stroke-width: 1.4; rx: 6; }
+      .z-net { fill: #faf1e0; stroke: #b85614; stroke-width: 1.4; rx: 6; }
+      .z-mgd { fill: #faeaea; stroke: #b83232; stroke-width: 1.6; rx: 6; }
+      .z-meta { fill: #f2eee4; stroke: #5b5246; stroke-width: 1.2; rx: 6; }
+      .z-ovh { fill: #e6f2ea; stroke: #267355; stroke-width: 1.4; rx: 6; }
+      .warn { font-family: -apple-system, sans-serif; font-size: 11.5px; font-weight: 700; fill: #b83232; }
+      .orange { font-family: -apple-system, sans-serif; font-size: 11.5px; font-weight: 700; fill: #b85614; }
     </style>
   </defs>
 

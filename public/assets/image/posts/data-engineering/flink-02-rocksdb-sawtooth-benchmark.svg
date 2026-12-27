@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430">
   <defs>
     <style>
-      .bg { fill: #0d1117; }
-      .panel { fill: #161b22; stroke: #30363d; stroke-width: 1.2; rx: 8; }
-      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 18px; font-weight: 700; fill: #e6edf3; }
-      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #8b949e; }
-      .axis { stroke: #484f58; stroke-width: 1.2; }
-      .grid { stroke: #21262d; stroke-width: 1; stroke-dasharray: 4 4; }
-      .tick { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; fill: #8b949e; }
-      .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #c9d1d9; }
-      .red-line { fill: none; stroke: #f87171; stroke-width: 3; }
-      .green-line { fill: none; stroke: #34d399; stroke-width: 3; }
-      .dot-red { fill: #f87171; }
-      .dot-green { fill: #34d399; }
-      .ann { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.5px; font-weight: 700; fill: #fbbf24; }
-      .ann-sub { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; fill: #e6edf3; }
+      .bg { fill: #f7f5ef; }
+      .panel { fill: #ffffff; stroke: #d9d2c2; stroke-width: 1.2; rx: 8; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 18px; font-weight: 700; fill: #21201c; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #5b5246; }
+      .axis { stroke: #c4baa4; stroke-width: 1.2; }
+      .grid { stroke: #ece8dd; stroke-width: 1; stroke-dasharray: 4 4; }
+      .tick { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; fill: #5b5246; }
+      .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #36332c; }
+      .red-line { fill: none; stroke: #b83232; stroke-width: 3; }
+      .green-line { fill: none; stroke: #267355; stroke-width: 3; }
+      .dot-red { fill: #b83232; }
+      .dot-green { fill: #267355; }
+      .ann { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.5px; font-weight: 700; fill: #9a6700; }
+      .ann-sub { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; fill: #21201c; }
     </style>
   </defs>
 
@@ -57,7 +57,7 @@
   <circle cx="523.2" cy="197.7" r="3.5" class="dot-red"/>
   <circle cx="741.1" cy="156.9" r="3.5" class="dot-red"/>
   <circle cx="865.4" cy="116.4" r="4.5" class="dot-red"/>
-  <text x="855" y="106" text-anchor="end" class="ann-sub" fill="#f87171">314.5 MiB (t=63s, 무제한 선형 폭증)</text>
+  <text x="855" y="106" text-anchor="end" class="ann-sub" style="fill:#b83232">314.5 MiB (t=63s, 무제한 선형 폭증)</text>
 
   <!-- Run 6 (10s TTL + Compaction Filter): (5,11.63)(10,39.89)(15,68.14)(20,96.40)(25.1,83.75)(30.1,111.85)(35.1,139.88)(40.1,168.05)(45.1,83.65)(50.1,111.98)(55.1,140.00)(60.1,167.95) -->
   <polyline class="green-line" points="151.5,341.4 213.1,320.4 274.6,299.4 336.2,278.4 398.9,287.8 460.5,266.9 522.0,246.1 583.5,225.2 645.1,287.9 706.6,266.8 768.2,246.0 829.7,225.2"/>
@@ -69,17 +69,17 @@
   <circle cx="829.7" cy="225.2" r="4" class="dot-green"/>
 
   <!-- Sawtooth annotations -->
-  <line x1="398.9" y1="287.8" x2="398.9" y2="322" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <line x1="398.9" y1="287.8" x2="398.9" y2="322" stroke="#9a6700" stroke-width="1.2" stroke-dasharray="3 2"/>
   <text x="398.9" y="336" text-anchor="middle" class="ann">1차 컴팩션 (83.8 MiB, 업로드 3x)</text>
 
-  <line x1="645.1" y1="287.9" x2="645.1" y2="322" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <line x1="645.1" y1="287.9" x2="645.1" y2="322" stroke="#9a6700" stroke-width="1.2" stroke-dasharray="3 2"/>
   <text x="645.1" y="336" text-anchor="middle" class="ann">2차 컴팩션 (83.7 MiB, 업로드 3x)</text>
 
   <text x="583.5" y="213" text-anchor="middle" class="ann-sub">지연 회수 피크 168.1 MiB</text>
   <text x="829.7" y="213" text-anchor="middle" class="ann-sub">168.0 MiB (상한 수렴)</text>
 
   <!-- Legend -->
-  <rect x="110" y="92" width="415" height="52" fill="#0d1117" stroke="#30363d" rx="6"/>
+  <rect x="110" y="92" width="415" height="52" fill="#f7f5ef" stroke="#d9d2c2" rx="6"/>
   <line x1="126" y1="109" x2="154" y2="109" class="red-line"/>
   <text x="164" y="113" class="lbl">No TTL (fix=false): 63초 기준 314.5 MiB 선형 증가</text>
   <line x1="126" y1="131" x2="154" y2="131" class="green-line"/>
