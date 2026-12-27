@@ -77,7 +77,7 @@ B2E 분석, B2C 쇼핑 상담, 상품 추천을 하나의 멀티에이전트 허
 - `guoglestore-finance-sa`: BigQuery `guoglestore_mart`/`AGENTS` 데이터 뷰어 + `jobUser` + Vertex AI + B2E OKF 버킷 읽기 전용 (Spanner, Firestore, ERP 접근 불가).
 - `guoglestore-ops-sa`: B2E OKF 읽기 전용 + Vertex AI + Spanner FGAC `guoglestore_ops_proposer` (그래프 조회 및 `ActionProposals` 제한적 INSERT).
 - `guoglestore-ops-exec-sa`: LLM 호출 권한이 없는 전용 실행기로, Spanner FGAC `guoglestore_ops_executor` 상태/리스 갱신, `catalog_cdc` 토픽 발행, Direct VPC Egress를 통한 사내 `https://` ERP 호출 전담.
-- `gougleshop-b2c-sa`: `gougle-shop` DB로 조건부 제한된 Firestore `datastore.user`, 개별 시크릿(`gougleshop-session-secret`, `gougleshop-pg-webhook-secret`) 단위 `secretAccessor`, B2C 고객용 OKF 버킷, `catalog_cdc` 구독, Vertex AI 권한 보유 (BigQuery, Spanner, B2E 버킷 및 B2E 시크릿 접근 불가).
+- `gougleshop-b2c-sa`: `gougle-shop` DB로 조건부 제한된 Firestore `datastore.user`, 개별 시크릿(`gougleshop-session-secret`, `gougleshop-pg-webhook-secret`) 단위 `secretAccessor`, B2C 고객용 OKF 버킷, `catalog_cdc` 구독, Vertex AI 권한, 사설 RecSys Cloud Run 호출용 `roles/run.invoker`(플레인 레포 소유) 보유 (BigQuery, Spanner, B2E 버킷 및 B2E 시크릿 접근 불가).
 - `gouglestyle-recsys-sa`: RecSys 아티팩트 버킷, `catalog_cdc` 구독, `recsys_telemetry` 발행, Vertex AI 권한 보유 (Spanner, B2C 결제/주문 쓰기 불가).
 
 ---
@@ -171,7 +171,7 @@ class RecallSyncEvent:
         return self.sku_id
 ```
 
-1. **순서 역전 및 중복 전달 방지**: Pub/Sub 구독에 `enable_message_ordering = true`와 `ordering_key = sku_id`를 지정하고, 소비자는 `incoming.event_version > stored.event_version` 조건부 쓰기로 지연 도착한 과거 `RESTOCKED` 이벤트가 최신 `RECALL_ACTIVATED`를 덮어쓰지 못하게 막습니다. 5회 실패 메시지는 Dead-Letter Topic(`gougle-catalog-cdc-dlq`)으로 격리한 뒤 주기적 스냅샷 재조정으로 복구합니다.
+1. **순서 역전 및 중복 전달 방지**: Pub/Sub 구독에 `enable_message_ordering = true`와 `ordering_key = sku_id`를 지정하고, 소비자는 `incoming.event_version > stored.event_version` 조건부 쓰기로 지연 도착한 과거 `RESTOCKED` 이벤트가 최신 `RECALL_ACTIVATED`를 덮어쓰지 못하게 막습니다. 단일 `sku_id`의 Head-of-Line Blocking을 막기 위해 5회 실패 메시지는 Dead-Letter Topic(`gougle-catalog-cdc-dlq`)으로 격리한 뒤 주기적 스냅샷 재조정으로 복구합니다.
 2. **1-5초 Split-Brain 이중 방어**: 한국 리테일 타임세일이나 라이브커머스 급증 구간에서 RecSys Redis 마스크 갱신이 1-5초 지연되어 품절/리콜 SKU가 추천 응답에 섞일 수 있습니다. B2C는 RecSys가 반환한 `item_id`를 Firestore `products` 문서로 하이드레이션해 1차 필터링하고, 최종 주문 예약 트랜잭션에서 `is_recalled`와 재고를 원자적으로 재확인해 리콜 결제를 `0%`로 차단합니다.
 3. **텔레메트리 환류**: B2C 주문, 클릭 로그와 RecSys의 OPE propensity 로그가 `gougle-recsys-telemetry` 토픽을 거쳐 BigQuery로 적재되며, B2E 재무 마트와 T+1 추천 모델 재학습으로 이어집니다.
 
@@ -292,7 +292,7 @@ IAM 프록시(`gcloud run services proxy`, `127.0.0.1:8082` → 서울 Cloud Run
 | 단계 | 활성화 범위 및 인프라 구성 | 월간 고정(유휴) 하한 | 예상 월간 총 TCO | 비고 |
 | :--- | :--- | :---: | :---: | :--- |
 | **Tier 0: 로컬 테스트** | 통합 계약 + 3개 레포 로컬 테스트 (`DuckDB`, `SQLite`, `OpenCLIP`) | `$0` | `$0` (`0원`) | 로컬 테스트 **97건** (B2E 63 + B2C 21 + RecSys 4 + 통합 계약 9) |
-| **Tier 1: 서버리스 B2C + RecSys** | `enable_b2c_shop`, `enable_recsys` (Cloud Run `min-instances=0`, Firestore, Serverless Hybrid RecSys) | `$0` | `$600-$760` (`84-106만원`) | B2C 10만 턴 `$512-$670` + RecSys `$92/월` |
+| **Tier 1: 서버리스 B2C + RecSys** | `enable_b2c_shop`, `enable_recsys` (Cloud Run `min-instances=0`, Firestore, Serverless Hybrid RecSys) | `$0` | `$604-$762` (`85-107만원`) | B2C 10만 턴 `$512-$670` + RecSys `$92/월` |
 | **Tier 2: + B2E 재무 & 상시 웜** | Tier 1 + `enable_b2e_finance` + Cloud Run `min-instances=1` + Memorystore Redis 기본형 | `$70-$115` | `$720-$950` (`101-133만원`) | 콜드스타트 제거 + Redis 핫 상태 + BigQuery 스캔 |
 | **Tier 3: 전사 3-Plane 엔터프라이즈** | 4개 플래그 전체 + Cloud Spanner Enterprise 100 PU (서울) + Vector Search 2.0 | `$170-$245` | `$950-$1,350` (`133-189만원`) | Spanner 100 PU (`~$100-$130/월`, 컴퓨트 `~$89.8` + 스토리지, 백업 포함) + 공급망 그래프 및 HITL 포함. 인프라 및 토큰 기준(Gemini Enterprise 사용자당 시트 라이선스 별도) |
 
