@@ -19,13 +19,13 @@ series: apache-flink
 seriesOrder: 1
 ---
 
-전체 데이터 팀 기준으로 보면 Apache Flink는 대중적인 도구가 아닙니다. 대다수 기업은 15분-1시간 증분 배치(BigQuery, Snowflake, dbt)나 관리형 Cloud Dataflow, 단순 Kafka Consumer로 요구사항을 충족합니다. 그러나 초당 수만 건 이상의 이벤트에서 상태(State)를 유지하며 수 초 이내에 집계, 조인, 이상 탐지를 처리해야 하는 대규모 트래픽 환경에서는 이야기가 달라집니다.
+전체 데이터 팀 기준으로 보면 Apache Flink는 대중적인 도구가 아닙니다. 대다수 기업은 15분-1시간 증분 배치(BigQuery, Snowflake, dbt)나 관리형 Cloud Dataflow, 단순 Kafka Consumer로 요구사항을 충족합니다. 그러나 초당 수만 건 이상의 이벤트에서 상태(State)를 유지하며 수 초 이내에 집계, 조인, 이상 탐지를 처리해야 하는 환경에서는 기존 배치나 단순 컨슈머만으로 지연과 상태 일관성 요구를 맞추기 어렵습니다.
 
-국내에서도 토스, 네이버, 카카오, 우아한형제들, 당근처럼 대규모 실시간 정산, CDC, 광고 빈도 제한(Frequency Capping), 실시간 추천과 이벤트 팬아웃 파이프라인을 운영하는 조직들이 공개 기술 블로그와 컨퍼런스를 통해 Flink 운영 사례를 공유하고 있습니다. 토스는 Kafka와 Flink 스택에 RocksDB 메모리, 컴팩션 튜닝을 적용해 광고 Frequency Capping 집계를 일주일 단위까지 확장했고, 네이버는 네이버페이의 대규모 DB CDC 복제 파이프라인과 실시간 광고 집계(Flink + Paimon)에 도입했습니다. 카카오는 Flink CDC와 Iceberg 적재 및 쿠버네티스 기반 실시간 로그 플랫폼을, 우아한형제들은 실시간 마케팅과 반응형 추천 파이프라인을, 당근은 하루 160억 건 규모의 실시간 Event Bus(`Broadcast State`)와 Flink Kubernetes Operator 기반의 MongoDB CDC 체크포인트 자동 복구 체계를 운영 사례로 공개했습니다.
+국내에서도 토스, 네이버, 카카오, 우아한형제들, 당근처럼 대규모 실시간 정산, CDC, 광고 빈도 제한(Frequency Capping), 실시간 추천과 이벤트 팬아웃 파이프라인을 운영하는 조직들이 공개 기술 블로그와 컨퍼런스를 통해 Flink 운영 사례를 공유하고 있습니다. 토스는 Kafka와 Flink 스택에 RocksDB 메모리, 컴팩션 튜닝을 적용해 광고 Frequency Capping 집계를 일주일 단위까지 확장했고, 네이버는 네이버페이의 대규모 DB CDC 복제 파이프라인과 실시간 광고 집계(Flink + Paimon)에 도입했습니다. 카카오는 Flink CDC와 Iceberg 적재 및 쿠버네티스 기반 실시간 로그 플랫폼을, 우아한형제들은 실시간 마케팅과 반응형 추천 파이프라인을 운영 사례로 공개했습니다. 당근 역시 하루 160억 건 규모의 실시간 Event Bus(`Broadcast State`)와 Flink Kubernetes Operator 기반의 MongoDB CDC 체크포인트 자동 복구 체계를 공유했습니다.
 
 현업 스트리밍 팀이 자주 부딪히는 병목은 크게 네 가지입니다. 상태 크기와 복구 시간의 결합, 백프레셔로 인한 체크포인트 연쇄 붕괴, RocksDB Native Off-Heap 메모리 OOMKilled(Exit 137), 그리고 배포, 스키마 변경 시 Savepoint 호환성 문제입니다. 2025년 3월 Apache Flink 2.0이 출시된 이후 2.x 생태계가 확산 중이지만, 2.0에서 구형 `SourceFunction`/`SinkFunction`이 제거되고 Java 17 이상이 강제되며 Savepoint 호환성이 단절된 탓에, 2026년 말 현재 대다수 프로덕션 자산은 여전히 **Flink 1.20 LTS** 위에서 운영됩니다.
 
-이번 2부작 시리즈는 앞선 [데이터 엔지니어링 3편](/data/2026/12/18/data-engineering-roadmap-and-reference-architectures/)에서 체크리스트로만 짚었던 Flink 운영 이슈를 실제 테스트와 프로덕션 설정 수준까지 풀어냅니다. 1편에서는 로컬 Apache Flink 1.20.1 클러스터에서 재현한 3대 장애(유휴 파티션 워터마크 정체와 Late DLQ, 백프레셔 체크포인트 타임아웃, RocksDB 상태 폭주 및 컴팩션 쓰기 증폭)와 TaskManager 메모리 모델, RocksDB OOM, Hot-Key Skew, Flink SQL 튜닝을 다룹니다.
+이번 2부작 시리즈는 앞선 [데이터 엔지니어링 3편](/data/2026/12/18/data-engineering-roadmap-and-reference-architectures/)에서 체크리스트로만 짚었던 Flink 운영 이슈를 실제 테스트와 프로덕션 설정 수준까지 풀어냅니다. 1편에서는 로컬 Flink 클러스터에서 재현한 3대 장애와 TaskManager 메모리 모델, RocksDB OOM, Hot-Key Skew, Flink SQL 튜닝을 다룹니다.
 
 <!--more-->
 
@@ -33,7 +33,7 @@ seriesOrder: 1
 
 ## 1. 실험 환경과 경계 조건, 3대 장애 요약
 
-모든 수치는 로컬 Apache Flink `1.20.1` (`cb1e7b5`, `taskmanager.numberOfTaskSlots: 4`, `taskmanager.memory.process.size: 2048m`) 클러스터에서 별도 작성한 Java DataStream 테스트 잡(`FlinkOpsPlaybookJob`)에 `--scenario`와 `--fix` 플래그만 바꾸어 실행하고, Flink REST API(`/jobs/{id}/checkpoints`, `/vertices/{id}/metrics`, `/backpressure`)로 수집한 결과입니다. 용량 단위는 바이너리 기준인 **MiB**(`1024^2` 바이트)로 통일했습니다.
+모든 수치는 로컬 Apache Flink `1.20.1` (`cb1e7b5`, `taskmanager.numberOfTaskSlots: 4`, `taskmanager.memory.process.size: 2048m`) 클러스터에서 별도 작성한 Java DataStream 테스트 잡(`FlinkOpsPlaybookJob`)에 `--scenario`와 `--fix` 플래그만 바꾸어 실행하고, Flink REST API(`/jobs/{id}/checkpoints`, `/vertices/{id}/metrics`, `/backpressure`)로 수집한 결과입니다(프로덕션 신규 배포 시에는 2026년 12월 기준 최신 1.20 LTS 패치인 `1.20.4` 적용을 전제로 합니다). 용량 단위는 바이너리 기준인 **MiB**(`1024^2` 바이트)로 통일했습니다.
 
 **실험 환경의 경계 조건**: 로컬 환경 제약으로 단일 TaskManager와 OpenJDK 11을 사용했습니다. 프로덕션 표준 런타임은 Java 17(G1GC/ZGC, Flink 2.0+ 필수)이며, 단일 TaskManager 환경은 멀티 노드 간 TCP/Netty 네트워크 셔플, 실제 Kafka 브로커 멀티 파티션 할당, 대용량 RocksDB Managed Memory 경합이 프로덕션과 다릅니다. 아래 수치는 장애 메커니즘과 상대적 패턴을 재현한 결과이며, 실제 절대 지연과 용량은 프로덕션 환경에서 별도로 측정합니다.
 
@@ -43,7 +43,7 @@ seriesOrder: 1
 | :--- | :--- | :--- | :--- |
 | **Lab A: 유휴 파티션 워터마크 정체** | 21초 이상 윈도우 방출 `0건` 정체 후 재개 시 36개 일괄 폭주 | `withIdleness(5s)` 적용 후 유휴 정체 해소(누적 `16 → 36건`), 지연 이벤트 `150/150건` DLQ 격리 | 일시 지연 파티션의 Late Data 드롭 위험 및 `allowedLateness` 재방출 중복 위험(DLQ, 멱등 싱크 필수) |
 | **Lab B: 백프레셔 체크포인트 타임아웃** | 종료 시점 완료 6건 중 성공 3 / 실패 3(실패율 50%, 진행 중 1건 제외), 완료 건도 `3,860-3,978ms` | Unaligned + Buffer Debloating 적용 후 `13/13` 완료(100%), `391-905ms` | 오퍼레이터 상태 `0.00 MiB`인데 인플라이트 버퍼 직렬화로 스냅샷 `1.21-1.45 MiB` 증가, 처리량 감소(`5,459 → 2,960`) |
-| **Lab C: RocksDB 상태 폭주** | No TTL 기준 63초 만에 `8.99 MiB → 314.52 MiB` 선형 폭증 | 10s TTL + Compaction Filter 적용 후 `83.7-168.1 MiB` 톱니 상한 수렴 | 만료 즉시 삭제되지 않고 Compaction 시점까지 지연 회수(피크 약 2배 디스크 여유), 컴팩션 직후 증분 업로드 크기 **3배 스파이크**(`28.0-28.4 → 83.8 MiB`) |
+| **Lab C: RocksDB 상태 폭주** | No TTL 기준 63초 만에 `8.99 MiB → 314.52 MiB` 선형 폭증 | 10s TTL + Compaction Filter 적용 후 `83.7-168.1 MiB` 톱니 상한 수렴 | 만료 즉시 삭제되지 않고 컴팩션 시점까지 지연 회수(피크 약 2배 디스크 여유), 컴팩션 직후 증분 업로드 크기 **3배 스파이크**(`28.0-28.4 → 83.8 MiB`) |
 
 ---
 
@@ -53,20 +53,20 @@ seriesOrder: 1
 
 Flink의 이벤트 시간(Event Time) 윈도우는 업스트림에서 들어오는 워터마크 중 **최솟값**(`min`)을 기준으로 전진합니다. Kafka 토픽에 여러 파티션이 있고 트래픽이 적은 새벽 시간대나 특정 지역 파티션 하나에 메시지가 끊기면, 나머지 파티션에 초당 수천 건이 들어와도 전체 워터마크가 멈춥니다. 결과적으로 집계와 경보가 정지했다가, 유휴 파티션에 뒤늦게 메시지 1건이 들어오는 순간 쌓여 있던 수십 개의 윈도우가 한꺼번에 쏟아지며 다운스트림 DB에 스파이크를 일으킵니다.
 
-실무에서 주의할 지점은 **워터마크 할당 위치**입니다. 보통 병렬도보다 Kafka 파티션 수가 많습니다(예: 파티션 32개, 병렬도 8 → 서브태스크당 4개 파티션). Flink 1.20의 FLIP-27 `KafkaSource`를 쓸 때 `env.fromSource(kafkaSource, strategy, ...)`로 `WatermarkStrategy`를 직접 넘기면 **개별 파티션(Split) 단위**로 워터마크와 idleness를 추적합니다. 반면 구형 `SourceFunction`이나 다운스트림 `.assignTimestampsAndWatermarks(strategy)`로 붙이면 **서브태스크 단위**로만 동작하므로, 같은 서브태스크 안의 4개 파티션 중 1개만 살아 있어도 나머지 유휴 파티션의 워터마크 정체를 감지하지 못하는 격차가 생깁니다.
+실무에서 주의할 지점은 **워터마크 할당 위치**입니다. 보통 병렬도보다 Kafka 파티션 수가 많습니다(예: 파티션 32개, 병렬도 8 → 서브태스크당 4개 파티션). Flink 1.20의 FLIP-27 `KafkaSource`를 쓸 때 `env.fromSource(kafkaSource, strategy, ...)`로 `WatermarkStrategy`를 직접 넘기면 **개별 파티션(Split) 단위**로 워터마크와 idleness를 추적합니다. 반면 구형 `SourceFunction`이나 다운스트림 `.assignTimestampsAndWatermarks(strategy)`로 붙이면 **서브태스크 단위**로만 동작하므로, 같은 서브태스크 안의 4개 파티션 중 1개만 살아 있어도 나머지 유휴 파티션의 워터마크 정체를 감지하지 못합니다.
 
 ### 2.2 처방 코드: `withIdleness`, `withWatermarkAlignment`, Late Data 방어
 
-`withIdleness()`만 단독으로 쓰면 빠른 파티션이 앞서나가며 느린 파티션의 정상 데이터를 대량 Late Drop시키거나 윈도우 상태를 폭증시킬 수 있습니다. Flink 1.15+에서 도입된 **Watermark Alignment**(`withWatermarkAlignment`, FLIP-182/217)를 함께 두어 파티션 간 최대 워터마크 편차(Drift)를 제한합니다. `withIdleness` 임계치는 가장 한산한 파티션의 평시 메시지 간격(p99)보다 넉넉하게(예: 1-5분) 잡는 것이 실무 기준입니다.
+`withIdleness()`만 단독으로 쓰면 빠른 파티션이 앞서나가며 느린 파티션의 정상 데이터를 대량 Late Drop시키거나 윈도우 상태를 폭증시킬 수 있습니다. Flink 1.15+에서 도입된 **Watermark Alignment**(`withWatermarkAlignment`, FLIP-182/217)를 함께 두어 파티션 간 최대 워터마크 편차(Drift)를 제한합니다. 다만 단일 파티션에 과거 타임스탬프가 오염되어 있거나 장시간 지연이 걸리면 정상 파티션 소비까지 함께 일시 정지될 수 있습니다. 장애 복구 시 완화할 수 있도록 `maxAllowedWatermarkDrift`는 코드에 하드코딩하지 않고 외부 설정 파라미터로 주입합니다. `withIdleness` 임계치는 가장 한산한 파티션의 평시 메시지 간격(p99)보다 넉넉하게(예: 1-5분) 잡는 것이 실무 기준입니다.
 
-또한 `allowedLateness`를 켜면 이미 닫힌 윈도우에 지연 레코드가 도착할 때마다 윈도우가 **재방출**(Late Firing)됩니다. 다운스트림 싱크(ClickHouse, RDB, Kafka)가 멱등 Upsert나 Retraction을 지원하지 않으면 매출, 정산 수치가 중복 집계됩니다. 멱등 싱크가 없는 환경에서는 `allowedLateness` 대신 `sideOutputLateData` DLQ 격리와 `numLateRecordsDropped` 메트릭 알람으로 처리합니다.
+또한 `allowedLateness`를 켜면 이미 닫힌 윈도우에 지연 레코드가 도착할 때마다 윈도우가 **재방출**(Late Firing)됩니다. 다운스트림 싱크(ClickHouse, RDB, Kafka)가 멱등 Upsert나 Retraction을 지원하지 않으면 매출, 정산 수치가 중복 집계됩니다. 멱등 싱크가 없는 환경에서는 `allowedLateness` 대신 `sideOutputLateData`로 지연 레코드를 DLQ 토픽에 격리합니다. 주의할 점은 `WindowOperator` 내부 구현상 `sideOutputLateData`를 설정하면 지연 레코드가 Side Output으로 라우팅되면서 기본 `numLateRecordsDropped` 메트릭은 `0`으로 유지된다는 사실입니다. 따라서 DLQ를 쓸 때는 DLQ 싱크 출력량이나 커스텀 카운터(예: Lab A의 `late_dlq`)에 알람을 걸고, `numLateRecordsDropped`는 Side Output 없이 지연 레코드를 폐기하는 파이프라인에서만 알람 지표로 씁니다.
 
 ```java
 WatermarkStrategy<OrderEvent> strategy = WatermarkStrategy
     .<OrderEvent>forBoundedOutOfOrderness(Duration.ofSeconds(2))
     .withTimestampAssigner((event, ts) -> event.eventTimeMs)
     .withIdleness(Duration.ofSeconds(5)) // 프로덕션에서는 한산 파티션 p99 간격 이상(1-5분) 설정
-    .withWatermarkAlignment("orders-group", Duration.ofSeconds(20), Duration.ofSeconds(1));
+    .withWatermarkAlignment("orders-group", Duration.ofSeconds(params.getLong("watermark.max-drift-sec", 20L)), Duration.ofSeconds(1));
 
 // 실무에서는 FLIP-27 KafkaSource에 strategy를 직접 전달해 Split(파티션) 단위 추적 활성화
 DataStream<OrderEvent> stream = env.fromSource(kafkaSource, strategy, "kafka-orders");
@@ -105,10 +105,10 @@ SingleOutputStreamOperator<String> windowed = stream
 
 ### 3.2 처방 코드 (Flink 1.20 설정 기준)와 Buffer Debloating
 
-Flink 1.20에서는 구형 `org.apache.flink.streaming.api.CheckpointingMode`와 `enableUnalignedCheckpoints()`가 deprecated되고 `org.apache.flink.core.execution.CheckpointingMode` 및 `CheckpointingOptions` 기반 설정으로 전환되었습니다. 백프레셔 시 버퍼 크기를 동적으로 줄이는 Buffer Debloating(`taskmanager.network.memory.buffer-debloat.*`)은 `config.yaml` 또는 `Configuration`에서 함께 설정합니다.
+Flink 1.20에서는 구형 `org.apache.flink.streaming.api.CheckpointingMode`와 `enableUnalignedCheckpoints()`가 deprecated되고 `org.apache.flink.core.execution.CheckpointingMode` 및 `CheckpointingOptions` 기반 설정으로 전환되었습니다. 잡 코드에서 `Configuration`을 생성한 경우 반드시 `StreamExecutionEnvironment.getExecutionEnvironment(conf)`로 넘겨 바인딩해야 적용됩니다. 백프레셔 시 버퍼 크기를 동적으로 줄이는 Buffer Debloating(`taskmanager.network.memory.buffer-debloat.*`)은 TaskManager 기동 옵션이므로, Session 클러스터에서는 잡 코드가 아니라 `config.yaml`이나 `FlinkDeployment` 레벨에서 설정해야 반영됩니다.
 
 ```java
-// Flink 1.20+ 권장 설정 방식 (Configuration / config.yaml 기준)
+// 1. 잡 레벨 체크포인트 설정 (Flink 1.20+ CheckpointingOptions 기준)
 Configuration conf = new Configuration();
 conf.set(CheckpointingOptions.CHECKPOINTING_INTERVAL, Duration.ofSeconds(2));
 conf.set(CheckpointingOptions.CHECKPOINTING_CONSISTENCY_MODE, CheckpointingMode.EXACTLY_ONCE);
@@ -118,11 +118,16 @@ conf.set(CheckpointingOptions.ENABLE_UNALIGNED, true);
 // 실험에서는 0ms 즉시 전환; 프로덕션에서는 timeout 60s+, aligned-timeout 5-10s 하이브리드 구성
 conf.set(CheckpointingOptions.ALIGNED_CHECKPOINT_TIMEOUT, Duration.ofMillis(0));
 
-// Buffer Debloating (인플라이트 버퍼 축소로 스냅샷 팽창 완화)
-conf.setString("taskmanager.network.memory.buffer-debloat.enabled", "true");
-conf.setString("taskmanager.network.memory.buffer-debloat.target", "500ms");
-conf.setString("taskmanager.network.memory.buffer-debloat.samples", "20");
-conf.setString("taskmanager.network.memory.buffer-debloat.threshold-percentages", "25");
+StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment(conf);
+```
+
+```yaml
+# 2. TaskManager 기동 설정 (config.yaml / FlinkDeployment)
+# Buffer Debloating: 인플라이트 버퍼 축소로 Unaligned 스냅샷 팽창 완화
+taskmanager.network.memory.buffer-debloat.enabled: "true"
+taskmanager.network.memory.buffer-debloat.target: 500ms
+taskmanager.network.memory.buffer-debloat.samples: "20"
+taskmanager.network.memory.buffer-debloat.threshold-percentages: "25"
 ```
 
 ### 3.3 테스트 결과와 프로덕션 4대 제약
@@ -149,7 +154,7 @@ conf.setString("taskmanager.network.memory.buffer-debloat.threshold-percentages"
 
 ## 4. Lab C: RocksDB 상태 폭주, 지연 회수, 컴팩션 3배 쓰기 증폭
 
-### 4.1 장애 메커니즘과 `StateTtlConfig` 설정 정밀화
+### 4.1 장애 메커니즘과 `StateTtlConfig` 세부 설정
 
 대규모 사용자 세션, 주문 중복 제거, 광고 빈도 제한처럼 키 카디널리티가 끝없이 늘어나는 파이프라인에서 `EmbeddedRocksDBStateBackend`에 TTL을 두지 않으면 로컬 디스크와 원격 증분 체크포인트가 선형으로 폭증합니다.
 
@@ -174,17 +179,18 @@ desc.enableTimeToLive(ttlConfig);
 * **No TTL (`fix=false`)**: `8.99 MiB` (`t=0s`) → `120.83 MiB` (`t=20s`) → `204.97 MiB` (`t=35s`) → **`314.52 MiB`** (`t=63s`, 253,869건 갱신)로 상한 없이 직선 증가했습니다.
 * **10s TTL + Compaction Filter (`fix=true`)**: 더 많은 갱신(281,807건)을 처리하면서도 `11.63 MiB` → `96.40 MiB` (`t=20s`) → **1차 컴팩션 `83.75 MiB` (`t=25.1s`)** → `168.05 MiB` (`t=40.1s`) → **2차 컴팩션 `83.65 MiB` (`t=45.1s`)** → `167.95 MiB` (`t=60.1s`)로 상한에 수렴했습니다(`fix=false` 최종치 `314.52 MiB` 대비 컴팩션 직후 기준 **73.4% 감소**).
 
-테스트 결과에는 대규모 운영에서 자주 놓치는 **세 가지 함정**이 드러납니다.
+테스트 결과에는 대규모 운영에서 자주 놓치는 **네 가지 함정**이 드러납니다.
 
 1. **쓰기량 기반 지연 회수(Lazy Compaction Reclamation)**: 그래프의 톱니는 고정 시간(20초) 타이머가 아닌 쓰기량 기준입니다. **RocksDB L0 SST 파일 개수 임계치**가 찰 때마다 컴팩션이 발동하며 나타난 패턴입니다. 피크(`168.1 MiB`)가 바닥(`83.7 MiB`)의 약 2배까지 치솟으므로 로컬 SSD는 정상 상태의 2-2.5배 여유가 필요하며, 트래픽이 끊기는 야간에는 쓰기가 없어 만료된 상태가 수 시간 동안 디스크에 남을 수 있어 `periodicCompactionTime` 설정이 중요합니다.
 2. **컴팩션 직후 증분 체크포인트 3배 쓰기 증폭(Write Amplification)**: `fix=true`의 원본 측정 로그에서 평상시 체크포인트당 원격 업로드 크기(`checkpointed_size`)는 `28.0-28.4 MiB`였으나, 1차, 2차 컴팩션 직후인 `chk-5`(`t=25.1s`)와 `chk-9`(`t=45.1s`)에서는 **`83.8 MiB`와 `83.7 MiB`로 3배 급증**했습니다. 컴팩션으로 기존 SST 파일이 새로운 L1 SST 파일로 재작성되면서 Flink가 새 파일 전체를 원격 스토리지(GCS/S3)에 재업로드하기 때문입니다. 대규모 상태 잡에서 컴팩션과 체크포인트가 겹치면 네트워크 대역폭과 GCS PUT 트래픽이 순간 폭증합니다.
-3. **Processing Time 전용 제약, Timer Coalescing, Timer Service 선택**: `StateTtlConfig`는 Processing Time만 지원합니다. 장애 복구로 Kafka 과거 오프셋을 대량 리플레이하면 이미 지난 이벤트가 현재 시각으로 다시 쓰이며 TTL이 연장됩니다. Event Time 기준 정밀 만료가 필요해 `KeyedProcessFunction`의 `registerEventTimeTimer()`를 쓸 때는, 수천만 키마다 개별 타이머를 등록하면 Timer State 폭주와 동시 Firing 스파이크가 생기므로 **Timer Coalescing**(`long bucketTs = ((eventTs / 60_000L) + 1) * 60_000L;`처럼 1분, 5분 버킷으로 반올림해 묶기)을 적용합니다. 또한 `state.backend.rocksdb.timer-service.factory` 기본값인 `ROCKSDB`는 디스크 I/O가 증가하는 대신 메모리가 안전하고, `HEAP`으로 바꾸면 Firing이 빨라지지만 수천만 타이머가 쌓일 때 JVM Heap OOM 위험이 생깁니다.
+3. **Processing Time 전용 제약**: `StateTtlConfig`는 Processing Time만 지원합니다. 장애 복구로 Kafka 과거 오프셋을 대량 리플레이하면 이미 지난 이벤트가 현재 시각으로 다시 쓰이며 TTL이 연장됩니다.
+4. **Event Time 타이머 폭주 방어 (`Timer Coalescing`과 `Timer Service`)**: Event Time 기준 정밀 만료가 필요해 `KeyedProcessFunction`의 `registerEventTimeTimer()`를 쓸 때는, 수천만 키마다 개별 타이머를 등록하면 Timer State 폭주와 동시 Firing 스파이크가 생깁니다. 이때 `long bucketTs = ((eventTs / 60_000L) + 1) * 60_000L;`처럼 1분, 5분 버킷으로 반올림해 묶는 **Timer Coalescing**을 적용합니다. 또한 `state.backend.rocksdb.timer-service.factory` 기본값인 `ROCKSDB`는 디스크 I/O가 증가하는 대신 메모리가 안전하고, `HEAP`으로 바꾸면 Firing이 빨라지지만 수천만 타이머가 쌓일 때 JVM Heap OOM 위험이 생깁니다.
 
 ---
 
 ## 5. TaskManager 6개 메모리 영역과 RocksDB, DirectBuffer OOM 튜닝
 
-토스, 쿠팡, 네이버 같은 대규모 Flink 운영팀이 디스크 용량보다 더 자주 겪는 장애는 쿠버네티스 컨테이너의 `OOMKilled (Exit 137)`과 Netty 셔플 구간의 `OutOfMemoryError: Direct buffer memory`입니다. JVM Heap만 보면 문제가 없어 보이는데 파드가 계속 죽는 이유는 Flink TaskManager 프로세스 메모리가 6개 영역으로 나뉘며 Off-Heap 비중이 매우 크기 때문입니다.
+대규모 Flink 운영 환경에서 디스크 용량과 함께 자주 발생하는 장애는 쿠버네티스 컨테이너의 `OOMKilled (Exit 137)`과 Netty 셔플 구간의 `OutOfMemoryError: Direct buffer memory`입니다. JVM Heap만 보면 문제가 없어 보이는데 파드가 계속 죽는 이유는 Flink TaskManager 프로세스 메모리가 6개 영역으로 나뉘며 Off-Heap 비중이 매우 크기 때문입니다.
 
 ![Flink TaskManager 6개 메모리 영역과 OOM 장애 지점](/assets/image/posts/data-engineering/flink-04-taskmanager-memory-model.svg)
 
@@ -212,17 +218,44 @@ desc.enableTimeToLive(ttlConfig);
 * 병렬도가 64-256 이상으로 커지며 태스크 간 네트워크 채널 수가 급증하면 `IOException: Insufficient number of network buffers`가 발생합니다. 이 경우 `taskmanager.memory.network.fraction`을 `0.15-0.20`으로, `taskmanager.memory.network.max`를 `2g` 이상으로 상향하고 `buffer-debloat.enabled: true`를 병행합니다.
 * 반면 `java.lang.OutOfMemoryError: Direct buffer memory`는 외부 커넥터(Kafka, GCS, ClickHouse 등)나 Netty가 JVM `-XX:MaxDirectMemorySize`(`framework.off-heap + task.off-heap + network`) 한도를 초과해 Direct ByteBuffer를 할당할 때 발생합니다. 기본 `task.off-heap.size`가 `0m`이므로 해당 값을 `256m-512m` 이상으로 증설하거나 `framework.off-heap.size`를 늘려 해결합니다.
 
-### 5.3 `ConfigurableRocksDBOptionsFactory` 실전 튜닝 예시
+### 5.3 RocksDB 실전 튜닝: 선언적 `config.yaml` 우선과 커스텀 팩토리
 
-대용량 포인트 조회(FDS, 빈도 제한)와 고빈도 쓰기가 섞인 워크로드에서는 기본 RocksDB 설정으로 읽기 IOPS 폭주나 Write Stall이 발생합니다. `ConfigurableRocksDBOptionsFactory`로 Bloom Filter, Index/Filter 캐시 고정, 컴팩션 스타일을 워크로드에 맞게 명시합니다.
+Flink 1.20에서는 `state.backend.rocksdb.memory.managed: "true"`가 켜져 있으면 `cacheIndexAndFilterBlocks(true)`와 `pinL0FilterAndIndexBlocksInCache(true)`가 자동 활성화되며, 스레드 수, 열린 파일 상한, 컴팩션 스타일, Bloom Filter까지 대부분 `config.yaml` 선언적 키만으로 제어할 수 있습니다.
+
+특히 `state.backend.rocksdb.files.open` 기본값인 `-1`(무제한)은 파일 열기, 닫기 오버헤드를 줄여 주지만, 수만 개의 SST 파일이 쌓이는 대규모 상태 잡에서는 Block Cache 바깥 Native 메모리에 각 SST의 `TableReader` 메타데이터가 누적되어 Exit 137(Native RSS OOM)의 원인이 됩니다. OOM 방어가 필요한 프로덕션 환경에서는 `-1` 대신 상한(`1000-5000` 수준)을 명시하는 편이 안전합니다.
+
+```yaml
+# config.yaml (1차 권장: Flink 1.20 선언적 RocksDB 튜닝 및 선택적 메트릭)
+state.backend.type: rocksdb
+state.backend.rocksdb.predefined-options: FLASH_SSD_OPTIMIZED
+state.backend.rocksdb.memory.managed: "true"
+state.backend.rocksdb.memory.write-buffer-ratio: "0.5"
+state.backend.rocksdb.memory.high-prio-pool-ratio: "0.1"
+state.backend.rocksdb.thread.num: "4"           # TM vCPU 수에 맞춰 조정
+state.backend.rocksdb.files.open: "2000"        # -1(무제한) 대신 상한을 두어 TableReader Native RSS 방어
+state.backend.rocksdb.compaction.style: LEVEL   # 읽기 균형형 LEVEL, 쓰기 집중형은 UNIVERSAL 검토
+state.backend.rocksdb.use-bloom-filter: "true"  # 포인트 조회 SST I/O 절감
+
+# RocksDB 내부 메트릭은 기본 비활성(OFF)이므로 필요한 DB Property만 선택 활성화 (JNI 오버헤드 주의)
+state.backend.rocksdb.metrics.estimate-live-data-size: "true"
+state.backend.rocksdb.metrics.cur-size-all-mem-tables: "true"
+state.backend.rocksdb.metrics.compaction-pending: "true"
+state.backend.rocksdb.metrics.num-files-at-level0: "true"
+state.backend.rocksdb.metrics.is-write-stopped: "true"
+state.backend.rocksdb.metrics.block-cache-capacity: "true"
+state.backend.rocksdb.metrics.block-cache-usage: "true"
+state.backend.rocksdb.metrics.block-cache-pinned-usage: "true"
+```
+
+위 옵션을 켠 항목은 Prometheus에 `flink_taskmanager_job_task_operator_rocksdb_*` 접두사로 노출됩니다. `cur_size_all_mem_tables`(쓰기 버퍼 점유), `block_cache_usage` / `block_cache_pinned_usage`(캐시 사용량 및 고정 비율), `num_files_at_level0`과 `is_write_stopped`(Write Stall 임박 여부)를 기준으로 `write-buffer-ratio`와 `high-prio-pool-ratio`를 조정합니다.
+
+선언적 키로 노출되지 않는 L0 Write Stall 임계치 상향(`setLevel0SlowdownWritesTrigger`)이나 커스텀 `BloomFilter` 비트 수 조정이 필요할 때만 `ConfigurableRocksDBOptionsFactory`를 구현해 `state.backend.rocksdb.options-factory`에 바인딩합니다. 이때 JNI Native 객체는 반드시 `handlesToClose`에 등록해 태스크 재시작 시 메모리 누수를 막고, `currentOptions.tableFormatConfig()`를 재사용해 `PredefinedOptions` 설정을 덮어쓰지 않도록 합니다.
 
 ```java
 public class ProductionRocksDBOptionsFactory implements ConfigurableRocksDBOptionsFactory {
     @Override
     public DBOptions createDBOptions(DBOptions currentOptions, Collection<AutoCloseable> handlesToClose) {
-        return currentOptions
-            .setMaxBackgroundJobs(4)              // Flush + Compaction 백그라운드 스레드
-            .setMaxOpenFiles(-1);                 // 파일 핸들 캐시 무제한 (반드시 cacheIndexAndFilterBlocks=true와 쌍으로 사용)
+        return currentOptions.setMaxOpenFiles(2000); // TableReader Native RSS 상한 유지
     }
 
     @Override
@@ -231,21 +264,16 @@ public class ProductionRocksDBOptionsFactory implements ConfigurableRocksDBOptio
         BloomFilter bloomFilter = new BloomFilter(10, false);
         handlesToClose.add(bloomFilter); // JNI Native 객체 누수 방지 (태스크 재시작 시 해제 필수)
 
-        // PredefinedOptions가 설정한 기존 테이블 옵션을 덮어쓰지 않도록 재사용
         BlockBasedTableConfig tableConfig =
             (currentOptions.tableFormatConfig() instanceof BlockBasedTableConfig)
                 ? (BlockBasedTableConfig) currentOptions.tableFormatConfig()
                 : new BlockBasedTableConfig();
-        tableConfig
-            .setFilterPolicy(bloomFilter)                      // 불필요한 SST 포인트 조회 I/O 차단
-            .setCacheIndexAndFilterBlocks(true)                // Index/Filter를 Block Cache 상한 내 통제
-            .setPinL0FilterAndIndexBlocksInCache(true);        // L0 핫 인덱스 캐시 고정
+        tableConfig.setFilterPolicy(bloomFilter);
 
         return currentOptions
             .setTableFormatConfig(tableConfig)
-            .setCompactionStyle(CompactionStyle.LEVEL)         // 읽기 균형형은 LEVEL, 대규모 쓰기 위주라면 UNIVERSAL 검토
-            .setLevel0SlowdownWritesTrigger(20)                // RocksDB 기본 기준선(쓰기 폭주 워크로드에서 상향 검토)
-            .setLevel0StopWritesTrigger(36);                   // L0 폭주 시 Write Stall 방어 임계치(기본 기준선)
+            .setLevel0SlowdownWritesTrigger(28) // 쓰기 폭주 워크로드에서 기본값(20/36) 대비 상향 조정 예시
+            .setLevel0StopWritesTrigger(48);
     }
 
     @Override
@@ -254,26 +282,6 @@ public class ProductionRocksDBOptionsFactory implements ConfigurableRocksDBOptio
     }
 }
 ```
-
-`.setMaxOpenFiles(-1)`은 `ulimit -n 65536` 이상 환경에서 파일 열기, 닫기 오버헤드를 없애 주지만, 열려 있는 모든 SST의 Index, Filter 블록이 Native 메모리에 상주할 수 있으므로 반드시 `setCacheIndexAndFilterBlocks(true)`와 쌍으로 써야 Native RSS 폭주(Exit 137)를 막을 수 있습니다. 작성한 팩토리는 `config.yaml`에 바인딩해 활성화합니다.
-
-```yaml
-# config.yaml (RocksDB 팩토리 바인딩 및 Managed Memory 비중 조정)
-state.backend.type: rocksdb
-state.backend.rocksdb.predefined-options: FLASH_SSD_OPTIMIZED
-state.backend.rocksdb.options-factory: com.example.flink.ProductionRocksDBOptionsFactory
-state.backend.rocksdb.memory.managed: "true"
-state.backend.rocksdb.memory.write-buffer-ratio: "0.5"
-state.backend.rocksdb.memory.high-prio-pool-ratio: "0.1"
-
-# RocksDB 내부 메트릭은 기본 비활성(OFF)이므로 필요한 항목만 선택 활성화 (전체 활성화 시 JNI 오버헤드 주의)
-state.backend.rocksdb.metrics.cur-size-all-mem-tables: "true"
-state.backend.rocksdb.metrics.compaction-pending: "true"
-state.backend.rocksdb.metrics.block-cache-hit: "true"
-state.backend.rocksdb.metrics.block-cache-miss: "true"
-```
-
-위 옵션을 켠 항목은 Prometheus에 `flink_taskmanager_job_task_operator_rocksdb_*` 접두사로 노출되며, `cur_size_all_mem_tables`(쓰기 버퍼 점유), `compaction_pending`(컴팩션 적체 여부), `block_cache_hit`/`miss`(캐시 적중률)를 기준으로 `write-buffer-ratio`와 `high-prio-pool-ratio`를 조정합니다.
 
 ---
 
@@ -305,13 +313,14 @@ SET 'table.exec.mini-batch.size' = '5000';
 SET 'table.optimizer.agg-phase-strategy' = 'TWO_PHASE';
 
 -- 4. COUNT(DISTINCT user_id) 편향 해소를 위한 Partial-Final 2단계 분할
+-- 주의: unbounded GROUP BY 내장 집계 전용(Window TVF, UDAF 미지원). 저카디널리티 키는 bucket-num 과다 설정 시 상태 팽창 주의
 SET 'table.optimizer.distinct-agg.split.enabled' = 'true';
 SET 'table.optimizer.distinct-agg.split.bucket-num' = '1024';
 ```
 
 **Unbounded Regular Join 상태 영구 누적과 Interval Join, `STATE_TTL` 힌트**
 
-* 시간 경계 없는 일반 조인은 양쪽 테이블의 모든 이력을 RocksDB에 영구 보관하므로, 시간 범위가 명확하면 **Interval Join**으로 작성하고, 일반 조인이 불가피하면 Flink 1.18+의 오퍼레이터별 `STATE_TTL` 힌트로 양쪽 테이블의 보존 기간을 다르게 지정합니다.
+* 시간 경계 없는 일반 조인은 양쪽 테이블의 모든 이력을 RocksDB에 영구 보관합니다. 시간 범위가 명확하면 **Interval Join**으로 작성하고, 일반 조인이 불가피하면 Flink 1.18+의 오퍼레이터별 `STATE_TTL` 힌트로 양쪽 테이블의 보존 기간을 다르게 지정합니다.
 
 ```sql
 -- 권장 1: 시간 경계가 명확한 Interval Join (워터마크 기준 만료 상태 자동 정리)
@@ -344,11 +353,14 @@ CREATE TABLE order_events (
   'connector' = 'kafka',
   'topic' = 'orders.raw',
   'properties.bootstrap.servers' = 'kafka:9092',
+  'properties.group.id' = 'order-events-consumer',
+  'scan.startup.mode' = 'group-offsets',
+  'properties.auto.offset.reset' = 'earliest',
   'format' = 'json'
 );
 ```
 
-이어지는 2편에서는 Kafka 2PC와 BigLake Iceberg 체크포인트 주기 분리, Savepoint와 State Schema Evolution 규율, 새벽 3시 Catch-up 백프레셔 재시작 루프를 끊는 온콜 런북, 그리고 GKE Local NVMe SSD와 Flink 2.0 ForSt 운영 아키텍처를 다룹니다.
+2편에서는 Kafka 2PC와 BigLake Iceberg 체크포인트 분리, Savepoint와 State Schema Evolution 규율, 새벽 3시 온콜 런북, 그리고 GKE와 Flink 2.0 ForSt 운영 아키텍처를 이어서 다룹니다.
 
 * **다음 글**: [2편: E2E 2PC, Savepoint, 3 AM 런북과 GKE, ForSt](/data/2026/12/28/flink-production-2-e2e-savepoint-oncall-gke-forst/)
 
