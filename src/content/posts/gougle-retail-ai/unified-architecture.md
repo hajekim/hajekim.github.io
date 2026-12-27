@@ -21,7 +21,7 @@ series: gouglestyle
 seriesOrder: 7
 ---
 
-가상의 한국 리테일 기업 구오글을 무대로 세 개의 시리즈를 연재했습니다. 사내 재무, 운영 에이전트([구오글스토어 B2E 7편](https://haje.dev/guoglestore/01-bigquery/)), 고객 대상 쇼핑 에이전트([구오글샵 B2C 6편](https://haje.dev/guogleshop/01-projection/)), 멀티스테이지 패션 AI 추천 엔진([구오글스타일 RecSys 6편](https://haje.dev/gouglestyle/01-data-multimodal/))까지 총 19편입니다.
+가상의 한국 리테일 기업 구오글을 무대로 세 개의 시리즈를 연재했습니다. 사내 재무, 운영 에이전트([구오글스토어 B2E 7편](https://haje.dev/guoglestore/01-bigquery/)), 고객 대상 쇼핑 에이전트([구오글샵 B2C 6편](https://haje.dev/guogleshop/01-projection/)), 멀티스테이지 패션 AI 추천 엔진([구오글스타일 RecSys 1-6편](https://haje.dev/gouglestyle/01-data-multimodal/))에 이 통합 아키텍처(7/7)까지 총 20편입니다.
 
 세 시스템을 하나의 리테일 조직 안에서 함께 운영하면, 개별 시리즈에서는 따로 떼어 다루었던 **플레인 간 경계와 데이터 계약**이 전면에 드러납니다. 사내 원가와 공급사 정산 정보는 고객 쇼핑몰로 한 글자도 넘어가지 않아야 하고, 마진을 반영하는 추천 엔진은 내부 점수를 계산하되 응답 직전에는 마진 필드를 완전히 걷어내야 합니다. 운영팀이 리콜을 발동하면 B2C 결제 차단과 추천 후보 제거가 수 초 안에 동시에 일어나야 합니다.
 
@@ -43,7 +43,7 @@ B2E 분석, B2C 쇼핑 상담, 상품 추천을 하나의 멀티에이전트 허
 | **AI / ML 조합** | `gemini-3.8-flash`, `4-neon`, `4-hydrogen` | `3.5-flash-lite` → `3.8-flash` 2티어 승격 | OpenCLIP, ALS, Two-Tower, LightGBM, LinUCB, 비동기 LLM |
 | **실패 시 피해** | 내부 결산 오류, 무단 ERP 실행 | 원가/공급사 유출, BOLA, 가격 위변조 | 품절/리콜 상품 노출, 브랜드 쏠림, LLM 비용 폭증 |
 
-세 영역을 물리적 런타임과 IAM 서비스 계정 단위로 분리하되, 데이터와 이벤트는 **명시적 계약과 CDC 이벤트 버스**로 연결하는 3-Plane 구조가 운영 안정성과 비용 효율을 동시에 만족합니다.
+세 영역을 물리적 런타임과 IAM 서비스 계정 단위로 분리하되, 데이터와 이벤트는 **명시적 계약과 CDC 이벤트 버스**로 연결하는 3-Plane 구조가 운영 안정성과 비용 효율을 동시에 충족합니다.
 
 ### 벤더 중립 3-Plane 통합 참조 아키텍처
 
@@ -124,16 +124,22 @@ def project_b2e_to_b2c(ledger_row: dict[str, Any]) -> dict[str, Any]:
 
 구오글샵(`gougle-shop`)의 쇼핑 에이전트가 고객의 최근 클릭 상품(`session_item_ids`)과 현재 월(`month`)을 담아 구오글스타일(`gougle-style`)의 사설 `POST /api/recommend` 엔드포인트를 IAM 인증으로 호출합니다.
 
-구오글스타일의 Stage 3 슬레이트 최적화기는 수익성을 높이기 위해 내부적으로 `margin_rate`를 사용하지만, 응답이 B2C 플레인으로 넘어가기 직전 `sanitize_recsys_slate()`가 `margin_rate`, `margin_pct`, `net_margin_krw`, `cost_krw`, `supplier_id`를 전부 제거합니다. 동시에 `is_recalled=True` 또는 `in_stock=False` 상품과 중첩 텍스트 내 B2E 토큰도 함께 차단하므로 쇼핑 에이전트 LLM 컨텍스트에는 원가나 마진 정보가 들어가지 않습니다.
+구오글스타일의 Stage 3 슬레이트 최적화기는 수익성을 높이기 위해 내부적으로 `margin_rate`를 사용하지만, 응답이 B2C 플레인으로 넘어가기 직전 `sanitize_recsys_slate()`가 TB-2와 동일한 **화이트리스트(`PUBLIC_RECSYS_ITEM_ALLOWLIST`)** 기반 투영으로 공개 허용 필드만 남기고 `margin_rate`, `margin_pct`, `net_margin_krw`, `cost_krw`, `supplier_id` 등 내부 필드를 원천 차단합니다. 동시에 리콜, 재고 필드가 누락되면 차단하는 **Fail-Closed** 검증(`is_recalled` 기본 `True`, `in_stock` 기본 `False`)과 중첩 텍스트 내 B2E 토큰 검사를 적용하므로 쇼핑 에이전트 LLM 컨텍스트에는 원가나 마진 정보가 들어가지 않습니다.
 
 ```python
-# contracts/schemas.py: TB-3 RecSys -> B2C margin stripper + hard recall/stockout filter
+# contracts/schemas.py: TB-3 RecSys -> B2C allowlist projection + fail-closed recall/stockout guard
+PUBLIC_RECSYS_ITEM_ALLOWLIST = frozenset({
+    "rank", "item_id", "title", "brand", "category", "garment_season",
+    "list_price_krw", "image_url", "reason", "propensity", "is_cold_start",
+})
+
 def sanitize_recsys_slate(raw_candidates: list[dict[str, Any]], *, top_k: int = 10) -> list[dict[str, Any]]:
     public_slate: list[dict[str, Any]] = []
     for item in raw_candidates:
-        if item.get("is_recalled", False) or not item.get("in_stock", True):
+        # Fail-Closed: 리콜/재고 필드가 누락되거나 비정상이면 차단
+        if item.get("is_recalled", True) or not item.get("in_stock", False):
             continue
-        cleaned = {k: v for k, v in item.items() if k not in RECSYS_FORBIDDEN_PUBLIC_FIELDS}
+        cleaned = {k: v for k, v in item.items() if k in PUBLIC_RECSYS_ITEM_ALLOWLIST}
         for key, value in cleaned.items():
             if _contains_b2e_leak(value):
                 raise TrustBoundaryViolationError(f"Confidential B2E token leaked in RecSys field '{key}'")
@@ -181,7 +187,7 @@ class RecallSyncEvent:
 | 2 | 오브젝트 및 지식 저장소 | **Cloud Storage** (3-버킷 분리) | B2E, B2C, RecSys | S3 / MinIO | 로컬 `okf_bundle/`, `okf_customer_bundle/`, `data/` |
 | 3 | B2C 문서 및 벡터 DB | **Cloud Firestore Native** (4x `768d`) | B2C | MongoDB Atlas / pgvector | SQLite + 인메모리 코사인 RRF |
 | 4 | 공급망 그래프 및 CQRS OLTP | **Cloud Spanner Enterprise** | B2E | Neo4j + CockroachDB | `networkx` + 스레드 안전 SQLite |
-| 5 | 대규모 ANN 인덱스 | **Vertex AI Vector Search** | RecSys | Milvus / Qdrant / OpenSearch | NumPy/FAISS 인메모리 (`12K` SKU `24.6 MB`) |
+| 5 | 대규모 ANN 인덱스 | **Vertex AI Vector Search 2.0** | RecSys | Milvus / Qdrant / OpenSearch | NumPy/FAISS 인메모리 (`12K` SKU `24.6 MB`) |
 | 6 | 서브-2ms 핫 상태 | **Memorystore for Redis** | RecSys, B2C | Self-managed Redis / Valkey | 인프로세스 LinUCB `A`/`b` 및 세션 딕셔너리 |
 | 7 | 크로스 플레인 이벤트 버스 | **Pub/Sub** (+ Ordering & DLQ) | B2E, B2C, RecSys | Apache Kafka / Redpanda | 로컬 `RecallSyncEvent` 픽스처 |
 | 8 | LLM 및 멀티모달 임베딩 | **Vertex AI** (Gemini + Embeddings) | B2E, B2C, RecSys | Managed LLM API + OpenCLIP | 결정론 Mock LLM + 로컬 OpenCLIP ViT-B-32 |
@@ -227,13 +233,21 @@ class RecallSyncEvent:
 - **B2C ↔ RecSys 게스트 탐색**: 외부 고객은 Identity Platform(카카오, 네이버, Apple OAuth) 로그인 전까지 서버가 발급한 불투명 게스트 ID(`GUEST-*`)로 탐색합니다.
 - **로그인 전환 단방향 병합**: 로그인 시 Redis에 쌓인 비로그인 최근 클릭 벡터(`session_item_ids`)만 신규 회원 프로필로 단방향 병합하고, 게스트 토큰에는 기존 회원의 `FirestoreCheckpointSaver` 대화 이력을 노출하지 않아 세션 고정과 BOLA를 차단합니다.
 
-### 5.3 한국 개인정보보호법(PIPA)과 텔레메트리 가명화, 파기 경계
+### 5.3 한국 개인정보보호법(PIPA)과 텔레메트리 가명화, 국외이전, 파기 경계
 
-B2C 주문과 클릭 로그를 BigQuery로 환류할 때는 Pub/Sub 적재 경계에서 원시 회원 ID와 이름, 전화번호, 주소를 제거하고 솔트 해시 기반 `user_pseudo_id`로 가명화합니다. 채팅 원문 로그는 마스킹 없이 분석 DW에 적재하지 않으며, 법정 보관 의무(전자상거래법 계약, 대금결제 기록 5년)가 적용되는 주문 원장과 회원 탈퇴 시 즉시 파기 대상인 Firestore 체크포인트, Redis 세션 벡터, BigQuery 매핑 테이블을 물리적으로 분리합니다.
+**가명화 및 추가정보 분리보관 (PIPA 제28조의4)**
+
+- B2C 주문과 클릭 로그를 BigQuery로 환류할 때는 Pub/Sub 적재 경계에서 원시 회원 ID와 이름, 전화번호, 주소를 제거하고 사용자별 솔트(또는 별도 KMS 키 기반 Crypto-Shredding)로 가명화한 `user_pseudo_id`만 저장합니다.
+- 재식별에 쓰이는 매핑 테이블과 솔트는 분석 DW와 물리적으로 분리된 저장소 및 별도 IAM 권한으로 통제하며, 회원 탈퇴 시 Firestore 체크포인트, Redis 세션 벡터, 매핑 솔트를 즉시 파기합니다(법정 보관 의무인 전자상거래법 계약, 대금결제 기록 5년 원장과 분리).
+
+**리전 고정 및 자동화된 결정 대응 (PIPA 제28조의8, 제37조의2)**
+
+- **국외이전 통제(제28조의8)**: 아래 6절의 라이브 테스트는 테스트용 합성 데이터로 B2E Spanner를 `us-central1`에 띄웠으나, 실제 한국 고객 PII를 다루는 프로덕션에서는 B2E, B2C, RecSys 전체를 서울 리전(`asia-northeast3`)에 고정하거나 국외이전 고지 및 동의를 선행해야 합니다.
+- **자동화된 결정 대응(제37조의2)**: 채팅 원문 로그는 마스킹 없이 분석 DW에 적재하지 않으며, 개인화 추천과 AI 에이전트 결정에 대해 고객이 거부하거나 설명을 요구할 수 있도록 비개인화 인기순 폴백 옵션과 추천 사유 로깅을 제공합니다.
 
 ### 5.4 분산 추적(`traceparent`)과 크로스 플레인 SLO
 
-W3C `traceparent` (`X-Cloud-Trace-Context`)를 `Cloud Armor → B2C Cloud Run → RecSys Cloud Run → Memorystore/Firestore`까지 전파하고, B2E 리콜 승인 시에는 `Spanner ActionProposals.proposal_id`를 `RecallSyncEvent.event_id`에 연결해 Cloud Logging에서 단일 트레이스로 추적합니다. 핵심 크로스 플레인 SLO 기준은 리콜 전파 `p99 < 5초`, B2C → RecSys 사설 RPC `p95 < 80 ms`, 리콜 상품 결제 완료 `0%`입니다.
+W3C `traceparent` 및 Google Cloud `X-Cloud-Trace-Context` 헤더를 `Cloud Armor → B2C Cloud Run → RecSys Cloud Run → Memorystore/Firestore`까지 전파하고, B2E 리콜 승인 시에는 `Spanner ActionProposals.proposal_id`를 `RecallSyncEvent.event_id`에 연결해 Cloud Logging에서 단일 트레이스로 추적합니다. 핵심 크로스 플레인 SLO 기준은 리콜 전파 `p99 < 5초`, B2C → RecSys 사설 RPC `p95 < 80 ms`, 리콜 상품 결제 완료 `0%`입니다.
 
 ---
 
@@ -280,7 +294,7 @@ IAM 프록시(`gcloud run services proxy`, `127.0.0.1:8082` → 서울 Cloud Run
 | **Tier 0: 로컬 테스트** | 통합 계약 + 3개 레포 로컬 테스트 (`DuckDB`, `SQLite`, `OpenCLIP`) | `$0` | `$0` (`0원`) | 로컬 테스트 **97건** (B2E 63 + B2C 21 + RecSys 4 + 통합 계약 9) |
 | **Tier 1: 서버리스 B2C + RecSys** | `enable_b2c_shop`, `enable_recsys` (Cloud Run `min-instances=0`, Firestore, Serverless Hybrid RecSys) | `$0` | `$600-$760` (`84-106만원`) | B2C 10만 턴 `$512-$670` + RecSys `$92/월` |
 | **Tier 2: + B2E 재무 & 상시 웜** | Tier 1 + `enable_b2e_finance` + Cloud Run `min-instances=1` + Memorystore Redis 기본형 | `$70-$115` | `$720-$950` (`101-133만원`) | 콜드스타트 제거 + Redis 핫 상태 + BigQuery 스캔 |
-| **Tier 3: 전사 3-Plane 엔터프라이즈** | 4개 플래그 전체 + Cloud Spanner Enterprise 100 PU (서울) + Vector Search 2.0 | `$170-$245` | `$950-$1,350` (`133-189만원`) | Spanner 100 PU (`~$100-$130/월`) + 공급망 그래프 및 HITL 포함 |
+| **Tier 3: 전사 3-Plane 엔터프라이즈** | 4개 플래그 전체 + Cloud Spanner Enterprise 100 PU (서울) + Vector Search 2.0 | `$170-$245` | `$950-$1,350` (`133-189만원`) | Spanner 100 PU (`~$100-$130/월`, 컴퓨트 `~$89.8` + 스토리지, 백업 포함) + 공급망 그래프 및 HITL 포함. 인프라 및 토큰 기준(Gemini Enterprise 사용자당 시트 라이선스 별도) |
 
 로컬 환경에서는 통합 허브 레포 하나만 클론해 3개 플레인 레포를 연결하고 경계 계약을 검증할 수 있습니다.
 
@@ -301,7 +315,7 @@ uv pip install --python .venv/bin/python -e ".[dev]"
 
 ---
 
-## 8. 19편 전체 시리즈 읽기 지도
+## 8. 20편 전체 시리즈 읽기 지도
 
 ### Plane 1: 구오글스토어 B2E (7편, [`hajekim/gougle-store`](https://github.com/hajekim/gougle-store))
 1. [[구오글스토어 B2E 1/7] 정형 데이터와 Agents Schema 설계](https://haje.dev/guoglestore/01-bigquery/)
@@ -320,13 +334,14 @@ uv pip install --python .venv/bin/python -e ".[dev]"
 5. [[구오글샵 B2C 5/6] 4중 보안 검증, 힐클라이밍과 유닛 이코노믹스](https://haje.dev/guogleshop/05-redteam-perf/)
 6. [[구오글샵 B2C 6/6] 서버리스 배포와 B2E+B2C 통합 참조 아키텍처](https://haje.dev/guogleshop/06-architecture/)
 
-### Plane 3: 구오글스타일 RecSys (6편, [`hajekim/gougle-style`](https://github.com/hajekim/gougle-style))
-1. [[구오글스타일 RecSys 1/6] 패션 추천 데이터셋과 멀티모달 임베딩](https://haje.dev/gouglestyle/01-data-multimodal/)
-2. [[구오글스타일 RecSys 2/6] 4-Channel 후보 추출과 Cold-Start 복원](https://haje.dev/gouglestyle/02-retrieval/)
-3. [[구오글스타일 RecSys 3/6] 컨텍스트 랭킹(LightGBM)과 확률 보정](https://haje.dev/gouglestyle/03-ranking/)
-4. [[구오글스타일 RecSys 4/6] 추천에서 LLM의 역할과 지연, 비용 한계](https://haje.dev/gouglestyle/04-llm-role/)
-5. [[구오글스타일 RecSys 5/6] Decision Model 최적화, OPE와 A/B 가드레일](https://haje.dev/gouglestyle/05-decision-model/)
-6. [[구오글스타일 RecSys 6/6] 실시간 서빙 계약, 참조 아키텍처와 TCO](https://haje.dev/gouglestyle/06-architecture/)
+### Plane 3: 구오글스타일 RecSys 및 3-Plane 통합 (7편, [`hajekim/gougle-style`](https://github.com/hajekim/gougle-style))
+1. [[구오글스타일 RecSys 1/7] 패션 추천 데이터셋과 멀티모달 임베딩](https://haje.dev/gouglestyle/01-data-multimodal/)
+2. [[구오글스타일 RecSys 2/7] 4-Channel 후보 추출과 Cold-Start 복원](https://haje.dev/gouglestyle/02-retrieval/)
+3. [[구오글스타일 RecSys 3/7] 컨텍스트 랭킹(LightGBM)과 확률 보정](https://haje.dev/gouglestyle/03-ranking/)
+4. [[구오글스타일 RecSys 4/7] 추천에서 LLM의 역할과 지연, 비용 한계](https://haje.dev/gouglestyle/04-llm-role/)
+5. [[구오글스타일 RecSys 5/7] Decision Model 최적화, OPE와 A/B 가드레일](https://haje.dev/gouglestyle/05-decision-model/)
+6. [[구오글스타일 RecSys 6/7] 실시간 서빙 계약, 참조 아키텍처와 TCO](https://haje.dev/gouglestyle/06-architecture/)
+7. [[구오글스타일 RecSys 7/7] B2E, B2C, 추천 모델을 하나로 잇는 3-Plane 통합 아키텍처](https://haje.dev/gougle-retail-ai/unified-architecture/) (현재 글)
 
 ---
 

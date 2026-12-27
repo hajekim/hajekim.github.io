@@ -40,7 +40,7 @@ Stage 1이 2 ms 안에 추려낸 후보군에는 사용자가 실제로 클릭�
 
 `CausalFeatureBuilder`는 생성자에 전달된 `history_df`만 읽어 사용자별 브랜드 카운트, 카테고리 분포, 평균 구매가(콜드 유저 기본값 `$40.0`, `price_ratio_to_user = clip(i_price / max(u_price, 5.0), 0.1, 5.0)`), 최근 8개 구매 상품의 L2-정규화 평균 임베딩을 사전 집계합니다. Exp 2에서 `llm_tags_map`을 전달하지 않을 때는 `features.py`의 키워드 스타일 추출과 계절별 기온대(`max(0.05, 1.0 - dist / 18.0)`) 폴백이 동작합니다.
 
-한 가지 정직하게 짚을 메타데이터 경계가 있습니다. `item_pop_log`는 `history_df`에서만 집계해 완전히 인과적이지만, `item_avg_rating`과 `item_rating_num_log`(Gain 2위 `17.5%`)는 공개 데이터셋의 정적 카탈로그 `items_df`에서 읽으므로 크롤링 시점 누적 리뷰 수가 일부 반영될 수 있습니다. 프로덕션에서는 반드시 **t-1 시점 Point-in-Time 리뷰 스냅샷**으로 대체해 메타데이터 누수를 완전히 닫습니다.
+메타데이터 경계상 유의할 점이 있습니다. `item_pop_log`는 `history_df`에서만 집계해 완전히 인과적이지만, `item_avg_rating`과 `item_rating_num_log`(Gain 2위 `17.5%`)는 공개 데이터셋의 정적 카탈로그 `items_df`에서 읽으므로 크롤링 시점 누적 리뷰 수가 일부 반영될 수 있습니다. 프로덕션에서는 반드시 **t-1 시점 Point-in-Time 리뷰 스냅샷**으로 대체해 메타데이터 누수를 완전히 닫습니다.
 
 ```python
 # style_models/features.py: Strictly causal user profiles built ONLY from history_df
@@ -64,7 +64,7 @@ for row in history_df.sort_values("timestamp_ms").itertuples(index=False):
 # style_models/ranker.py: Pointwise Binary LogLoss + T3 Isotonic Calibration
 self.model = lgb.LGBMClassifier(
     n_estimators=220, learning_rate=0.05, num_leaves=31,
-    colsample_bytree=0.85, subsample=0.85, min_child_samples=25,
+    colsample_bytree=0.85, subsample=0.85, subsample_freq=1, min_child_samples=25,
     random_state=random_state, verbose=-1,
 )
 self.calibrator = IsotonicRegression(y_min=1e-4, y_max=0.9999, out_of_bounds="clip")
@@ -88,9 +88,9 @@ self.calibrator.fit(raw_va_prob, y_va)
 오프라인 랭킹 실험에서는 코드가 오류 없이 끝나더라도 수치에 착시가 생기는 문제가 발생합니다.
 
 #### 함정 1: 음성 샘플링(Negative Sampling) 점수 절단과 Prior Shift 복원
-초기 실험에서는 Stage 1 Top-100 딕셔너리에 없는 랜덤 음성 샘플의 Stage 1 점수를 `0.0`으로 채웠습니다. 그 결과 LightGBM이 "점수가 0이 아니면 양성"이라는 지름길을 학습해 `s1_fusion_score` 중요도가 `89%`까지 쏠리고 `NDCG@10`이 비현실적으로 치솟았습니다. 이를 바로잡기 위해 [`eval/run_exp2_ranking.py`](https://github.com/hajekim/gougle-style/blob/main/eval/run_exp2_ranking.py)는 `fusion.recommend(uid, top_k=60)`에서 Hard Negative 50% + 재고 풀에서 Random Negative 50%(T2/T3 사용자당 30개, T4 35개)를 뽑고, 모든 `(user, item)` 쌍에 대해 `score_pair()` 연속 점수와 선형 결합 `s1_fusion_score = 0.40 * s_als + 0.35 * s_vis + 0.25 * s_tt`를 계산합니다.
+초기 실험에서는 Stage 1 Top-100 딕셔너리에 없는 랜덤 음성 샘플의 Stage 1 점수를 `0.0`으로 채웠습니다. 그 결과 LightGBM이 "점수가 0이 아니면 양성"이라는 지름길을 학습해 `s1_fusion_score` 중요도가 `89%`까지 쏠리고 `NDCG@10`이 비현실적으로 치솟았습니다. 이를 바로잡기 위해 [`eval/run_exp2_ranking.py`](https://github.com/hajekim/gougle-style/blob/main/eval/run_exp2_ranking.py)는 `fusion.recommend(uid, top_k=60)`에서 Hard Negative 50% + 재고 풀에서 Random Negative 50%(T2/T3 사용자당 30개, T4 35개)를 뽑고, 모든 `(user, item)` 쌍에 대해 `score_pair()` 연속 점수와 선형 결합 `s1_fusion_score = 0.40 * s_als + 0.35 * s_vis + 0.25 * s_tt`를 계산합니다. 이때 2편의 RRF(순위 역수 합)와 달리 랜덤 음성 샘플까지 빠짐없이 연속 점수를 산출하기 위해 선형 결합을 사용했으나, 채널별 스케일이 비정규화된 상태이므로 프로덕션에서는 채널별 z-score, 분위수 정규화나 RRF 순위 피처를 함께 투입하는 편이 안정적입니다.
 
-또한 음성을 다운샘플링(비율 $w$)하면 학습 셋의 양성 비율이 약 `4.8%`로 실제 노출 CTR(`0.5-2.0%`)보다 높아집니다. 프로덕션에서 기대 마진을 과대추정하지 않으려면 서빙 시점에 아래 **Log-Odds Prior Correction**으로 실제 노출 분포 확률을 복원합니다.
+또한 음성을 다운샘플링(음성 유지 비율 $w \in (0, 1]$, 예: `0.2`)하면 학습 셋의 양성 비율이 약 `4.8%`로 실제 노출 CTR(`0.5-2.0%`)보다 높아집니다. 프로덕션에서 기대 마진을 과대추정하지 않으려면 서빙 시점에 아래 **Log-Odds Prior Correction**으로 실제 노출 분포 확률을 복원합니다.
 
 $$
 p_{\text{true}} = \frac{p_{\text{sampled}}}{p_{\text{sampled}} + (1 - p_{\text{sampled}}) / w}
@@ -171,16 +171,23 @@ $$
 
 [`eval/results/exp2_ranking.json`](https://github.com/hajekim/gougle-style/blob/main/eval/results/exp2_ranking.json)을 자세히 보면 `lgbm_context`는 `best_iteration=6`(`lgbm_basic`은 2)에서 조기 종료되었고, 19개 피처 중 4개(`brand_affinity`, `core_size_ratio`, `size_availability_ratio`, `llm_temp_band_fit`)의 Gain은 `0.0%`였습니다.
 
-- **`brand_affinity` (`0.0%`)**: 12,000 SKU에 4,557개 브랜드가 흩어진 Amazon 리뷰 데이터는 동일 브랜드 재구매 희소성이 극심해 트리 분기 이득이 나오지 않았습니다(브랜드 팬덤 재구매가 강한 한국 패션 플랫폼과 다른 지점).
+**`best_iteration=2/6` 조기 종료 원인**
+
+- `T2`(여름, `T1` 이력 기반)에서 학습한 뒤 `T3`(가을, `T1+T2` 누적 이력 기반)로 검증하면서 계절과 사용자 이력 밀도 분포가 동시에 이동(Distribution Shift)했습니다.
+- 트리 반복이 2-6회에서 조기 중단되며 원시 확률 대역이 좁게 압축되어 Isotonic 보정기의 확률 재매핑 비중이 커졌으므로, 프로덕션에서는 롤링 윈도우 재학습, `T3_es`/`T3_cal` 분리, `min_child_samples`와 L2 정규화 튜닝으로 조기 종료 민감도를 낮춥니다.
+
+**Gain `0.0%` 피처 4종**
+
+- **`brand_affinity` (`0.0%`)**: 12,000 SKU에 4,557개 브랜드가 흩어진 Amazon 리뷰 데이터는 브랜드 팬덤 재구매가 강한 한국 패션 플랫폼과 달리 동일 브랜드 재구매 희소성이 극심해 트리 분기 이득이 나오지 않았습니다.
 - **`core_size_ratio`, `size_availability_ratio` (`0.0%`)**: 과거 Amazon 클릭 라벨과 독립적으로 생성한 합성 재고 오버레이이므로 오프라인 클릭 예측에는 기여하지 않고, 실제 효과는 5편 Stage 3 패널티에서 발현됩니다.
 - **`llm_temp_band_fit` (`0.0%`)**: `llm_tags_map=None` 폴백 시 `garment_season`에서 고정 기온대로 결정론 매핑되어 `season_fit(2.5%)` 및 `seoul_temp_c(0.8%)`와 공선성이 발생했습니다.
 
 ### 3.2 Multi-Task(ESMM), Position Bias와 한국 패션 지연 피드백
 
-실제 한국 패션 커머스에서는 자극적인 썸네일로 클릭률은 높고 실제 구매 전환율이 낮거나 반품률(15-30%)이 치솟는 상품이 흔합니다. 프로덕션 Stage 2에서는 **ESMM(Entire Space Multi-Task Model)** 구조로 전체 노출 공간에서 `pCTCVR = pCTR × pCVR`을 공동 학습해 클릭 표본 선택 편향(Sample Selection Bias)을 줄이고, 학습 시 `slot_position`을 별도 Shallow Tower 피처로 넣었다가 서빙 시 상수로 고정하는 **PAL** (Position-Aware Learning)로 1번 슬롯 편향을 제거합니다. 최종 기대 순마진은 아래 식으로 확장합니다.
+실제 한국 패션 커머스에서는 자극적인 썸네일로 클릭률은 높고 실제 구매 전환율이 낮거나 반품률(15-30%)이 치솟는 상품이 흔합니다. 프로덕션 Stage 2에서는 **ESMM(Entire Space Multi-Task Model)** 구조로 전체 노출 공간에서 `pCTCVR = pCTR × pCVR`을 공동 학습해 클릭 표본 선택 편향(Sample Selection Bias)을 줄이고, 학습 시 `slot_position`을 별도 Shallow Tower 피처로 넣었다가 서빙 시 상수로 고정하는 **PAL** (Position-Aware Learning)로 1번 슬롯 편향을 제거합니다. 무료 반품 역물류 비용까지 반영한 최종 기대 순마진은 아래 식으로 확장합니다.
 
 $$
-E[\text{NetMargin}] = P(\text{click}) \times P(\text{purchase} \mid \text{click}) \times (1 - P(\text{return} \mid \text{purchase})) \times \text{final\_price} \times \text{margin\_rate}
+E[\text{NetMargin}] = P(\text{click}) \times P(\text{purchase} \mid \text{click}) \times \left[ (1 - P(\text{return} \mid \text{purchase})) \times \text{final\_price} \times \text{margin\_rate} - P(\text{return} \mid \text{purchase}) \times \text{return\_shipping\_cost} \right]
 $$
 
 특히 한국 패션 특유의 **사이즈 브래케팅**(M/L 동시 주문 후 무료 반품)은 배송 완료 후 7-14일이 지나야 반품 라벨이 확정되므로, `P(return | purchase)` 헤드에는 Delayed Feedback 윈도우 보정을 적용하고 정가가 아닌 쿠폰, 등급 할인 반영 최종가(`final_price`)를 가격 비율 피처로 씁니다.

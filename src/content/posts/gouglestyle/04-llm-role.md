@@ -31,12 +31,12 @@ seriesOrder: 4
 
 Exp 3(`eval/run_exp3_llm_role.py`)은 `Held-Out T4` 20개 세션마다 사용자당 음성 39개를 포함한 후보 풀을 구성합니다. `llm_direct_top40_lite`는 Stage 1 `s1_fusion_score` Top-40을 LLM에 바로 넘기고, `lgbm_plus_*` 두 모드는 Stage 2 LightGBM Top-20을 넘깁니다. 프롬프트에는 사용자 요약(선호 브랜드 상위 3개, 선호 카테고리 상위 2개, 평균 구매가)과 현재 월, 서울 평균 기온, 그리고 후보별 `item_id`, `brand`, `price`, `season`, `title[:90]`을 직렬화해 입력합니다.
 
-비용 환산에는 Vertex AI Global 공개 단가(`fashion_llm.py`)를 적용했습니다. 출력 과금 토큰은 `bill_out = candidates_token_count + thoughts_token_count`로 합산되므로, 온라인 추천에서는 추론(thinking) 토큰을 최소화하거나 비활성화하지 않으면 지연과 출력 비용이 동시에 급증합니다. *(참고: 아래 Exp 3 실험 코드는 실행 시점 설정대로 `ThinkingConfig(thinking_budget=0)`을 사용했으나, Gemini 3.x 이상 신규 프로덕션 구현에서는 deprecated된 `thinking_budget` 대신 `thinking_level` 파라미터 사용을 권장합니다.)*
+비용 환산에는 Vertex AI Global 공개 단가(`fashion_llm.py`)를 적용했습니다. 출력 과금 토큰은 `bill_out = candidates_token_count + thoughts_token_count`로 합산되므로, 온라인 추천에서는 추론(thinking) 토큰을 최소화하거나 비활성화하지 않으면 지연과 출력 비용이 동시에 급증합니다. *(참고: 아래 Exp 3 실험 코드는 실행 시점 설정대로 `ThinkingConfig(thinking_budget=0)`을 사용했으나, Gemini 3.x 이상 프로덕션 구현에서는 deprecated된 `thinking_budget` 대신 `thinking_level` 파라미터 사용을 권장합니다.)*
 
-| 모델 ID | 2026년 단가 (입력 / 출력, 1M 토큰) | 2027년 표준 단가 (입력 / 출력, 1M 토큰) | `thinking_budget` 설정 |
+| 모델 ID | 2026년 단가 (입력 / 출력, 1M 토큰) | 2027년 표준 단가 (입력 / 출력, 1M 토큰) | 추론 토큰 설정 (실험 / 프로덕션) |
 | :--- | :---: | :---: | :---: |
-| `gemini-3.5-flash-lite` | `$0.30` / `$2.50` | `$0.30` / `$2.50` (동일) | `0` (비활성화) |
-| `gemini-3.8-flash` | `$0.75` / `$3.75` | `$1.50` / `$7.50` (2배 인상) | `0` (비활성화) |
+| `gemini-3.5-flash-lite` | `$0.30` / `$2.50` | `$0.30` / `$2.50` (동일) | `thinking_budget=0` / `thinking_level=minimal` |
+| `gemini-3.8-flash` | `$0.75` / `$3.75` | `$1.50` / `$7.50` (2배 인상) | `thinking_budget=0` / `thinking_level=minimal` |
 
 ![LLM 추천 역할 분리와 지연 비용 트레이드오프 벤치마크](/assets/image/posts/gouglestyle/04a-llm-role-cost-latency-tradeoff.svg)
 
@@ -98,17 +98,22 @@ def _extract_json_obj(raw_text: str) -> dict[str, Any]:
                 return {"ranked_ids": [str(x) for x in arr], "reasons": {}}
         except json.JSONDecodeError:
             pass
+    # Amazon ASIN 예시 패턴; 숫자형, UUID, 하이픈 SKU 환경에서는 설정 가능한 정규식으로 치환
     ids = re.findall(r'"([A-Z0-9]{8,14})"', text)
     return {"ranked_ids": ids, "reasons": {}}
 
-# Filter hallucinated IDs outside candidate pool and backfill missing slots in Stage 2 order
+# Filter hallucinated IDs, deduplicate preserving order, truncate to top_k, and backfill
 valid_ids = {c["item_id"] for c in candidates}
-ranked_ids = [str(i) for i in (parsed.get("ranked_ids") or []) if str(i) in valid_ids]
+ranked_ids = list(dict.fromkeys(
+    str(i) for i in (parsed.get("ranked_ids") or []) if str(i) in valid_ids
+))[:top_k]
+seen = set(ranked_ids)
 for c in candidates:
     if len(ranked_ids) >= top_k:
         break
-    if c["item_id"] not in ranked_ids:
+    if c["item_id"] not in seen:
         ranked_ids.append(c["item_id"])
+        seen.add(c["item_id"])
 ```
 
 ---
@@ -140,6 +145,8 @@ Exp 3의 지연과 비용 곡선을 보면 홈 피드 전체 트래픽(100%)의 
 | 배치 1회 소요 시간 | `4,433.3 ms` (오프라인 비동기 처리, 온라인 지연 `0 ms`) |
 | 10,000 SKU 전수 태깅 추정 비용 | `$2.18` (Vertex AI Batch API 50% 할인 적용 시 약 `$1.09`) |
 
+위 오프라인 태깅 테스트는 20개 SKU의 스키마 파싱 안정성과 비용 단가를 확인한 단계이며, 추출 태그(`llm_tags_map`)를 전체 카탈로그에 적재했을 때의 Stage 2 LightGBM 순위 리프트는 Exp 2/3에서 별도 측정하지 않았습니다.
+
 ### 2.2 고의도 요청(약 10%) 한정 조건부 Top-20 리랭킹과 코디 보완재 역할
 
 홈 피드 진입처럼 50 ms 이내 응답이 필수인 구간은 Stage 1-3 ML 및 Decision Model로 즉시 응답합니다. 대신 사용자가 [구오글샵 B2C 쇼핑 에이전트](/guogleshop/01-projection/)에서 "3월 서울 간절기 출근룩으로 네이비 슬랙스에 어울리는 아우터 골라 줘"처럼 자연어 TPO 조건이나 **보완재(Complementary Outfit) 코디 질문**을 입력한 고의도 트래픽에만 LLM을 조건부 호출합니다.
@@ -170,12 +177,12 @@ Stage 3에서 최종 Top-10 상품 목록이 확정된 뒤 상품 카드만 먼�
 
 ### 3.1 Structured Output과 온라인 Hard Timeout, Circuit Breaker 분리
 
-`response_mime_type="application/json"`은 유연하지만 최상위 배열 드리프트가 발생하므로, 프로덕션에서는 `response_schema` (**Constrained Decoding**)로 JSON 스키마를 강제하고 `valid_ids` allowlist를 이중 적용합니다. 또한 `fashion_llm.py`의 선형 백오프 재시도(`1.5초`, `3.0초`)는 오프라인 벤치마크용이며, 온라인 코디 경로에서는 재시도 대신 **Hard Timeout(`1,500 ms`) + Circuit Breaker**를 두어 블랙프라이데이 같은 트래픽 급증 시 `429 Resource Exhausted`나 지연 스파이크가 터지면 즉시 Stage 3 ML 슬레이트로 폴백합니다.
+`response_mime_type="application/json"`은 유연하지만 최상위 배열 드리프트가 발생하므로, 프로덕션에서는 `response_schema` (**Constrained Decoding**)로 JSON 스키마를 강제하고 `valid_ids` allowlist를 이중 적용합니다. 또한 `fashion_llm.py`의 선형 백오프 재시도(`1.5초`, `3.0초`)는 오프라인 벤치마크용이며, 온라인 코디 경로에서는 p95가 `4.3초`에 달하는 `gemini-3.8-flash`를 동기 경로에서 제외하고 `gemini-3.5-flash-lite` 단일 모델에 재시도 없는 **Hard Timeout(`2,000-2,500 ms`, 사유 생성을 분리해 출력 토큰을 줄인 경우 `1,500 ms`) + Circuit Breaker**를 둡니다. 블랙프라이데이 같은 트래픽 급증 시 `429 Resource Exhausted`나 지연 스파이크가 터지면 즉시 Stage 3 ML 슬레이트로 폴백합니다.
 
 ### 3.2 비용 절감 레버: Batch API, PDP 캐싱과 한국어 출력 토큰 통제
 
 - **Vertex AI Batch Prediction API**: 일 단위 신상품 오프라인 태깅에 Batch API(표준 단가 50% 할인)를 적용해 10,000 SKU당 비용을 `$2.18`에서 약 `$1.09`로 낮추고, 저신뢰 항목만 MD 검수 큐로 분기합니다.
-- **PDP 보완재 코디 캐싱**: "이 상품과 어울리는 아우터" 리랭킹은 개별 사용자보다 `앵커 상품 ID + 월/기온 구간 + 스타일 세그먼트` 의존도가 높으므로 Redis에 24시간 캐싱하면 LLM 호출량을 70-85% 줄일 수 있습니다.
+- **PDP 보완재 코디 캐싱**: "이 상품과 어울리는 아우터" 리랭킹은 개별 사용자보다 `앵커 상품 ID + 월/기온 구간 + 스타일 세그먼트` 의존도가 높으므로 Top-20 여유 슬레이트를 Redis에 24시간 캐싱해 호출량을 70-85% 줄이고, 캐시 적중 직후 실시간 `in_stock_mask` 후처리로 품절을 제외한 Top-10만 노출합니다.
 - **한국어 토큰 예산 통제**: 한국어는 영어 대비 출력 토큰 소모가 크므로 프롬프트의 `<= 45자, no markdown` 제약과 `max_output_tokens=600` 상한이 곧 지연과 단가 상한선이 됩니다.
 
 ### 3.3 한국 패션 커머스의 목적 함수 분리와 표시광고법 환각 가드레일

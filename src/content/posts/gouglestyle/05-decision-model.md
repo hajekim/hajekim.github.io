@@ -67,19 +67,22 @@ class LinUCBBandit:
 
 
 class ThompsonSamplingBandit:
-    def sample_score(self, x: np.ndarray) -> float:
-        x = np.asarray(x, dtype=np.float64)
+    def sample_theta(self) -> np.ndarray:
+        """세션/의사결정당 1회만 사후 파라미터 벡터를 샘플링해 모든 후보에 공유합니다."""
         mean_theta = self.a_inv @ self.b_vec
         cov = (self.v_scale ** 2) * self.a_inv
         cov = 0.5 * (cov + cov.T) + 1e-8 * np.eye(self.dim)
-        sampled_theta = self.rng.multivariate_normal(mean_theta, cov)
+        return self.rng.multivariate_normal(mean_theta, cov)
+
+    def score(self, x: np.ndarray, sampled_theta: np.ndarray) -> float:
+        x = np.asarray(x, dtype=np.float64)
         return float(np.dot(sampled_theta, x))
 ```
 
 구현에서 세 가지 실무 디테일이 중요합니다.
 
-1. **`linucb_slate` vs `thompson_slate`의 `bandit_bonus` 의미 차이**: [`style_decision/simulator.py`](https://github.com/hajekim/gougle-style/blob/main/style_decision/simulator.py)에서 `linucb_slate`는 점추정치 `mean`을 버리고 순수 불확실성 보너스($\ge 0$)만 `bandit_bonus`에 넣어 Stage 2 `calibrated_ctr` 이중 반영을 막습니다. 반면 `thompson_slate`는 사후 분포 샘플 점수 $\tilde{\theta}^\top x$(음수 가능)를 그대로 넣기 때문에 Exp 4에서는 `v_scale=0.22`를 `alpha=0.40`보다 보수적으로 설정했습니다.
-2. **공분산 수치 안정성과 Discounted LinUCB**: Sherman-Morrison 갱신을 수만 번 반복하면 부동소수점 비대칭 오차가 누적되므로 `0.5 * (cov + cov.T) + 1e-8 * I`로 양정치성을 보장하고, 장기 운영에서는 `a_mat` 기준 주기적 Cholesky 역행렬 재계산을 수행합니다. 또한 계절 전환기(3월, 9월)에는 과거 시즌 가중치를 감쇠시키는 **Discounted LinUCB**($A_t = \gamma A_{t-1} + x_t x_t^\top$, $b_t = \gamma b_{t-1} + r_t x_t$, $\gamma = 0.98$)로 확장합니다.
+1. **`linucb_slate` vs `thompson_slate`의 `bandit_bonus`와 세션 단위 샘플링**: [`style_decision/simulator.py`](https://github.com/hajekim/gougle-style/blob/main/style_decision/simulator.py)에서 `linucb_slate`는 점추정치 `mean`을 버리고 순수 불확실성 보너스($\ge 0$)만 `bandit_bonus`에 넣어 Stage 2 `calibrated_ctr` 이중 반영을 막습니다. 반면 `thompson_slate`는 사후 분포 샘플 점수 $\tilde{\theta}_t^\top x$(음수 가능)를 그대로 넣기 때문에 Exp 4에서는 `v_scale=0.22`를 `alpha=0.40`보다 보수적으로 설정했습니다. Linear Thompson Sampling은 **의사결정/세션당 $\tilde{\theta}_t$를 1회만 샘플링**해 전체 후보에 공유해야 후보 간 공분산 상관관계가 유지되고 요청당 불필요한 공분산 분해 비용(45-60회 반복)을 피할 수 있습니다.
+2. **공분산 수치 안정성과 Discounted LinUCB**: Sherman-Morrison 갱신을 수만 번 반복하면 부동소수점 비대칭 오차가 누적되므로 `0.5 * (cov + cov.T) + 1e-8 * I`로 양정치성을 보장하고, 장기 운영에서는 `a_mat` 기준 주기적 Cholesky 역행렬 재계산을 수행합니다. 또한 계절 전환기(3월, 9월)에는 과거 시즌 가중치를 감쇠시키는 **Discounted LinUCB**($A_t = \gamma A_{t-1} + x_t x_t^\top$, $b_t = \gamma b_{t-1} + r_t x_t$, $\gamma = 0.98$)로 확장합니다. 감쇠 적용 시에는 일반 Sherman-Morrison을 바로 쓰지 않고 사전 역행렬 스케일링($\gamma^{-1} A_{t-1}^{-1}$)과 정규화 하한($\lambda I$) 유지를 병행하거나 시간 버킷별 통계량 합산 후 역행렬을 재계산합니다.
 3. **지연 피드백(Delayed Feedback) 분리**: 클릭은 초 단위로 미니배치(Woodbury 항등식) 갱신하고, 7-14일 지연이 있는 반품률과 마진 가중치는 일/주 단위 오프라인 보정으로 분리 운영합니다.
 
 ---
@@ -126,7 +129,15 @@ def multi_objective_slate_optimize(
         selected.append(cand); selected_ids.add(cand.item_id); brand_counts[cand.brand] += 1
         cold_added += 1
 
-    # Pass 3: Backfill remaining slots if brand cap was too tight
+    # Pass 3a: Backfill remaining slots while STILL respecting max_per_brand
+    for cand in ranked:
+        if len(selected) >= k:
+            break
+        if cand.item_id in selected_ids or brand_counts[cand.brand] >= max_per_brand:
+            continue
+        selected.append(cand); selected_ids.add(cand.item_id); brand_counts[cand.brand] += 1
+
+    # Pass 3b: Relax brand cap ONLY if candidate pool is still shorter than k
     for cand in ranked:
         if len(selected) >= k:
             break
@@ -158,7 +169,7 @@ def multi_objective_slate_optimize(
 
 ### 3.1 반합성 PBM Oracle 시뮬레이터 설계
 
-오프라인 정적 로그만으로는 Bandit의 탐색-활용(Explore-Exploit) 루프를 평가할 수 없으므로, [`style_decision/simulator.py`](https://github.com/hajekim/gougle-style/blob/main/style_decision/simulator.py)와 [`eval/run_exp4_decision.py`](https://github.com/hajekim/gougle-style/blob/main/eval/run_exp4_decision.py)에 Position-Based Examination(`1 / log2(rank + 1)`) 기반 **반합성 온라인 Bandit 시뮬레이터**를 구현했습니다. 3편에서 학습, 보정한 누수 없는 LightGBM을 입력으로 연결해 `Held-Out T4` 600세션을 순차 실행했습니다(4개 정책 × 600세션, 총 2,400회 의사결정 전체 소요 시간 **`1.86초`**, 의사결정당 `< 1 ms`).
+오프라인 정적 로그만으로는 Bandit의 탐색-활용(Explore-Exploit) 루프를 평가할 수 없으므로, [`style_decision/simulator.py`](https://github.com/hajekim/gougle-style/blob/main/style_decision/simulator.py)와 [`eval/run_exp4_decision.py`](https://github.com/hajekim/gougle-style/blob/main/eval/run_exp4_decision.py)에 Position-Based Examination(`1 / log2(rank + 1)`) 기반 **반합성 온라인 Bandit 시뮬레이터**를 구현했습니다. 3편에서 학습, 보정한 누수 없는 LightGBM을 입력으로 연결해 `Held-Out T4` 600세션을 순차 실행했습니다(4개 정책 × 600세션, 총 2,400회 의사결정 전체 소요 시간 `1.86초`, 의사결정당 `< 1 ms`, `min_cold_start_slots=2` 적용).
 
 - **후보 풀 구성**: 세션당 Stage 1 Fusion Top-45를 가져오되, 신상품 후보가 4개 미만(`cold_in_pool < 4`)이면 재고 있는 Cold-Start 상품을 보충해 최소 4개 신상품 후보를 보장합니다.
 - **Oracle 클릭 확률 수식**:
@@ -193,8 +204,10 @@ def multi_objective_slate_optimize(
 정적 클릭 로그에는 로깅 정책 $\pi_0$가 노출한 상품의 결과만 기록되어 있어 평가 대상 정책 $\pi$를 단순 평균으로 평가하면 선택 편향(Selection Bias)이 생깁니다. `/api/recommend` 응답 스키마에는 모든 노출 아이템의 `propensity` 필드를 포함합니다(상세 서빙 계약은 6편에서 다룹니다). 현재 PoC API는 결정론적 3-Pass 선택 위에 로깅 스키마 확인용 softmax 프록시를 기록하므로, 프로덕션 OPE에서는 로깅 정책 $\pi_0$를 Gumbel-Top-k, Plackett-Luce, 또는 Thompson Sampling Monte Carlo 확률로 확률화해 공통 지지(Positivity, $\pi_0(a \mid x) > 0$) 가정을 충족시킵니다.
 
 $$
-\hat{V}_{\text{DR}}(\pi) = \frac{1}{N} \sum_{i=1}^{N} \left[ \hat{r}(x_i, \pi(x_i)) + \frac{\pi(a_i \mid x_i)}{\max(\pi_0(a_i \mid x_i), \epsilon)} \big(r_i - \hat{r}(x_i, a_i)\big) \right]
+\hat{V}_{\text{Clipped-DR}}(\pi) = \frac{1}{N} \sum_{i=1}^{N} \left[ \sum_{a} \pi(a \mid x_i)\hat{r}(x_i, a) + \frac{\pi(a_i \mid x_i)}{\max(\pi_0(a_i \mid x_i), \epsilon)} \big(r_i - \hat{r}(x_i, a_i)\big) \right]
 $$
+
+*(참고: 분모 하한 클리핑 $\max(\pi_0, \epsilon)$을 적용하면 순수 DR 대비 소폭의 편향이 생기는 대신, 극소 propensity로 인한 분산 폭발을 억제하는 Clipped DR로 동작합니다.)*
 
 | OPE 추정량 | 편향 (Bias) | 분산 (Variance) | 특징 및 실무 용도 |
 | :--- | :---: | :---: | :--- |
@@ -216,4 +229,4 @@ $$
 
 패션 커머스 온라인 A/B 테스트에서는 두 가지 통계 이슈를 추가로 관리합니다. 첫째, Treatment 그룹이 인기 SKU의 마지막 M/L 사이즈를 소진하면 Control 그룹도 품절을 겪는 **재고 경합** (SUTVA 위반)이 발생하므로, 한정 드롭 테스트에서는 단순 사용자 분할 대신 시간대 교차(Switchback)나 클러스터 분할을 검토합니다. 둘째, CTR은 2-3일이면 유의성에 도달하지만 마진과 반품률은 분산이 크고 7-14일 지연이 있으므로, 실험 전 공변량을 활용하는 **CUPED** 분산 축소와 최소 2주 관측 창(`5% → 20% → 50%` 단계적 램프업)을 둡니다.
 
-마지막 6편에서는 지금까지 구축한 4-Stage 전체를 하나로 묶는 FastAPI 실시간 서빙 계약을 다룹니다. 이어서 Hot SKU 쓰기 경합을 해소한 Memorystore(Redis) + Cloud Firestore + BigQuery 참조 아키텍처, 벤더 중립 멀티클라우드 블루프린트, 그리고 월 100만에서 1억 요청까지 규모별 TCO 매트릭스를 정리합니다.
+다음 6편에서는 지금까지 구축한 4-Stage 전체를 하나로 묶는 FastAPI 실시간 서빙 계약을 다룹니다. 이어서 Hot SKU 쓰기 경합을 해소한 Memorystore(Redis) + Cloud Firestore + BigQuery 참조 아키텍처, 벤더 중립 멀티클라우드 블루프린트, 그리고 월 100만에서 1억 요청까지 규모별 TCO 매트릭스를 정리합니다.

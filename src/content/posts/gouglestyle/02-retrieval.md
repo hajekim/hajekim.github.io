@@ -80,10 +80,11 @@ class _TwoTowerNet(nn.Module):
 
 ```python
 # Production LogQ Sampling Bias Correction + In-Batch False Negative Masking
+# (logits는 temperature 스케일링 적용 후 기준; FP16 AMP 오버플로우 방지를 위해 finfo.min 사용)
 log_q = torch.log(item_sampling_prob[bi].clamp_min(1e-12))
 corrected_logits = logits - log_q.unsqueeze(0)
 same_item = (bi.unsqueeze(1) == bi.unsqueeze(0)) & ~torch.eye(len(bi), dtype=torch.bool, device=device)
-corrected_logits = corrected_logits.masked_fill(same_item, -1e9)
+corrected_logits = corrected_logits.masked_fill(same_item, torch.finfo(corrected_logits.dtype).min)
 loss = F.cross_entropy(corrected_logits, labels)
 ```
 
@@ -146,9 +147,9 @@ for ret, weight in self.retrievers:
 
 테스트 결과는 단일 채널의 사각지대와 융합의 트레이드오프를 분명하게 보여 줍니다.
 
-1. **희소한 의류 데이터에서 Popularity는 높은 기준선이며, Two-Tower 단독(`2.46%`)이 낮은 원인은 세 가지입니다.** 77,915명 × 269,828건(사용자당 평균 3.46건)의 희소성에서 78k `user_id_emb`가 8 에폭만에 충분히 수렴하기 어렵고, LogQ 미적용 In-Batch Negative가 인기 상품을 과도하게 억누르며, Visual 채널과 달리 최근 10개 시간 감쇠 대신 T1 전체 단순 평균 프로필을 썼기 때문입니다. 반면 인기도 억압 효과 덕분에 신상품 구간(`Cold Recall@50 3.00%`)은 상대적으로 잘 버텼습니다.
-2. **Popularity와 ALS는 Cold-Start 신상품에서 `0.00%`로 떨어집니다.** 시즌 신상품 1,541개에 대해 두 채널은 후보에 한 건도 올리지 못했으나, `visual_multimodal`(`3.35%`)과 `two_tower`(`3.00%`)가 신상품 후보를 복원했습니다.
-3. **Multi-Channel Fusion은 `Recall@50` 최고치(`7.69%`, ALS 단독 대비 `+56.3%`)와 `Cold Recall@50`(`2.70%`)을 함께 확보하지만, 신상품 상위 순위(`Cold NDCG@10 0.0017`)는 아직 낮습니다.** 신상품이 20-50위권 후보 풀에는 들어왔지만 Popularity, ALS 합의 상품에 밀려 1-10위 상단에는 오르지 못한 상태이며, 시각 채널 단독의 `Max Brand Share@10`(`26.5%`)처럼 동일 브랜드 쏠림도 남습니다. 이 두 숙제를 3편(Stage 2)과 5편(Stage 3)이 해결합니다.
+1. **희소한 의류 데이터와 Two-Tower 단독(`2.46%`)의 한계**: 77,915명 × 269,828건(사용자당 평균 3.46건)의 희소성에서 Popularity는 높은 기준선이며, 78k `user_id_emb`가 8 에폭만에 충분히 수렴하기 어렵습니다. 또한 LogQ 미적용 In-Batch Negative가 인기 상품을 과도하게 억누르고, Visual 채널과 달리 최근 10개 시간 감쇠 대신 T1 전체 단순 평균 프로필을 썼기 때문에 전체 Recall이 낮았습니다. 반면 인기도 억압 효과 덕분에 신상품 구간(`Cold Recall@50 3.00%`)은 상대적으로 잘 버텼습니다.
+2. **Cold-Start 신상품 복원**: Popularity와 ALS는 시즌 신상품 1,541개에 대해 후보를 한 건도 올리지 못해 `0.00%`로 떨어집니다. 반면 `visual_multimodal`(`3.35%`)과 `two_tower`(`3.00%`)가 신상품 후보를 복원했습니다.
+3. **Multi-Channel Fusion의 트레이드오프**: `Recall@50` 최고치(`7.69%`, ALS 단독 대비 `+56.3%`)를 달성했지만, Warm 채널 RRF 합의 상품에 밀려 `Cold Recall@50`(`2.70%`)은 `visual_multimodal`(`3.35%`) 대비 약 19% 낮고 신상품 상위 순위(`Cold NDCG@10 0.0017`)도 낮습니다. 프로덕션 Stage 1 병합 단계에서는 Cold-Start 전용 슬롯 쿼터를 일부 예약해 Top-50 이탈을 막고, 남은 순위 정교화와 브랜드 쏠림(`Max Brand Share@10 23.6-26.5%`) 두 과제를 3편(Stage 2)과 5편(Stage 3)에서 해결합니다.
 4. **지연과 운영 관측성**: 4개 채널 순차 호출 + RRF 병합 지연은 `p50 1.99 ms`, `p95 2.20 ms`입니다. 프로덕션 Stage 1에서는 단일 Recall 외에도 **채널별 고유 기여율(Unique Contribution Rate)**, **채널 간 Jaccard 중복률**, 그리고 **Funnel Recall Ceiling**(Stage 1 Top-200 밖 상품은 후속 단계에서 복구 불가)을 함께 모니터링합니다.
 
 ---
@@ -194,7 +195,7 @@ def _in_session_visual_retrieve(self, session_item_ids: list[str], top_k: int = 
 | :--- | :--- | :--- | :--- |
 | **1만 - 10만 SKU** | NumPy Exact / FAISS Flat (`IndexFlatIP`) | 512d 기준 `20-200 MB`, `1-8 ms` | Recall 손실 `0%`, 별도 벡터 DB 운영비 없음 |
 | **10만 - 100만 SKU** | FAISS HNSW / IVF-PQ 또는 Vector Search 2.0 | `5-15 ms` (근사 탐색) | `efSearch` 튜닝에 따라 Exact 대비 Recall `1-3%p` 트레이드오프 |
-| **100만 SKU 이상** | Vertex AI Vector Search 2.0 / ScaNN 분산 샤딩 | 수평 확장, 비트맵 프리필터링 필수 | 포스트필터링 시 후보 고갈 위험, 반대로 HNSW 프리필터 선택도 `< 5%` 구간에서는 그래프 단절로 지연 급증 → Exact/IVF 하이브리드 폴백 필요 |
+| **100만 SKU 이상** | Vertex AI Vector Search 2.0 (ScaNN 분산 샤딩) | 수평 확장, 비트맵 프리필터링 필수 | 포스트필터링 시 후보 고갈 위험. 한편 HNSW 기반 엔진에서는 프리필터 선택도 `< 5%` 구간에서 그래프 단절로 지연이 급증하므로 Exact/IVF 하이브리드 폴백 필요 |
 
 ---
 
