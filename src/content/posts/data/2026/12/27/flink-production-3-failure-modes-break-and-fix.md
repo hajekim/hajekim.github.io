@@ -21,7 +21,7 @@ seriesOrder: 1
 
 전체 데이터 팀 기준으로 보면 Apache Flink는 대중적인 도구가 아닙니다. 대다수 기업은 15분-1시간 증분 배치(BigQuery, Snowflake, dbt)나 관리형 Cloud Dataflow, 단순 Kafka Consumer로 요구사항을 충족합니다. 그러나 초당 수만 건 이상의 이벤트에서 상태(State)를 유지하며 수 초 이내에 집계, 조인, 이상 탐지를 처리해야 하는 대규모 트래픽 환경에서는 이야기가 달라집니다.
 
-국내에서도 네이버, 카카오, 쿠팡, 토스, 우아한형제들, 당근, 대형 게임사 등 실시간 정산, FDS(이상거래탐지), 광고 빈도 제한(Frequency Capping), 실시간 추천 피처 파이프라인을 운영하는 조직에서 Flink를 핵심 엔진으로 씁니다. 공개된 국내 기술 블로그와 컨퍼런스 사례를 보면 각 사의 운영 초점이 분명히 드러납니다. 토스는 Kafka와 Flink 단일 스택 위에 RocksDB 메모리, 컴팩션 튜닝을 적용해 며칠에서 일주일 단위 대규모 상태 집계를 운영했고, 당근은 Flink Kubernetes Operator 기반의 3분 이내 체크포인트 자동 복구와 Exponential Backoff 체계를 구축했으며, 카카오는 쿠버네티스 기반 Flink 플랫폼으로 멀티 팀 자원 격리를 해결했습니다.
+국내에서도 토스, 네이버, 카카오, 우아한형제들, 당근처럼 대규모 실시간 정산, CDC, 광고 빈도 제한(Frequency Capping), 실시간 추천과 이벤트 팬아웃 파이프라인을 운영하는 조직들이 공개 기술 블로그와 컨퍼런스를 통해 Flink 운영 사례를 공유하고 있습니다. 토스는 Kafka와 Flink 스택에 RocksDB 메모리, 컴팩션 튜닝을 적용해 광고 Frequency Capping 집계를 일주일 단위까지 확장했고, 네이버는 네이버페이의 대규모 DB CDC 복제 파이프라인과 실시간 광고 집계(Flink + Paimon)에 도입했습니다. 카카오는 Flink CDC와 Iceberg 적재 및 쿠버네티스 기반 실시간 로그 플랫폼을, 우아한형제들은 실시간 마케팅과 반응형 추천 파이프라인을, 당근은 하루 160억 건 규모의 실시간 Event Bus(`Broadcast State`)와 Flink Kubernetes Operator 기반의 MongoDB CDC 체크포인트 자동 복구 체계를 운영 사례로 공개했습니다.
 
 현업 스트리밍 팀이 자주 부딪히는 병목은 크게 네 가지입니다. 상태 크기와 복구 시간의 결합, 백프레셔로 인한 체크포인트 연쇄 붕괴, RocksDB Native Off-Heap 메모리 OOMKilled(Exit 137), 그리고 배포, 스키마 변경 시 Savepoint 호환성 문제입니다. 2025년 3월 Apache Flink 2.0이 출시된 이후 2.x 생태계가 확산 중이지만, 2.0에서 구형 `SourceFunction`/`SinkFunction`이 제거되고 Java 17 이상이 강제되며 Savepoint 호환성이 단절된 탓에, 2026년 말 현재 대다수 프로덕션 자산은 여전히 **Flink 1.20 LTS** 위에서 운영됩니다.
 
@@ -362,3 +362,10 @@ CREATE TABLE order_events (
 * [Apache Flink 1.20 Docs: TaskManager Memory Configuration](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/deployment/memory/mem_setup_tm/)
 * [Apache Flink 1.20 Docs: State Backends (EmbeddedRocksDB Tuning)](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/state/state_backends/)
 * [Apache Flink 1.20 Docs: Flink SQL Performance Tuning (Mini-Batch, Local-Global, Skew)](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/table/tuning/)
+* [토스 기술 블로그: Apache Flink + RocksDB 튜닝으로 광고 Frequency Capping 실시간 집계를 일주일까지 확장하기](https://toss.tech/article/flink-realtime-frequency-capping)
+* [NAVER D2: 6개월 만에 연간 수십조를 처리하는 DB CDC 복제 도구 무중단/무장애 교체하기](https://d2.naver.com/helloworld/6388660)
+* [NAVER D2: 실시간 유효 광고 선정을 위한 Flink에서 Apache Paimon 도입기](https://d2.naver.com/helloworld/2766731)
+* [카카오 테크 블로그: 아파치 플링크와 CDC의 만남. 플링크 CDC 맛보기](https://tech.kakao.com/posts/632)
+* [우아한형제들 기술 블로그: 실시간 마케팅을 위한 PoC 개발기](https://techblog.woowahan.com/22043/)
+* [당근 기술 블로그: 하루 160억 건의 이벤트를 필요한 팀에 실시간으로: Event Bus](https://medium.com/daangn/%ED%95%98%EB%A3%A8-160%EC%96%B5-%EA%B1%B4%EC%9D%98-%EC%9D%B4%EB%B2%A4%ED%8A%B8%EB%A5%BC-%ED%95%84%EC%9A%94%ED%95%9C-%ED%8C%80%EC%97%90-%EC%8B%A4%EC%8B%9C%EA%B0%84%EC%9C%BC%EB%A1%9C-event-bus-56851bab985a)
+* [당근 기술 블로그: 매번 다 퍼올 필요 없잖아? 당근의 MongoDB CDC 구축기](https://medium.com/daangn/%EB%A7%A4%EB%B2%88-%EB%8B%A4-%ED%8D%BC%EC%98%AC-%ED%95%84%EC%9A%94-%EC%97%86%EC%9E%96%EC%95%84-%EB%8B%B9%EA%B7%BC%EC%9D%98-mongodb-cdc-%EA%B5%AC%EC%B6%95%EA%B8%B0-302ae8a0dc23)
