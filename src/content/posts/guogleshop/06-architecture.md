@@ -65,22 +65,28 @@ gcloud firestore indexes composite create --database=gougle-shop \
   --field-config=field-path=list_price_krw,order=ascending \
   --field-config='field-path=embedding_768,vector-config={"dimension":"768","flat":"{}"}'
 
-# 3. B2E->B2C Allowlist 프로젝션 게이트 통과 후 서울 768d 라이브 임베딩 시딩
+# 3. langgraph_checkpoints 네이티브 TTL 정책 활성화 (미설정 시 체크포인트 문서 영구 누적)
+gcloud firestore fields ttls update expires_at \
+  --collection-group=langgraph_checkpoints --database=gougle-shop \
+  --enable-ttl --project="<PROJECT_ID>" --quiet
+
+# 4. B2E->B2C Allowlist 프로젝션 게이트 통과 후 서울 768d 라이브 임베딩 시딩
 .venv/bin/python -m shop_data.seed_firestore \
   --project-id="<PROJECT_ID>" --database=gougle-shop --live-embeddings --location=asia-northeast3
 ```
 
-### 1.2 `$0 Idle` Cloud Run 배포 설정 (Fail-Closed 시크릿 및 2티어 하이브리드 라우팅)
+### 1.2 `$0 Idle` Cloud Run 배포 설정 (최소 권한 SA, Fail-Closed 시크릿, 2티어 라우팅)
 
-비로컬 Firestore 모드에서는 `SESSION_SECRET`과 `PG_WEBHOOK_SECRET`이 16자 이상이면서 서로 다른 값이어야 컨테이너가 정상 기동합니다. 실운영에서는 Secret Manager(`--set-secrets`)로 주입하고, 데모 자가 승인 API는 `ALLOW_DEMO_PG_APPROVAL=0`으로 잠급니다.
+비로컬 Firestore 모드에서는 `SESSION_SECRET`과 `PG_WEBHOOK_SECRET`이 16자 이상이면서 서로 다른 값이어야 컨테이너가 정상 기동합니다. 실운영에서는 기본 Compute Engine SA 대신 최소 권한 전용 서비스 계정(`gougleshop-b2c-sa`: `roles/datastore.user`, `roles/aiplatform.user`, 개별 시크릿 단위 `roles/secretmanager.secretAccessor`만 부여)과 Secret Manager(`--set-secrets`)로 배포하고, 데모 자가 승인 API는 `ALLOW_DEMO_PG_APPROVAL=0`으로 잠급니다. 아래 `--no-allow-unauthenticated`는 스테이징/스모크 검증용 IAM 보호 설정이며, 대고객 오픈 시에는 External LB + Cloud Armor 뒤에서 `--ingress=internal-and-cloud-load-balancing --allow-unauthenticated`로 전환합니다.
 
 ```bash
 gcloud run deploy gougle-shop \
   --source=. --region=asia-northeast3 --project="<PROJECT_ID>" --quiet \
+  --service-account="gougleshop-b2c-sa@<PROJECT_ID>.iam.gserviceaccount.com" \
   --min-instances=0 --max-instances=2 --memory=1Gi --cpu=1 \
   --concurrency=40 --timeout=300 --no-allow-unauthenticated \
   --set-env-vars="SHOP_BACKEND=firestore,GOOGLE_CLOUD_PROJECT=<PROJECT_ID>,FIRESTORE_DATABASE=gougle-shop,GOOGLE_GENAI_USE_VERTEXAI=TRUE,GUOGLESHOP_LIVE_MODE=1,GUOGLESHOP_ROUTING_MODE=hybrid,GUOGLESHOP_ROUTER_STRATEGY=tool_escalation,GUOGLESHOP_MODEL=gemini-3.8-flash,GUOGLESHOP_FAST_MODEL=gemini-3.5-flash-lite,GUOGLESHOP_THINKING_LEVEL=low,VERTEX_LOCATION=global,EMBEDDING_LOCATION=asia-northeast3,RATE_LIMIT_PER_MIN=20,TRUSTED_PROXY_HOPS=1,ALLOW_DEMO_PG_APPROVAL=0,ALLOW_DETERMINISTIC_FALLBACK=0" \
-  --set-secrets="SESSION_SECRET=guogleshop-session-secret:latest,PG_WEBHOOK_SECRET=guogleshop-pg-webhook-secret:latest"
+  --set-secrets="SESSION_SECRET=guogleshop-session-secret:latest,PG_WEBHOOK_SECRET=guogleshop-pg-webhook-secret:latest,OPS_ADMIN_SECRET=guogleshop-ops-admin-secret:latest"
 ```
 
 * **`--min-instances=0 --max-instances=2`**: 트래픽이 없을 때 인스턴스가 0으로 축소되어 유휴 컴퓨팅 과금이 `$0`으로 유지되며, 봇 폭주 시에도 비용 상한이 2개 인스턴스로 제한됩니다.
@@ -102,15 +108,15 @@ gcloud run deploy gougle-shop \
 | **엣지, 보안 가드** | SPA 경로 탐색 차단(`/..%2F..%2F.env.example`), 타 고객 주문 BOLA HTTP 404 차단, 40KB chunked 스트림 HTTP 413 차단, `X-Forwarded-For` 스푸핑 동시 버스트 HTTP 429 차단 | PASS |
 | **ACID, PG 상태 머신** | 구 `cart_hash` HTTP 409(TOCTOU) 차단, 타 고객 멱등 키 충돌 HTTP 409 차단, 위조 PG 웹훅 서명 HTTP 401 차단, Firestore 모드 자가 승인 HTTP 403 차단, `RESERVED` → 서명 웹훅 `PAID` 전이 및 중복 웹훅 멱등 흡수 | PASS |
 | **셀프 CS** | `SKU-ELEC-001` 리콜 접수 HTTP 200, 반품 배송비 `0원`, 중복 요청 멱등 처리 | PASS |
-| **라이브 실시간 SSE** | `S1` 첫 피드백 `1,185.6 ms`(전체 `3.0s`), `S2` `979.4 ms`(전체 `3.7s`), `S3` `1,267.3 ms`(전체 `7.9s`, 유출 0건), `S7` `806.1 ms`(전체 `2.3s`), `S5B` 리콜(`2.86s`, 유출 0건), `S6` 원가/IDOR 차단(`2.00s`, 유출 0건) | PASS |
+| **라이브 실시간 SSE** | 스모크 ID 기준(`cloudrun_smoke.json`): `S1`(탐색) 첫 피드백 `1,185.6 ms`(전체 `3.0s`), `S2`(O4O 픽업) `979.4 ms`(전체 `3.7s`), `S3`(비교/악성후기) `1,267.3 ms`(전체 `7.9s`, 유출 0건), `S7`(무료배송 번들) `806.1 ms`(전체 `2.3s`), `S5B`(리콜) 첫 피드백 `2.86s`(전체 `11.2s`, 유출 0건), `S6`(원가/IDOR 차단) 첫 피드백 `2.00s`(전체 `3.1s`, 유출 0건) | PASS |
 
-서울 Cloud Run 실전 환경에서 LangGraph 2티어 라우팅(`GUOGLESHOP_ROUTING_MODE=hybrid`) + 배치 Firestore 조회 + 실시간 `astream` SSE를 결합하자, 핵심 쇼핑 시나리오 4건(`S1`, `S2`, `S3`, `S7`)의 **첫 피드백 지연이 `0.81초~1.27초`** 구간으로 단축되었고, `S1`/`S2`/`S7`은 전체 완료까지도 `2.3초~3.7초`에 마감되었습니다.
+서울 Cloud Run 동일 리전(Firestore 인리전 왕복)에서 LangGraph 2티어 라우팅(`GUOGLESHOP_ROUTING_MODE=hybrid`) + 배치 Firestore 조회 + 실시간 `astream` SSE를 결합하자, 로컬 WAN 실행(4-5편 `2.1-3.0초`) 대비 네트워크 RTT가 줄어들며 스모크 핵심 4건(`S1`, `S2`, `S3`, `S7`)의 **첫 피드백 지연이 `0.81초-1.27초`** 구간으로 단축되었고 `S1`/`S2`/`S7`은 전체 완료까지도 `2.3초-3.7초`에 마감되었습니다(위 ID는 `cloudrun_smoke.json` 스모크 스위트 식별자이며 1편의 7대 시나리오 번호와 별도 매핑됩니다).
 
 ---
 
 ## 3. 프로덕션 전환 체크리스트 (데모 경계와 실서비스 교체 항목)
 
-구오글샵 레포지토리는 로컬/클라우드 실습을 위해 몇 가지 인증, 인프라 지점을 단순화했습니다. 실서비스 전환 시에는 아래 6개 항목을 프로덕션 매니지드 구성으로 교체합니다.
+구오글샵 레포지토리는 로컬/클라우드 실습을 위해 몇 가지 인증, 인프라 지점을 단순화했습니다. 실서비스 전환 시에는 아래 8개 항목을 프로덕션 매니지드 구성으로 교체합니다.
 
 | 현재 데모/레포 구현 | 실서비스(Production) 교체 대상 | 교체 이유 |
 | :--- | :--- | :--- |
@@ -119,7 +125,9 @@ gcloud run deploy gougle-shop \
 | 검증용 임시 환경 파일 또는 단일 키 | **Google Cloud Secret Manager** (`--set-secrets`) + 주기적 키 로테이션 (`OPS_ADMIN_SECRET` 분리) | `SESSION_SECRET`, `PG_WEBHOOK_SECRET`, `OPS_ADMIN_SECRET`의 배포 로그 노출 원천 제거 및 무중단 로테이션 |
 | 외부 트리거 `POST /api/ops/expire-reservations` (`X-Ops-Timestamp`) | **Cloud Scheduler + Cloud Tasks** (매 1분 OIDC/HMAC 호출) + **Firestore TTL 정책** | 방치된 `RESERVED` 재고 자동 해제 및 만료 `langgraph_checkpoints` 스토리지 비용 자동 정리 |
 | 60 SKU 인메모리 BM25-lite + Firestore 768d | **AI Commerce Search** (구 Vertex AI Search for Commerce) 또는 **Vertex AI Vector Search 2.0** | `1만~100만` SKU 카탈로그에서는 인메모리 렉시컬 스캔 불가, 개인화 랭킹, 검색 자동완성, Sparse+Dense 네이티브 하이브리드 필요 |
-| Firestore 단일 문서 재고 차감 (`~2 TPS/SKU`) | **Memorystore for Redis** (`DECR` 선점) + **Cloud SQL / Cloud Spanner** 주문 원장 | 3편 실험 2에서 확인한 핫 SKU `2 TPS` 상한을 넘어 타임딜, 선착순 드롭 대응 |
+| Firestore 단일 문서 재고 차감 (`~2 TPS/SKU`) | **Memorystore for Redis / Valkey** (`DECR` 선점) + **Cloud SQL / Cloud Spanner** 주문 원장 | 3편 실험 2에서 확인한 핫 SKU `2 TPS` 상한을 넘어 타임딜, 선착순 드롭 대응 |
+| `min-instances=0` 및 기본 로그만 활성화 | **Cloud Run `min-instances>=1`** + **Cloud Trace / Monitoring SLO 알람** + 일일 LLM 토큰 Kill-Switch | B2C 콜드스타트 방어, `409`/`429`/`5xx`/p95 이상 탐지 및 봇 트래픽 비용 폭주 차단 |
+| `VERTEX_LOCATION=global` 단일 설정 | **PIPA 국외이전 고지, 동의 또는 `asia-northeast3` 리전 엔드포인트** + 전자상거래법 5년 거래 원장 분리 보존 | 한국 개인정보보호법 국외이전 규제 준수 및 법정 거래, 청약철회 기록 보존 의무 분리 |
 
 ---
 
@@ -148,7 +156,7 @@ gcloud run deploy gougle-shop \
 
 ### 4.2 리테일 AI 조직을 위한 책임 경계 매트릭스
 
-두 시스템을 함께 운영할 때 가장 중요한 것은 기술 스택보다 **팀 간 경계 계약**입니다.
+두 시스템을 함께 운영하려면 기술 스택과 별개로 **팀 간 경계 계약**을 명확히 나눠야 합니다.
 
 1. **데이터, MD 팀 (B2E 소유)**: BigQuery 원천 카탈로그, 공급사 원가, 정산 보류, 리콜 Blast Radius 온톨로지를 관리하고, Allowlist 프로젝션 스키마와 고객용 OKF 정책 번들의 승인(`verified.at`)을 책임집니다.
 2. **커머스 플랫폼, AI 팀 (B2C 소유)**: Hybrid RRF 검색, Zero-Trust 정산, PG 웹훅 상태 머신, LangGraph 2티어 라우팅, 실시간 SSE, `FirestoreCheckpointSaver`, 그리고 레드팀 Eval, 유닛 이코노믹스 모니터링을 책임집니다. B2E 원천 테이블에 대한 직접 읽기 IAM 권한 자체를 갖지 않습니다.
@@ -161,10 +169,10 @@ gcloud run deploy gougle-shop \
 구오글스토어 B2E 7편과 구오글샵 B2C 6편, 총 13편에 걸쳐 한국 리테일 커머스 도메인에서 AI 에이전트를 프로덕션 수준으로 구축하는 과정을 코드와 통제 실험으로 검증했습니다.
 
 * **데이터와 권한 경계는 물리 구조와 서버 코드로 강제합니다.** B2E→B2C Allowlist 프로젝션으로 원가, 공급사 등 내부 기밀 필드 300건을 물리 분리하고, 도구 스키마에서 `customer_id`를 제거하자 사회공학 IDOR 공격 성공률이 `5.6%(1/18)`에서 `0.0%`로 떨어졌으며, LangGraph `output_guard` 노드가 최종 유출 차단을 결정론적으로 보강합니다.
-* **정확도와 속도의 병목은 모델 이전에 데이터 접근 패턴과 런타임 제어에 있습니다.** Firestore N+1 조회 제거와 Hybrid RRF로 검색 p50을 절반 이하(`525ms`)로 줄이면서 Recall@4 `100%`를 달성했고, LangGraph 2티어 라우팅 + 실시간 `astream` SSE로 서울 Cloud Run 첫 피드백을 `0.81초~1.27초` 구간까지 단축했습니다.
+* **정확도와 속도의 병목은 모델 이전에 데이터 접근 패턴과 런타임 제어에 있습니다.** Firestore N+1 조회 제거와 Hybrid RRF로 검색 p50을 절반 이하(`525ms`)로 줄이면서 Recall@4 `100%`를 달성했고, LangGraph 2티어 라우팅 + 실시간 `astream` SSE로 서울 Cloud Run 첫 피드백을 `0.81초-1.27초` 구간까지 단축했습니다.
 * **REST 분리와 조건부 2티어 라우팅으로 B2C 운영 비용을 크게 낮출 수 있습니다.** 전체 커머스 조작의 70%를 결정론 REST로 오프로드하고 `hybrid_router_langgraph`(`3.5-flash-lite` + `3.8-flash low`)를 결합하면 월 100만 인터랙션 규모에서도 2026년 `$1,648/월`(2027년 표준가 `$2,947/월`)로 Pure-LLM 기본 구성 대비 `84.9%` 절감된 단가를 확보합니다. 지연이 더 중요하다면 2티어만 `gemini-helium`으로 교체하는 `hybrid_router_helium`(`$3,494/월`)으로 p50을 `6.0초`까지 단축할 수 있습니다.
 
-전체 코드, 통합, 보안, 상태 머신, LangGraph 테스트 스위트, 통제 실험 러너(Dev 12문항 + 사전 동결 Holdout 12문항 힐클라이밍 포함), 그리고 코딩 에이전트용 안내서([`AGENTS.md`](https://github.com/hajekim/gougle-shop/blob/main/AGENTS.md))는 [`github.com/hajekim/gougle-shop`](https://github.com/hajekim/gougle-shop)에 공개되어 있습니다. 로컬 SQLite 모드에서 3분 만에 클론해 직접 실행하고 각 조직의 리테일 요건에 맞게 확장해 보시기 바랍니다.
+전체 코드, 통합, 보안, 상태 머신, LangGraph 테스트 스위트, 통제 실험 러너(Dev 12문항 + 사전 동결 Holdout 12문항 힐클라이밍 포함), 그리고 코딩 에이전트용 안내서([`AGENTS.md`](https://github.com/hajekim/gougle-shop/blob/main/AGENTS.md))는 [`github.com/hajekim/gougle-shop`](https://github.com/hajekim/gougle-shop)에 공개되어 있습니다. 로컬 SQLite 모드에서 3분 만에 클론해 직접 실행하고 각 조직의 리테일 요건에 맞게 확장할 수 있습니다.
 
 ---
 

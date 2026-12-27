@@ -109,8 +109,10 @@ seriesOrder: 1
 | `guoglestore_raw` | `raw_customers` | 188 | `customer_id`, `membership_tier`(`vip`, `gold`, `silver`), `is_internal_test` (사내 QA 8개 계정 포함) |
 | `guoglestore_raw` | `raw_orders` | 925 | `order_event_id`(PK), `order_id`(정규 주문 키, 중복 제거 후 901건), `gross_order_amount_krw`, `company_coupon_krw`, `platform_coupon_krw`, `customer_paid_krw` (부분취소 전 최초 주문 헤더 기준) |
 | `guoglestore_raw` | `raw_order_items` | 1,385 | `order_item_id`(PK), `order_id`, `sku_id`, `item_gross_krw`, `item_company_coupon_krw`, `item_platform_coupon_krw`, `item_status`(부분취소 표현), `confirmed_at`(구매확정 시각, `confirmed`/`returned`만 non-null) |
-| `guoglestore_raw` | `raw_returns_claims` | 109 | `return_id`, `order_item_id`, `return_reason`, `refund_status`, `refund_amount_krw`(`item_gross_krw - item_company_coupon_krw`), `completed_date`, `claim_severity` |
+| `guoglestore_raw` | `raw_returns_claims` | 109 | `return_id`, `order_item_id`, `order_id`, `customer_id`, `sku_id`, `return_reason`, `refund_status`, `refund_amount_krw`(`item_gross_krw - item_company_coupon_krw`), `completed_date`, `claim_severity` |
 | `guoglestore_mart` | `mart_retail_net_revenue_monthly` | 159 | `revenue_month`(KST 월초), `channel_id`, `category_l1`, `distinct_customers`(Non-additive), `gmv_krw`, `net_recognized_revenue_krw`, `completed_refund_supply_krw`, `company_coupon_krw`(VAT 포함, 반품 전 구매확정월 총액) |
+
+> **프로덕션 물리 설계 (파티셔닝, 클러스터링, Silver 증분 계층)**: 위 PoC 스키마는 925행 소규모 원천이지만, 수천만 행 이상의 프로덕션 BigQuery에서는 `raw_orders`(`PARTITION BY DATE(ordered_at) CLUSTER BY channel_id, order_id`), `raw_order_items`(`PARTITION BY DATE(confirmed_at) CLUSTER BY sku_id`), `mart_retail_net_revenue_monthly`(`PARTITION BY revenue_month CLUSTER BY channel_id, category_l1`)에 `require_partition_filter = true`를 강제합니다. 또한 매 질의마다 `raw_orders` 전체를 `QUALIFY ROW_NUMBER()`로 풀스캔하면 3편의 `maximum_bytes_billed(500MB)` 가드레일에 즉시 걸리므로, 실운영에서는 배치/스트리밍 증분 `MERGE`로 중복 제거를 선반영한 Silver 계층(`stg_orders`)이나 Materialized View로 승격해 조회합니다.
 
 ### 3.2 팬아웃 방지, 부가가치세법, 사내 인식 시점 분리, `UNION ALL` 반품 귀속
 
@@ -325,7 +327,7 @@ WHERE JSON_VALUE(meta, '$.owner') IS NOT NULL;
 # 3. BigQuery 호출 없이 manifest.json 기반 AGENTS 5개 테이블 JSONL 드라이런
 .venv/bin/python phase1_data/sync_agents_schema.py --dry-run-dir generated/agents_jsonl
 
-# 4. 회계·채널·3단계 공급망·dbt 마트 0원 오차 정합성·AGENTS·OKF 불변식 일괄 테스트
+# 4. 회계, 채널, 3단계 공급망, dbt 마트 0원 오차 정합성, AGENTS, OKF 불변식 일괄 테스트
 .venv/bin/python -m pytest tests/test_phase1_invariants.py tests/test_dbt_parity.py -v
 ```
 
@@ -342,7 +344,7 @@ WHERE JSON_VALUE(meta, '$.owner') IS NOT NULL;
 
 ### 5.3 3단계: BigQuery 배포 및 라이브 스모크 테스트 결과
 
-환경 변수를 설정하고 [`phase1_data/deploy_gcp.py`](https://github.com/hajekim/gougle-store/blob/main/phase1_data/deploy_gcp.py)를 실행하면 `guoglestore_raw`(7), `guoglestore_mart`(1), `AGENTS`(5)를 일괄 적재한 뒤 라이브 스모크 테스트까지 자동으로 수행합니다. `--run-dbt` 옵션을 붙이면 마트 CSV 빠른 적재 대신 격리된 `dbt-bigquery`로 `guoglestore_mart`를 직접 빌드합니다.
+환경 변수를 설정하고 [`phase1_data/deploy_gcp.py`](https://github.com/hajekim/gougle-store/blob/main/phase1_data/deploy_gcp.py)를 실행하면 `guoglestore_raw`(7), `guoglestore_mart`(1), `AGENTS`(5)를 일괄 적재한 뒤 라이브 스모크 테스트까지 자동으로 수행합니다(크로스 리전 조회 오류를 막기 위해 BigQuery 데이터셋 로케이션은 5편 Cloud Run과 동일 리전인 `us-central1` 또는 서울 프로덕션 기준 `asia-northeast3`로 맞춥니다). `--run-dbt` 옵션을 붙이면 마트 CSV 빠른 적재 대신 격리된 `dbt-bigquery`로 `guoglestore_mart`를 직접 빌드합니다.
 
 ```bash
 export GOOGLE_CLOUD_PROJECT=<PROJECT_ID>

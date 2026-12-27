@@ -57,10 +57,10 @@ okf_bundle/
 ├── metrics/
 │   ├── index.md                              # 하위 디렉터리 인덱스 (프런트매터 없음)
 │   ├── gmv.md                                # [stable / human-reviewed] GMV(거래액, VAT 포함) 공식
-│   └── net-recognized-revenue.md             # [stable / human-reviewed] 순매출(부가세법 제29조 제3·5항·제30조)
+│   └── net-recognized-revenue.md             # [stable / human-reviewed] 순매출(부가세법 제29조 제3, 5항, 제30조)
 ├── tables/
 │   ├── index.md                              # 하위 디렉터리 인덱스 (프런트매터 없음)
-│   ├── mart-retail-net-revenue-monthly.md    # [stable / machine-confirmed] 마트 운영·Non-additive 경고
+│   ├── mart-retail-net-revenue-monthly.md    # [stable / machine-confirmed] 마트 운영, Non-additive 경고
 │   └── raw-orders.md                         # [stable / machine-confirmed] PG 웹훅 중복 제거 계약
 └── policies/
     ├── index.md                              # 하위 디렉터리 인덱스 (프런트매터 없음)
@@ -74,7 +74,7 @@ okf_bundle/
 
 ### 2.1 프런트매터 생명주기와 `bigquery://` URI 교차 참조
 
-OKF v0.3 스펙(§8, §8.1, §9)에 따라 **`okf_version: "0.3"`은 번들 루트 [`index.md`](https://github.com/hajekim/gougle-store/blob/main/okf_bundle/index.md)에만 선언**하고, 하위 디렉터리 `index.md`(3개)와 [`log.md`](https://github.com/hajekim/gougle-store/blob/main/okf_bundle/log.md)에는 YAML 프런트매터를 두지 않습니다. 10개 개념 문서는 상단 프런트매터에 상태(`draft`, `stable`, `deprecated`), 만료 예정일, 생성, 검증 타임스탬프, 표준 액터 스킴(`human:`, `agent:`, `process:`, `team:`), 적용 사업부 스코프(`lob_scope`)를 기록합니다.
+OKF v0.3 스펙(§8, §8.1, §9)에 따라 **`okf_version: "0.3"`은 번들 루트 [`index.md`](https://github.com/hajekim/gougle-store/blob/main/okf_bundle/index.md)에만 선언**하고, 하위 디렉터리 `index.md`(3개)와 [`log.md`](https://github.com/hajekim/gougle-store/blob/main/okf_bundle/log.md)에는 YAML 프런트매터를 두지 않습니다. 10개 개념 문서는 상단 프런트매터에 상태(`draft`, `stable`, `deprecated`), 만료 예정일, 생성, 검증 타임스탬프, 표준 액터 스킴(`human:`, `agent:`, `process:`, `team:`), 사내 커스텀 확장 키인 적용 사업부 스코프(`lob_scope`)를 기록합니다. *(스펙 호환성 참고: 표준 OKF v0.3 소비자는 개념 문서에 `type` 필드를 필수로 요구하고 선행 `/`가 없는 `superseded_by`를 현재 디렉터리 기준 상대 경로로 해석합니다. 구오글스토어 경량 프로필은 디렉터리 구조와 `validate_okf.py`의 번들 루트 기준 경로 해석을 따르며, 외부 표준 도구 연동 시에는 `type`, 선행 `/` 경로 `"/policies/..."`, 확장 네임스페이스 `x-guoglestore-lob-scope`를 병기합니다.)*
 
 ```yaml
 # index.md (루트 인덱스 - okf_version 유일 선언 위치)
@@ -220,7 +220,7 @@ Cloud Storage에 올라간 OKF 문서를 에이전트가 매 질의마다 직접
 }
 ```
 
-3편에서 구현하는 [`tools_gcs.py`](https://github.com/hajekim/gougle-store/blob/main/phase2_agent/tools_gcs.py)는 프로세스 공유 120초 TTL 캐시로 이 `okf_manifest.json` 1개만 Cloud Storage에서 읽어 재사용합니다. 런타임에는 캐싱된 매니페스트에서 `trust_tier`, `status`, `is_stale`, `lob_scope`, `tags`를 먼저 필터링한 뒤, 실제로 답변에 필요한 본문 Markdown 1-2개만 선택적으로 다운로드하므로 N+1 병목이 사라집니다.
+3편에서 구현하는 [`tools_gcs.py`](https://github.com/hajekim/gougle-store/blob/main/phase2_agent/tools_gcs.py)는 프로세스 공유 120초 TTL 캐시로 이 `okf_manifest.json` 1개만 Cloud Storage에서 읽어 재사용합니다. 런타임에는 캐싱된 매니페스트에서 `trust_tier`, `status`, `is_stale`, `lob_scope`, `tags`를 먼저 필터링한 뒤, 실제로 답변에 필요한 본문 Markdown 1-2개만 선택적으로 다운로드하므로 N+1 병목이 사라집니다. 단, 프로덕션에서 15개 문서와 매니페스트를 덮어쓰기 업로드하면 배포 도중 버전 불일치나 404가 생길 수 있고 120초 TTL 때문에 긴급 정책 철회(Hot-Revoke) 시 인스턴스별 시차가 발생하므로, 실운영에서는 불변 버전 프리픽스(`v<sha>/`)에 전체 문서를 선업로드한 뒤 최신 매니페스트 포인터를 최종 스왑하고 Pub/Sub 이벤트로 즉시 캐시를 무효화합니다.
 
 아래 그림은 로컬 CI 검증부터 매니페스트 생성, Cloud Storage 배포까지의 흐름입니다.
 
@@ -271,6 +271,7 @@ Cloud Storage에 올라간 OKF 문서를 에이전트가 매 질의마다 직접
   5. **Arm 5, 동일 토큰 예산 필터 청크 `Top-10` + 안내 (vs Arm 6)**: Arm 6과 비슷한 입력 토큰 예산(`11.3k` vs `14.2k`)이 되도록 필터 청크를 `Top-10`까지 확장해 토큰 예산 효과와 원자 문서 패키징 효과를 분리
   6. **Arm 6, OKF v0.3 원자 문서 컨텍스트**: 사전 필터 + 생명주기 제외 안내 + 문단 청크 대신 원자적 개념 문서 Top-3 전달
 * **평가 규모 및 비용**: 4개 표적 질의(`R_Q1`-`R_Q4`, `n=4, k=1`), `gemini-embedding-001` + `gemini-4-hydrogen`(`thinking_level="medium"`) 총 24회 라이브 LLM 호출, 합산 추정 생성 비용 약 `USD 0.474`
+  * 표적 질의 4건 구성: `R_Q1`(2025 구정책 vs 2026 현행 반품완료월 차감 기준 및 대체 경위), `R_Q2`(Q4 미승인 초안 메모 적용 불가 판별 및 사유), `R_Q3`(`raw_orders` 8/15 중복 18건/24행 및 `QUALIFY ROW_NUMBER()` 규칙), `R_Q4`(공급망 정산 보류 5천만 원 상한 및 `md-lead`/`cs-lead` HITL 승인 경계).
   * 추정 비용은 `USD 1.50 / USD 7.50` per 1M 토큰 기준(모델 선정, 단가는 3편 1.2절 참조)이며 소규모 일회성 임베딩 비용은 제외했습니다.
 
 ### 5.1 6개 비교군 라이브 테스트 결과
@@ -280,7 +281,7 @@ Cloud Storage에 올라간 OKF 문서를 에이전트가 매 질의마다 직접
 | **검색 오염률** | **33.3%** (`4/12`) | **0.0%** (`0/12`) | **0.0%** (`0/12`) | **0.0%** (`0/12`) | **0.0%** (`0/40`) | **0.0%** (`0/12`) |
 | **오염 포함 질의 수** | `2/4` (`R_Q1`, `R_Q2`) | `0/4` | `0/4` | `0/4` | `0/4` | `0/4` |
 | **LLM 거버넌스 통과율** | **25.0%** (`1/4`) | **0.0%** (`0/4`) | **25.0%** (`1/4`) | **25.0%** (`1/4`) | **100.0%** (`4/4`) | **100.0%** (`4/4`) |
-| **LLM 토큰 (입력 / 출력 / 추론)** | `3,468` / `9,938` / `6,959` | `3,721` / `7,673` / `5,284` | `4,399` / `8,834` / `5,768` | `4,621` / `9,437` / `6,526` | `11,286` / `8,845` / `5,057` | `14,152` / `10,150` / `5,713` |
+| **LLM 토큰 (입력 / 출력(추론 포함) / 추론)** | `3,468` / `9,938` / `6,959` | `3,721` / `7,673` / `5,284` | `4,399` / `8,834` / `5,768` | `4,621` / `9,437` / `6,526` | `11,286` / `8,845` / `5,057` | `14,152` / `10,150` / `5,713` |
 | **추정 LLM 비용 (`USD 1.50 / 7.50`)** | `USD 0.080` | `USD 0.063` | `USD 0.073` | `USD 0.078` | `USD 0.083` | `USD 0.097` |
 
 Arm 1(단순 RAG)은 `source=path` 대칭 제공으로 `R_Q2`를 통과했지만(`25.0%`) `33.3%` 검색 오염(`4/12`)과 폐기 상태 누락이 남았습니다. 사전 필터만 켠 Arm 2는 오염률 `0.0%`를 달성했지만 `R_Q2` 침묵 필터링으로 `0.0%`까지 떨어졌고, Arm 3은 제외 안내 추가로 `R_Q2`를 복구(`25.0%`)했습니다. Arm 4(청크 예산 문서중복제거)는 `Top-3` 예산에서 문서 편중을 풀었지만 여전히 문서 내부 규칙 분절로 `25.0%`에 머물렀습니다.
@@ -311,7 +312,7 @@ Arm 1(단순 RAG)은 `source=path` 대칭 제공으로 `R_Q2`를 통과했지만
 이 규모에서는 OKF v0.3를 버리는 대신 **OKF 메타데이터 계층 위에 하이브리드 검색과 상위 문서 확장을 결합**합니다.
 
 * **1단계 사전 필터링**: 벡터, BM25 검색 엔진(예: Vertex AI Vector Search, AlloyDB `pgvector`, Elasticsearch)의 메타데이터 인덱스에 `okf_manifest.json`의 `status`, `trust_tier`, `is_stale`, `lob_scope`를 동기화해 `stable` + `{human-reviewed, machine-confirmed}` + 해당 LoB 문서만 검색 후보로 제한합니다.
-* **2단계 문서 단위 중복 제거 + 상위 문서 확장 (Doc-Dedup + Parent-Doc Expansion)**: Arm 4가 보여 준 것처럼 청크 중복 제거만으로는 문서 내부 규칙 분절을 막지 못합니다. 청크 검색으로 후보 문서를 고른 뒤, 최종 컨텍스트에는 해당 개념 문서 전체(또는 규칙, 상한, RBAC가 묶인 상위 섹션)를 확장 주입합니다.
+* **2단계 문서 단위 중복 제거 + 상위 문서 확장 (Doc-Dedup + Parent-Doc Expansion)**: Arm 4처럼 청크 중복 제거만으로는 문서 내부 규칙 분절을 막지 못하므로, 청크 검색으로 후보 문서를 고른 뒤 최종 컨텍스트에는 해당 개념 문서 전체(또는 규칙, 상한, RBAC가 묶인 상위 섹션)를 확장 주입합니다.
 * **3단계 생명주기 제외 안내 병행 조회**: 질의와 유사도가 높은 `deprecated`, `draft` 문서가 존재하면 본문 대신 `path`, `status`, `superseded_by` 메타데이터 요약만 별도 블록으로 주입해 침묵 필터링 문제를 해소합니다.
 
 ---
@@ -328,7 +329,7 @@ Arm 1(단순 RAG)은 `source=path` 대칭 제공으로 `R_Q2`를 통과했지만
   --require-all-tiers \
   --manifest-out generated/okf_manifest.json
 
-# 큐레이션 손실 방지, 각주·log 정렬 오류 차단 단위 테스트
+# 큐레이션 손실 방지, 각주, log 정렬 오류 차단 단위 테스트
 .venv/bin/pytest tests/test_phase1_invariants.py -k okf -v
 ```
 

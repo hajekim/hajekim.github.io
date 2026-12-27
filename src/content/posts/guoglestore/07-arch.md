@@ -80,7 +80,7 @@ seriesOrder: 7
 | **3. 공통 지식 SSOT** | **Cloud Storage** | `OKF v0.3` 도메인 지식 15개 파일(개념 10 + 내비게이션 5)과 정적 인덱스 `okf_manifest.json` 호스팅 | 저장, 조회 단가 극소, 콜드스타트 매니페스트 1회 캐싱으로 N+1 스캔 제거 | 로컬 [`okf_bundle/`](https://github.com/hajekim/gougle-store/tree/main/okf_bundle) 디렉터리 직접 로드 |
 | **2. AI 모델, 임베딩** | **Vertex AI** | 3티어 Gemini 4(`gemini-4-hydrogen` 라우터 기본, 운영 `LOW` 권장 / 재무 `MEDIUM`, `gemini-4-neon`, `location="global"`)와 `gemini-embedding-001` | 토큰 사용량 종량 과금, 작업 난이도별 티어, `thinking_level` 분리로 지연, 비용 최적화 | 결정론적 로컬 핸들러(`GUOGLESTORE_LIVE_MODE=0`) |
 | **2. LoB 런타임 (표준)** | **Cloud Run** | `guoglestore-finance-a2a`, `guoglestore-ops-a2a`(A2A `v0.3.0 + v1.0`) + 비-LLM 전용 `ops-executor` 호스팅 | 요청 기반 스케일 투 제로(Scale-to-Zero), `--no-allow-unauthenticated` 기본 차단 | `uvicorn` + `httpx.ASGITransport` 인메모리 ASGI 테스트 |
-| **2. LoB 런타임 (매니지드)** | **Vertex AI Agent Engine** | `guoglestore-a2a-agent-engine`(`A2aAgent`, ADK 미사용) 매니지드 A2A 호스팅 | 세션, 텔레메트리 통합 제공, `a2a-sdk<1.0`, `google-genai<3.0` 별도 배포 환경 필요 | 로컬 `A2aAgent` 카드, 스킬 단위 테스트 |
+| **2. LoB 런타임 (매니지드)** | **Vertex AI Agent Engine** | `guoglestore-a2a-agent-engine`(`A2aAgent`, ADK 미사용) 매니지드 A2A 호스팅 | 세션, 텔레메트리 통합 제공 (`preview` 템플릿은 `a2a-sdk<1.0` 제약, GA `agent_engines.templates.a2a`는 `v1.0+` 지원) | 로컬 `A2aAgent` 카드, 스킬 단위 테스트 |
 | **2. 빌드, 레지스트리** | **Cloud Build & Artifact Registry** | LoB 공용 컨테이너 이미지 빌드 및 `guoglestore-apps` 저장소 버전 관리 | 빌드 분당 과금 + 소량 이미지 보관 비용, 단일 이미지에 `LOB_PROFILE` 주입 | 로컬 Docker / Python `.venv` 실행 |
 | **1. 전사 단일 진입점** | **Gemini Enterprise (Discovery Engine)** | `GuogleStore Finance Agent`, `GuogleStore Ops Agent` A2A 등록 및 전사 채팅 포털 제공 | 엔터프라이즈 시트 라이선스, Discovery Engine SA에 `roles/run.invoker` 부여 | [`eval/run_lob_eval.py`](https://github.com/hajekim/gougle-store/blob/main/eval/run_lob_eval.py) 자체 Agent Card 라우터 모사 |
 | **4. 운영 그래프, CQRS** | **Cloud Spanner Enterprise** | Spanner Graph(`CREATE PROPERTY GRAPH`, ISO GQL) 양방향 Blast Radius + `ActionProposals` OLTP 저장 | 100 PU 기준 상시 유휴 과금 발생(약 `USD 3/일`), 고가용성 ACID 트랜잭션 지원 | `networkx==3.7` 인메모리 그래프 + 스레드 안전 `SQLite` |
@@ -135,7 +135,7 @@ seriesOrder: 7
 | :--- | :--- | :--- |
 | `dbt-labs/agents_schema` (`v0.0.11`) | 초기 스키마 규격 (필드 변경 가능) | Google Cloud Dataplex Universal Catalog, OpenMetadata API 연동 |
 | [OKF v0.3](https://openknowledgeformat.com/) (`okf_manifest.json`) | 커뮤니티 경량 마크다운 규격 | 사내 Git 문서 + Vertex AI Vector Search / AlloyDB `pgvector` 메타데이터 하이브리드 검색 |
-| Vertex AI Agent Engine `A2aAgent` | Preview 템플릿 (`a2a-sdk<1.0` 제약) | Cloud Run 단독 컨테이너 A2A 서버(`a2a-sdk==1.4.1`) 또는 GA 상태의 ADK 런타임 |
+| Vertex AI Agent Engine `A2aAgent` (`preview` 템플릿) | Preview 템플릿 (`a2a-sdk<1.0` 제약) | GA 모듈 `vertexai.agent_engines.templates.a2a` (`a2a-sdk v1.0+`), Cloud Run 단독 컨테이너 A2A 서버(`a2a-sdk==1.4.1`), 또는 GA 상태의 ADK 런타임 |
 
 ---
 
@@ -151,10 +151,19 @@ seriesOrder: 7
 | **2단계: 중규모 멀티 LoB** | 재무, MD, CS 등 2개 이상 현업 부서 | LoB별 Agent Card(Non-goal 계약) 분리 배포 + 전사 단일 포털 A2A 등록 + 팀, IDE 3계층 소비 | 1단계 + Cloud Build/Artifact Registry + LoB별 Cloud Run(또는 Agent Engine) + Gemini Enterprise | LoB별 커스텀 SA 분리, Cross-LoB 라우팅 평가(5-Class 혼동행렬), `trace_id` 전파 |
 | **3단계: 엔터프라이즈 Closed-Loop 운영** | 실시간 장애 대응, 승인 집행이 필요한 전사 운영 | 가변 깊이 공급망, 고객 영향도 그래프 탐색 + CQRS `PENDING_APPROVAL` 초안 + RBAC 승인, 결정론적 집행 | 2단계 + Cloud Spanner Enterprise(Spanner Graph + `ActionProposals`) + 사내 승인 UI, OTel 수집기 | 정책 상한 코드 검증, 승인자 RBAC, 멱등성 키, Unauthorized Write `0.0%` 게이트 |
 
-### 4.2 프로덕션 운영, 비용, 보안 체크리스트
+**단계별 월간 프로덕션 TCO 참고 모델 (월 10,000건 B2E 질의, 2026년 12월 기준)**
+
+| 단계 | 주요 고정비 (유휴 하한) | 변동비 (LLM 토큰, BQ 스캔) | 예상 월간 총액 (인프라+토큰) |
+| :--- | :--- | :--- | :---: |
+| **1단계 (단일 재무 LoB)** | Cloud Run `min_instances=1` (`~$35-$45`) | `gemini-4-hydrogen` 1만 질의(캐싱 적용 시 `~$180-$350`) + BQ 스캔(`~$10-$30`) | `~$225-$425 / 월` |
+| **2단계 (멀티 LoB + 포털)** | LoB별 Cloud Run 2개 (`~$70-$90`) | 재무 + 운영 1만 질의(`~$250-$450`) + Artifact Registry/Logging(`~$20`) | `~$340-$560 / 월` (Gemini Enterprise 시트 별도) |
+| **3단계 (+ Spanner Graph)** | 2단계 + Spanner Enterprise 100 PU (`~$90-$130`) + 선택적 Cloud SQL HA(`~$80-$150`, `interrupt()` 워커 사용 시) | 2단계 변동비 | `~$430-$840 / 월` (Cloud SQL HA 포함 시 상한) |
+
+### 4.2 프로덕션 운영, 비용, 보안, 관측성 체크리스트
 
 배포와 장기 운영 과정에서 사고와 비용 누수를 막기 위해 적용한 주요 기준입니다.
 
+* **관측성 SLO, 장애 대응 및 Kill-Switch 런북**: 재무 분석 p95 `< 45초`, 운영 그래프 p95 `< 45초`, 5xx 에러율 `< 1%`를 기본 SLO로 두고 Cloud Trace/Monitoring 알람을 연결합니다. Vertex AI `429`/`503`이나 Spanner 장애 시 지수 백오프 후 결정론 오류를 반환하며, `okf_manifest.json`의 `stale_after` 만료 7일 전 사전 경보와 `ops-executor` 긴급 차단(Cloud Run 트래픽 0% 전환 또는 ERP 시크릿 비활성화 Kill-Switch) 절차를 운영 런북에 고정합니다.
 * **LoB별 커스텀 서비스 계정과 세부 리소스 격리**: 기본 Compute Engine 서비스 계정을 쓰지 않고 `finance`, `ops`, `ops-executor` 3개 전용 SA로 권한을 직교 분리합니다(세부 IAM은 5편 2.2절 참조). 모든 Cloud Run 서비스는 `--no-allow-unauthenticated`로 배포하고 호출 주체에만 `roles/run.invoker`를 부여합니다.
 * **BigQuery 스캔 비용 이중 상한**: `dry_run=True` 사전 점검과 `QueryJobConfig(maximum_bytes_billed=500 * 1024 * 1024, job_timeout_ms=30000)`을 함께 적용하고, 타임아웃 시 `job.cancel()`과 `max_results=101`(100행, 셀당 `4,096자` 상한)으로 장기 쿼리와 컨텍스트 폭증을 막습니다.
 * **Spanner 유휴 과금 통제**: Cloud Spanner Enterprise는 상시 고정비가 발생합니다(2.1절 참조). 상시 트래픽이 없는 개발, 테스트 환경에서는 필요 시에만 기동하고 평소에는 `networkx==3.7` + `SQLite` 폴백으로 개발 비용 0원을 유지합니다.

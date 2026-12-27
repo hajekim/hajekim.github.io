@@ -33,7 +33,7 @@ seriesOrder: 3
 
 ### 1.1 `cart_hash` 기반 TOCTOU 차단
 
-고객이 장바구니 확인 카드를 보고 결제 버튼을 누르는 수 초 사이에 상품 가격이 오르거나(`price_version` 변경), 다른 쿠폰이 소진되거나, 배송지 우편번호가 제주(`63xxx`)로 바뀔 수 있습니다. [`shop_core/pricing.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/pricing.py)의 `compute_cart_hash()`는 채널, 우편번호, 쿠폰 코드, 그리고 정렬된 `(variant_id, quantity, unit_price_krw, price_version)` 목록 전체를 SHA-256으로 직렬화해 24자리 지문(`cart_hash`)을 발급합니다.
+고객이 장바구니 확인 카드를 보고 결제 버튼을 누르는 수 초 사이에 상품 가격이 오르거나(`price_version` 변경), 다른 쿠폰이 소진되거나, 쿠폰 할인 규칙이나 고객 등급, 배송지 우편번호가 제주(`63xxx`)로 바뀔 수 있습니다. [`shop_core/pricing.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/pricing.py)의 `compute_cart_hash()`는 채널, 우편번호, 쿠폰 코드, 그리고 정렬된 `(variant_id, quantity, unit_price_krw, price_version)` 목록을 SHA-256으로 직렬화해 24자리 지문(`cart_hash`)을 발급합니다(프로덕션에서 쿠폰 할인율이나 고객 등급이 견적과 결제 사이에 변경될 수 있다면 `final_paid_krw`와 `coupon_version`까지 해시 입력에 포함해 금액 변동 TOCTOU를 완전히 닫습니다).
 
 ```python
 def compute_cart_hash(
@@ -68,7 +68,7 @@ def compute_cart_hash(
 
 ### 1.2 쿠폰 만료일, 등급, 카테고리 규칙과 무료배송 채우기 번들(`shipping_fill_card`)
 
-한국 이커머스에서 장바구니 이탈과 객단가를 동시에 좌우하는 대표적인 마찰은 **무료배송 기준(50,000원) 미달**입니다. 36,000원짜리 핸드크림을 담았을 때 고객은 "배송비 3,000원을 내느니 14,000원대 생필품을 하나 더 담는 게 낫지 않을까?"를 고민합니다.
+한국 이커머스에서 장바구니 이탈과 객단가를 동시에 좌우하는 대표적인 제약은 **무료배송 기준(50,000원) 미달**입니다. 36,000원짜리 핸드크림을 담았을 때 고객은 "배송비 3,000원을 내느니 14,000원대 생필품을 하나 더 담는 게 낫지 않을까?"를 고민합니다.
 
 [`shop_agent/tools.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/tools.py)의 `suggest_free_shipping_bundles()`는 다음 순서로 결정론적 번들 추천을 생성합니다.
 
@@ -103,6 +103,15 @@ def compute_cart_hash(
 remaining_refundable = max(0, final_paid - max(0, int(prior_refunded_krw)))
 remaining_coupon_to_deduct = max(0, coupon_discount - max(0, int(prior_coupon_clawed_back_krw)))
 
+# 1) 최소주문금액 미달 또는 안분 기준에 따라 미회수 쿠폰을 merchandise_paid에서 1회 차감
+if min_order_krw > 0 and eligible_rem_total < min_order_krw:
+    coupon_clawed_back = remaining_coupon_to_deduct
+    merchandise_paid = max(0, return_total - coupon_clawed_back)
+elif eligible_order_total > 0:
+    coupon_clawed_back = min(remaining_coupon_to_deduct, (coupon_discount * eligible_ret_total) // eligible_order_total)
+    merchandise_paid = max(0, return_total - coupon_clawed_back)
+
+# 2) 초도 무료배송 붕괴 여부 확인 후 배송비(deduction) 차감 (음수 환불 경계는 별도 정산 분기)
 clawed_back_initial_now = (
     orig_had_free_shipping
     and remaining_total < FREE_SHIPPING_THRESHOLD_KRW
@@ -128,7 +137,7 @@ net_refund = max(0, min(merchandise_paid, remaining_refundable) - deduction)
 
 1. **TTL 재고 선점 (`RESERVED`, 기본 15분)**: `auto_capture=False`로 체크아웃을 호출하면 ACID 트랜잭션 안에서 재고를 선차감하고 쿠폰을 점유한 뒤, `status="RESERVED"`와 `reservation_expires_at`을 기록해 `payment_session_id`를 반환합니다.
 2. **독립 HMAC 시크릿 기반 PG 웹훅 서명 검증 (`POST /api/payments/webhook`)**: [`shop_core/auth.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/auth.py)는 웹훅 서명용 `PG_WEBHOOK_SECRET`을 세션 쿠키용 `SESSION_SECRET`과 **암호학적으로 반드시 다른 값**으로 강제합니다(비로컬 Firestore 모드에서 미설정 또는 동일 값이면 기동 즉시 `RuntimeError` fail-closed). 웹훅 수신 시 원문 바이트에 대해 `hmac.compare_digest()`로 서명을 검증하고, 위조 시 `401 Unauthorized`를 반환합니다.
-3. **웹훅 멱등성 + 금액 일치 + 역전이 차단**: `apply_pg_webhook_event()`는 트랜잭션 내부에서 `pg_webhook_events/{event_id}` 존재 여부를 먼저 확인해 PG사의 중복 재전송을 `idempotent_replay=True`로 안전하게 흡수합니다. 또한 웹훅의 `amount_krw`가 주문 `final_paid_krw`와 다르면 즉시 거부하고, 이미 `SHIPPING`이나 `DELIVERED`로 넘어간 주문에 지연 도착한 `PAYMENT_FAILED`/`PAYMENT_CANCELLED` 웹훅도 차단해 배송 완료 상품의 재고가 멋대로 복원되는 사고를 막습니다.
+3. **웹훅 멱등성 + 금액 일치 + 역전이 차단 및 만료 경합 보상**: `apply_pg_webhook_event()`는 트랜잭션 내부에서 `pg_webhook_events/{event_id}` 존재 여부를 먼저 확인해 PG사의 중복 재전송을 `idempotent_replay=True`로 안전하게 흡수합니다. 또한 웹훅의 `amount_krw`가 주문 `final_paid_krw`와 다르면 즉시 거부하고, 이미 `SHIPPING`이나 `DELIVERED`로 넘어간 주문에 지연 도착한 `PAYMENT_FAILED`/`PAYMENT_CANCELLED` 웹훅도 차단해 배송 완료 상품의 재고가 멋대로 복원되는 사고를 막습니다. 반대로 TTL 만료 청소(`RESERVED → EXPIRED`, 재고 복원) 직후에 고객 카드가 이미 승인된 `PAYMENT_APPROVED` 웹훅이 지연 도착하는 경합 상황에서는 단순 거부만 하면 결제만 되고 주문이 없는 사고가 나므로, 프로덕션에서는 주문을 `PAID_AFTER_EXPIRY` 격리 상태로 기록하고 PG 자동 망취소(환불) 보상 트랜잭션을 트리거합니다.
 4. **데모 자가 승인 경로 차단 + 타임스탬프 HMAC 보호 TTL 만료 청소**: 프론트엔드 시연을 위한 `POST /api/payments/demo-complete`는 Firestore 프로덕션 모드에서 기본적으로 `403 Forbidden`을 반환합니다(`ALLOW_DEMO_PG_APPROVAL=1`을 명시한 격리 데모 환경에서만 개방). 만료된 `RESERVED` 주문 정리 엔드포인트(`POST /api/ops/expire-reservations`)도 `X-Ops-Timestamp`(±300초 재전송 창 검증) + `X-PG-Signature`(`OPS_ADMIN_SECRET` 별도 지정 가능) HMAC 서명 없이는 호출할 수 없도록 잠갔습니다.
 
 ```python
@@ -172,7 +181,7 @@ if backend == "firestore":
 
 ## 4. 실험 2: 서울 Firestore 단일 핫 SKU 동시성 경합 테스트
 
-Firestore는 읽기 확장성과 768d 벡터 검색, 서버리스 `$0 Idle` 과금에서 장점이 뚜렷하지만, **단일 문서 쓰기 한계**(초당 약 1회 지속 쓰기)라는 구조적 상한이 있습니다. 한정판 드롭이나 타임딜(Flash Sale)처럼 수십 명이 같은 `variants/{variant_id}` 문서를 동시에 차감할 때의 처리량 상한을 확인하기 위해, 서울 Firestore(`asia-northeast3`, `gougle-shop`)의 격리된 테스트 문서(`variants/VAR-BENCH-HOT-999`, 초기 재고 100)에 동시성 1, 5, 10, 20 스레드로 재고 차감 트랜잭션을 보내는 마이크로벤치마크([`eval/run_concurrency_bench.py`](https://github.com/hajekim/gougle-shop/blob/main/eval/run_concurrency_bench.py), 동시성별 1회 버스트)를 실행했습니다. (실제 `checkout_cart()`는 장바구니, 쿠폰, 주문, 멱등 키까지 다중 문서를 함께 잠그므로 경합 창이 더 넓으며, 아래 수치는 단일 SKU 처리량의 상한선으로 해석합니다.)
+Firestore는 읽기 확장성과 768d 벡터 검색, 서버리스 `$0 Idle` 과금에서 장점이 뚜렷하지만, **단일 문서 동시 쓰기 경합**(과거 1쓰기/초 가이드라인 구간에서 OCC 재시도 급증)이라는 구조적 상한이 있습니다. 한정판 드롭이나 타임딜(Flash Sale)처럼 수십 명이 같은 `variants/{variant_id}` 문서를 동시에 차감할 때의 처리량 상한을 확인하기 위해, 로컬 워크스테이션에서 서울 Firestore(`asia-northeast3`, `gougle-shop`, WAN 왕복 포함)의 격리된 테스트 문서(`variants/VAR-BENCH-HOT-999`, 초기 재고 100)에 동시성 1, 5, 10, 20 스레드로 재고 차감 트랜잭션을 보내는 마이크로벤치마크([`eval/run_concurrency_bench.py`](https://github.com/hajekim/gougle-shop/blob/main/eval/run_concurrency_bench.py), 동시성별 1회 버스트)를 실행했습니다. 실제 `checkout_cart()`는 장바구니, 쿠폰, 주문, 멱등 키까지 다중 문서를 함께 잠그므로 경합 창이 더 넓으며, 아래 수치는 단일 SKU 처리량의 상한선으로 해석합니다.
 
 테스트 결과([`eval/results/exp2_hot_sku_concurrency.json`](https://github.com/hajekim/gougle-shop/blob/main/eval/results/exp2_hot_sku_concurrency.json))는 다음과 같습니다.
 
@@ -194,7 +203,7 @@ Firestore는 읽기 확장성과 768d 벡터 검색, 서버리스 `$0 Idle` 과�
 | :--- | :--- | :--- |
 | **일반 상시 커머스 (SKU당 < 1 TPS)** | **Cloud Firestore 단일 문서 트랜잭션** | `$0 Idle`, 0건 과판매, 운영 관리 부담 최소 |
 | **중규모 프로모션 (SKU당 `2~50 TPS`)** | **Cloud SQL for PostgreSQL** (`SELECT ... FOR UPDATE` + 커넥션 풀) 또는 **Firestore 분산 샤드 재고 버킷** | 행 잠금 기반 예측 가능한 대기열 처리, 경합 실패율 급감 |
-| **대규모 타임딜, 선착순 드롭 (`50+ TPS`)** | **Memorystore for Redis** (`DECR` 원자 선점 Lua 스크립트 + 대기열) → **Cloud Spanner** 비동기 주문 원장 확정 | 인메모리 수만 TPS 선점 후 ACID 원장 비동기 확정, 멀티 리전 일관성 |
+| **대규모 타임딜, 선착순 드롭 (`50+ TPS`)** | **Memorystore for Redis / Valkey** (`DECR` 원자 선점 Lua 스크립트 + 대기열) → **Pub/Sub** durable queue → **Cloud Spanner** 비동기 원장 확정 및 대사 | 인메모리 수만 TPS 선점 후 장애 유실 방지 큐를 거쳐 ACID 원장 확정 |
 
 ---
 
@@ -202,7 +211,7 @@ Firestore는 읽기 확장성과 768d 벡터 검색, 서버리스 `$0 Idle` 과�
 
 3편에서는 LLM을 결제, 가격 계산에서 완전히 격리하고, 한국 이커머스 실무 규칙(무료배송 채우기 번들, 연속 부분반품 중복 차감 방지, 카테고리 쿠폰 회수, 리콜 무상 처리)을 결정론적 서버 코드로 구현했습니다. 또한 2단계 PG 비동기 상태 머신과 서울 Firestore 동시성 경합 테스트를 통해 Firestore가 안전하게 버틸 수 있는 정확도 경계(과판매 0건)와 처리량 상한(단일 문서 약 2 TPS)을 수치로 확인했습니다.
 
-다음 [4편: 실시간 SSE 스트리밍과 멀티턴 체크포인터](/guogleshop/04-streaming/)에서는 사용자가 체감하는 응답 속도를 결정하는 **LangGraph 2티어 라우팅, 실시간 스트리밍과 멀티턴 체크포인터**로 넘어갑니다. 기존 버퍼링 SSE의 `11.3초` 빈 화면 문제를 LangGraph `astream(stream_mode=["messages", "updates"])`와 선행 `ui_card` 방출로 `2.4~3.0초`대로 끌어내린 구조, Cloud Run 멀티 인스턴스 확장을 버티는 `FirestoreCheckpointSaver(BaseCheckpointSaver)` 구현(및 `durability="exit"`로 Firestore 1쓰기/초 경합을 해소한 실전 교훈), 그리고 **A2UI 1.0** 표준과의 객관적 비교를 다룹니다.
+다음 [4편: 실시간 SSE 스트리밍과 멀티턴 체크포인터](/guogleshop/04-streaming/)에서는 사용자가 체감하는 응답 속도를 결정하는 **LangGraph 2티어 라우팅, 실시간 스트리밍과 멀티턴 체크포인터**로 넘어갑니다. 버퍼링 SSE의 `11.3초` 빈 화면 문제를 LangGraph `astream(stream_mode=["messages", "updates"])`와 선행 `ui_card` 방출로 `2.4-3.0초`대로 끌어내린 구조, Cloud Run 멀티 인스턴스 확장을 버티는 `FirestoreCheckpointSaver(BaseCheckpointSaver)` 구현(및 `durability="exit"`로 Firestore 단일 문서 동시 쓰기 경합을 해소한 과정), 그리고 **A2UI 1.0** 표준과의 비교를 다룹니다.
 
 ---
 

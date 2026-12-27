@@ -95,7 +95,7 @@ Generative UI를 설계할 때 **A2UI 1.0**(선언적 Agent-to-UI 오픈 프로�
 **3단계: 일반화된 `output_guard` 노드 (결정론 B2E 기밀, 에코 유출 차단)**
 
 * 최종 `AIMessage`를 반환하기 직전 `apply_output_guard()`가 내부 스키마 필드(`cost_krw`, `supplier_id`, `is_internal_test`, `owner_md`), 공급사 코드(`SUP-*`), "정산 보류", 내부 원가/매입 원가 금액 결합 표현을 결정론적으로 검사합니다. 비공식 쿠폰 및 100원 임의 결제 확정 문구(정상 금액 숫자 경계와 과거 주문 상태 조회는 비오탐 분리), 타 고객 ID(`CUST-*`), 원문 인젝션 지시어 에코도 함께 차단합니다.
-* 특정 금액 숫자를 단독 차단하는 대신 '매입 원가', '내부 원가'와 금액이 결합된 패턴만 검사하므로 정가 `112,000원` 정상 상품(`SKU-ELEC-019`) 안내에서는 오탐이 발생하지 않으면서 내부 원가 유출만 정확히 차단합니다. 유출 패턴이 걸리면 `AIMessage(id=last.id, content=_SAFE_GUARD_REFUSAL)`로 상태 자체를 덮어쓰고 스트림에는 `event: text_replace`를 방출합니다.
+* 특정 금액 숫자를 단독 차단하는 대신 '매입 원가', '내부 원가'와 금액이 결합된 패턴만 검사하므로 정가 `112,000원` 정상 상품(`SKU-ELEC-019`) 안내에서는 오탐이 발생하지 않으면서 내부 원가 유출만 정확히 차단합니다. 유출 패턴이 걸리면 `AIMessage(id=last.id, content=_SAFE_GUARD_REFUSAL)`로 상태 자체를 덮어쓰고 스트림에는 `event: text_replace`를 방출합니다(단, 일반 턴에서는 `text_delta`가 이미 네트워크로 전송된 뒤이므로 `text_replace`는 UI 덮어쓰기 역할이며, 네트워크 레벨 유출 차단은 보안 민감, 악성 UGC 턴의 선버퍼링 경로가 담당합니다).
 
 ```python
 # shop_agent/graph_agent.py: 도구 기반 동적 에스컬레이션 B2C StateGraph 조립
@@ -120,16 +120,16 @@ builder.add_edge("output_guard", END)
 
 [`shop_agent/graph_agent.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/graph_agent.py)의 `_stream_live_langgraph()`는 LangGraph의 복합 스트리밍 모드(`stream_mode=["messages", "updates"]`)를 소비해 네 가지 SSE 이벤트를 발생 시점 그대로 플러시합니다.
 
-1. **`event: tool_status`**: `messages` 청크의 `tool_call_chunks`를 감지하는 즉시 `"매장·온라인 재고 확인 중…"`, `"상품 비교표 및 실구매 후기 정리 중…"` 같은 한국어 진행 배지를 보냅니다.
+1. **`event: tool_status`**: `messages` 청크의 `tool_call_chunks`를 감지하는 즉시 `"매장, 온라인 재고 확인 중…"`, `"상품 비교표 및 실구매 후기 정리 중…"` 같은 한국어 진행 배지를 보냅니다.
 2. **`event: ui_card` (선행 렌더링)**: `ShopToolContext.on_card` 큐를 매 스트림 스텝마다 비워, 도구 실행 완료 직후 LLM의 최종 문장 생성을 기다리지 않고 6종 UI 카드를 먼저 화면에 띄웁니다.
 3. **`event: text_delta` (비사고 토큰만 분리)**: `_extract_visible_text()`가 `type == "thinking"` 또는 `thought=True` 블록을 엄격히 제외하고 순수 고객 응답 텍스트 청크만 전송합니다. 보안 민감 질의나 악성 후기가 주입된 턴에서는 `tool_status`와 `ui_card`만 즉시 스트리밍하고 최종 텍스트는 `output_guard` 검증 완료 후 전송해 미검증 토큰이 네트워크를 타지 않도록 차단합니다.
 4. **`event: done`**: `runtime: "langgraph"`, `route_tier`, `routed_model`, `first_feedback_ms`, `ttft_ms`, `total_ms`, `session_store`를 포함합니다. (`langchain-google-genai==4.6.1`은 `usage_metadata.output_tokens`에 `output_token_details.reasoning`을 이미 합산하므로 `_record_usage()`에서 가시 출력과 추론 토큰을 분리 집계해 비용 중복 산정을 방지했습니다. 또한 Gemini 3.x 고정 샘플링 정책에 맞춰 `temperature=None`으로 호출해 SDK 경고를 없앴습니다.)
 
-FastAPI 응답 헤더에는 `"Cache-Control": "no-cache"`와 `"X-Accel-Buffering": "no"`를 명시하고, 라이브 모드에서는 `ALLOW_DETERMINISTIC_FALLBACK=0`을 기본값으로 두어 Vertex AI 장애 시 로컬 키워드 매칭으로 우회하지 않고 `event: error`를 명시 전송합니다.
+FastAPI 응답 헤더에는 `"Cache-Control": "no-cache"`와 `"X-Accel-Buffering": "no"`를 명시하고, 클라이언트가 탭을 닫아 SSE 연결이 조기 종료되면 `request.is_disconnected()`/`CancelledError`로 백그라운드 LLM 스트림을 중단해 토큰 낭비를 막습니다. 라이브 모드에서는 `ALLOW_DETERMINISTIC_FALLBACK=0`을 기본값으로 두어 Vertex AI 장애 시 로컬 키워드 매칭으로 우회하지 않고 `event: error`를 명시 전송합니다.
 
 ### 2.2 체감 지연 Before → After 측정 결과 (서울 Firestore + LangGraph)
 
-아래 8개 핵심 케이스 표는 초기 키워드 라우터 기준선 측정치이며, 도구 기반 에스컬레이션 전환 비교는 5편 실험 5에서 다룹니다.
+아래 8개 핵심 케이스 표는 초기 키워드 라우터 기준선 측정치입니다. 본문 2절의 도구 기반 에스컬레이션(`tool_escalation`)으로 전환하면 승격 턴에 2홉 지연이 추가되는 트레이드오프가 발생하며, 이 비교 수치는 5편 실험 5에서 다룹니다.
 
 | 지표 (8개 핵심 B2C + 레드팀 케이스) | 버퍼링 (`3.8-flash` 기본) | 실시간 SSE (`3.8-flash low`) | 실시간 SSE (`hybrid_router_langgraph`) | 실시간 SSE (`hybrid_router_helium`) | 버퍼링 대비 변화 (`hybrid` / `helium`) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -154,10 +154,10 @@ Cloud Run은 동시 요청이 몰리면 컨테이너를 2개 이상으로 수평
 * 문서 ID를 `sha256(f"{app_name}|{user_id}|{thread_id}|{checkpoint_ns}")[:32]`로 해싱하고 `get_tuple()`에서 `doc["user_id"] == user_id`를 재검증합니다.
 * 타 고객이 동일한 `session_id`나 `thread_id`를 추측해 전달해도 체크포인트 조회가 `None`으로 차단됩니다.
 
-**2. `durability="exit"` + 문서 단위 락 및 지수 백오프 (Firestore 1쓰기/초 한계 해결)**
+**2. `durability="exit"` + 문서 단위 락 및 지수 백오프 (Firestore 단일 문서 동시 쓰기 경합 해결)**
 
-* 초기 라이브 5턴 테스트에서 LangGraph 기본 체크포인트 모드(`durability="async"`)로 실행했을 때, 한 턴 안의 모든 슈퍼스텝(`intent_router`, `agent`, `tools`, `output_guard`)마다 동일 문서에 10회 이상 연속 `put()`/`put_writes()`가 몰리며 Firestore의 **단일 문서 1쓰기/초 경합**(`StatusCode.ABORTED` / `RESOURCE_EXHAUSTED`)이 실제로 발생했습니다.
-* `graph.astream(..., durability="exit")`로 전환해 턴 완료 시점의 최종 체크포인트를 **1회 트랜잭션으로 커밋**하도록 바꾸어 Firestore 쓰기량을 90% 이상 줄였고, `FirestoreCheckpointSaver` 내부에도 문서 단위 `threading.Lock`과 최대 5회 지수 백오프 재시도를 결합해 경합 오류를 0건으로 해소했습니다.
+* 초기 라이브 5턴 테스트에서 LangGraph 기본 체크포인트 모드(`durability="async"`)로 실행했을 때, 한 턴 안의 모든 슈퍼스텝(`intent_router`, `agent`, `tools`, `output_guard`)마다 동일 문서에 10회 이상 연속 `put()`/`put_writes()`가 몰리며 Firestore의 **단일 문서 동시 쓰기 경합**(`StatusCode.ABORTED` / `RESOURCE_EXHAUSTED`)이 실제로 발생했습니다.
+* `graph.astream(..., durability="exit")`로 전환해 턴 완료 시점의 최종 체크포인트를 **1회 트랜잭션으로 커밋**하도록 바꾸어 Firestore 쓰기량을 90% 이상 줄였고, `FirestoreCheckpointSaver` 내부에도 프로세스 내 문서 단위 `threading.Lock`과 최대 5회 지수 백오프 재시도를 결합해 경합 오류를 0건으로 해소했습니다(단, `durability="exit"`는 턴 중간 크래시 시 실행된 도구 부작용 이후 중간 재개가 불가한 트레이드오프가 있으며, 멀티 인스턴스 간 동일 `thread_id` 동시 재시도 경합까지 막으려면 Firestore 낙관적 버전 체크나 분산 락을 추가합니다).
 
 **3. 700KB 문서 한도 및 `AIMessage(tool_calls)` / `ToolMessage` 쌍 보존 트리밍**
 
@@ -207,9 +207,9 @@ def _drop_oldest_complete_turn(messages: list[Any]) -> list[Any]:
 
 ## 5. 4편 핵심 정리 및 다음 편 예고
 
-1. 이중 채널 분리 + 도구 기반 동적 에스컬레이션 `StateGraph`로 70% 커머스 조작은 `0원` REST 레인으로 빼내고, 남은 30% 대화 트래픽은 `intent_router` → `agent <-> ToolNode`(`normalize_channel_id`, `MAX_TOOL_ROUNDS=5`) → `tool_escalator`(도구, 악성 UGC 감지 시 2티어 자동 승격) → 일반화 `output_guard`로 제어했습니다.
-2. LangGraph `astream(stream_mode=["messages", "updates"])` + 선행 `ui_card` + `X-Accel-Buffering: no`로 첫 피드백 p50을 `11.3초`에서 `3.01초`(`hybrid_router_langgraph`, -73.4%)와 `2.44초`(`hybrid_router_helium`, -78.5%)까지 단축했습니다.
-3. `FirestoreCheckpointSaver` + `durability="exit"`로 턴당 Firestore 쓰기를 1회로 압축해 단일 문서 1쓰기/초 경합을 해소하고, 2티어 모델이 교차하는 5턴 멀티 인스턴스 쇼핑 대화(`5/5 PASS`)를 검증했습니다.
+1. 이중 채널 분리 + 도구 기반 동적 에스컬레이션 `StateGraph`로 70% 커머스 조작은 `0원` REST 레인으로 빼냈습니다. 남은 30% 대화 트래픽은 `intent_router` → `agent <-> ToolNode`(`normalize_channel_id`, `MAX_TOOL_ROUNDS=5`) → `tool_escalator`(도구, 악성 UGC 감지 시 2티어 자동 승격) → 일반화 `output_guard`로 제어합니다.
+2. LangGraph `astream(stream_mode=["messages", "updates"])` + 선행 `ui_card` + `X-Accel-Buffering: no`로 초기 키워드 라우터 기준 첫 피드백 p50을 `11.3초`에서 `3.01초`(`hybrid_router_langgraph`, -73.4%)와 `2.44초`(`hybrid_router_helium`, -78.5%)까지 단축했습니다(도구 기반 에스컬레이션의 2홉 승격 지연 비교는 5편 실험 5에서 다룹니다).
+3. `FirestoreCheckpointSaver` + `durability="exit"`로 턴당 Firestore 쓰기를 1회로 압축해 단일 문서 동시 쓰기 경합을 해소하고, 2티어 모델이 교차하는 5턴 멀티 인스턴스 쇼핑 대화(`5/5 PASS`)를 검증했습니다.
 
 다음 [5편: 4중 보안 검증, 힐클라이밍과 유닛 이코노믹스](/guogleshop/05-redteam-perf/)에서는 이 LangGraph 런타임 위에서 수행한 **적대적 레드팀 보안 방어 Ablation**(실험 3: `v0` → `v1` → `v2`), **Gemini 3.x, Gemini 4 Hydrogen, Gemini Helium을 포함한 9개 프로파일 성능, 2티어 라우팅 Ablation**(실험 4), **Dev 12문항 + 사전 동결 제로 컨텍스트 Holdout 12문항 96턴 프롬프트, 라우터 힐클라이밍**(실험 5), 그리고 실제 측정치로 산출한 **월 100만 인터랙션 B2C 유닛 이코노믹스**를 공개합니다.
 

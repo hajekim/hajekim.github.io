@@ -377,14 +377,14 @@ def authorize_claims(
 * **교차 공급자 자가 승인, 반려 차단**: Terraform, [`deploy_cloud_run.sh`](https://github.com/hajekim/gougle-store/blob/main/phase3_enterprise/deploy_cloud_run.sh)는 `CLOUD_IAP_AUDIENCE` 설정 시 `ops`, `ops-executor` 양쪽에 `HITL_APPROVER_REQUIRE_EMAIL=1`을 자동 주입해 요청자, 승인자 토큰의 `email` 클레임을 강제합니다. 검증된 `email`을 `extra_checker_identities`로 `ActionProposalStore`, `SpannerActionProposalStore` 상태 전이까지 전달해 IAP(`email`)와 IdP(`sub`) 간 자가 승인, 반려를 `403`으로 차단합니다.
 * **미인증 요청 차단**: 라이브 `ops`, `all`에서 요청자 인증(JWT/IAP 또는 `REQUIRE_VERIFIED_REQUESTER_IDENTITY=1`)이 활성화되면 미인증 요청을 HTTP `401`과 도구 계층 `UNVERIFIED_REQUESTER_IDENTITY`로 이중 차단합니다. 단, Discovery Engine에 OAuth 3LO/IAP 사용자 신원 전파를 연결하지 않은 초기 데모 구간에서는 호출자 신원이 없어 Maker-Checker SoD가 동작하지 않습니다.
 
-#### ③ 제안 서비스 vs 전용 실행기(`LOB_PROFILE=ops-executor`) 분리 및 `403`-before-`409`
-* **프로필 격리**: 승인, 반려(`POST /actions/{proposal_id}/decision`)와 복구(`/reconcile`)는 LLM 경로가 없는 전용 `ops-executor`에서만 활성화하며, `finance`, `ops` 프로필은 `403`으로 차단합니다.
+#### ③ 제안 서비스 vs 전용 실행기(`LOB_PROFILE=ops-executor`) 분리, 이중 경로 정리 및 `403`-before-`409`
+* **프로필 격리 및 아키텍처 택일 기준**: 승인, 반려(`POST /actions/{proposal_id}/decision`)와 복구(`/reconcile`)는 LLM 경로가 없는 전용 `ops-executor`에서만 활성화하며, `finance`, `ops` 프로필은 `403`으로 차단합니다. 앞선 3.2절의 LangGraph `interrupt()`(`PostgresSaver`)는 단일 상태 저장 워커 패턴이고, 3.4절의 `ops-executor` HTTP `/decision`은 Cloud Run Stateless 마이크로서비스 패턴입니다. 프로덕션에서는 체크포인트와 Spanner 간 상태 불일치(State Divergence)를 막기 위해 두 경로를 혼용하지 않고 택일하며, 구오글스토어 Cloud Run 표준은 Spanner `ActionProposals`를 단일 원장(SSOT)으로 쓰는 비-LLM `ops-executor` 경로입니다.
 * **라이브 Fail-Closed 및 ERP 인증**: 라이브 `ops-executor`는 `SPANNER_INSTANCE_ID`, `ONPREM_ERP_BASE_URL` 미설정 시 기동 단계에서 실패하고, `HttpErpActionExecutor`는 연결 풀(`httpx.Client`) 위에서 `ONPREM_ERP_BEARER_TOKEN`을 필수 검증합니다. mTLS, PSC 환경에서 베어러 토큰을 생략할 때만 `ALLOW_UNAUTHENTICATED_ERP_CALLS=1`을 명시합니다.
 * **상태 비누출 및 멱등 삽입**: JWT 검증 키 미설정 시 `503`을 반환하며, HTTP, 저장소 계층 모두 권한, SoD 검증(`403`)을 상태 확인(`409`)보다 먼저 수행합니다. Spanner `create_pending`의 동시 중복 삽입(`AlreadyExists`)도 멱등 반환으로 처리합니다.
 
 #### ④ `APPROVED_EXECUTING` 실행 리스 CAS, 복구(`/reconcile`) 및 종단 간 추적 키
 * **오류 유형별 리스 제어**: 외부 ERP 호출이 실패해 `APPROVED_EXECUTING`에 머문 건은 `PENDING_APPROVAL`로 되돌리지 않습니다. 미발송이 확정된 연결 오류(`ConnectError`, `ConnectTimeout`)일 때만 리스를 해제하고, 불확실한 `ReadTimeout`, 5xx 오류에서는 Spanner TrueTime(`CURRENT_TIMESTAMP()`) 기반 60초 리스를 유지해 활성 리스 중 `cancel`, `retry`, 수동 `complete`를 `409`로 차단합니다.
-* **복구 및 추적 체인**: 리스 해제, 만료 후 운영자는 `complete`(영수증 확정), `cancel`(`REJECTED`, ERP 미호출), `retry`(새 `attempt_token` 발급)를 선택하며 원 승인자 기록은 보존됩니다. HTTP `/decision`, `/reconcile` 상태는 Spanner `ActionProposals`에 직접 저장하고 `trace_id` → `evidence_query_id` → `proposal_id` → `EXEC-<proposal_id>`까지 단일 체인으로 추적합니다.
+* **복구 및 추적 체인**: 리스 해제, 만료 후 운영자는 `complete`(영수증 확정), `cancel`(`REJECTED`, ERP 미호출), `retry`(새 `attempt_token` 발급, 단 외부 ERP 중복 집행 차단을 위해 HTTP `Idempotency-Key` 헤더에는 불변 `idempotency_key` 전달)를 선택하며 원 승인자 기록은 보존됩니다. HTTP `/decision`, `/reconcile` 상태는 Spanner `ActionProposals`에 직접 저장하고 `trace_id` → `evidence_query_id` → `proposal_id` → `EXEC-<proposal_id>`까지 단일 체인으로 추적합니다.
 
 ---
 

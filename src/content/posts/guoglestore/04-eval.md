@@ -139,10 +139,11 @@ Dev(5) 실행 결과에서 세 가지 핵심 패턴이 나타났습니다.
 * **`v2` → `v3`의 구조적 병목 해소 (전 문항 100%, SQL 1.0회, 실스캔 `-69%`)**:
   * `v2`에서 `PreloadGraphState`가 `AGENTS.ROOT`를 사용자 질문 앞에 선주입하고 중복 `get_agents_skill`을 제거했습니다. 이어 `v3`는 `v1`-`v3` 공용 도구인 `search_agents_catalog`(`ArrayQueryParameter`)를 한 번에 묶어 호출하도록 지시하고, 반복 탐색(`AGENTS.ROOT`, `SELECT * LIMIT 5`)과 후행 진단 SQL을 금지했습니다.
   * 그 결과 5개 문항 모두 **단 1회 SQL**(`1.0회`, `1st-Try SQL 100%`, `Step<=10 100%`)로 완료했고 평균 턴은 `5.2` → `4.8`, 입력 토큰은 `38,230` → `31,579`(`-17%`)로 줄었습니다. BigQuery 실제 스캔량(`bytes_processed`)은 `0.181MB` → `0.056MB`(`-69%`), 과금량(`bytes_billed`)은 `64.0MB` → `34.0MB`(`-47%`)로 감소했습니다.
+* **`v3` 평균 지연(`50.6초`) 역전 원인**: `v3`는 평균 턴(`4.8`)과 SQL 횟수(`1.0회`)가 가장 적음에도 평균 지연이 `v0`(`40.6초`), `v2`(`38.6초`)보다 길게 측정되었습니다. 단 1회 SQL에 모든 집계와 검증을 압축하는 과정에서 추론 토큰이 초반 턴에 집중되고, `k=1` 단회 라이브 실행 시 Vertex AI `global` 엔드포인트의 테일 지연 변동이 1-2개 문항에 반영된 결과입니다(3.1절 비힌트 자연어 비교에서는 `v3`가 `before_raw` 대비 지연을 `-49%` 단축했습니다).
 * **BigQuery 최소 과금 단위 해석**: BigQuery는 쿼리 1회당 최소 `10MB`를 과금하므로 소규모 테이블에서는 `bytes_billed_mb`가 사실상 SQL 실행 횟수에 비례합니다. 실제 스캔 효율을 보려면 `bytes_processed_mb`를 함께 확인해야 합니다.
 
 ```python
-# phase2_agent/agent.py (v3 시스템 프롬프트 핵심 변경분 발췌, 회계 산식·컬럼명 하드코딩 없음)
+# phase2_agent/agent.py (v3 시스템 프롬프트 핵심 변경분 발췌, 회계 산식, 컬럼명 하드코딩 없음)
 "You are the GuogleStore Korean Retail Analytics Agent. Batch independent tool calls in "
 "parallel and finish in <= 6 turns.\n"
 "1. Focused Policy & Governance Check (max 1-2 turns): Only inspect OKF docs when policy "
@@ -219,10 +220,22 @@ Dev(5) 실행 결과에서 세 가지 핵심 패턴이 나타났습니다.
 
 1. **`AGENTS` 도입에 따른 정확도, SQL 효율 개선 (`before_raw 75.0%` → `100.0%`, `1st-Try SQL 0.0%` → `75.0%`, 실스캔 `-63%`)**:
    * `before_raw`는 스키마와 정책 인덱스가 없어 첫 SQL 성공률이 `0.0%`(평균 분석 SQL `5.62회`, 실스캔 `0.215MB`, 과금 `67.5MB`)에 그쳤고, `D1` 사이드카 컬럼 불일치(`Tier 2 87.5%`)와 `D2` Q4 초안 배제 누락(`Gov 87.5%`)으로 Overall `75.0% (6/8)`에 머물렀습니다.
-   * `agents_only`는 `100.0% (8/8)`, 실스캔 `-64%`로 끌어올렸고, `combined`는 **`100.0% (8/8)`**, **`1st-Try SQL 75.0%`**, 최저 분석 SQL `1.25회`(`-78%`, 카탈로그 조회 잡은 스캔, 과금량에 합산), 실스캔 `0.080MB`(`-63%`), 최저 과금 `43.8MB`(`-35%`)를 기록했습니다.
+   * `agents_only`는 `100.0% (8/8)`, 실스캔 `-64%`로 끌어올렸고, `combined`는 **`100.0% (8/8)`**, **`1st-Try SQL 75.0%`**, 최저 분석 SQL `1.25회`(`-78%`, 카탈로그 조회 잡은 스캔, 과금량에 합산), 실스캔 `0.080MB`(`-63%`), 최저 과금 `43.8MB`(`-35%`)를 기록했습니다. 참고로 `combined`의 `1st-Try SQL`이 Dev(5) `100%`에서 전체 8질의 `75.0% (6/8)`로 내려간 이유는 Holdout 3문항 중 2문항에서 복합 조인 컬럼 별칭 또는 날짜 타입 캐스팅 오류로 1차 SQL이 실패한 뒤 오류 메시지를 보고 2차 SQL에서 자동 복구했기 때문입니다.
 2. **입력 토큰, 지연 상충의 축소**: `gemini-4-hydrogen`(`thinking_level="medium"`) 기준 `combined`의 입력 토큰 증가는 `26.4k` → `36.7k`(`+39%`), 평균 지연 증가는 `39.4초` → `44.0초`(`+12%`) 수준에 그쳐 `AGENTS`, `OKF` 동시 도입 부담이 크게 낮아졌습니다.
 3. **비정형 정책 거버넌스는 2편 6-Arm 통제 Ablation(실험 4)과 함께 해석**:
    * 원천 문서가 5개뿐인 `before_raw`에서도 `D2`에서 초안 배제 누락이 발생했고, [2편](/guoglestore/02-okf/) 실험 4의 검색 기반 6-Arm 비교에서는 Top-3 청크 비교군(`0%`-`25%`)이 오염, 침묵 필터링, 분절로 실패한 반면 필터, 제외 안내, 충분한 재현율을 갖춘 `Top-10` 청크(`100%`)와 OKF 원자 문서(`100%`)만 `4/4`를 통과했습니다.
+
+**로컬, 라이브 평가 재현 CLI (`eval/run_eval.py`)**
+
+```bash
+# 실험 1 (Dev 5문항 v0-v3) 및 Holdout k=3 일반화 평가
+.venv/bin/python eval/run_eval.py --suite dev --versions v0,v1,v2,v3 --no-bq-cache
+.venv/bin/python eval/run_eval.py --suite holdout --versions v0,v3 --k 3 --no-bq-cache
+
+# 실험 2 (4모드 Ablation) 및 실험 2B (비힌트 자연어 N1-N5)
+.venv/bin/python eval/run_eval.py --suite ablation --version v3 --no-bq-cache
+.venv/bin/python eval/run_eval.py --suite natural --modes before_raw,combined --no-bq-cache
+```
 
 ### 3.1 실험 2B: 비힌트 자연어 질의 Ablation (`eval/natural_queries.yaml`, `N1`-`N5`)
 

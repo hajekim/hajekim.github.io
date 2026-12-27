@@ -159,7 +159,7 @@ result_iter = job.result(timeout=self.timeout_seconds, max_results=self.max_rows
 `v0` Baseline도 `enable_agents=True`, `enable_okf=True`로 `AGENTS` 데이터셋 안내와 OKF 도구(`list_okf_bundle`, `read_okf_concept`)를 켠 상태에서 조립합니다. 다만 전용 카탈로그 도구(`get_agents_skill`, `search_agents_catalog`)나 LangGraph 선주입 노드 없이 짧은 시스템 프롬프트와 기본 도구만 씁니다. 4편의 `v2`, `v3`에서는 LangGraph `PreloadGraphState`가 `AGENTS.ROOT` 스킬 본문을 `SystemMessage`로 사용자 질문(`HumanMessage`) 앞에 선주입하고 중복 호출을 유발하는 `get_agents_skill` 도구를 도구 목록에서 제외합니다. 아래는 [`phase2_agent/agent.py`](https://github.com/hajekim/gougle-store/blob/main/phase2_agent/agent.py)에서 `v0` 프롬프트를 생성하고 `create_agent`로 묶는 핵심 구간입니다.
 
 ```python
-# phase2_agent/agent.py (v0 시스템 프롬프트 및 create_agent 조립 발췌)
+# phase2_agent/agent.py (v0 시스템 프롬프트, create_agent 조립 및 예외 시 트레이스 보존 호출 패턴)
 if version == "v0":
     system_prompt = (
         "You are the GuogleStore Korean Retail Analytics Agent.\n"
@@ -177,7 +177,20 @@ inner_agent = create_agent(
 )
 if version in {"v0", "v1"}:
     return inner_agent, bq_toolkit, gcs_toolkit
+
+# 실행 계약: AuditCallbackHandler 주입, recursion_limit 상한, 예외 시 트레이스 보존
+handler = AuditCallbackHandler()
+try:
+    result = agent.invoke(
+        {"messages": [HumanMessage(content=question)]},
+        config={"callbacks": [handler], "recursion_limit": 24},  # 운영 기본 상한 24 (4편 Eval에서는 36 적용)
+    )
+except GraphRecursionError as exc:
+    # 실패 시점까지의 토큰, 지연, executed_sqls는 handler와 bq_toolkit에 그대로 보존됨
+    return {"error": str(exc), "audit": handler.summary(), "sqls": bq_toolkit.executed_sqls}
 ```
+
+*(프로덕션 장애 복원력 참고: Vertex AI `global` 엔드포인트와 BigQuery 호출에는 `429 Resource Exhausted`, `503`, 일시 네트워크 오류에 대비한 지수 백오프 재시도, 서킷브레이커, 요청당 동시성 세마포어를 적용해 연쇄 타임아웃을 차단합니다.)*
 
 ### 4.2 `AgentResponse` 사이드카와 Vertex AI Gemini 스키마 스트리핑 함정
 
@@ -185,7 +198,7 @@ if version in {"v0", "v1"}:
 
 여기서 실제 Vertex AI Gemini 라이브 연동 중 부딪힌 함정이 있습니다. 처음에 `structured_rows: list[dict[str, Any]]`로 자유형 딕셔너리를 선언하면 빈 `{}` 리스트가 돌아옵니다. Vertex AI Gemini OpenAPI 함수 스키마 변환기가 `additionalProperties`가 없는 빈 객체의 키를 스트리핑하기 때문입니다.
 
-이를 해결하기 위해 아래처럼 `StructuredCell`과 `StructuredRow`를 명시적 Pydantic 모델로 정의해 스키마 계약을 고정했습니다.
+이를 해결하기 위해 아래처럼 `StructuredCell`과 `StructuredRow`를 명시적 Pydantic 모델로 정의해 스키마 계약을 고정했습니다. 다만 최대 100행 SQL 결과를 LLM이 `StructuredCell` JSON으로 그대로 전사(Verbatim Copy)하면 출력 토큰(`$7.50/1M`)과 지연, 전사 오탈자 위험이 커지므로, 이 구조는 20행 이하 소규모 집계와 결정론적 Eval 채점에 한정하고 대량 결과 반환 프로덕션에서는 `BigQueryToolKit.executed_sqls`의 서버 측 결과 아티팩트를 응답에 직접 첨부하는 편이 비용과 정확성 모두 유리합니다.
 
 ```python
 class StructuredCell(BaseModel):

@@ -1,9 +1,9 @@
 ---
 title: '[구오글샵 B2C 1/6] B2E에서 B2C로, 신뢰 경계 분리'
 pubDatetime: 2026-12-23T09:00:00+0900
-description: 사내 임직원용 B2E 분석 에이전트(구오글스토어)를 외부 고객용 B2C 쇼핑 에이전트(구오글샵)로 전환할 때 바뀌는 5가지
-  아키텍처 축과 B2E→B2C Allowlist 카탈로그, 리콜 프로젝션 파이프라인, 한국 리테일 7대 시나리오, SQLite, Firestore
-  이중 저장소 구조를 정리합니다.
+description: 사내 임직원용 B2E 분석 에이전트(구오글스토어)를 외부 고객용 B2C 쇼핑 에이전트(구오글샵)로 전환할 때 바뀌는 인증,
+  권한 경계와 5가지 아키텍처 축, B2E→B2C Allowlist 카탈로그, 리콜 프로젝션 파이프라인, 한국 리테일 7대 시나리오, SQLite,
+  Firestore 이중 저장소 구조를 정리합니다.
 categories:
 - data
 tags:
@@ -42,7 +42,7 @@ seriesOrder: 1
 | **쓰기(Mutation) 실행 경계** | 관리자 HITL 승인 후 정산 보류, 쿠폰 일괄 발행 | 고객 직접 클릭(`REST`) + `cart_hash` 검증 + PG 비동기 웹훅 | 대화형 LLM 오작동으로 고객 동의 없는 무단 결제 또는 임의 가격 할인 |
 | **출력 형식 및 UX** | 표, 수치, 감사 추적 중심 텍스트 리포트 | 실시간 `tool_status` + Typed `ui_card` + 점진 텍스트 스트리밍 | 텍스트 완료까지 10초 이상 빈 화면 대기, 카드 클릭 시 2차 환각 발생 |
 
-구오글샵이 B2E BigQuery 원천 테이블을 런타임에 직접 읽지 않는 이유는 응답 속도 때문만이 아닙니다. 시스템 프롬프트에 "원가는 답하지 마라"고 적어 두어도 원천 테이블이나 도구 응답에 `cost_krw`가 들어 있는 순간, 프롬프트 인젝션이나 사회공학 질의로 언제든 우회됩니다. 기밀 데이터는 프롬프트로 가리는 대신 B2C 서빙 계층에 아예 적재하지 않는 구조로 분리했습니다.
+구오글샵이 B2E BigQuery 원천 테이블을 런타임에 직접 읽지 않는 이유는 응답 속도뿐 아니라 기밀 유출 차단 때문입니다. 시스템 프롬프트에 "원가는 답하지 마라"고 적어 두어도 원천 테이블이나 도구 응답에 `cost_krw`가 들어 있는 순간, 프롬프트 인젝션이나 사회공학 질의로 언제든 우회됩니다. 기밀 데이터는 프롬프트로 가리는 대신 B2C 서빙 계층에 아예 적재하지 않는 구조로 분리했습니다.
 
 ---
 
@@ -109,8 +109,8 @@ if not projection_report.zero_leak_verified:
 
 **준실시간 이벤트 투영 (가격, 리콜, 품절 플래그)**
 
-* OMS나 ERP에서 가격(`list_price_krw`, `price_version`) 변경이나 리콜(`is_recalled=True`) 이벤트가 발생하면 Pub/Sub 토픽을 거쳐 프로젝션 워커가 `project_b2e_product_to_b2c()`를 통과시킨 뒤 Firestore 문서를 갱신합니다.
-* 이때 `price_version`이 증가하므로, 기존 가격으로 장바구니를 보고 있던 고객이 결제 버튼을 누르면 3편에서 다루는 `cart_hash` 검증이 자동으로 `409 Conflict`를 반환해 구가격 결제를 차단합니다.
+* OMS나 ERP에서 가격(`list_price_krw`, `price_version`) 변경이나 리콜(`is_recalled=True`) 이벤트가 발생하면 `sku_id` Ordering Key가 적용된 Pub/Sub 토픽을 거쳐 프로젝션 워커가 `project_b2e_product_to_b2c()`를 통과시킨 뒤, Firestore 트랜잭션에서 `incoming.price_version > current.price_version` 단조 증가 조건부 쓰기(CAS)로 순서 역전(구가격 회귀, 리콜 덮어쓰기)을 차단하며 문서를 갱신합니다.
+* 이때 `ProjectionLeakError`가 발생하면 무한 재시도(Poison Pill)를 막기 위해 Dead-Letter Topic(DLQ)으로 즉시 격리하고 운영 알람을 발송하며, 정상 갱신으로 `price_version`이 증가하면 기존 가격으로 결제 버튼을 누른 고객은 3편의 `cart_hash` 검증에서 `409 Conflict`로 차단됩니다.
 
 **배치 증분 투영 (카탈로그 설명, 태그, 768d 임베딩)**
 
@@ -165,7 +165,7 @@ if not projection_report.zero_leak_verified:
 
 ## 4. SQLite(로컬), Cloud Firestore(라이브) 이중 저장소 설계
 
-쇼핑 에이전트 개발에서 매 수정마다 클라우드 DB를 띄워 테스트하면 개발 속도와 CI 안정성이 급격히 떨어집니다. 반대로 로컬 목(Mock)만 쓰면 Firestore의 복합 벡터 인덱스 제약이나 단일 문서 트랜잭션 경합(초당 1쓰기 한계)을 놓치게 됩니다.
+쇼핑 에이전트 개발에서 매 수정마다 클라우드 DB를 띄워 테스트하면 개발 속도와 CI 안정성이 급격히 떨어집니다. 반대로 로컬 목(Mock)만 쓰면 Firestore의 복합 벡터 인덱스 제약이나 단일 문서 동시 쓰기 경합(과거 1쓰기/초 가이드라인 구간)을 놓치게 됩니다.
 
 구오글샵은 [`shop_core/repository.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/repository.py)에서 `CommerceRepository` 프로토콜을 공통 인터페이스로 고정하고, 두 구현체가 동일한 비즈니스 계약과 테스트 스위트를 통과하도록 설계했습니다.
 
@@ -210,7 +210,7 @@ if not projection_report.zero_leak_verified:
 
 | 구성 요소 | 채택 버전 및 리전 | 확인 사항 |
 | :--- | :--- | :--- |
-| **추론 LLM** | `gemini-3.8-flash` (`global`, `thinking_level=low`), 보조 티어 `gemini-3.5-flash-lite` (`global`) | `gemini-2.5-*` 계열은 2026-10-20 은퇴(404)로 완전 제거, LangGraph `intent_router`로 2티어 자동 분기 |
+| **추론 LLM** | `gemini-3.8-flash` (`global`, `thinking_level=low`), 보조 티어 `gemini-3.5-flash-lite` (`global`) | `gemini-2.5-*` 계열은 신규 프로젝트 기준 2026-10-20 은퇴(404)로 완전 제거, LangGraph `intent_router`로 2티어 자동 분기 |
 | **임베딩 모델** | `gemini-embedding-001` (`asia-northeast3`, MRL `768d`) | 3072d 원본을 Matryoshka 768d로 축소해 Firestore 2048d 벡터 한계와 스토리지 비용을 함께 최적화 |
 | **에이전트 런타임** | `langchain==1.7.1`, `langgraph==1.3.6`, `langgraph-checkpoint==4.4.2`, `langchain-google-genai==4.6.1`, `google-genai==3.12.0` (Python 3.13) | B2E(`gougle-store`)와 동일 단일 스택 통일, `StateGraph` 조건부 라우팅, `astream` 실시간 스트리밍, `BaseCheckpointSaver` 확장 지원 |
 | **운영 저장소, API, UI** | `google-cloud-firestore==2.34.3`, `fastapi==0.168.4`, `react==19.3.1`, `vite==8.4.5` (`node:24-slim`) | 단일 멀티스테이지 컨테이너로 서울 Cloud Run(`min=0, max=2`) 배포 |

@@ -107,9 +107,9 @@ Cloud Firestore 벡터 검색은 `find_nearest()`와 `where()` 조건을 함께 
 **응답 직렬화 시 `embedding_768` 제거**
 
 * Firestore `Vector(768)` 객체는 기본 JSON 직렬화가 불가하며 그대로 실리면 문서당 약 6KB의 불필요한 페이로드가 발생합니다.
-* `_hydrate_firestore_product()`와 `_get_cached_catalog_docs()`는 조회 직후 `doc.pop("embedding_768", None)`을 실행해 메모리와 네트워크 오버헤드를 원천 제거합니다.
+* `_hydrate_firestore_product()`와 `_get_cached_catalog_docs()`는 조회 직후 `doc.pop("embedding_768", None)`을 실행해 메모리와 네트워크 오버헤드를 제거합니다.
 
-> **규모 전환 주의**: `FirestoreCommerceRepository._get_cached_catalog_docs()`는 60 SKU 카탈로그 메타데이터를 60초 TTL로 인메모리 캐싱해 렉시컬 BM25-lite를 로컬에서 즉시 계산합니다. 상품 수가 1만 건 이상으로 커지는 실서비스 카탈로그에서는 인메모리 풀스캔 대신 **AI Commerce Search**(구 Vertex AI Search for Commerce)나 **Vertex AI Vector Search 2.0**(내장 하이브리드 Sparse + Dense) 또는 전용 OpenSearch/Elasticsearch로 렉시컬 분기를 분리해야 합니다. 이 전환 기준은 6편 통합 참조 아키텍처에서 구체적으로 다룹니다.
+> **규모 전환 및 캐시 지연(Staleness) 주의**: `FirestoreCommerceRepository._get_cached_catalog_docs()`는 60 SKU 카탈로그 메타데이터를 60초 TTL로 인메모리 캐싱해 렉시컬 BM25-lite를 로컬에서 즉시 계산합니다. 따라서 긴급 리콜(`is_recalled=True`)이나 가격 변경이 검색 결과에는 최대 60초 늦게 반영될 수 있습니다(장바구니 담기와 체크아웃은 Firestore 원장을 직접 재조회해 즉시 차단하지만, 검색 단에서도 즉시 반영이 필요하면 리콜 Pub/Sub 이벤트 수신 시 캐시 무효화를 병행합니다). 상품 수가 1만 건 이상으로 커지는 실서비스 카탈로그에서는 인메모리 풀스캔 대신 **AI Commerce Search**(구 Vertex AI Search for Commerce)나 **Vertex AI Vector Search 2.0**(내장 하이브리드 Sparse + Dense) 또는 전용 OpenSearch/Elasticsearch로 렉시컬 분기를 분리해야 합니다. 이 전환 기준은 6편 통합 참조 아키텍처에서 구체적으로 다룹니다.
 
 ---
 
@@ -161,7 +161,7 @@ def _batch_variants_for_skus(self, sku_ids: list[str]) -> dict[str, list[dict[st
 
 [`eval/run_search_ablation.py`](https://github.com/hajekim/gougle-shop/blob/main/eval/run_search_ablation.py)는 한국어 리테일 핵심 질의 24건을 6개 버킷(순수 SKU 코드 4건, 예산, 선물포장 4건, O4O 매장 재고 제약 4건, 한국어 의미, 증상 질의 4건, 카테고리+예산 복합 4건, 구어체, 동의어 4건)으로 나누어 서울 Firestore(`gougle-shop`)에서 4가지 검색 모드를 비교했습니다. 전체 원본 결과는 [`eval/results/exp1_search_ablation.json`](https://github.com/hajekim/gougle-shop/blob/main/eval/results/exp1_search_ablation.json)에 저장했습니다.
 
-> **측정 조건 공개**: 아래 표의 `p50`/`p95`는 앞선 Cold 임베딩 벤치마크 직후 **Warm 임베딩 캐시(`0.049ms`) 상태**에서 순수 Firestore 벡터/배치 조회 및 RRF 계산 시간을 측정한 수치입니다. 캐시가 비어 있는 Cold 질의에서는 `gemini-embedding-001` 호출 평균 `446.9ms`가 더해져 `hybrid_rrf` 총 지연이 약 `972ms`가 됩니다. 또한 24개 질의 중 14건은 정답 SKU 일치(`대상 SKU`), 1건은 품절 상품 제외(`forbidden_skus`), 9건은 예산, 카테고리 적합성(`expected_categories`)으로 평가했습니다.
+> **측정 조건 공개**: 아래 표의 `p50`/`p95`는 로컬 워크스테이션에서 서울 리전(`asia-northeast3`) Firestore로 WAN 왕복 호출하며, 앞선 Cold 임베딩 벤치마크 직후 **Warm 임베딩 캐시(`0.049ms`) 상태**에서 순수 Firestore 벡터/배치 조회 및 RRF 계산 시간을 측정한 수치입니다(동일 리전 서울 Cloud Run 내부 실행 시 WAN 왕복 지연이 제거됩니다). 캐시가 비어 있는 Cold 질의에서는 `gemini-embedding-001` 호출 평균 `446.9ms`가 더해져 `hybrid_rrf` 총 지연이 약 `972ms`가 됩니다. 또한 24개 질의 중 14건은 정답 SKU 일치(`대상 SKU`), 1건은 품절 상품 제외(`forbidden_skus`), 9건은 예산, 카테고리 적합성(`expected_categories`)으로 평가했습니다.
 
 | 검색 방식 | Recall@4 | Hit@1 | 순수 SKU (4질의) | 대상 SKU (14질의) | MRR | 예산 위반 | 카테고리/재고 위반 | p50 Warm | p95 Warm |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
