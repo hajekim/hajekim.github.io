@@ -10,6 +10,7 @@ import {
   type ResolvedSeries,
 } from "@/utils/getSeries";
 import { getPostUrl } from "@/utils/getPostPaths";
+import { toTransitionName } from "@/utils/toTransitionName";
 import config from "@/config";
 
 export async function getStaticPaths() {
@@ -55,7 +56,11 @@ function formatDate(d: Date) {
     </ul>
   </nav>
 
-  <Main pageTitle={series.title} pageDesc={series.description}>
+  <Main
+    pageTitle={series.title}
+    pageDesc={series.description}
+    titleTransitionName={toTransitionName(`series-${series.slug}`)}
+  >
     <div class="mb-6 flex items-center gap-3">
       <span class="tan-badge">
         {isPartial
@@ -80,7 +85,10 @@ function formatDate(d: Date) {
                   {String(post.data.seriesOrder ?? idx + 1).padStart(2, "0")}
                 </span>
                 <div class="min-w-0 flex-1">
-                  <div class="text-accent decoration-dashed underline-offset-4 text-lg leading-snug font-bold group-hover:underline">
+                  <div
+                    style={{ viewTransitionName: toTransitionName(post.id) }}
+                    class="text-accent decoration-dashed underline-offset-4 inline-block text-lg leading-snug font-bold group-hover:underline"
+                  >
                     {stripSeriesTitlePrefix(post.data.title)}
                   </div>
                   <p class="text-muted-foreground mt-1 text-xs">

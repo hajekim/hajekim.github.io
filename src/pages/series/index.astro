@@ -9,6 +9,7 @@ import {
   stripSeriesTitlePrefix,
 } from "@/utils/getSeries";
 import { getPostUrl } from "@/utils/getPostPaths";
+import { toTransitionName } from "@/utils/toTransitionName";
 import config from "@/config";
 
 const seriesList = await getPublishedSeries();
@@ -70,7 +71,16 @@ function formatDate(d: Date) {
                     href={seriesUrl}
                     class="text-accent decoration-dashed underline-offset-4 after:absolute after:inset-0 hover:underline"
                   >
-                    {series.title}
+                    <span
+                      style={{
+                        viewTransitionName: toTransitionName(
+                          `series-${series.slug}`
+                        ),
+                      }}
+                      class="inline-block"
+                    >
+                      {series.title}
+                    </span>
                   </a>
                 </h2>
 
@@ -91,6 +101,7 @@ function formatDate(d: Date) {
                       </span>
                       <a
                         href={getPostUrl(post.id, post.filePath, locale)}
+                        style={{ viewTransitionName: toTransitionName(post.id) }}
                         class="text-foreground hover:text-accent relative z-10 line-clamp-1 hover:underline"
                       >
                         {stripSeriesTitlePrefix(post.data.title)}
