@@ -3,6 +3,7 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import type { ResolvedSeries } from "@/utils/getSeries";
 import { stripSeriesTitlePrefix } from "@/utils/getSeries";
 import { getPostUrl } from "@/utils/getPostPaths";
+import { toTransitionName } from "@/utils/toTransitionName";
 import config from "@/config";
 
 type Props = {
@@ -34,13 +35,16 @@ const seriesUrl = series
   series && currentIndex !== -1 && (showPlaylist || showSingleBanner) && (
     <aside
       class="border-border bg-muted/60 mb-8 max-w-[48.75rem] rounded-xl border p-4 sm:p-5"
-      aria-label="시리즈 재생목록"
+      aria-label="시리즈 글 목록"
       data-pagefind-ignore
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <a
           href={seriesUrl}
-          class="text-accent text-sm font-bold decoration-dashed underline-offset-4 hover:underline"
+          style={{
+            viewTransitionName: toTransitionName(`series-${series.slug}`),
+          }}
+          class="text-accent inline-block text-sm font-bold decoration-dashed underline-offset-4 hover:underline"
         >
           시리즈: {series.title}
         </a>
@@ -54,7 +58,7 @@ const seriesUrl = series
       {showSingleBanner && (
         <p class="text-muted-foreground mt-2 text-xs">
           총 {series.plannedCount}편 예정 연재 중 1편이 공개되었습니다. 다음 편이
-          발행되면 재생목록에 자동 추가됩니다.
+          발행되면 글 목록에 자동 추가됩니다.
         </p>
       )}
 
@@ -69,10 +73,10 @@ const seriesUrl = series
                 ▶
               </span>
               <span class="group-open:hidden">
-                재생목록 펼치기 ({series.posts.length}편)
+                글 목록 펼치기 ({series.posts.length}편)
               </span>
               <span class="hidden group-open:inline">
-                재생목록 접기 ({series.posts.length}편)
+                글 목록 접기 ({series.posts.length}편)
               </span>
             </span>
           </summary>
@@ -98,7 +102,8 @@ const seriesUrl = series
                   ) : (
                     <a
                       href={getPostUrl(item.id, item.filePath, locale)}
-                      class="text-foreground hover:text-accent hover:underline"
+                      style={{ viewTransitionName: toTransitionName(item.id) }}
+                      class="text-foreground hover:text-accent inline-block hover:underline"
                     >
                       {shortTitle}
                     </a>
