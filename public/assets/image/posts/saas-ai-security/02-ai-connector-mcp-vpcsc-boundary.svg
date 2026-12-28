@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 712" width="1040" height="712" role="img" aria-label="엔터프라이즈 AI 커넥터 3계층 방어 아키텍처와 이중 SIEM 상관분석" font-family="'Noto Sans KR', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d5fa7"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2d6a45"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6640a8"/>
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b85614"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b83232"/>
+    </marker>
+    <clipPath id="clip-l1"><rect x="28" y="76" width="312" height="386" rx="8"/></clipPath>
+    <clipPath id="clip-l2"><rect x="364" y="76" width="312" height="386" rx="8"/></clipPath>
+    <clipPath id="clip-l3"><rect x="700" y="76" width="312" height="386" rx="8"/></clipPath>
+    <clipPath id="clip-siem"><rect x="28" y="492" width="984" height="196" rx="8"/></clipPath>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="1040" height="712" rx="12" fill="#f7f5ef" stroke="#d9d2c2" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="28" y="36" fill="#21201c" font-size="18.5" font-weight="700">엔터프라이즈 AI 커넥터 3계층 방어 아키텍처와 이중 SIEM 상관분석</text>
+  <text x="28" y="57" fill="#5b5246" font-size="12" font-weight="500">Lethal Trifecta 오염 격리, 원격 MCP OAuth 2.1 (2026-07-28) 게이트웨이, GCP VPC-SC 및 조직 정책 경계</text>
+
+  <!-- LAYER 1: Lethal Trifecta + HITL Gate -->
+  <rect x="28" y="76" width="312" height="386" rx="8" fill="#ffffff" stroke="#b85614" stroke-width="1.5"/>
+  <rect x="28" y="76" width="312" height="5" fill="#b85614" clip-path="url(#clip-l1)"/>
+  <text x="44" y="101" fill="#b85614" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">LAYER 1 | AGENT RUNTIME &amp; HITL</text>
+  <text x="44" y="122" fill="#21201c" font-size="13.8" font-weight="700">Lethal Trifecta 오염 격리 및 승인</text>
+  <line x1="44" y1="133" x2="324" y2="133" stroke="#d9d2c2" stroke-width="1"/>
+
+  <rect x="44" y="143" width="280" height="104" rx="6" fill="#faeaea" stroke="#b83232" stroke-width="1"/>
+  <text x="56" y="161" fill="#b83232" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">LETHAL TRIFECTA (3대 결합 위험)</text>
+  <text x="56" y="180" fill="#21201c" font-size="10.2">1. 사내 비공개 데이터 읽기 (Drive, Slack)</text>
+  <text x="56" y="198" fill="#21201c" font-size="10.2">2. 비신뢰 외부 입력 (이메일, 외부 PDF)</text>
+  <text x="56" y="216" fill="#21201c" font-size="10.2">3. 외부 전송, 쓰기 도구 (메일, 웹훅, 공유)</text>
+  <text x="56" y="236" fill="#b83232" font-size="10.1" font-weight="700">프롬프트 필터 단독 시 13/18 (72.22%) 우회</text>
+
+  <line x1="184" y1="247" x2="184" y2="263" stroke="#b85614" stroke-width="1.6" marker-end="url(#arr-orange)"/>
+
+  <rect x="44" y="267" width="280" height="133" rx="6" fill="#f7f5ef" stroke="#2d6a45" stroke-width="1.1"/>
+  <text x="56" y="286" fill="#2d6a45" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">DETERMINISTIC TAINT &amp; HITL GATE</text>
+  <text x="56" y="307" fill="#21201c" font-size="10.2">• 비신뢰 입력 출처 오염(Taint) 플래그 추적</text>
+  <text x="56" y="327" fill="#21201c" font-size="10.2">• 오염 세션의 쓰기, 외부 전송 원천 차단</text>
+  <text x="56" y="347" fill="#21201c" font-size="10.2">• 비오염 상태 변경도 사람 승인(HITL) 강제</text>
+  <text x="56" y="367" fill="#5b5246" font-size="10.1">• 배치 색인 ACL 지연 회피: 민감 OU 3LO 분리</text>
+  <text x="56" y="387" fill="#5b5246" font-size="10.1">• 사전 과다 공유(Oversharing) 정리 선행</text>
+
+  <rect x="44" y="410" width="280" height="38" rx="6" fill="#e6f2ea" stroke="#2d6a45" stroke-width="0.9"/>
+  <text x="184" y="433" text-anchor="middle" fill="#2d6a45" font-size="10.8" font-weight="700">유출 0/18 (0.00%) | 정상 업무 15/15 통과</text>
+
+  <!-- Arrow L1 -> L2 -->
+  <line x1="342" y1="269" x2="360" y2="269" stroke="#1d5fa7" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+  <!-- LAYER 2: Remote MCP OAuth 2.1 (2026-07-28) -->
+  <rect x="364" y="76" width="312" height="386" rx="8" fill="#ffffff" stroke="#1d5fa7" stroke-width="1.5"/>
+  <rect x="364" y="76" width="312" height="5" fill="#1d5fa7" clip-path="url(#clip-l2)"/>
+  <text x="380" y="101" fill="#1d5fa7" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">LAYER 2 | REMOTE MCP OAUTH 2.1</text>
+  <text x="380" y="122" fill="#21201c" font-size="13.8" font-weight="700">원격 MCP 게이트웨이 (2026-07-28)</text>
+  <line x1="380" y1="133" x2="660" y2="133" stroke="#d9d2c2" stroke-width="1"/>
+
+  <rect x="380" y="143" width="280" height="128" rx="6" fill="#f7f5ef" stroke="#1d5fa7" stroke-width="1.1"/>
+  <text x="392" y="162" fill="#1d5fa7" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">OAUTH 2.1 DISCOVERY &amp; TOKEN BINDING</text>
+  <text x="392" y="183" fill="#21201c" font-size="10.2">• RFC 9728: 401 보호 리소스 메타데이터 탐색</text>
+  <text x="392" y="203" fill="#21201c" font-size="10.2">• PKCE S256: 인가 코드 탈취 방어 필수</text>
+  <text x="392" y="223" fill="#21201c" font-size="10.2">• RFC 9207: 인가 서버 iss 검증 (Mix-up 차단)</text>
+  <text x="392" y="243" fill="#21201c" font-size="10.2">• RFC 8707: 토큰 aud 일치 검증 (불일치 401)</text>
+  <text x="392" y="261" fill="#5b5246" font-size="9.8">• RFC 8414 인가 서버 메타데이터 연계</text>
+
+  <rect x="380" y="281" width="280" height="119" rx="6" fill="#f7f5ef" stroke="#6640a8" stroke-width="1.1"/>
+  <text x="392" y="300" fill="#6640a8" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">SUPPLY CHAIN &amp; DELEGATION CONTROLS</text>
+  <text x="392" y="322" fill="#21201c" font-size="10.2">• Tool Pinning (SHA-256): 도구 변조 차단</text>
+  <text x="392" y="343" fill="#21201c" font-size="10.1">• No Token Passthrough: 게이트웨이 차단 (403)</text>
+  <text x="392" y="364" fill="#21201c" font-size="9.9">• DCR 비활성화 (RFC 7591): 사전 등록 Allowlist</text>
+  <text x="392" y="385" fill="#5b5246" font-size="9.8">• Tool Poisoning, Rug Pull, 대리인 혼동 차단</text>
+
+  <rect x="380" y="410" width="280" height="38" rx="6" fill="#e8f0fa" stroke="#1d5fa7" stroke-width="0.9"/>
+  <text x="520" y="433" text-anchor="middle" fill="#1d5fa7" font-size="10.5" font-weight="700">aud 불일치 401 | 게이트웨이 차단 403 | 변조 차단</text>
+
+  <!-- Arrow L2 -> L3 -->
+  <line x1="678" y1="269" x2="696" y2="269" stroke="#2d6a45" stroke-width="2" marker-end="url(#arr-green)"/>
+
+  <!-- LAYER 3: GCP VPC Service Controls + Org Policy -->
+  <rect x="700" y="76" width="312" height="386" rx="8" fill="#ffffff" stroke="#2d6a45" stroke-width="1.5"/>
+  <rect x="700" y="76" width="312" height="5" fill="#2d6a45" clip-path="url(#clip-l3)"/>
+  <text x="716" y="101" fill="#2d6a45" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">LAYER 3 | GCP PERIMETER &amp; ORG POLICY</text>
+  <text x="716" y="122" fill="#21201c" font-size="13.8" font-weight="700">VPC Service Controls + 조직 정책</text>
+  <line x1="716" y1="133" x2="996" y2="133" stroke="#d9d2c2" stroke-width="1"/>
+
+  <rect x="716" y="143" width="280" height="106" rx="6" fill="#f7f5ef" stroke="#2d6a45" stroke-width="1.1"/>
+  <text x="728" y="161" fill="#2d6a45" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">VPC SERVICE CONTROLS PERIMETER</text>
+  <text x="728" y="181" fill="#21201c" font-size="10.2">• 제한 서비스: discoveryengine, connectors</text>
+  <text x="728" y="199" fill="#21201c" font-size="10.2">• Dry-Run → Enforced 403 → Ingress 허용</text>
+  <text x="728" y="217" fill="#21201c" font-size="10.1">• 비-GCP 커넥터 Private Service Connect(PSC)</text>
+  <text x="728" y="235" fill="#5b5246" font-size="10.1">• CMEK 암호화 키 및 리전 고정(DRZ) 적용</text>
+
+  <rect x="716" y="259" width="280" height="141" rx="6" fill="#f7f5ef" stroke="#1d5fa7" stroke-width="1.1"/>
+  <text x="728" y="278" fill="#1d5fa7" font-size="9.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">ORG POLICY (discoveryengine.managed.*)</text>
+  <text x="728" y="299" fill="#21201c" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">• allowedDataSources</text>
+  <text x="738" y="314" fill="#5b5246" font-size="9.7">허용 커넥터 제한 (VPC-SC 자동 강제)</text>
+  <text x="728" y="334" fill="#21201c" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">• allowedEgressFqdns</text>
+  <text x="738" y="349" fill="#5b5246" font-size="9.7">외부 송신 도메인 제한 (VPC-SC 자동 강제)</text>
+  <text x="728" y="369" fill="#b83232" font-size="10.0" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">• disableCustomMcpServerConnector</text>
+  <text x="738" y="385" fill="#5b5246" font-size="9.7">custom_mcp 생성 차단 (기본 조직 적용)</text>
+
+  <rect x="716" y="410" width="280" height="38" rx="6" fill="#e6f2ea" stroke="#2d6a45" stroke-width="0.9"/>
+  <text x="856" y="433" text-anchor="middle" fill="#2d6a45" font-size="9.0" font-weight="700">GCP 관리형 MCP IAM: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace" font-size="8.6">tool.name, tool.isReadOnly</tspan> (Deny)</text>
+
+  <!-- Downward Audit Telemetry Feeds -->
+  <line x1="184" y1="462" x2="184" y2="488" stroke="#6640a8" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-purple)"/>
+  <line x1="520" y1="462" x2="520" y2="488" stroke="#6640a8" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-purple)"/>
+  <line x1="856" y1="462" x2="856" y2="488" stroke="#6640a8" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-purple)"/>
+
+  <!-- BOTTOM PANEL: Dual SIEM Correlation & Source IdP Kill-Switch -->
+  <rect x="28" y="492" width="984" height="196" rx="8" fill="#ffffff" stroke="#6640a8" stroke-width="1.5"/>
+  <rect x="28" y="492" width="5" height="196" fill="#6640a8" clip-path="url(#clip-siem)"/>
+  <text x="46" y="515" fill="#6640a8" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">CROSS-LAYER VISIBILITY &amp; REVOCATION | DUAL SIEM CORRELATION</text>
+  <text x="46" y="536" fill="#21201c" font-size="13.5" font-weight="700">이중 SIEM 상관분석과 원천 IdP 킬스위치 (AI 콘솔 Unlink 단독 조치 한계 보완)</text>
+  <line x1="46" y1="546" x2="996" y2="546" stroke="#d9d2c2" stroke-width="1"/>
+
+  <!-- Box A: AI Compliance API -->
+  <rect x="46" y="556" width="212" height="118" rx="6" fill="#f7f5ef" stroke="#1d5fa7" stroke-width="1.1"/>
+  <text x="58" y="575" fill="#1d5fa7" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">AI COMPLIANCE API</text>
+  <text x="58" y="595" fill="#21201c" font-size="10.0">• OpenAI Compliance Platform</text>
+  <text x="58" y="614" fill="#21201c" font-size="10.0">• Anthropic Compliance API</text>
+  <text x="58" y="633" fill="#21201c" font-size="10.0">• GCP Cloud Audit Logs</text>
+  <text x="58" y="660" fill="#5b5246" font-size="9.6">AI 플랫폼 경유 호출만 기록</text>
+
+  <!-- VS Badge -->
+  <rect x="262" y="604" width="22" height="22" rx="11" fill="#f1ecfa" stroke="#6640a8" stroke-width="1"/>
+  <text x="273" y="618.5" text-anchor="middle" fill="#6640a8" font-size="9.2" font-weight="700">vs</text>
+
+  <!-- Box B: Source SaaS Audit Logs -->
+  <rect x="288" y="556" width="226" height="118" rx="6" fill="#f7f5ef" stroke="#2d6a45" stroke-width="1.1"/>
+  <text x="300" y="575" fill="#2d6a45" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">SOURCE SAAS AUDIT LOGS</text>
+  <text x="300" y="595" fill="#21201c" font-size="9.9">• Workspace Cloud Logging export</text>
+  <text x="300" y="614" fill="#21201c" font-size="9.9">• M365 Purview Unified Audit Log</text>
+  <text x="300" y="633" fill="#21201c" font-size="9.9">• Slack Audit Logs API</text>
+  <text x="300" y="660" fill="#2d6a45" font-size="9.3" font-weight="700">탈취 토큰 직접 호출(감사 지원 이벤트) 기록</text>
+
+  <!-- Arrow B -> C -->
+  <line x1="516" y1="615" x2="536" y2="615" stroke="#6640a8" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+
+  <!-- Box C: SIEM Correlation -->
+  <rect x="540" y="556" width="212" height="118" rx="6" fill="#f1ecfa" stroke="#6640a8" stroke-width="1.1"/>
+  <text x="552" y="575" fill="#6640a8" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">SIEM CORRELATION (±60s)</text>
+  <text x="552" y="595" fill="#21201c" font-size="10.0">• <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace" font-size="9.3">(actor, resource_id, action)</tspan></text>
+  <text x="552" y="614" fill="#21201c" font-size="10.0">• AI 로그 미일치 직접 호출 분리</text>
+  <text x="552" y="633" fill="#21201c" font-size="10.0">• WORM SHA-256 해시 증적 보존</text>
+  <text x="552" y="660" fill="#6640a8" font-size="9.8" font-weight="700">탈취 3LO 우회 호출 즉시 탐지</text>
+
+  <!-- Arrow C -> D -->
+  <line x1="754" y1="615" x2="774" y2="615" stroke="#b83232" stroke-width="1.8" marker-end="url(#arr-red)"/>
+
+  <!-- Box D: Source IdP Kill-Switch -->
+  <rect x="778" y="556" width="218" height="118" rx="6" fill="#faeaea" stroke="#b83232" stroke-width="1.1"/>
+  <text x="790" y="575" fill="#b83232" font-size="9.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">SOURCE IDP KILL-SWITCH</text>
+  <text x="790" y="595" fill="#21201c" font-size="9.8">• <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace" font-size="9.1">Workspace: users.tokens.delete</tspan></text>
+  <text x="790" y="614" fill="#21201c" font-size="9.8">• Entra: 앱 비활성화 + CAE 회수</text>
+  <text x="790" y="633" fill="#21201c" font-size="9.8">• <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace" font-size="9.1">Slack: admin.apps.uninstall</tspan></text>
+  <text x="790" y="660" fill="#b83232" font-size="9.6" font-weight="700">AI Unlink 단독 시 원천 200 유지</text>
+</svg>

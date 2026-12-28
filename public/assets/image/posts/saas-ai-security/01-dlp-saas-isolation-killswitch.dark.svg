@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 680" width="1040" height="680" role="img" aria-label="서드파티 DLP SaaS 권한 격리와 제어 평면 킬스위치 아키텍처" font-family="'Noto Sans KR', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif">
+  <defs>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#df7b73"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#83b892"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7fb0cf"/>
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d9a268"/>
+    </marker>
+    <clipPath id="clip-tl"><rect x="28" y="74" width="472" height="314" rx="8"/></clipPath>
+    <clipPath id="clip-tr"><rect x="540" y="74" width="472" height="314" rx="8"/></clipPath>
+    <clipPath id="clip-bl"><rect x="28" y="426" width="472" height="232" rx="8"/></clipPath>
+    <clipPath id="clip-br"><rect x="540" y="426" width="472" height="232" rx="8"/></clipPath>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="1040" height="680" rx="12" fill="#131613" stroke="#343c32" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="28" y="36" fill="#e5e1d8" font-size="18.5" font-weight="700">서드파티 DLP SaaS 권한 격리와 제어 평면 킬스위치 아키텍처</text>
+  <text x="28" y="57" fill="#a8a08e" font-size="12" font-weight="500">DWD 전사 위임 폭발 반경 대 Zero-DWD 2단계 메타데이터 분리, 감사 스트리밍 및 즉시 회수 경로</text>
+
+  <!-- TOP LEFT PANEL: DWD High Blast Radius -->
+  <rect x="28" y="74" width="472" height="314" rx="8" fill="#1d211c" stroke="#df7b73" stroke-width="1.5"/>
+  <rect x="28" y="74" width="472" height="5" fill="#df7b73" clip-path="url(#clip-tl)"/>
+  <text x="44" y="99" fill="#df7b73" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">HIGH BLAST RADIUS | TENANT-WIDE DWD</text>
+  <rect x="328" y="85" width="156" height="21" rx="10.5" fill="#2e1c1a" stroke="#df7b73" stroke-width="0.9"/>
+  <text x="406" y="99" text-anchor="middle" fill="#df7b73" font-size="9.8" font-weight="700">민감 노출 180/180 (100%)</text>
+  <text x="44" y="121" fill="#e5e1d8" font-size="14" font-weight="700">벤더 키 탈취 시 전사 리소스 직접 접근</text>
+  <line x1="44" y1="131" x2="484" y2="131" stroke="#343c32" stroke-width="1"/>
+
+  <!-- Left Panel Row A: Direct API Bypass Flow -->
+  <rect x="44" y="141" width="194" height="76" rx="6" fill="#131613" stroke="#343c32" stroke-width="1"/>
+  <text x="56" y="160" fill="#df7b73" font-size="10.8" font-weight="700">탈취된 서드파티 DLP 키</text>
+  <text x="56" y="180" fill="#e5e1d8" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">DWD drive.readonly</text>
+  <text x="56" y="199" fill="#a8a08e" font-size="10.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">Slack Discovery API</text>
+
+  <line x1="240" y1="179" x2="262" y2="179" stroke="#df7b73" stroke-width="1.8" marker-end="url(#arr-red)"/>
+
+  <rect x="266" y="141" width="218" height="76" rx="6" fill="#2e1c1a" stroke="#df7b73" stroke-width="1"/>
+  <text x="278" y="160" fill="#df7b73" font-size="10.8" font-weight="700">Workspace / Slack API 직접 호출</text>
+  <text x="278" y="180" fill="#e5e1d8" font-size="10.3">HR, 재무 OU 네이티브 격리 불가</text>
+  <text x="278" y="199" fill="#df7b73" font-size="10.3" font-weight="700">벤더 UI 제외 필터 직접 호출 우회</text>
+
+  <!-- Left Panel Row B: 3 API Boundary Traps -->
+  <rect x="44" y="227" width="440" height="84" rx="6" fill="#131613" stroke="#343c32" stroke-width="1"/>
+  <text x="56" y="246" fill="#df7b73" font-size="10.5" font-weight="700">주요 API 경계 취약점</text>
+  <text x="56" y="265" fill="#e5e1d8" font-size="10.4">• DWD 기발급 토큰: Client ID 삭제 후에도 최대 60분(3,600초) 잔존</text>
+  <text x="56" y="283" fill="#e5e1d8" font-size="10.4">• Workspace API: GCP VPC-SC 미지원, 외부 DWD IP 바인딩 불가</text>
+  <text x="56" y="301" fill="#a8a08e" font-size="10.4">• Slack Audit API: users.list, conversations.history 미기록 사각지대</text>
+
+  <!-- Left Panel Row C: Metrics -->
+  <rect x="44" y="321" width="140" height="54" rx="6" fill="#2e1c1a" stroke="#df7b73" stroke-width="0.9"/>
+  <text x="114" y="340" text-anchor="middle" fill="#a8a08e" font-size="9.8" font-weight="600">민감 리소스 노출</text>
+  <text x="114" y="362" text-anchor="middle" fill="#df7b73" font-size="12.5" font-weight="700">180/180 (100.00%)</text>
+
+  <rect x="194" y="321" width="140" height="54" rx="6" fill="#2c2419" stroke="#d9a268" stroke-width="0.9"/>
+  <text x="264" y="340" text-anchor="middle" fill="#a8a08e" font-size="9.8" font-weight="600">기발급 토큰 잔존 창</text>
+  <text x="264" y="362" text-anchor="middle" fill="#d9a268" font-size="12.5" font-weight="700">최대 60분</text>
+
+  <rect x="344" y="321" width="140" height="54" rx="6" fill="#131613" stroke="#343c32" stroke-width="1"/>
+  <text x="414" y="340" text-anchor="middle" fill="#a8a08e" font-size="9.8" font-weight="600">허용 드라이브 본문 스캔</text>
+  <text x="414" y="362" text-anchor="middle" fill="#e5e1d8" font-size="11.5" font-weight="700">허용 파일 30건 전체</text>
+
+  <!-- CENTER TRANSITION ARROW -->
+  <line x1="504" y1="232" x2="534" y2="232" stroke="#83b892" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <text x="520" y="218" text-anchor="middle" fill="#83b892" font-size="9.5" font-weight="700">격리</text>
+  <text x="520" y="250" text-anchor="middle" fill="#83b892" font-size="9.5" font-weight="700">전환</text>
+
+  <!-- TOP RIGHT PANEL: Zero-DWD Isolated Target -->
+  <rect x="540" y="74" width="472" height="314" rx="8" fill="#1d211c" stroke="#83b892" stroke-width="1.5"/>
+  <rect x="540" y="74" width="472" height="5" fill="#83b892" clip-path="url(#clip-tr)"/>
+  <text x="556" y="99" fill="#83b892" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">ISOLATED TARGET | ZERO-DWD + 2-STAGE</text>
+  <rect x="836" y="85" width="160" height="21" rx="10.5" fill="#1a2b21" stroke="#83b892" stroke-width="0.9"/>
+  <text x="916" y="99" text-anchor="middle" fill="#83b892" font-size="9.8" font-weight="700">민감 노출 0/180 (403)</text>
+  <text x="556" y="121" fill="#e5e1d8" font-size="14" font-weight="700">Zero-DWD 명시적 바인딩과 2단계 분리</text>
+  <line x1="556" y1="131" x2="996" y2="131" stroke="#343c32" stroke-width="1"/>
+
+  <!-- Right Panel Row A: 2-Stage Pipeline -->
+  <rect x="556" y="141" width="204" height="82" rx="6" fill="#131613" stroke="#7fb0cf" stroke-width="1.1"/>
+  <text x="568" y="158" fill="#7fb0cf" font-size="9.4" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">STAGE 1 (METADATA ONLY)</text>
+  <text x="568" y="176" fill="#e5e1d8" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">drive.metadata.readonly</text>
+  <text x="568" y="194" fill="#a8a08e" font-size="10.1">허용 공유 드라이브 30, 공개 채널 20</text>
+  <text x="568" y="212" fill="#83b892" font-size="10.1" font-weight="700">/content 직접 호출 100% HTTP 403</text>
+
+  <line x1="762" y1="182" x2="784" y2="182" stroke="#83b892" stroke-width="1.8" marker-end="url(#arr-green)"/>
+
+  <rect x="788" y="141" width="208" height="82" rx="6" fill="#1a2b21" stroke="#83b892" stroke-width="1.1"/>
+  <text x="800" y="158" fill="#83b892" font-size="9.4" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">STAGE 2 (SCOPED CONTENT)</text>
+  <text x="800" y="176" fill="#e5e1d8" font-size="10.8" font-weight="700">외부 공유 플래그 선별 스캔</text>
+  <text x="800" y="194" fill="#e5e1d8" font-size="10.1">외부 공유 10/30건만 분리 토큰 조회</text>
+  <text x="800" y="212" fill="#83b892" font-size="10.1" font-weight="700">HR, 재무 180개 리소스 100% 403</text>
+
+  <!-- Right Panel Row B: Hybrid Coverage -->
+  <rect x="556" y="233" width="440" height="78" rx="6" fill="#131613" stroke="#343c32" stroke-width="1"/>
+  <text x="568" y="252" fill="#7fb0cf" font-size="10.5" font-weight="700">외부 DLP 비감시 영역(570/620) 하이브리드 보완</text>
+  <text x="568" y="272" fill="#e5e1d8" font-size="10.1">• 개인 My Drive, 민감 OU: 외부 키 없는 Workspace Native DLP</text>
+  <text x="568" y="292" fill="#a8a08e" font-size="10.0">• Slack DM, 웹 업로드, 클립보드: 스코프 통제 + Chrome Enterprise 브라우저 DLP</text>
+
+  <!-- Right Panel Row C: Metrics -->
+  <rect x="556" y="321" width="140" height="54" rx="6" fill="#1a2b21" stroke="#83b892" stroke-width="0.9"/>
+  <text x="626" y="340" text-anchor="middle" fill="#a8a08e" font-size="9.8" font-weight="600">민감 리소스 노출</text>
+  <text x="626" y="362" text-anchor="middle" fill="#83b892" font-size="12.5" font-weight="700">0/180 (0.00%)</text>
+
+  <rect x="706" y="321" width="140" height="54" rx="6" fill="#1a2b21" stroke="#83b892" stroke-width="0.9"/>
+  <text x="776" y="340" text-anchor="middle" fill="#a8a08e" font-size="9.8" font-weight="600">민감 차단률</text>
+  <text x="776" y="362" text-anchor="middle" fill="#83b892" font-size="12.5" font-weight="700">100% HTTP 403</text>
+
+  <rect x="856" y="321" width="140" height="54" rx="6" fill="#1b2630" stroke="#7fb0cf" stroke-width="0.9"/>
+  <text x="926" y="340" text-anchor="middle" fill="#a8a08e" font-size="9.8" font-weight="600">허용 커버리지 | 스캔</text>
+  <text x="926" y="362" text-anchor="middle" fill="#7fb0cf" font-size="12.2" font-weight="700">50/50 | 10건</text>
+
+  <!-- BOTTOM SECTION HEADER -->
+  <text x="28" y="414" fill="#e5e1d8" font-size="14" font-weight="700">탐지 및 대응 제어 평면: 실시간 감사 파이프라인과 플랫폼별 킬스위치 실행 경로</text>
+
+  <!-- BOTTOM LEFT PANEL: Audit Pipeline -->
+  <rect x="28" y="426" width="472" height="232" rx="8" fill="#1d211c" stroke="#7fb0cf" stroke-width="1.5"/>
+  <rect x="28" y="426" width="5" height="232" fill="#7fb0cf" clip-path="url(#clip-bl)"/>
+  <text x="46" y="449" fill="#7fb0cf" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">DETECTION PLANE | AUDIT PIPELINE</text>
+  <text x="46" y="470" fill="#e5e1d8" font-size="13.5" font-weight="700">Cloud Logging 스트리밍 + 24시간 보정 배치</text>
+  <line x1="46" y1="480" x2="484" y2="480" stroke="#343c32" stroke-width="1"/>
+
+  <rect x="46" y="490" width="208" height="76" rx="6" fill="#131613" stroke="#7fb0cf" stroke-width="1"/>
+  <text x="56" y="508" fill="#7fb0cf" font-size="10.2" font-weight="700">실시간 수집 채널</text>
+  <text x="56" y="526" fill="#e5e1d8" font-size="9.2" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">Data integrations &gt; Cloud Logging</text>
+  <text x="56" y="543" fill="#a8a08e" font-size="10">Drive, Gmail, Chat 스트리밍</text>
+  <text x="56" y="559" fill="#a8a08e" font-size="9.4" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">Slack Audit API (50 req/min)</text>
+
+  <line x1="256" y1="528" x2="274" y2="528" stroke="#7fb0cf" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+
+  <rect x="278" y="490" width="206" height="76" rx="6" fill="#1b2630" stroke="#7fb0cf" stroke-width="1"/>
+  <text x="290" y="508" fill="#7fb0cf" font-size="10.2" font-weight="700">보정 배치 및 프로파일 탐지</text>
+  <text x="290" y="526" fill="#e5e1d8" font-size="10.1" font-weight="700">OAuth/Token 지연 및 예외 보완</text>
+  <text x="290" y="543" fill="#e5e1d8" font-size="9.8">uniqueQualifier 중복 제거 (누락 0%)</text>
+  <text x="290" y="559" fill="#83b892" font-size="9.8" font-weight="700">적대적 17/17 탐지, 정상 오탐 0%</text>
+
+  <rect x="46" y="576" width="438" height="68" rx="6" fill="#131613" stroke="#343c32" stroke-width="1"/>
+  <text x="58" y="595" fill="#e5e1d8" font-size="10.2">• 서비스 계정별 호출량, CIDR, UA 기준선 분리로 백업, BI 오탐 제거</text>
+  <text x="58" y="614" fill="#e5e1d8" font-size="10.2">• 포렌식 증적: WORM JSONL + SHA-256 해시 체인 (위변조 즉시 검증)</text>
+  <text x="58" y="633" fill="#7fb0cf" font-size="10.0" font-weight="700">• PIPA 72시간 통지, 신고 시계 확보: 탐지 경보 즉시 제어 평면 킬스위치 연계</text>
+
+  <!-- CONNECTOR: Audit -> Kill-Switch -->
+  <line x1="502" y1="542" x2="534" y2="542" stroke="#d9a268" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-orange)"/>
+  <text x="520" y="528" text-anchor="middle" fill="#d9a268" font-size="9.5" font-weight="700">경보</text>
+  <text x="520" y="560" text-anchor="middle" fill="#d9a268" font-size="9.5" font-weight="700">연계</text>
+
+  <!-- BOTTOM RIGHT PANEL: Control-Plane Kill-Switch -->
+  <rect x="540" y="426" width="472" height="232" rx="8" fill="#1d211c" stroke="#d9a268" stroke-width="1.5"/>
+  <rect x="540" y="426" width="5" height="232" fill="#d9a268" clip-path="url(#clip-br)"/>
+  <text x="558" y="449" fill="#d9a268" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">CONTROL PLANE | KILL-SWITCH PATHS</text>
+  <text x="558" y="470" fill="#e5e1d8" font-size="13.5" font-weight="700">플랫폼별 즉시 회수 API와 불가 경로 분리</text>
+  <line x1="558" y1="480" x2="996" y2="480" stroke="#343c32" stroke-width="1"/>
+
+  <!-- Kill-Switch Row 1: Workspace 3LO -->
+  <rect x="558" y="490" width="438" height="46" rx="6" fill="#1a2b21" stroke="#83b892" stroke-width="1"/>
+  <rect x="568" y="500" width="98" height="26" rx="5" fill="#83b892"/>
+  <text x="617" y="517" text-anchor="middle" fill="#131613" font-size="9.6" font-weight="700">Workspace 3LO</text>
+  <text x="678" y="509" fill="#83b892" font-size="10.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">users.tokens.delete</text>
+  <text x="678" y="527" fill="#e5e1d8" font-size="9.5">3-legged OAuth 그랜트 즉시 회수 (캐시 만료 후 401), DWD 미적용</text>
+
+  <!-- Kill-Switch Row 2: Slack Enterprise Grid -->
+  <rect x="558" y="544" width="438" height="46" rx="6" fill="#1a2b21" stroke="#83b892" stroke-width="1"/>
+  <rect x="568" y="554" width="98" height="26" rx="5" fill="#83b892"/>
+  <text x="617" y="571" text-anchor="middle" fill="#131613" font-size="9.6" font-weight="700">Slack Grid</text>
+  <text x="678" y="563" fill="#83b892" font-size="10.6" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">admin.apps.uninstall(enterprise_id)</text>
+  <text x="678" y="581" fill="#e5e1d8" font-size="9.5">Org-Wide 앱 제거, 토큰 무효화 (account_inactive / token_revoked)</text>
+
+  <!-- Kill-Switch Row 3: Non-Working / Manual Escalation -->
+  <rect x="558" y="598" width="438" height="46" rx="6" fill="#2e1c1a" stroke="#df7b73" stroke-width="1"/>
+  <rect x="568" y="608" width="98" height="26" rx="5" fill="#df7b73"/>
+  <text x="617" y="625" text-anchor="middle" fill="#131613" font-size="9.6" font-weight="700">오용, 예외 주의</text>
+  <text x="678" y="617" fill="#df7b73" font-size="10.2" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Mono', monospace">auth.revoke / admin.apps.restrict / team_ids</text>
+  <text x="678" y="635" fill="#e5e1d8" font-size="9.5">기발급 토큰 차단 불가 또는 must_revoke_access, SCIM 앱은 수동 런북</text>
+</svg>
