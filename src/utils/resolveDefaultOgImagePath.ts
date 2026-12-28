@@ -38,7 +38,7 @@ export function resolveDefaultOgImagePath(
   if (config.features.dynamicOgImage) {
     return existsInPublic(filename)
       ? getAssetPath(filename)
-      : getAssetPath("og.png");
+      : `${getAssetPath("og.png")}?v=2`;
   }
 
   if (!existsInPublic(filename)) {
