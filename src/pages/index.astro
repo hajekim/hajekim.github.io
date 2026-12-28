@@ -10,6 +10,8 @@ import Socials from "@/components/Socials.astro";
 import Card from "@/components/Card.astro";
 import LinkButton from "@/components/LinkButton.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getPublishedSeries } from "@/utils/getSeries";
+import { toTransitionName } from "@/utils/toTransitionName";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
@@ -22,7 +24,18 @@ const posts = await getCollection("posts");
 const sortedPosts = getSortedPosts(posts);
 const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
 const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
+const seriesList = await getPublishedSeries();
+const recentSeries = seriesList.slice(0, 4);
 const homePath = getRelativeLocaleUrl(locale, "");
+
+function formatDate(d: Date) {
+  return d.toLocaleDateString("ko-KR", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: "Asia/Seoul",
+  });
+}
 ---
 
 <Layout>
@@ -114,26 +127,90 @@ const homePath = getRelativeLocaleUrl(locale, "");
       )
     }
 
-    {
-      recentPosts.length > 0 && (
-        <section id="recent-posts" class="pt-12 pb-6">
-          <h2 class="text-2xl font-semibold tracking-wide">
-            {t.home.recentPosts}
-          </h2>
-          <ul>
-            {recentPosts.slice(0, postsConfig.perIndex).map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
-        </section>
-      )
-    }
+    <div class="grid grid-cols-1 gap-10 pt-8 pb-6 lg:grid-cols-[minmax(0,1fr)_26.25rem] lg:items-start">
+      {
+        recentPosts.length > 0 && (
+          <section id="recent-posts" class="min-w-0">
+            <div class="flex items-baseline justify-between gap-4">
+              <h2 class="text-2xl font-semibold tracking-wide">
+                {t.home.recentPosts}
+              </h2>
+              <a
+                href={getRelativeLocaleUrl(locale, "posts")}
+                class="text-accent text-sm font-medium whitespace-nowrap hover:underline"
+              >
+                전체 글 보기 →
+              </a>
+            </div>
+            <ul>
+              {recentPosts.slice(0, postsConfig.perIndex).map(data => (
+                <Card variant="h3" {...data} />
+              ))}
+            </ul>
+            <div class="mt-6">
+              <LinkButton href={getRelativeLocaleUrl(locale, "posts")}>
+                전체 글 보기 ({sortedPosts.length}편)
+                <IconArrowRight class="inline-block rtl:-rotate-180" />
+              </LinkButton>
+            </div>
+          </section>
+        )
+      }
 
-    <div class="my-8 text-center">
-      <LinkButton href={getRelativeLocaleUrl(locale, "posts")}>
-        {t.home.allPosts}
-        <IconArrowRight class="inline-block rtl:-rotate-180" />
-      </LinkButton>
+      {
+        recentSeries.length > 0 && (
+          <aside aria-label="Recent Series" class="min-w-0">
+            <div class="mb-4 flex items-baseline justify-between gap-3">
+              <h2 class="text-2xl font-semibold tracking-wide">
+                Recent Series
+              </h2>
+              <a
+                href={getRelativeLocaleUrl(locale, "series")}
+                class="text-accent text-sm font-medium whitespace-nowrap hover:underline"
+              >
+                전체 ({seriesList.length}) →
+              </a>
+            </div>
+            <div class="flex flex-col gap-3.5">
+              {recentSeries.map(series => {
+                const isPartial = series.posts.length < series.plannedCount;
+                return (
+                  <a
+                    href={getRelativeLocaleUrl(locale, `series/${series.slug}`)}
+                    class="border-border bg-muted/40 hover:border-ranger-green group block rounded-xl border p-4 transition-colors"
+                  >
+                    <div class="mb-1.5 flex items-center justify-between gap-2">
+                      <span class="tan-badge">
+                        {isPartial
+                          ? `연재 중 · ${series.posts.length}/${series.plannedCount}편`
+                          : `총 ${series.posts.length}편`}
+                      </span>
+                      <span class="text-muted-foreground text-xs">
+                        {formatDate(series.latestDate)}
+                      </span>
+                    </div>
+                    <div
+                      style={{
+                        viewTransitionName: toTransitionName(
+                          `series-${series.slug}`
+                        ),
+                      }}
+                      class="text-accent decoration-dashed underline-offset-4 inline-block text-[15px] leading-snug font-bold group-hover:underline"
+                    >
+                      {series.title}
+                    </div>
+                    {series.description && (
+                      <p class="text-muted-foreground mt-1.5 line-clamp-2 text-[13px] leading-relaxed">
+                        {series.description}
+                      </p>
+                    )}
+                  </a>
+                );
+              })}
+            </div>
+          </aside>
+        )
+      }
     </div>
   </main>
   <Footer />
