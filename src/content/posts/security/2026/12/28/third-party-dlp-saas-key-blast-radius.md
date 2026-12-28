@@ -13,6 +13,8 @@ tags:
 - Cloud DLP
 - PIPA
 - Enterprise Security
+series: saas-ai-security
+seriesOrder: 1
 ---
 
 > 작성자의 개인적인 기술 견해이며 소속 기관의 공식 입장과 무관합니다.

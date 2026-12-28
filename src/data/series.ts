@@ -1,4 +1,5 @@
 export const SERIES_SLUGS = [
+  "saas-ai-security",
   "gouglestyle",
   "apache-flink",
   "cloud-agent-ops",
@@ -17,6 +18,13 @@ export type SeriesMeta = {
 };
 
 export const SERIES_LIST: SeriesMeta[] = [
+  {
+    slug: "saas-ai-security",
+    title: "엔터프라이즈 SaaS, AI 연동 보안과 NHI 격리 설계",
+    description:
+      "서드파티 DLP SaaS와 엔터프라이즈 AI 플랫폼(Claude, ChatGPT, Gemini) 커넥터의 OAuth, MCP, VPC-SC 권한 격리, 제어 평면 킬스위치, 한국 금융 규제 정합성 검증 가이드.",
+    category: "security",
+  },
   {
     slug: "gouglestyle",
     title: "구오글스타일 RecSys — 패션 추천 엔진과 3-Plane 통합",
