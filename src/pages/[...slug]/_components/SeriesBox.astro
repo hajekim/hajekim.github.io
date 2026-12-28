@@ -91,17 +91,12 @@ const seriesUrl = series
               return isCurrent ? (
                 <li
                   aria-current="page"
-                  class="bg-background border-l-ranger-green -mx-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border-l-[3px] px-2.5 py-1.5 shadow-2xs"
+                  class="bg-background border-l-ranger-green -mx-2 flex items-baseline gap-2 rounded-lg border-l-[3px] px-2.5 py-1.5 shadow-2xs"
                 >
-                  <span class="flex min-w-0 items-baseline gap-2">
-                    <span class="text-badge-text shrink-0 font-mono text-xs font-bold">
-                      {epNum}
-                    </span>
-                    <span class="text-accent font-bold">{shortTitle}</span>
+                  <span class="text-badge-text shrink-0 font-mono text-xs font-bold">
+                    {epNum}
                   </span>
-                  <span class="shrink-0 rounded-full bg-[var(--ranger-btn)] px-2 py-0.5 text-[11px] leading-tight font-semibold text-[var(--ranger-btn-fg)]">
-                    읽는 중
-                  </span>
+                  <span class="text-accent font-bold">{shortTitle}</span>
                 </li>
               ) : (
                 <li class="flex items-baseline gap-2 px-1 py-0.5">
