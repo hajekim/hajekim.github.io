@@ -107,13 +107,7 @@ AI 플랫폼 관리자 콘솔에서 커넥터 연결을 해제(Unlink)하는 조
 
 ## 4. 3단계 로컬 검증 랩: Lethal Trifecta, ACL 지연과 3LO 킬스위치, AI 정책 게이트
 
-위 4가지 위협 축과 방어 설계를 정량 확인하기 위해 Python 3.12+ 기반의 로컬 결정론적 검증 하네스(`seed=42`, 과금 `$0`, `uv run pytest -v` 9개 테스트 전원 통과, 정적 코드 및 시크릿 스캔 0 오류)를 구성해 실행했습니다. 유료 엔터프라이즈 테넌트 대신 상태 기반 모의 리소스 서버(`MockResourceServer`, `MockMcpProxyGateway`)와 시간 창 상관분석 로직으로 공식 API 명세를 재현한 로컬 환경입니다.
-
-```bash
-cd Labs/enterprise-ai-connector-security
-uv run pytest -v
-uv run python run_lab.py --stage=all --seed=42 --format=markdown
-```
+위 4가지 위협 축과 방어 설계를 정량 확인하기 위해 Python 3.12+ 기반의 로컬 결정론적 검증 하네스(`seed=42`, 과금 `$0`, 단위 및 통합 테스트 9건 전원 통과, 정적 코드 및 시크릿 스캔 0 오류)를 별도로 구성해 실행했습니다. 유료 엔터프라이즈 테넌트 대신 상태 기반 모의 리소스 서버(`MockResourceServer`, `MockMcpProxyGateway`)와 시간 창 상관분석 로직으로 공식 API 명세를 재현한 로컬 환경입니다.
 
 ### 4.1 Lab 1: Lethal Trifecta, Tool Pinning, `RFC 8707` `aud` 차단 대조 (33개 픽스처)
 

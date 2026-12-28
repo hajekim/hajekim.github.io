@@ -107,13 +107,7 @@ Slack Audit Logs API는 Enterprise Grid 전용이며 읽기 전용, 분당 **50�
 
 ## 4. 3단계 로컬 검증 랩: 폭발 반경, 킬스위치, 온보딩 정책 게이트
 
-위 5가지 API 경계와 격리 아키텍처의 효과를 정량 확인하기 위해 Python 3.12+ 기반의 로컬 결정론적 검증 하네스(`seed=42`, 과금 `$0`, `uv run pytest -v` 22개 테스트 전원 통과)를 구성해 실행했습니다. 유료 Enterprise Grid나 운영 Workspace 테넌트 대신 공식 API 스펙의 제약(DWD 3,600초 잔존 창, Reports API 1-4시간 지연, Slack Audit API 사각지대와 `must_revoke_access` 오류)을 그대로 재현한 로컬 모의 환경입니다.
-
-```bash
-cd Labs/third-party-dlp-saas-isolation
-uv run pytest -v
-uv run python run_lab.py --stage=all --seed=42 --format=markdown
-```
+위 5가지 API 경계와 격리 아키텍처의 효과를 정량 확인하기 위해 Python 3.12+ 기반의 로컬 결정론적 검증 하네스(`seed=42`, 과금 `$0`, 단위 및 통합 테스트 22건 전원 통과)를 별도로 구성해 실행했습니다. 유료 Enterprise Grid나 운영 Workspace 테넌트 대신 공식 API 스펙의 제약(DWD 3,600초 잔존 창, Reports API 1-4시간 지연, Slack Audit API 사각지대와 `must_revoke_access` 오류)을 그대로 재현한 로컬 모의 환경입니다.
 
 합성 테넌트 픽스처는 4개 OU(`Engineering` 200명, `Sales` 150명, `HR-PII` 50명, `Finance-Exec` 100명, 총 500명)와 총 620개 리소스로 구성했습니다.
 
