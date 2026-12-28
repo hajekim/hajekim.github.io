@@ -38,7 +38,7 @@ export const GET: APIRoute = async ({ props }) => {
       ? String(props.data.seriesOrder).padStart(2, "0")
       : null;
 
-  const titleFontSize = title.length > 42 ? 48 : title.length > 28 ? 54 : 62;
+  const titleFontSize = title.length > 42 ? 60 : title.length > 28 ? 66 : 74;
 
   const svg = await satori(
     {
@@ -91,7 +91,7 @@ export const GET: APIRoute = async ({ props }) => {
                                 display: "flex",
                                 alignItems: "center",
                                 gap: "10px",
-                                fontSize: 22,
+                                fontSize: 26,
                                 color: "#9bb5a2",
                                 fontWeight: 700,
                               },
@@ -105,7 +105,7 @@ export const GET: APIRoute = async ({ props }) => {
                             props: {
                               style: {
                                 display: "flex",
-                                fontSize: 22,
+                                fontSize: 26,
                                 color: "#9bb5a2",
                                 fontWeight: 700,
                               },
@@ -119,10 +119,10 @@ export const GET: APIRoute = async ({ props }) => {
                             fontSize: titleFontSize,
                             fontWeight: 700,
                             color: "#e5e1d8",
-                            lineHeight: 1.32,
+                            lineHeight: 1.28,
                             wordBreak: "keep-all",
                             overflow: "hidden",
-                            maxHeight: "340px",
+                            maxHeight: "365px",
                           },
                           children: title,
                         },
@@ -135,38 +135,14 @@ export const GET: APIRoute = async ({ props }) => {
                   props: {
                     style: {
                       display: "flex",
-                      justifyContent: "space-between",
+                      justifyContent: "flex-end",
                       alignItems: "center",
                       width: "100%",
                       borderTop: "1px solid #2c332b",
-                      paddingTop: "24px",
-                      fontSize: 26,
+                      paddingTop: "22px",
+                      fontSize: 30,
                     },
                     children: [
-                      {
-                        type: "div",
-                        props: {
-                          style: {
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "8px",
-                            color: "#a8a08e",
-                          },
-                          children: [
-                            "by",
-                            {
-                              type: "span",
-                              props: {
-                                style: {
-                                  color: "#cfc3a8",
-                                  fontWeight: 700,
-                                },
-                                children: props.data.author,
-                              },
-                            },
-                          ],
-                        },
-                      },
                       {
                         type: "div",
                         props: {
