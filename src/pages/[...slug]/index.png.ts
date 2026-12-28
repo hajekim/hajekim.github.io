@@ -1,11 +1,11 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
-import { fontData, experimental_getFontFileURL } from "astro:assets";
 import satori from "satori";
 import sharp from "sharp";
-import { getFontPathByWeight } from "@/utils/getFontPathByWeight";
+import { getOgFonts } from "@/utils/ogFonts";
 import { getPostSlug } from "@/utils/getPostPaths";
 import { postFilter } from "@/utils/postFilter";
+import { SERIES_MAP } from "@/data/series";
 import config from "@/config";
 
 export async function getStaticPaths() {
@@ -23,27 +23,22 @@ export async function getStaticPaths() {
   }));
 }
 
-export const GET: APIRoute = async ({ props, url }) => {
+export const GET: APIRoute = async ({ props }) => {
   if (!config.features.dynamicOgImage) {
     return new Response(null, { status: 404, statusText: "Not found" });
   }
 
-  const fonts = fontData["--font-google-sans-code"];
-  const regularFontPath = getFontPathByWeight(fonts, 400);
-  const boldFontPath = getFontPathByWeight(fonts, 700);
+  const fonts = await getOgFonts();
+  const title: string = props.data.title;
+  const seriesMeta = props.data.series
+    ? SERIES_MAP.get(props.data.series)
+    : undefined;
+  const epNum =
+    props.data.seriesOrder !== undefined
+      ? String(props.data.seriesOrder).padStart(2, "0")
+      : null;
 
-  if (regularFontPath === undefined || boldFontPath === undefined) {
-    throw new Error("Cannot find the font path.");
-  }
-
-  const [regularData, boldData] = await Promise.all([
-    fetch(experimental_getFontFileURL(regularFontPath, url)).then(res =>
-      res.arrayBuffer()
-    ),
-    fetch(experimental_getFontFileURL(boldFontPath, url)).then(res =>
-      res.arrayBuffer()
-    ),
-  ]);
+  const titleFontSize = title.length > 42 ? 48 : title.length > 28 ? 54 : 62;
 
   const svg = await satori(
     {
@@ -51,116 +46,141 @@ export const GET: APIRoute = async ({ props, url }) => {
       type: "div",
       props: {
         style: {
-          background: "#fefbfb",
-          width: "100%",
-          height: "100%",
+          background: "#131613",
+          width: "1200px",
+          height: "630px",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
+          padding: "40px",
+          boxSizing: "border-box",
+          fontFamily: "Pretendard",
         },
         children: [
           {
             type: "div",
             props: {
               style: {
-                position: "absolute",
-                top: "-1px",
-                right: "-1px",
-                boxSizing: "border-box",
-                border: "4px solid #000",
-                background: "#ecebeb",
-                opacity: "0.9",
-                borderRadius: "4px",
                 display: "flex",
-                justifyContent: "center",
-                margin: "2.5rem",
-                width: "88%",
-                height: "80%",
-              },
-            },
-          },
-          {
-            type: "div",
-            props: {
-              style: {
-                position: "relative",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                width: "1120px",
+                height: "550px",
                 boxSizing: "border-box",
-                border: "4px solid #000",
-                background: "#fefbfb",
-                borderRadius: "4px",
-                display: "flex",
-                justifyContent: "center",
-                margin: "2rem",
-                width: "88%",
-                height: "80%",
+                background: "#1d211c",
+                border: "2px solid #343c32",
+                borderTop: "6px solid #6a8472",
+                borderRadius: "18px",
+                padding: "48px 54px 40px",
               },
-              children: {
-                type: "div",
-                props: {
-                  style: {
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    margin: "20px",
-                    width: "90%",
-                    height: "90%",
+              children: [
+                {
+                  type: "div",
+                  props: {
+                    style: {
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "18px",
+                    },
+                    children: [
+                      seriesMeta
+                        ? {
+                            type: "div",
+                            props: {
+                              style: {
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "10px",
+                                fontSize: 22,
+                                color: "#9bb5a2",
+                                fontWeight: 700,
+                              },
+                              children: epNum
+                                ? `EP.${epNum}  /  ${seriesMeta.title}`
+                                : seriesMeta.title,
+                            },
+                          }
+                        : {
+                            type: "div",
+                            props: {
+                              style: {
+                                display: "flex",
+                                fontSize: 22,
+                                color: "#9bb5a2",
+                                fontWeight: 700,
+                              },
+                              children: "Engineering Note",
+                            },
+                          },
+                      {
+                        type: "div",
+                        props: {
+                          style: {
+                            fontSize: titleFontSize,
+                            fontWeight: 700,
+                            color: "#e5e1d8",
+                            lineHeight: 1.32,
+                            wordBreak: "keep-all",
+                            overflow: "hidden",
+                            maxHeight: "340px",
+                          },
+                          children: title,
+                        },
+                      },
+                    ],
                   },
-                  children: [
-                    {
-                      type: "p",
-                      props: {
-                        style: {
-                          fontSize: 72,
-                          fontWeight: "bold",
-                          margin: "17px 0 0",
-                          maxHeight: "80%",
-                          overflow: "hidden",
-                        },
-                        children: props.data.title,
-                      },
-                    },
-                    {
-                      type: "div",
-                      props: {
-                        style: {
-                          display: "flex",
-                          justifyContent: "space-between",
-                          width: "100%",
-                          marginBottom: "8px",
-                          fontSize: 28,
-                        },
-                        children: [
-                          {
-                            type: "span",
-                            props: {
-                              children: [
-                                "by ",
-                                {
-                                  type: "span",
-                                  props: {
-                                    style: {
-                                      overflow: "hidden",
-                                      fontWeight: "bold",
-                                    },
-                                    children: props.data.author,
-                                  },
-                                },
-                              ],
-                            },
-                          },
-                          {
-                            type: "span",
-                            props: {
-                              style: { overflow: "hidden", fontWeight: "bold" },
-                              children: config.site.title,
-                            },
-                          },
-                        ],
-                      },
-                    },
-                  ],
                 },
-              },
+                {
+                  type: "div",
+                  props: {
+                    style: {
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      width: "100%",
+                      borderTop: "1px solid #2c332b",
+                      paddingTop: "24px",
+                      fontSize: 26,
+                    },
+                    children: [
+                      {
+                        type: "div",
+                        props: {
+                          style: {
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            color: "#a8a08e",
+                          },
+                          children: [
+                            "by",
+                            {
+                              type: "span",
+                              props: {
+                                style: {
+                                  color: "#cfc3a8",
+                                  fontWeight: 700,
+                                },
+                                children: props.data.author,
+                              },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        type: "div",
+                        props: {
+                          style: {
+                            color: "#cfc3a8",
+                            fontWeight: 700,
+                          },
+                          children: config.site.title,
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
             },
           },
         ],
@@ -170,20 +190,7 @@ export const GET: APIRoute = async ({ props, url }) => {
       width: 1200,
       height: 630,
       embedFont: true,
-      fonts: [
-        {
-          name: "Google Sans Code",
-          data: regularData,
-          weight: 400,
-          style: "normal",
-        },
-        {
-          name: "Google Sans Code",
-          data: boldData,
-          weight: 700,
-          style: "normal",
-        },
-      ],
+      fonts,
     }
   );
 
