@@ -1,7 +1,7 @@
 ---
 title: '엔터프라이즈 AI 플랫폼 커넥터 보안 설계: Claude, ChatGPT, Gemini 연동의 OAuth, MCP, VPC-SC 격리 가이드'
 pubDatetime: 2026-12-28T15:40:00+0900
-description: 'ChatGPT Enterprise, Claude Enterprise, Gemini Enterprise 커넥터의 OAuth 2.1, MCP(2026-07-28), VPC-SC 권한 격리와 Lethal Trifecta 차단, 3단계 로컬 랩 및 격리 GCP 샌드박스 라이브 검증 결과를 정리했습니다.'
+description: 'ChatGPT Enterprise, Claude Enterprise, Gemini Enterprise 커넥터의 OAuth 2.1, MCP(2026-07-28), VPC-SC 권한 격리와 Personal, Team 플랜 보안 격차, 3단계 로컬 랩 및 격리 GCP 샌드박스 라이브 검증 결과를 정리했습니다.'
 categories:
 - security
 tags:
@@ -298,11 +298,42 @@ Enforced 승격 직후 경계 외부 호출에서 반환된 HTTP `403` 응답과
 
 | 도입 시나리오 | 권장 연동 아키텍처 | 필수 선행 통제 | 한국 규제, 계약 핵심 체크 |
 | :--- | :--- | :--- | :--- |
-| **Google Cloud, Workspace 표준화 금융 및 대기업** | **Gemini Enterprise** + VPC Service Controls(`discoveryengine.googleapis.com`, `connectors.googleapis.com`) + 비-GCP 연동 PSC + 민감 OU는 실시간 Federation 분리 | CMEK, DRZ(리전 고정), 조직 정책(`discoveryengine.managed.allowedDataSources`) 제한, 사전 Oversharing 정리 | 고유식별정보 및 개인신용정보 미처리 전제 확인, PIPA 제28조의8 국외이전 최소화, VPC-SC 증적 및 `[별표 7]` 반기 자체평가, 정보보호위원회 보고 |
+| **Google Cloud, Workspace 표준화 금융 및 대기업** | **Gemini Enterprise** + VPC Service Controls(`discoveryengine.googleapis.com`, `connectors.googleapis.com`) + 비-GCP 연동 PSC + 민감 OU는 실시간 Federation 분리 | CMEK, DRZ(리전 고정), 조직 정책(`allowedDataSources`, `allowedEgressFqdns`, `disableCustomMcpServerConnector`) 제한, 사전 Oversharing 정리 | 고유식별정보 및 개인신용정보 미처리 전제 확인, PIPA 제26조 위수탁 및 제28조의8 국외이전 최소화, VPC-SC 증적 및 `[별표 7]` 반기 자체평가, 정보보호위원회 보고 |
 | **멀티 SaaS(Workspace, M365, Slack) + 개발 조직 중심** | **Claude Enterprise** 또는 **ChatGPT Enterprise** 실시간 3LO/MCP 연동 (읽기 전용 기본, 쓰기 도구는 HITL 승인) | 원천 IdP(Workspace/Entra CAE) 앱 Allowlist, Compliance API + 원천 SaaS 이중 SIEM, 커스텀 MCP 게이트웨이(`aud`, `iss`, PKCE S256, Tool Pinning, DCR 차단) | No-Training 계약 + API ZDR/채팅 보존 정책 구분(Covered Models 예외 확인), PIPA 제26조, 제28조의8 공개 및 벤더 24시간 통지 SLA |
 | **SMB 또는 규제 미정비 초기 도입 조직** | **커넥터 비활성화 상태의 독립 채팅, 프로젝트 활용** 우선, 수동 파일 업로드 시 브라우저 DLP 적용 | 전사 커넥터 기본 차단, 민감 개인정보 업로드 금지 정책, 관리자 승인 Allowlist 수립 후 단계적 개방 | 최소 권한 온보딩 전까지 OAuth 위임 표면 자체를 0으로 유지 |
 
-### 6.1 검증 범위와 실운영 적용 시 고려 사항
+### 6.1 Personal, Team(Business) 플랜과 Enterprise의 보안 격차 및 대응
+
+실무에서는 Enterprise 라이선스 계약 전에 임직원이 개인 플랜(ChatGPT Plus/Pro, Claude Free/Pro/Max, 개인용 Gemini)을 업무에 쓰거나, 소규모 부서가 셀프서브 Team/Business 플랜(ChatGPT Business, Claude Team, Google Workspace Business)을 먼저 도입하는 경우가 많습니다. 이 단계에서는 앞선 2-5절의 제어 평면 중 **원천 IdP(Google Workspace, Entra ID, Slack) 측 OAuth 차단과 킬스위치는 그대로 적용**할 수 있지만, Compliance API 이중 SIEM, SCIM 자동 오프보딩, VPC-SC 같은 핵심 통제는 플랜 제약으로 빠집니다.
+
+| 통제 영역 | Personal 플랜 <br>(ChatGPT Plus/Pro, Claude Free/Pro/Max, 개인용 Gemini) | Team / Business 플랜 <br>(ChatGPT Business, Claude Team, Workspace Business) | Enterprise 플랜 <br>(ChatGPT / Claude / Gemini Enterprise) |
+| :--- | :--- | :--- | :--- |
+| **모델 학습 및 인적 검토** | 소비자 약관 적용.<br>- ChatGPT Plus/Pro: 기본 학습 사용(수동 옵트아웃 필요)<br>- Claude 개인 플랜: 학습 허용(토글 ON) 시 비식별 최대 **5년** 보관(비허용 시 삭제 요청 후 백엔드 30일 내 파기, 안전 탐지 시 입출력 2년 및 분류 점수 7년 보관)<br>- 개인용 Gemini: **인적 검토** 대상 및 검토 데이터 **최대 3년** 보관(임시 채팅 및 기록(History) 설정 꺼짐 시에도 2026년 11월 개정 기준 **약 2개월** 보관) | **기본 학습 제외**(No-Training), 학습용 인적 검토 없음, 상용 DPA/CDPA 적용 | **기본 학습 제외**, 학습용 인적 검토 없음, 맞춤 보존 정책 및 API ZDR 별도 계약 가능 |
+| **감사 로그 및 Compliance API** | 미제공 | **ChatGPT Business, Claude Team 미제공** (3.4절의 이중 SIEM 상관분석 불가). Workspace Business는 기본 Audit 및 Reports API 제공(실시간 Cloud Logging 스트리밍은 상위 에디션 한정) | **제공** (Compliance API 및 Audit Logs 기반 SIEM 연동) |
+| **SSO 및 SCIM 오프보딩** | 미제공 (개인 계정, 회사 통제 불가) | SAML SSO 및 도메인 검증 지원. **ChatGPT Business, Claude Team 기준 SCIM 자동 퇴사자 회수 미지원**(Claude Team은 JIT 한정, ChatGPT Business 단독 SCIM 미지원; Workspace Business는 원천 IdP 역할) | SAML SSO + **SCIM 2.0 자동 프로비저닝, 오프보딩** |
+| **커넥터, MCP 관리자 통제** | 개인 임의 OAuth 및 로컬 `stdio` MCP 연결 가능 (Shadow AI) | 기본 커넥터 On/Off 수준 (세부 그룹별 액션 제어 제한적) | 부서/역할별 RBAC, Allowlist, EMA, VPC-SC 및 Org Policy 제약 |
+| **네트워크 및 암호화 통제** | 미제공 | 미제공 | **VPC-SC**(Gemini), **EKM/CMEK**, **DRZ(리전 고정)** |
+
+Personal 및 Team 플랜 환경에서 실무상 가장 주의할 리스크는 세 가지입니다.
+
+**소비자 약관의 학습, 인적 검토와 PIPA 제3자 제공 전환**
+* Personal 플랜에 사내 코드나 임직원 개인정보를 입력하면 회사 차원에서 학습 제외를 강제하거나 감사할 수 없으며, 개인용 Gemini의 인적 검토(최대 3년 보관, 기록 꺼짐 시에도 약 2개월 보관)나 Claude 개인 플랜 학습 허용(최대 5년 보관) 경로에 노출될 위험 존재
+* 한국 개인정보보호법(`제17조`, `제26조`, `제28조의8`) 관점에서 소비자용 계정 입력은 적법한 처리 위탁(`제26조`)이 아니라 동의 없는 제3자 제공(`제17조`) 및 국외이전(`제28조의8`) 위반 소지 발생
+
+**Team/Business 플랜의 감사 공백과 SCIM 미지원**
+* ChatGPT Business(구 Team, 2026년 8월 24일 이후 구독 기준 워크스페이스당 최대 200석)와 Claude Team은 학습 제외를 보장하지만 Compliance API와 Audit Logs가 없어 탈취된 3LO 토큰이나 내부자 대량 조회를 AI 측에서 대조 불가
+* SCIM 자동 오프보딩이 빠지므로 퇴사자나 부서 이동자의 AI 워크스페이스 및 공유 프로젝트 권한이 수동 삭제 전까지 잔존
+
+**개인 OAuth 커넥터 및 로컬 `stdio` MCP의 Shadow NHI**
+* 임직원이 개인 AI 계정에 사내 Google Drive, Slack, Microsoft 365를 3LO로 연결하거나 개인 PC에서 로컬 `stdio` MCP 서버에 개인 API 토큰을 넣어 실행하면 보안팀이 권한 범위와 유출 경로 파악 불가
+
+Enterprise 도입 전 단계에서는 AI 플랜 설정에 의존하지 않고 **원천 IdP와 브라우저 계층**에서 먼저 방어선을 세웁니다.
+
+* **원천 IdP OAuth 사전 차단**: Microsoft Entra ID의 `Enterprise applications > Consent and permissions > User consent settings`에서 `Do not allow user consent`와 Admin Consent Workflow를 활성화하고, Google Workspace `API controls`(App access control)와 Slack Admin 승인 정책으로 비인가 AI 앱의 개인 OAuth 동의를 원천 차단
+* **브라우저 DLP 병행**: 관리형 브라우저(Chrome Enterprise Core/Premium 등)에서 소비자용 AI 도메인 접근이나 파일 업로드, 클립보드 붙여넣기 통제
+* **Team/Business 최소 안전 수칙**: 학습 제외와 DPA가 보장되는 Team/Workspace Business 이상을 최소 기준선으로 두되, Audit Logs가 없는 상태에서는 사내 협업 커넥터와 쓰기 도구를 비활성화한 독립 채팅, 프로젝트 용도로만 운영하고 퇴사자 체크리스트에 워크스페이스 수동 제거 절차 포함
+
+### 6.2 검증 범위와 실운영 적용 시 고려 사항
 
 로컬 3단계 검증 하네스와 Google Cloud 샌드박스 라이브 검증으로 확인한 범위와 실제 프로덕션 운영 사이에는 세 가지 경계가 남습니다.
 
@@ -334,18 +365,24 @@ Enforced 승격 직후 경계 외부 호출에서 반환된 HTTP `403` 응답과
 * [OpenAI Help Center: Connected apps in ChatGPT](https://help.openai.com/en/articles/11487775-connected-apps-in-chatgpt)
 * [OpenAI Help Center: OpenAI Compliance Platform for Enterprise and Edu Customers](https://help.openai.com/en/articles/9261474-openai-compliance-platform-for-enterprise-and-edu-customers)
 * [OpenAI: Enterprise Privacy](https://openai.com/enterprise-privacy/)
+* [OpenAI Help Center: How your data is used to improve model performance](https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance)
 * [Anthropic: Claude for Enterprise](https://claude.com/solutions/enterprise)
 * [Anthropic Docs: Compliance API](https://platform.claude.com/docs/en/api/compliance-api)
 * [Anthropic Docs: Admin API](https://platform.claude.com/docs/en/manage-claude/admin-api)
 * [Anthropic Support: Get started with custom connectors using remote MCP](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)
 * [Anthropic Privacy Center: Is my data used for model training?](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training)
+* [Anthropic Privacy Center: How long do you store my data?](https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data)
+* [Google Support: Gemini Apps Privacy Hub](https://support.google.com/gemini/answer/13594961)
 * [Google Cloud Docs: Gemini Enterprise](https://docs.cloud.google.com/gemini/enterprise/docs)
 * [Google Cloud Docs: Integration Connectors Overview](https://docs.cloud.google.com/integration-connectors/docs/overview)
 * [Google Cloud VPC Service Controls: Supported products](https://docs.cloud.google.com/vpc-service-controls/docs/supported-products)
 
 ### 원천 SaaS(Workspace, Microsoft 365, Slack) 킬스위치 및 감사 로그
+* [Google Workspace Admin Help: Control which third-party & internal apps access Google Workspace data](https://knowledge.workspace.google.com/admin/apps/control-which-apps-access-google-workspace-data)
 * [Google Workspace Admin SDK Directory API: `users.tokens.delete`](https://developers.google.com/workspace/admin/directory/reference/rest/v1/tokens/delete)
 * [Google Cloud Logging: Configure Google Workspace audit logs export](https://docs.cloud.google.com/logging/docs/audit/configure-gsuite-audit-logs)
+* [Microsoft Learn: Configure how users consent to applications](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-user-consent)
+* [Microsoft Learn: Configure the admin consent workflow](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-admin-consent-workflow)
 * [Microsoft Learn: Develop applications that use `Sites.Selected` permissions](https://learn.microsoft.com/en-us/graph/permissions-selected-overview)
 * [Microsoft Learn: Disable user sign-in for an enterprise app in Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/disable-user-sign-in-portal)
 * [Microsoft Learn: Microsoft Graph API `user: revokeSignInSessions`](https://learn.microsoft.com/en-us/graph/api/user-revokesigninsessions?view=graph-rest-1.0)
