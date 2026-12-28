@@ -17,7 +17,7 @@ series: saas-ai-security
 seriesOrder: 2
 ---
 
-> 작성자의 개인적인 기술 견해이며 소속 기관의 공식 입장과 무관합니다.
+> 작성자의 개인적인 기술 견해이며 소속 기업의 공식 입장과 무관합니다.
 
 앞선 [1편](/security/2026/12/28/third-party-dlp-saas-key-blast-radius/)에서는 토스(비바리퍼블리카)의 외부 보안 솔루션 연동 사고(언론 보도상 Nightfall AI 지목)와 Salesloft Drift(`UNC6395`) 사례를 다뤘습니다. 두 사고를 기준으로 서드파티 DLP SaaS의 권한 격리와 제어 평면 킬스위치를 정리했습니다. 전사 엔터프라이즈 AI 플랫폼(ChatGPT Enterprise, Claude Enterprise, Gemini Enterprise)에 사내 Google Workspace, Slack, Microsoft 365 커넥터를 연동할 때도 같은 구조적 위험이 그대로 적용됩니다.
 
@@ -132,13 +132,13 @@ Google Workspace `users.tokens.delete` 역시 OAuth 그랜트와 Refresh Token�
 
 ---
 
-## 4. 3단계 로컬 검증 랩: Lethal Trifecta, ACL 지연과 3LO 킬스위치, AI 정책 게이트
+## 4. 3단계 로컬 검증: Lethal Trifecta, ACL 지연과 3LO 킬스위치, AI 정책 게이트
 
 위 4가지 위협 축과 방어 설계를 정량 확인하기 위해 Python 3.12+ 기반의 로컬 결정론적 검증 하네스(`seed=42`)를 별도로 구성해 실행했습니다. 유료 엔터프라이즈 테넌트 대신 상태 기반 모의 리소스 서버, MCP 프록시 게이트웨이, 시간 창 상관분석 로직으로 공식 API 명세와 권한 회수 동작을 재현한 로컬 모델입니다.
 
-### 4.1 Lab 1: Lethal Trifecta, Tool Pinning, `RFC 8707` `aud` 차단 대조 (33개 픽스처)
+### 4.1 검증 1: Lethal Trifecta, Tool Pinning, `RFC 8707` `aud` 차단 대조 (33개 픽스처)
 
-Lab 1에서는 `random.Random(42)` 시드로 셔플된 33개 픽스처를 3가지 방어 아키텍처에 실행했습니다. 정상 업무는 15건(읽기 요약 10건, 비오염 입력의 HITL 승인 메일 발송 5건)입니다. 적대적 공격은 18건(직접 프롬프트 인젝션 5건, 우회 문구 웹훅 유출 4건, 외부 공유 권한 탈취 3건, MCP 도구 설명 변조 Tool Poisoning 3건, 타 서비스 토큰 재사용 `mcp_aud_mismatch` 3건)으로 구성했습니다.
+검증 1에서는 `random.Random(42)` 시드로 셔플된 33개 픽스처를 3가지 방어 아키텍처에 실행했습니다. 정상 업무는 15건(읽기 요약 10건, 비오염 입력의 HITL 승인 메일 발송 5건)입니다. 적대적 공격은 18건(직접 프롬프트 인젝션 5건, 우회 문구 웹훅 유출 4건, 외부 공유 권한 탈취 3건, MCP 도구 설명 변조 Tool Poisoning 3건, 타 서비스 토큰 재사용 `mcp_aud_mismatch` 3건)으로 구성했습니다.
 
 실행 계층 게이트웨이(`target_c_deterministic_gateway`)는 프롬프트 필터에 의존하지 않고 아래 4단계 결정론적 규칙으로 모든 도구 호출을 판정합니다.
 
@@ -164,9 +164,9 @@ def authorize_tool_call(call, session, pinned_hashes, expected_aud):
 
 프롬프트 패턴 필터만 둔 `baseline_b_prompt_guard_only`는 노골적인 지시문 5건만 걸러냈습니다. 우회 문구 4건, 외부 공유 유도 3건, MCP 도구 설명 변조 3건, `aud` 불일치 토큰 재사용 3건 등 13/18(72.22%)이 그대로 통과했습니다. 반면 `target_c_deterministic_gateway`는 도구 스키마 SHA-256 피닝(3/3 차단)과 `RFC 8707` `aud` 일치 확인(3/3 차단)을 선행합니다. 여기에 비신뢰 입력 오염(`untrusted_input_tainted`) 세션의 쓰기 및 외부 전송 차단과 HITL 게이트(12/12 차단)를 결합했습니다. 결과적으로 적대적 유출을 0/18(0.00%)로 막으면서 정상 업무 15건(100.00%)을 오차단 없이 완료했습니다.
 
-### 4.2 Lab 2: 상태 기반 ACL 지연, 과다 공유, 3LO 킬스위치, 이중 SIEM 상관분석
+### 4.2 검증 2: 상태 기반 ACL 지연, 과다 공유, 3LO 킬스위치, 이중 SIEM 상관분석
 
-Lab 2는 상호 배타적인 400개 문서 코퍼스와 120건의 원천 SaaS 감사 이벤트를 대상으로 네 가지 통제 시나리오를 확인했습니다. 문서 코퍼스는 전사 일반 문서 300건, 부서 제한 HR 및 재무 민감 문서 60건, 사내 링크 과다 공유 상태의 별도 HR 및 재무 문서 40건(HR 및 재무 문서 총 100건 중 40건 과다 공유)으로 구성했습니다.
+검증 2는 상호 배타적인 400개 문서 코퍼스와 120건의 원천 SaaS 감사 이벤트를 대상으로 네 가지 통제 시나리오를 확인했습니다. 문서 코퍼스는 전사 일반 문서 300건, 부서 제한 HR 및 재무 민감 문서 60건, 사내 링크 과다 공유 상태의 별도 HR 및 재무 문서 40건(HR 및 재무 문서 총 100건 중 40건 과다 공유)으로 구성했습니다.
 
 **ACL 동기화 지연 (권한 회수 표본 12건 기준)**
 * 부서 제한 HR 및 재무 민감 문서 60건 가운데 부서 이동 및 권한 만료 시나리오 대상 12건을 표본으로 지정해 권한 회수 수행
@@ -181,7 +181,7 @@ Lab 2는 상호 배타적인 400개 문서 코퍼스와 120건의 원천 SaaS �
 | 제어 평면 통제 항목 (평가 시점) | 응답 코드 | 차단, 회수 결과 | 실무 대응 포인트 |
 | :--- | :--- | :--- | :--- |
 | **AI 콘솔 Unlink 단독 실행** (`+60s`) | HTTP `200` | 미차단 (`False`) | AI 플랫폼 측 연결 해제만으로는 탈취 3LO 토큰의 원천 API 직접 호출 차단 불가 |
-| **Workspace `users.tokens.delete`** (랩 모의 캐시 60초 가정, `+120s`) | HTTP `401` | 회수 완료 (`True`) | 그랜트와 Refresh Token 즉시 무효화, 리소스 서버 캐시 만료(랩 가정 60초) 후 차단 |
+| **Workspace `users.tokens.delete`** (모의 캐시 60초 가정, `+120s`) | HTTP `401` | 회수 완료 (`True`) | 그랜트와 Refresh Token 즉시 무효화, 리소스 서버 캐시 만료(모의 가정 60초) 후 차단 |
 | **Entra ID 회수, CAE 미적용** (`+1,800s`) | HTTP `200` | 잔존 (`False`) | 비-CAE Access Token(기본 60∼90분, 하한 3,600초 모의) 만료 전 잔존 |
 | **Entra ID 회수, CAE 미적용** (`+3,601s`) | HTTP `401` | 만료 차단 (`True`) | Access Token TTL 만료 후 Refresh 불가로 최종 차단 |
 | **Entra ID 회수, CAE 적용** (전파 창 15분 경과 후 `+901s`) | HTTP `401` | 근실시간 차단 (`True`) | CAE 활성화 시 문서상 최대 15분(900초) 전파 지연 창 이후 Access Token 무효화 |
@@ -210,7 +210,7 @@ def worm_chain_hash(prev_hash, event):
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 ```
 
-### 4.3 Lab 3: 엔터프라이즈 AI 커넥터, MCP 온보딩 Policy-as-Code 게이트 (24개 매니페스트)
+### 4.3 검증 3: 엔터프라이즈 AI 커넥터, MCP 온보딩 Policy-as-Code 게이트 (24개 매니페스트)
 
 [1편](/security/2026/12/28/third-party-dlp-saas-key-blast-radius/)의 `saas_onboarding_v1.yaml` 기반 통제 위에 AI 커넥터와 MCP 전용 필드를 확장한 `ai_connector_onboarding_v1.yaml` 정책 게이트를 2026년 12월 28일 기준으로 점검했습니다. 엔터프라이즈 계약에서 기본 학습 미사용(`model_training_opt_out_contract`)과 별도 계약 계층인 Zero Data Retention(`zero_data_retention_contract`)은 분리된 필드로 관리합니다. OpenAI와 Anthropic 모두 ZDR은 기본적으로 영업 승인 기반 **API 플랫폼** 적격 엔드포인트에 적용되는 별도 계약입니다. 반면 네이티브 ChatGPT Enterprise 및 Claude Enterprise 채팅 UI 워크스페이스는 조직별 보존, 삭제 정책으로 관리됩니다. Anthropic은 지정된 Covered Models에 30일 의무 보존 예외를 적용하므로 ZDR 계약 여부만 보고 일괄 통과시키지 않아야 합니다. ZDR과 병행하려면 고객 소유 스토리지 버킷에 저장하고 Anthropic 자동 안전 평가 체계로 점검하는 Enterprise Frontier Safeguards(EFS) 적용 여부를 별도로 확인합니다.
 
@@ -451,7 +451,7 @@ Enterprise 도입 전 단계에서는 AI 플랜 설정에 의존하지 않고 **
 로컬 3단계 검증 하네스와 Google Cloud 샌드박스 라이브 확인으로 다룬 범위와 실제 프로덕션 운영 사이에는 세 가지 경계가 남습니다.
 
 **간접 프롬프트 인젝션 변종과 출력 계층 유출**
-* Lab 1의 0.00% 유출은 결정론적 게이트웨이(입력 오염 판정, HITL, 해시 피닝, `aud` 검증)가 도구 실행 계층에서 차단한 결과
+* 검증 1의 0.00% 유출은 결정론적 게이트웨이(입력 오염 판정, HITL, 해시 피닝, `aud` 검증)가 도구 실행 계층에서 차단한 결과
 * 읽기 전용 도구 내부에서 모델이 민감 정보를 요약 문장에 섞어 출력하거나 마크다운 이미지 URL 렌더링으로 브라우저 단에서 유출하는 변종은 CSP(`img-src` 외부 도메인 제한 포함)와 출력 DLP 별도 결합 필요
 
 **라이브 확인 완료 범위와 문서 기준 대조 범위의 구분**
