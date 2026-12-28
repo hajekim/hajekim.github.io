@@ -13,11 +13,35 @@ type Props = {
 
 const { variant: Heading = "h2", id, data, filePath } = Astro.props;
 const locale = Astro.currentLocale ?? config.site.lang;
-const { title, description, series, ...props } = data;
+const { title, description, series, seriesOrder, ...props } = data;
 const seriesMeta = series ? SERIES_MAP.get(series) : undefined;
+const epNum =
+  seriesOrder !== undefined ? String(seriesOrder).padStart(2, "0") : null;
 ---
 
 <li class="my-6">
+  {
+    seriesMeta && (
+      <div class="mb-1 flex flex-wrap items-center gap-1.5 text-xs">
+        {epNum && (
+          <>
+            <span class="text-badge-text font-mono font-bold tracking-wide">
+              EP.{epNum}
+            </span>
+            <span aria-hidden="true" class="text-border">
+              /
+            </span>
+          </>
+        )}
+        <a
+          href={getRelativeLocaleUrl(locale, `series/${seriesMeta.slug}`)}
+          class="text-muted-foreground hover:text-accent font-medium transition-colors hover:underline"
+        >
+          {seriesMeta.title}
+        </a>
+      </div>
+    )
+  }
   <a
     href={getPostUrl(id, filePath, locale)}
     class:list={[
@@ -30,18 +54,6 @@ const seriesMeta = series ? SERIES_MAP.get(series) : undefined;
       {title}
     </Heading>
   </a>
-  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-    <Datetime {...props} />
-    {
-      seriesMeta && (
-        <a
-          href={getRelativeLocaleUrl(locale, `series/${seriesMeta.slug}`)}
-          class="tan-badge hover:border-accent text-xs transition-colors"
-        >
-          시리즈 · {seriesMeta.title}
-        </a>
-      )
-    }
-  </div>
+  <Datetime {...props} />
   <p>{description}</p>
 </li>
