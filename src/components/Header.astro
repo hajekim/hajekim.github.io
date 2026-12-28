@@ -108,6 +108,14 @@ const isActive = (path: string) => {
         </li>
         <li class="col-span-2">
           <a
+            href={getRelativeLocaleUrl(locale, "resume")}
+            class:list={{ "active-nav": isActive("/resume") }}
+          >
+            Resume
+          </a>
+        </li>
+        <li class="col-span-2">
+          <a
             href="https://llm.haje.dev/"
             target="_blank"
             rel="noopener noreferrer"
@@ -116,14 +124,6 @@ const isActive = (path: string) => {
             LLMHub<span
               aria-hidden="true"
               class="ms-0.5 text-[0.7em] opacity-75">↗</span>
-          </a>
-        </li>
-        <li class="col-span-2">
-          <a
-            href={getRelativeLocaleUrl(locale, "resume")}
-            class:list={{ "active-nav": isActive("/resume") }}
-          >
-            Resume
           </a>
         </li>
         {
