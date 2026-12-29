@@ -32,7 +32,7 @@ seriesOrder: 3
 
 ## 1. 최신 스택과 Vertex AI 모델 채택 근거
 
-에이전트 런타임은 패키지 세대 교체가 빠르기 때문에, 구버전 SDK나 리전 호환성 함정을 피하려면 초기 버전 고정과 호출 엔드포인트 확인이 필수입니다. 구오글스토어 재무, 결산 LoB 에이전트는 2026년 12월 기준 최신 안정 릴리스와 Vertex AI `global` 엔드포인트 라이브 호출을 직접 확인해 고정했습니다.
+에이전트 런타임은 패키지 세대 교체가 빠르기 때문에, 구버전 SDK나 리전 호환성 함정을 피하려면 초기 버전 고정과 호출 엔드포인트 확인이 필수입니다. 구오글스토어 재무, 결산 LoB 에이전트는 2026년 12월 기준 최신 안정 릴리스와 Vertex AI `global` 엔드포인트 API 호출까지 확인해 고정했습니다.
 
 ### 1.1 프레임워크, SDK 스택 고정표
 
@@ -46,7 +46,10 @@ seriesOrder: 3
 
 구오글스토어 분석 에이전트의 기본 모델은 Vertex AI `gemini-4-hydrogen`(GA)입니다. 여기서 실무자가 가장 먼저 부딪히는 함정은 리전 엔드포인트와 추론 예산 설정입니다.
 
-* **`location="global"` 필수**: 테스트 프로젝트 기준 Gemini 4 세대 모델은 기존처럼 `location="us-central1"`으로 호출하면 `404 Not Found` 오류가 발생합니다. `ChatGoogleGenerativeAI(..., vertexai=True, location="global")`처럼 글로벌 엔드포인트를 지정해야 정상 응답합니다.
+**`location="global"` 필수**
+
+* 테스트 프로젝트 기준 Gemini 4 세대 모델은 기존처럼 `location="us-central1"`으로 호출하면 `404 Not Found` 오류가 발생합니다.
+* `ChatGoogleGenerativeAI(..., vertexai=True, location="global")`처럼 글로벌 엔드포인트를 지정해야 정상 응답합니다.
 * **`thinking_level="medium"`과 고정 샘플링**: `gemini-4-hydrogen`(Global 정가 백만 토큰당 `USD 1.50 / 7.50`, 기본 `HIGH`)에 `thinking_level="medium"`을 명시해 추론 토큰과 지연을 통제하며, Gemini 4에서 무시되는 `temperature=0` 등 커스텀 샘플링 파라미터는 전달하지 않습니다.
 * **SDK 호환성과 대안 티어 기준**: 현재 고정한 `langchain-google-genai==4.6.1`(2026년 12월 기준 최신)은 `gemini-4-hydrogen`을 네이티브 지원합니다(12월 18일 GA된 후속 `gemini-helium`은 LangChain 커넥터 버전 정규식 반영 후 동일 단가로 전환 가능). 한편 12개월 Long-Term GA 보장, Supervised Fine-Tuning, Explicit Context Caching, 도쿄 리전(`asia-northeast1`)이 필수인 조직은 `gemini-3.8-flash`(최소 2027년 9월 지원, 2027년 1월 1일부터 `USD 1.50 / 7.50`)를, 대량 초저가 분류, 라우팅이 필요한 조직은 `gemini-3.5-flash-lite`(`USD 0.30 / 2.50`, `MINIMAL` 기본)를 선택할 수 있습니다.
 
@@ -69,9 +72,12 @@ seriesOrder: 3
 
 초기 에이전트 구축 단계에서는 재무 결산, 공급망 품질 추적, 정산 보류, 쿠폰 발행까지 모두 처리하는 만능 에이전트 1개를 시도하지만, 프로덕션에서는 세 가지 구조적 한계에 부딪힙니다.
 
-* **도구 범위 팽창과 정확도 저하**: 도구가 15-20개로 늘어나면 도구 선택 오류와 탐색 턴이 늘어나고 컨텍스트가 비대해집니다. 4편에서는 `AGENTS` 도구 2개 추가 자체보다 OKF 전문 컨텍스트 결합과 탐색 턴 제어 규약이 입력 토큰, 스캔량 상충을 좌우하는 양상을 확인합니다.
+**도구 범위 팽창과 정확도 저하**
+
+* 도구가 15-20개로 늘어나면 도구 선택 오류와 탐색 턴이 늘어나고 컨텍스트가 비대해집니다.
+* 4편에서는 `AGENTS` 도구 2개 추가 자체보다 OKF 전문 컨텍스트 결합과 탐색 턴 제어 규약이 입력 토큰, 스캔량 상충을 좌우하는 양상을 확인합니다.
 * **상충하는 LoB 목표와 권한 경계**: Read-Only 재무 원장 조회와 쓰기 권한이 필요한 정산 보류, 쿠폰 발행을 한 에이전트와 한 서비스 계정에 묶으면, 프롬프트 인젝션이나 오판 1건의 피해 반경이 전사로 번집니다.
-* **평가, 배포 수명주기 결합**: 재무 마감 정책을 수정할 때마다 MD, CS 운영 기능까지 함께 회귀 테스트하고 재배포해야 합니다.
+* **평가, 배포 생명주기 결합**: 재무 마감 정책을 수정할 때마다 MD, CS 운영 기능까지 함께 회귀 테스트하고 재배포해야 합니다.
 
 따라서 구오글스토어는 단순성 우선(Simplicity First)과 LoB 권한 격리를 기준으로 세 패턴의 경계를 구분했습니다. 아래 그림은 세 패턴의 구조와 역할별 모델 선택 기준을 한 장으로 비교합니다.
 
@@ -145,8 +151,15 @@ result_iter = job.result(timeout=self.timeout_seconds, max_results=self.max_rows
 
 [`phase2_agent/tools_gcs.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase2_agent/tools_gcs.py)의 `GCSToolKit`은 `enable_okf=True`일 때 `list_okf_bundle`과 `read_okf_concept`를, `enable_okf=False`일 때 원천 문서용 `list_docs`와 `read_doc`를 노출합니다. 핵심 최적화는 두 가지입니다.
 
-* **프로세스 TTL 기반 `okf_manifest.json` 캐싱 (N+1 제거)**: 2편 CI([`validate_okf.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase1_data/validate_okf.py))가 업로드한 정적 인덱스를 프로세스 공유 TTL 캐시(120초)로 재사용해 매 요청, 툴킷 재생성마다 발생하는 N+1 버킷 스캔을 제거합니다. 매니페스트가 없을 때만 `_fallback_scan_okf_bundle`로 폴백합니다.
-* **`trust_tier`, `is_stale`, `lob_scope` 코드 사전 계산 및 격리**: `evaluate_okf_frontmatter()`가 줄바꿈(CRLF/LF)과 UTC 타임존을 정규화해 신뢰 등급과 만료 여부를 계산합니다. `GCSToolKit(allowed_lob_scopes={"finance"})`는 `lob_scope` 누락 문서를 fail-closed로 차단하고 `deprecated`, `draft`/`unverified` 문서에는 `governance_warning`을 첨부합니다.
+**프로세스 TTL 기반 `okf_manifest.json` 캐싱 (N+1 제거)**
+
+* 2편 CI([`validate_okf.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase1_data/validate_okf.py))가 업로드한 정적 인덱스를 프로세스 공유 TTL 캐시(120초)로 재사용해 매 요청, 툴킷 재생성마다 발생하는 N+1 버킷 스캔을 제거합니다.
+* 매니페스트가 없을 때만 `_fallback_scan_okf_bundle`로 폴백합니다.
+
+**`trust_tier`, `is_stale`, `lob_scope` 코드 사전 계산 및 격리**
+
+* `evaluate_okf_frontmatter()`가 줄바꿈(CRLF/LF)과 UTC 타임존을 정규화해 신뢰 등급과 만료 여부를 계산합니다.
+* `GCSToolKit(allowed_lob_scopes={"finance"})`는 `lob_scope` 누락 문서를 fail-closed로 차단하고 `deprecated`, `draft`/`unverified` 문서에는 `governance_warning`을 첨부합니다.
 
 ---
 
@@ -196,9 +209,9 @@ except GraphRecursionError as exc:
 
 구오글스토어 에이전트는 `create_agent(..., response_format=ToolStrategy(AgentResponse))`로 마크다운 답변(`answer_md`)과 함께 결정론적 채점용 사이드카 필드를 강제합니다.
 
-여기서 실제 Vertex AI Gemini 라이브 연동 중 부딪힌 함정이 있습니다. 처음에 `structured_rows: list[dict[str, Any]]`로 자유형 딕셔너리를 선언하면 빈 `{}` 리스트가 돌아옵니다. Vertex AI Gemini OpenAPI 함수 스키마 변환기가 `additionalProperties`가 없는 빈 객체의 키를 스트리핑하기 때문입니다.
+여기서 실제 Vertex AI Gemini 실제 연동 중 부딪힌 함정이 있습니다. 처음에 `structured_rows: list[dict[str, Any]]`로 자유형 딕셔너리를 선언하면 빈 `{}` 리스트가 돌아옵니다. Vertex AI Gemini OpenAPI 함수 스키마 변환기가 `additionalProperties`가 없는 빈 객체의 키를 스트리핑하기 때문입니다.
 
-이를 해결하기 위해 아래처럼 `StructuredCell`과 `StructuredRow`를 명시적 Pydantic 모델로 정의해 스키마 계약을 고정했습니다. 다만 최대 100행 SQL 결과를 LLM이 `StructuredCell` JSON으로 그대로 전사(Verbatim Copy)하면 출력 토큰(`$7.50/1M`)과 지연, 전사 오탈자 위험이 커지므로, 이 구조는 20행 이하 소규모 집계와 결정론적 Eval 채점에 한정하고 대량 결과 반환 프로덕션에서는 `BigQueryToolKit.executed_sqls`의 서버 측 결과 아티팩트를 응답에 직접 첨부하는 편이 비용과 정확성 모두 유리합니다.
+이를 해결하기 위해 아래처럼 `StructuredCell`과 `StructuredRow`를 명시적 Pydantic 모델로 정의해 스키마 계약을 고정했습니다. 다만 최대 100행 SQL 결과를 LLM이 `StructuredCell` JSON으로 그대로 복사(Verbatim Copy)하면 출력 토큰(`$7.50/1M`)과 지연, 복사 오탈자 위험이 커지므로, 이 구조는 20행 이하 소규모 집계와 결정론적 Eval 채점에 한정하고 대량 결과 반환 프로덕션에서는 `BigQueryToolKit.executed_sqls`의 서버 측 결과 아티팩트를 응답에 직접 첨부하는 편이 비용과 정확성 모두 유리합니다.
 
 ```python
 class StructuredCell(BaseModel):
@@ -281,7 +294,7 @@ cd /path/to/gougle-store
 
 이 시점에서 프롬프트에 주의사항 몇 줄을 더 넣거나 전용 도구를 한꺼번에 얹는 식으로 수정을 시작하는 경우가 흔합니다. 하지만 어떤 변경이 정확도를 올렸고 어떤 변경이 토큰과 지연을 악화시켰는지 측정할 회귀 평가 파이프라인이 없으면, 한 문제를 고치다 다른 문제를 망가뜨리는 비단조 회귀(non-monotonic regression)를 놓치기 쉽습니다.
 
-다음 [4편: Holdout 격리 평가와 프롬프트 힐클라이밍](/guoglestore/04-eval/)에서는 Dev(5)와 사전 동결 Holdout(3) 기반의 2계층 결정론적 평가 파이프라인을 구축합니다. Vertex AI `gemini-4-hydrogen` 80건(라이브 72회 에이전트 실행, 총 412회 LLM API 호출) 평가 데이터로 `v0`에서 `v3`까지의 단계별 힐클라이밍, 4가지 도입 조합 Ablation, 비힌트 자연어 평가 결과를 공개합니다.
+다음 [4편: Holdout 격리 평가와 프롬프트 힐클라이밍](/guoglestore/04-eval/)에서는 Dev(5)와 사전 동결 Holdout(3) 기반의 2계층 결정론적 평가 파이프라인을 구축합니다. Vertex AI `gemini-4-hydrogen` 80건(라이브 72회 에이전트 실행, 총 412회 LLM API 호출) 평가 데이터로 `v0`에서 `v3`까지의 단계별 힐클라이밍, 4가지 도입 조합 Ablation, ID 미지정 자연어 평가 결과를 공개합니다.
 
 ---
 

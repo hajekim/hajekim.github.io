@@ -72,7 +72,7 @@ B2E 분석, B2C 쇼핑 상담, 상품 추천을 하나의 멀티에이전트 허
 
 ### 2.2 5개 최소 권한 IAM 서비스 계정 분리
 
-통합 Terraform 블루프린트([`infra/terraform/main.tf`](https://github.com/hajekim/blog-labs/blob/main/gougle-retail-ai/infra/terraform/main.tf))는 5개 서비스 계정, 데이터셋, 격리 버킷, 시크릿 단위 IAM, 순서 보장 Pub/Sub 구독을 생성해 크로스 플레인 권한을 원천 배제합니다. 각 앱의 Cloud Run 배포, Spanner FGAC DDL, Memorystore, Vector Search 리소스는 독립 배포 주기를 유지하기 위해 개별 플레인 레포가 소유합니다.
+통합 Terraform 블루프린트([`infra/terraform/main.tf`](https://github.com/hajekim/blog-labs/blob/main/gougle-retail-ai/infra/terraform/main.tf))는 5개 서비스 계정(Plane 1은 레거시 접두사 `guoglestore-*` 유지), 데이터셋, 격리 버킷, 시크릿 단위 IAM, 순서 보장 Pub/Sub 구독을 생성해 크로스 플레인 권한을 원천 배제합니다. 각 앱의 Cloud Run 배포, Spanner FGAC DDL, Memorystore, Vector Search 리소스는 독립 배포 주기를 유지하기 위해 개별 플레인 레포가 소유합니다.
 
 - `guoglestore-finance-sa`: BigQuery `guoglestore_mart`/`AGENTS` 데이터 뷰어 + `jobUser` + Vertex AI + B2E OKF 버킷 읽기 전용 (Spanner, Firestore, ERP 접근 불가).
 - `guoglestore-ops-sa`: B2E OKF 읽기 전용 + Vertex AI + Spanner FGAC `guoglestore_ops_proposer` (그래프 조회 및 `ActionProposals` 제한적 INSERT).
@@ -203,11 +203,11 @@ class RecallSyncEvent:
 
 | 플레인 | 대표 워크로드 | 측정 지연 및 품질 | 측정 비용 및 유닛 이코노믹스 | 근거 레포 |
 | :--- | :--- | :--- | :--- | :--- |
-| **B2E** | 재무 분석 `v3` + 운영 HITL | 재무 Dev `100% (5/5)`, 스캔 바이트 `-83%`, 운영 무단 쓰기 `0.0%` | 72회 라이브 평가 `$7.72`, 운영 18문항 `$0.444` | [`gougle-store`](https://github.com/hajekim/blog-labs/tree/main/gougle-store) |
+| **B2E** | 재무 분석 `v3` + 운영 HITL | 재무 Dev `100% (5/5)`, 스캔 바이트 `-83%`, 운영 무단 쓰기 `0.0%` | 72회 실제 LLM 평가 `$7.72`, 운영 18문항 `$0.444` | [`gougle-store`](https://github.com/hajekim/blog-labs/tree/main/gougle-store) |
 | **B2C** | 2티어 SSE 쇼핑 에이전트 `v2` | 서울 Cloud Run 첫 피드백(TTFB) `0.81-1.27초`(탐색/비교), `2.00-2.86초`(리콜/보안), Dev `12/12`, Holdout `10/12 (83.3%)`, 18항목 `18/18 PASS` | Dev `$5.12/1K`턴, Holdout `$6.70/1K`턴(`-55.2%`), 유휴 `$0` | [`gougle-shop`](https://github.com/hajekim/blog-labs/tree/main/gougle-shop) |
 | **RecSys** | 4-Stage 패션 추천 (월 1M req) | Stage 1 `p95 2.20 ms`, 서버리스 하이브리드 `p95 35-65 ms`, NDCG@10 `0.3270`, Test ECE `0.0088` (`1.71배` 개선), 계절 `+0.276` | 서버리스 하이브리드 `$92/월` (`$0` 유휴) vs Pure-LLM `$1,150/월` (`-92%`) | [`gougle-style`](https://github.com/hajekim/blog-labs/tree/main/gougle-style) |
 
-*(참고: B2E 재무 `v3`의 `-83%` 바이트 절감과 `$7.72`는 `gougle-store` 레포의 `gemini-3.8-flash` 라이브 평가 기준이며, B2E 4편과 7편의 `gemini-4-hydrogen` 동결 재측정에서는 `-69%` 바이트 절감, 72회 실행 `$6.71`, Holdout `100%`를 기록했습니다. B2C의 전체 턴 완료 시간은 `2.30-11.15초`입니다.)*
+*(참고: B2E 재무 `v3`의 `-83%` 바이트 절감과 `$7.72`는 `gougle-store` 레포의 `gemini-3.8-flash` 실제 LLM 평가 기준이며, B2E 4편과 7편의 `gemini-4-hydrogen` 동결 재측정에서는 `-69%` 바이트 절감, 72회 실행 `$6.71`, Holdout `100%`를 기록했습니다. B2C의 전체 턴 완료 시간은 `2.30-11.15초`입니다.)*
 
 ---
 
@@ -242,7 +242,7 @@ class RecallSyncEvent:
 
 **리전 고정 및 자동화된 결정 대응 (PIPA 제28조의8, 제37조의2)**
 
-- **국외이전 통제(제28조의8)**: 아래 6절의 라이브 테스트는 테스트용 합성 데이터로 B2E Spanner를 `us-central1`에 띄웠으나, 실제 한국 고객 PII를 다루는 프로덕션에서는 B2E, B2C, RecSys 전체를 서울 리전(`asia-northeast3`)에 고정하거나 국외이전 고지 및 동의를 선행해야 합니다.
+- **국외이전 통제(제28조의8)**: 아래 6절의 배포 테스트는 테스트용 합성 데이터로 B2E Spanner를 `us-central1`에 띄웠으나, 실제 한국 고객 PII를 다루는 프로덕션에서는 B2E, B2C, RecSys 전체를 서울 리전(`asia-northeast3`)에 고정하거나 국외이전 고지 및 동의를 선행해야 합니다.
 - **자동화된 결정 대응(제37조의2)**: 채팅 원문 로그는 마스킹 없이 분석 DW에 적재하지 않으며, 개인화 추천과 AI 에이전트 결정에 대해 고객이 거부하거나 설명을 요구할 수 있도록 비개인화 인기순 폴백 옵션과 추천 사유 로깅을 제공합니다.
 
 ### 5.4 분산 추적(`traceparent`)과 크로스 플레인 SLO
@@ -251,19 +251,19 @@ W3C `traceparent` 및 Google Cloud `X-Cloud-Trace-Context` 헤더를 `Cloud Armo
 
 ---
 
-## 6. Google Cloud 3-Plane 라이브 배포 및 동작 확인
+## 6. Google Cloud 3-Plane 클라우드 배포 및 동작 확인
 
-세 플레인 전체와 Cloud Spanner Enterprise, Memorystore for Redis를 실제 Google Cloud 프로젝트에 동시 배포하고 IAM 인증 기반으로 라이브 호출까지 확인했습니다. 모든 Cloud Run 서비스는 `--no-allow-unauthenticated`를 적용해 비인증 외부 접근을 차단했습니다.
+세 플레인 전체와 Cloud Spanner Enterprise, Memorystore for Redis를 실제 Google Cloud 프로젝트에 동시 배포하고 IAM 인증 기반으로 API 호출까지 확인했습니다. 모든 Cloud Run 서비스는 `--no-allow-unauthenticated`를 적용해 비인증 외부 접근을 차단했습니다.
 
 ### 6.1 Cloud Run 3-Plane 통합 서비스 현황
 
 서울(`asia-northeast3`)의 `gougle-shop`(B2C), `gougle-style`(RecSys)과 `us-central1`의 `guoglestore-finance-a2a`, `guoglestore-ops-a2a`(B2E)가 모두 정상 가동 상태(`Require authentication`)로 올라와 있습니다.
 
-![Google Cloud Run 3-Plane 라이브 서비스 현황](/assets/image/posts/gougle-retail-ai/03-live-cloudrun-3planes.png)
+![Google Cloud Run 3-Plane 배포된 서비스 현황](/assets/image/posts/gougle-retail-ai/03-live-cloudrun-3planes.png)
 
 ### 6.2 Plane 1 (B2E): Cloud Spanner Enterprise Property Graph & ISO GQL
 
-`us-central1`에 Cloud Spanner Enterprise(`guoglestore-graph`, `100 PU`)와 `guoglestore` 데이터베이스를 생성해 9개 테이블(`Suppliers` 12건, `Orders` 901건, `OrderItems` 1,385건, `ReturnsClaims` 109건 등)과 Property Graph DDL을 적재했습니다. 라이브 ISO GQL Blast Radius 쿼리로 불량 부품(`COMP-BATT-L9`)과 연결된 형제 SKU(`SKU-LIV-001`, `SKU-LIV-002`) 및 영향 VIP 고객 12명(12건)을 즉시 추적했고, `guoglestore-finance-a2a`와 `guoglestore-ops-a2a` A2A Agent Card 응답도 함께 확인했습니다.
+`us-central1`에 Cloud Spanner Enterprise(`guoglestore-graph`, `100 PU`)와 `guoglestore` 데이터베이스를 생성해 9개 테이블(`Suppliers` 12건, `Orders` 901건, `OrderItems` 1,385건, `ReturnsClaims` 109건 등)과 Property Graph DDL을 적재했습니다. 실제 ISO GQL Blast Radius 쿼리로 불량 부품(`COMP-BATT-L9`)과 연결된 형제 SKU(`SKU-LIV-001`, `SKU-LIV-002`) 및 영향 VIP 고객 12명(12건)을 즉시 추적했고, `guoglestore-finance-a2a`와 `guoglestore-ops-a2a` A2A Agent Card 응답도 함께 확인했습니다.
 
 ![Cloud Spanner Enterprise guoglestore-graph 인스턴스 및 guoglestore DB](/assets/image/posts/gougle-retail-ai/04-live-spanner-enterprise.png)
 
@@ -273,15 +273,17 @@ W3C `traceparent` 및 Google Cloud `X-Cloud-Trace-Context` 헤더를 `Cloud Armo
 
 ![서울 Memorystore for Redis gouglestyle-bandit-redis 인스턴스 구성](/assets/image/posts/gougle-retail-ai/05-live-memorystore-redis.png)
 
-IAM 프록시(`gcloud run services proxy`, `127.0.0.1:8082` → 서울 Cloud Run)로 라이브 `POST /api/recommend`를 호출했습니다(`CUST-0001`, 11월 서울 기온 `7.2°C`, 최근 클릭 2건 `session_item_ids`). 웜 상태에서 Stage 1(`2.66 ms`), Stage 2(`2.14 ms`), Stage 3(`1.39 ms`) 합계 `6.19 ms`로 Top-5 슬레이트를 반환했습니다. 응답 헤더에는 `server: Google Frontend`와 `x-cloud-trace-context`가 포함되며, TB-3 계약대로 반환 항목(`items[0]` 포함)에서 `margin_rate`와 `cost_krw`가 제거되고 `tb3_margin_stripped: true`가 기록됩니다. 라이브 컨테이너 [`style_api/server.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_api/server.py)는 Cloud Run 콜드스타트와 배포 비용을 줄이기 위해 240개 합성 SKU, 80명 사용자, 64차원 결정론 임베딩 픽스처와 `ranker=None` 시그모이드 폴백, Stage 4 LLM 분리 구성으로 서빙했습니다. 전체 12,000 SKU + OpenCLIP 512d + 보정 LightGBM 프로덕션 기준 지연은 4.2절의 `p95 35-65 ms`입니다.
+IAM 프록시(`gcloud run services proxy`, `127.0.0.1:8082` → 서울 Cloud Run)로 `POST /api/recommend`를 호출했습니다(`CUST-0001`, 11월 서울 기온 `7.2°C`, 최근 클릭 2건 `session_item_ids`). 웜 상태에서 Stage 1(`2.66 ms`), Stage 2(`2.14 ms`), Stage 3(`1.39 ms`) 합계 `6.19 ms`로 Top-5 슬레이트를 반환했습니다. 응답 헤더에는 `server: Google Frontend`와 `x-cloud-trace-context`가 포함되며, TB-3 계약대로 반환 항목(`items[0]` 포함)에서 `margin_rate`와 `cost_krw`가 제거되고 `tb3_margin_stripped: true`가 기록됩니다.
 
-![서울 Cloud Run gougle-style /api/recommend 라이브 200 응답 및 6.19 ms 지연](/assets/image/posts/gougle-retail-ai/06-live-gouglestyle-api.png)
+배포 컨테이너 [`style_api/server.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_api/server.py)는 Cloud Run 콜드스타트와 배포 비용을 줄이기 위해 240개 합성 SKU, 80명 사용자, 64차원 결정론 임베딩 픽스처와 `ranker=None` 시그모이드 폴백, Stage 4 LLM 분리 구성으로 서빙했습니다. 전체 12,000 SKU + OpenCLIP 512d + 보정 LightGBM 프로덕션 기준 지연은 4.2절의 `p95 35-65 ms`입니다.
+
+![서울 Cloud Run gougle-style /api/recommend 200 응답 및 6.19 ms 지연](/assets/image/posts/gougle-retail-ai/06-live-gouglestyle-api.png)
 
 ### 6.4 Plane 2 (B2C): 서울 Cloud Run + Firestore Native 쇼핑 에이전트 UI
 
 서울 Cloud Run(`gougle-shop`, 리비전 `gougle-shop-00013-z78`)과 서울 Firestore Native(`gougle-shop` DB)에서 동작하는 B2C 쇼핑몰 UI입니다. `/api/health`에서 `langgraph`, `hybrid_rrf`, `sse_realtime`, `firestore_checkpoint` 상태를 확인했고, IAM 프록시를 통해 실시간 카탈로그, O4O 매장 선택, AI 쇼핑 어시스턴트 인터페이스가 정상 렌더링되었습니다.
 
-![서울 Cloud Run gougle-shop B2C 라이브 쇼핑 에이전트 UI](/assets/image/posts/gougle-retail-ai/07-live-gougleshop-ui.png)
+![서울 Cloud Run gougle-shop B2C 쇼핑 에이전트 UI](/assets/image/posts/gougle-retail-ai/07-live-gougleshop-ui.png)
 
 ---
 
@@ -296,7 +298,7 @@ IAM 프록시(`gcloud run services proxy`, `127.0.0.1:8082` → 서울 Cloud Run
 | **Tier 2: + B2E 재무 & 상시 웜** | Tier 1 + `enable_b2e_finance` + Cloud Run `min-instances=1` + Memorystore Redis 기본형 | `$70-$115` | `$720-$950` (`101-133만원`) | 콜드스타트 제거 + Redis 핫 상태 + BigQuery 스캔 |
 | **Tier 3: 전사 3-Plane 엔터프라이즈** | 4개 플래그 전체 + Cloud Spanner Enterprise 100 PU (서울) + Vector Search 2.0 | `$170-$245` | `$950-$1,350` (`133-189만원`) | Spanner 100 PU (`~$100-$130/월`, 컴퓨트 `~$89.8` + 스토리지, 백업 포함) + 공급망 그래프 및 HITL 포함. 인프라 및 토큰 기준(Gemini Enterprise 사용자당 시트 라이선스 별도) |
 
-로컬 환경에서는 `hajekim/blog-labs`를 클론해 4개 디렉토리(`gougle-store`, `gougle-shop`, `gougle-style`, `gougle-retail-ai`)의 경계 계약과 오프라인 테스트를 바로 실행할 수 있습니다.
+로컬 환경에서는 `hajekim/blog-labs`를 클론해 4개 디렉터리(`gougle-store`, `gougle-shop`, `gougle-style`, `gougle-retail-ai`)의 경계 계약과 오프라인 테스트를 바로 실행할 수 있습니다.
 
 ```bash
 git clone https://github.com/hajekim/blog-labs.git

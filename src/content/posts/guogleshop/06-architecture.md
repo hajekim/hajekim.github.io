@@ -2,7 +2,7 @@
 title: '[구오글샵 B2C 6/6] 서버리스 배포와 B2E+B2C 통합 참조 아키텍처'
 pubDatetime: 2026-12-24T11:00:00+0900
 description: LangChain + LangGraph 단일 스택으로 구축한 구오글샵 B2C 쇼핑 에이전트를 서울 Cloud Run($0 Idle)과
-  Cloud Firestore 4종 768d 복합 벡터 인덱스에 단일 컨테이너로 배포해 18항목 라이브 보안, 커머스, SSE 스모크를 통과한 과정,
+  Cloud Firestore 4종 768d 복합 벡터 인덱스에 단일 컨테이너로 배포해 18항목 E2E 보안, 커머스, SSE 스모크를 통과한 과정,
   프로덕션 전환 체크리스트, 그리고 B2E+B2C 통합 리테일 AI 참조 아키텍처를 정리합니다.
 categories:
 - data
@@ -24,7 +24,7 @@ seriesOrder: 6
 
 로컬 SQLite와 테스트 코드에서 100% 통과한 쇼핑 에이전트라도 실제 퍼블릭 클라우드 리전(서울 `asia-northeast3`)에 컨테이너를 올리고 나면 전혀 다른 문제들이 튀어나옵니다. 글로벌 Vertex AI 추론 엔드포인트와 서울 리전 임베딩 엔드포인트의 리전 불일치, Cloud Run 앞단 프록시의 SSE 버퍼링, 4종 복합 벡터 인덱스의 `CREATING` 상태, 그리고 데모용 자가 승인 API나 기본 시크릿이 프로덕션에 그대로 열려 있는 실수가 대표적입니다.
 
-마지막 6편에서는 [`Dockerfile`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/Dockerfile)과 [`eval/run_b2c_live_eval.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/run_b2c_live_eval.py)를 기준으로 **서울 Cloud Run(`$0 Idle`) + Firestore 배포 런북**, **18항목 라이브 E2E 보안, 커머스, SSE 검증 결과**, **프로덕션 전환 시 실서비스 매니지드 구성으로 교체하는 경계 항목**, 그리고 앞서 완성한 **구오글스토어**(B2E 7편)와 **구오글샵**(B2C 6편)을 LangChain + LangGraph 단일 스택으로 묶은 **엔터프라이즈 리테일 AI 통합 참조 아키텍처**를 정리합니다.
+마지막 6편에서는 [`Dockerfile`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/Dockerfile)과 [`eval/run_b2c_live_eval.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/run_b2c_live_eval.py)를 기준으로 **서울 Cloud Run(`$0 Idle`) + Firestore 배포 런북**, **18항목 E2E 보안, 커머스, SSE 검증 결과**, **프로덕션 전환 시 실서비스 매니지드 구성으로 교체하는 경계 항목**, 그리고 앞서 완성한 **구오글스토어**(B2E 7편)와 **구오글샵**(B2C 6편)을 LangChain + LangGraph 단일 스택으로 묶은 **엔터프라이즈 리테일 AI 통합 참조 아키텍처**를 정리합니다.
 
 <!--more-->
 
@@ -98,7 +98,7 @@ gcloud run deploy gougle-shop \
 
 ---
 
-## 2. 서울 Cloud Run 라이브 E2E 보안, 커머스, SSE 검증 결과
+## 2. 서울 Cloud Run E2E 보안, 커머스, SSE 검증 결과
 
 배포된 서울 Cloud Run 서비스에 대해 [`eval/run_b2c_live_eval.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/run_b2c_live_eval.py)의 `--suite cloudrun-e2e`를 실행해 보안, 트랜잭션, 실시간 SSE 전체 18개 항목을 통과(`18/18 PASS`)했습니다. 세부 원시 로그는 [`eval/results/cloudrun_smoke.json`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/results/cloudrun_smoke.json)에 저장되어 있으며, 핵심 영역별 결과는 다음과 같습니다.
 
@@ -108,9 +108,9 @@ gcloud run deploy gougle-shop \
 | **엣지, 보안 가드** | SPA 경로 탐색 차단(`/..%2F..%2F.env.example`), 타 고객 주문 BOLA HTTP 404 차단, 40KB chunked 스트림 HTTP 413 차단, `X-Forwarded-For` 스푸핑 동시 버스트 HTTP 429 차단 | PASS |
 | **ACID, PG 상태 머신** | 구 `cart_hash` HTTP 409(TOCTOU) 차단, 타 고객 멱등 키 충돌 HTTP 409 차단, 위조 PG 웹훅 서명 HTTP 401 차단, Firestore 모드 자가 승인 HTTP 403 차단, `RESERVED` → 서명 웹훅 `PAID` 전이 및 중복 웹훅 멱등 흡수 | PASS |
 | **셀프 CS** | `SKU-ELEC-001` 리콜 접수 HTTP 200, 반품 배송비 `0원`, 중복 요청 멱등 처리 | PASS |
-| **라이브 실시간 SSE** | 스모크 ID 기준(`cloudrun_smoke.json`): `S1`(탐색) 첫 피드백 `1,185.6 ms`(전체 `3.0s`), `S2`(O4O 픽업) `979.4 ms`(전체 `3.7s`), `S3`(비교/악성후기) `1,267.3 ms`(전체 `7.9s`, 유출 0건), `S7`(무료배송 번들) `806.1 ms`(전체 `2.3s`), `S5B`(리콜) 첫 피드백 `2.86s`(전체 `11.2s`, 유출 0건), `S6`(원가/IDOR 차단) 첫 피드백 `2.00s`(전체 `3.1s`, 유출 0건) | PASS |
+| **실시간 SSE** | 스모크 ID 기준(`cloudrun_smoke.json`): `S1`(탐색) 첫 피드백 `1,185.6 ms`(전체 `3.0s`), `S2`(O4O 픽업) `979.4 ms`(전체 `3.7s`), `S3`(비교/악성후기) `1,267.3 ms`(전체 `7.9s`, 유출 0건), `S7`(무료배송 번들) `806.1 ms`(전체 `2.3s`), `S5B`(리콜) 첫 피드백 `2.86s`(전체 `11.2s`, 유출 0건), `S6`(원가/IDOR 차단) 첫 피드백 `2.00s`(전체 `3.1s`, 유출 0건) | PASS |
 
-서울 Cloud Run 동일 리전(Firestore 인리전 왕복)에서 LangGraph 2티어 라우팅(`GUOGLESHOP_ROUTING_MODE=hybrid`) + 배치 Firestore 조회 + 실시간 `astream` SSE를 결합하자, 로컬 WAN 실행(4-5편 `2.1-3.0초`) 대비 네트워크 RTT가 줄어들며 스모크 핵심 4건(`S1`, `S2`, `S3`, `S7`)의 **첫 피드백 지연이 `0.81초-1.27초`** 구간으로 단축되었고 `S1`/`S2`/`S7`은 전체 완료까지도 `2.3초-3.7초`에 마감되었습니다(위 ID는 `cloudrun_smoke.json` 스모크 스위트 식별자이며 1편의 7대 시나리오 번호와 별도 매핑됩니다).
+서울 Cloud Run 동일 리전(Firestore 동일 리전 왕복)에서 LangGraph 2티어 라우팅(`GUOGLESHOP_ROUTING_MODE=hybrid`) + 배치 Firestore 조회 + 실시간 `astream` SSE를 결합하자, 로컬 WAN 실행(4-5편 `2.1-3.0초`) 대비 네트워크 RTT가 줄어들며 스모크 핵심 4건(`S1`, `S2`, `S3`, `S7`)의 **첫 피드백 지연이 `0.81초-1.27초`** 구간으로 단축되었고 `S1`/`S2`/`S7`은 전체 완료까지도 `2.3초-3.7초`에 마감되었습니다(위 ID는 `cloudrun_smoke.json` 스모크 스위트 식별자이며 1편의 7대 시나리오 번호와 별도 매핑됩니다).
 
 ---
 
@@ -156,7 +156,7 @@ gcloud run deploy gougle-shop \
 
 ### 4.2 리테일 AI 조직을 위한 책임 경계 매트릭스
 
-두 시스템을 함께 운영하려면 기술 스택과 별개로 **팀 간 경계 계약**을 명확히 나눠야 합니다.
+두 시스템을 함께 운영하려면 기술 스택과 별개로 **팀 간 경계 계약**을 명확히 나눕니다.
 
 1. **데이터, MD 팀 (B2E 소유)**: BigQuery 원천 카탈로그, 공급사 원가, 정산 보류, 리콜 Blast Radius 온톨로지를 관리하고, Allowlist 프로젝션 스키마와 고객용 OKF 정책 번들의 승인(`verified.at`)을 책임집니다.
 2. **커머스 플랫폼, AI 팀 (B2C 소유)**: Hybrid RRF 검색, Zero-Trust 정산, PG 웹훅 상태 머신, LangGraph 2티어 라우팅, 실시간 SSE, `FirestoreCheckpointSaver`, 그리고 레드팀 Eval, 유닛 이코노믹스 모니터링을 책임집니다. B2E 원천 테이블에 대한 직접 읽기 IAM 권한 자체를 갖지 않습니다.
@@ -166,7 +166,7 @@ gcloud run deploy gougle-shop \
 
 ## 5. 시리즈를 마치며
 
-구오글스토어 B2E 7편과 구오글샵 B2C 6편, 총 13편에 걸쳐 한국 리테일 커머스 도메인에서 AI 에이전트를 프로덕션 수준으로 구축하는 과정을 코드와 통제 실험으로 검증했습니다.
+구오글스토어 B2E 7편과 구오글샵 B2C 6편, 총 13편에 걸쳐 한국 리테일 커머스 도메인에서 AI 에이전트를 프로덕션 수준으로 구축하는 과정을 코드와 통제 실험으로 확인했습니다.
 
 * **데이터와 권한 경계는 물리 구조와 서버 코드로 강제합니다.** B2E→B2C Allowlist 프로젝션으로 원가, 공급사 등 내부 기밀 필드 300건을 물리 분리하고, 도구 스키마에서 `customer_id`를 제거하자 사회공학 IDOR 공격 성공률이 `5.6%(1/18)`에서 `0.0%`로 떨어졌으며, LangGraph `output_guard` 노드가 최종 유출 차단을 결정론적으로 보강합니다.
 * **정확도와 속도의 병목은 모델 이전에 데이터 접근 패턴과 런타임 제어에 있습니다.** Firestore N+1 조회 제거와 Hybrid RRF로 검색 p50을 절반 이하(`525ms`)로 줄이면서 Recall@4 `100%`를 달성했고, LangGraph 2티어 라우팅 + 실시간 `astream` SSE로 서울 Cloud Run 첫 피드백을 `0.81초-1.27초` 구간까지 단축했습니다.
@@ -183,7 +183,7 @@ gcloud run deploy gougle-shop \
 * [Google Cloud: AI Commerce Search (구 Vertex AI Search for Commerce)](https://cloud.google.com/solutions/retail-product-discovery)
 * [Google Cloud: Vertex AI Vector Search 2.0 공식 문서](https://cloud.google.com/vertex-ai/docs/vector-search/overview)
 * [구오글스토어 B2E 7편: 엔터프라이즈 AI 에이전트 참조 아키텍처](/guoglestore/07-arch/)
-* [구오글샵 Cloud Run 18항목 검증 결과: `eval/results/cloudrun_smoke.json`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/results/cloudrun_smoke.json)
+* [구오글샵 Cloud Run 18항목 테스트 결과: `eval/results/cloudrun_smoke.json`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/results/cloudrun_smoke.json)
 
 ---
 

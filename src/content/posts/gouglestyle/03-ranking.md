@@ -152,12 +152,12 @@ $$
 
 ## 3. 피처 중요도(Gain Share), Gain 0.0% 피처 진단과 프로덕션 확장
 
-`lgbm_context_calibrated`의 상위 10개 피처 중요도(Gain Share)는 Stage 1 신호, 상품 검증도, 문맥 피처에 고르게 분포했습니다.
+`lgbm_context_calibrated`의 상위 10개 피처 중요도(Gain Share)는 Stage 1 신호, 상품 신뢰도, 문맥 피처에 고르게 분포했습니다.
 
 | 순위 | 피처명 | Gain 비중 | 역할 |
 | :---: | :--- | :---: | :--- |
 | 1 | `s1_fusion_score` | 34.1% | ALS, Visual, Two-Tower 3개 채널 선형 통합 점수 |
-| 2 | `item_rating_num_log` | 17.5% | 누적 리뷰 수 기반 상품 검증도 |
+| 2 | `item_rating_num_log` | 17.5% | 누적 리뷰 수 기반 상품 신뢰도 |
 | 3 | `item_pop_log` | 16.6% | 직전 시점까지 누적 상품 인기도 |
 | 4 | `is_cold_start` | 7.1% | 신상품 구간 분기 처리 |
 | 5 | `s1_als_score` | 6.9% | 협업 필터링 잠재 유사도 |

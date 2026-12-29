@@ -1,7 +1,7 @@
 ---
 title: '[구오글스토어 B2E 4/7] Holdout 격리 평가와 프롬프트 힐클라이밍'
 pubDatetime: 2026-12-22T17:30:00+0900
-description: 구오글스토어(GuogleStore) v0-v3 에이전트를 Dev(5), 사전 동결 Holdout(3), 비힌트 자연어(5)
+description: 구오글스토어(GuogleStore) v0-v3 에이전트를 Dev(5), 사전 동결 Holdout(3), ID 미지정 자연어(5)
   2계층 결정론적 평가 파이프라인으로 평가하고, BigQuery 쿼리 캐시를 끈 80건 평가 결과와 도입 조합 판단 매트릭스를 정리했습니다.
 categories:
 - data
@@ -24,7 +24,7 @@ seriesOrder: 4
 
 [3편](/guoglestore/03-agent/)에서 구축한 재무, 결산 LoB용 Read-Only `v0` Baseline은 BigQuery와 OKF v0.3 도구를 안전하게 호출하지만, 복합 질의에서 반복 SQL 탐색과 후행 진단 SQL로 감사 로그 계약이 깨지는 문제가 발생했습니다. 여기서 감으로 프롬프트와 도구를 한꺼번에 고치면 어떤 변경이 실제로 성능을 개선했는지, 혹은 Dev 몇 문항에만 과적합되었는지 알 수 없습니다.
 
-4편은 동반 레포지토리 [`blog-labs/gougle-store`](https://github.com/hajekim/blog-labs/tree/main/gougle-store)의 [`eval/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/eval) 평가 파이프라인과 BigQuery 쿼리 캐시를 끈 80건 평가 데이터를 기준으로 재무, 결산 LoB(Read-Only) 에이전트의 정확도와 거버넌스를 분석합니다. 2계층 결정론적 평가 설계, `v0` → `v3` 단계별 힐클라이밍, Holdout `k=3` 일반화 평가, 4가지 도입 조합 Ablation, 비힌트 자연어 평가(실험 2B), 타 LoB, 전사 라우터 확장 시 추가되는 Eval 축을 다룹니다.
+4편은 동반 레포지토리 [`blog-labs/gougle-store`](https://github.com/hajekim/blog-labs/tree/main/gougle-store)의 [`eval/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/eval) 평가 파이프라인과 BigQuery 쿼리 캐시를 끈 80건 평가 데이터를 기준으로 재무, 결산 LoB(Read-Only) 에이전트의 정확도와 거버넌스를 분석합니다. 2계층 결정론적 평가 설계, `v0` → `v3` 단계별 힐클라이밍, Holdout `k=3` 일반화 평가, 4가지 도입 조합 Ablation, ID 미지정 자연어 평가(실험 2B), 타 LoB, 전사 라우터 확장 시 추가되는 Eval 축을 다룹니다.
 
 <!--more-->
 
@@ -100,11 +100,11 @@ FROM cust CROSS JOIN rev
 
 ## 2. 실험 1: 단계별 힐클라이밍 (`v0` → `v3`, `combined` 고정)
 
-1편과 2편의 메타데이터 SSOT(`enable_agents=True`, `enable_okf=True`)와 `AgentResponse`, `AuditCallbackHandler`를 모두 켠 상태로 고정했습니다. 모델(`gemini-4-hydrogen`, `thinking_level="medium"`, `location="global"`, `recursion_limit=36`, 고정 샘플링)도 동일한 상태에서 `v0` → `v1`(도구 계층) → `v2`(선주입 노드) → `v3`(실패 트레이스 기반 프롬프트 프로토콜 묶음) 순으로 개입을 분리해 Dev(5) 20건 라이브 테스트를 진행했습니다.
+1편과 2편의 메타데이터 SSOT(`enable_agents=True`, `enable_okf=True`)와 `AgentResponse`, `AuditCallbackHandler`를 모두 켠 상태로 고정했습니다. 모델(`gemini-4-hydrogen`, `thinking_level="medium"`, `location="global"`, `recursion_limit=36`, 고정 샘플링)도 동일한 상태에서 `v0` → `v1`(도구 계층) → `v2`(선주입 노드) → `v3`(실패 트레이스 기반 프롬프트 프로토콜 묶음) 순으로 개입을 분리해 Dev(5) 20건 배포 테스트를 진행했습니다.
 
 ### 2.1 Dev(5) 20건 테스트 결과와 `v1`, `v2` 비단조 회귀의 원인
 
-1편의 구매확정일(`raw_order_items.confirmed_at`) 3-CTE 귀속과 `NUMERIC '1.1'` 반올림 계약을 적용하고 BigQuery 쿼리 캐시를 끈(`use_query_cache=False`, `total_cache_hits=0`) 상태에서 Dev(5) 20건 라이브 테스트를 실행했습니다. 버전별 정확도와 거버넌스, 궤적 통과율은 다음과 같습니다.
+1편의 구매확정일(`raw_order_items.confirmed_at`) 3-CTE 귀속과 `NUMERIC '1.1'` 반올림 계약을 적용하고 BigQuery 쿼리 캐시를 끈(`use_query_cache=False`, `total_cache_hits=0`) 상태에서 Dev(5) 20건 배포 테스트를 실행했습니다. 버전별 정확도와 거버넌스, 궤적 통과율은 다음과 같습니다.
 
 | 버전 | 단계별 변경 개입 | Dev Overall | Tier 1 SQL | Tier 1 Any SQL | Tier 2 Sidecar | Gov | 1st-Try SQL | Step<=10 |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -139,8 +139,16 @@ Dev(5) 실행 결과에서 세 가지 핵심 패턴이 나타났습니다.
 * **`v2` → `v3`의 구조적 병목 해소 (전 문항 100%, SQL 1.0회, 실스캔 `-69%`)**:
   * `v2`에서 `PreloadGraphState`가 `AGENTS.ROOT`를 사용자 질문 앞에 선주입하고 중복 `get_agents_skill`을 제거했습니다. 이어 `v3`는 `v1`-`v3` 공용 도구인 `search_agents_catalog`(`ArrayQueryParameter`)를 한 번에 묶어 호출하도록 지시하고, 반복 탐색(`AGENTS.ROOT`, `SELECT * LIMIT 5`)과 후행 진단 SQL을 금지했습니다.
   * 그 결과 5개 문항 모두 **단 1회 SQL**(`1.0회`, `1st-Try SQL 100%`, `Step<=10 100%`)로 완료했고 평균 턴은 `5.2` → `4.8`, 입력 토큰은 `38,230` → `31,579`(`-17%`)로 줄었습니다. BigQuery 실제 스캔량(`bytes_processed`)은 `0.181MB` → `0.056MB`(`-69%`), 과금량(`bytes_billed`)은 `64.0MB` → `34.0MB`(`-47%`)로 감소했습니다.
-* **`v3` 평균 지연(`50.6초`) 역전 원인**: `v3`는 평균 턴(`4.8`)과 SQL 횟수(`1.0회`)가 가장 적음에도 평균 지연이 `v0`(`40.6초`), `v2`(`38.6초`)보다 길게 측정되었습니다. 단 1회 SQL에 모든 집계와 검증을 압축하는 과정에서 추론 토큰이 초반 턴에 집중되고, `k=1` 단회 라이브 실행 시 Vertex AI `global` 엔드포인트의 테일 지연 변동이 1-2개 문항에 반영된 결과입니다(3.1절 비힌트 자연어 비교에서는 `v3`가 `before_raw` 대비 지연을 `-49%` 단축했습니다).
-* **BigQuery 최소 과금 단위 해석**: BigQuery는 쿼리 1회당 최소 `10MB`를 과금하므로 소규모 테이블에서는 `bytes_billed_mb`가 사실상 SQL 실행 횟수에 비례합니다. 실제 스캔 효율을 보려면 `bytes_processed_mb`를 함께 확인해야 합니다.
+
+**`v3` 평균 지연(`50.6초`) 역전 원인**
+
+* `v3`는 평균 턴(`4.8`)과 SQL 횟수(`1.0회`)가 가장 적음에도 평균 지연이 `v0`(`40.6초`), `v2`(`38.6초`)보다 길게 측정되었습니다.
+* 단 1회 SQL에 모든 집계와 검증을 압축하는 과정에서 추론 토큰이 초반 턴에 집중되고, `k=1` 단회 실제 실행 시 Vertex AI `global` 엔드포인트의 테일 지연 변동이 1-2개 문항에 반영된 결과입니다(3.1절 ID 미지정 자연어 비교에서는 `v3`가 `before_raw` 대비 지연을 `-49%` 단축했습니다).
+
+**BigQuery 최소 과금 단위 해석**
+
+* BigQuery는 쿼리 1회당 최소 `10MB`를 과금하므로 소규모 테이블에서는 `bytes_billed_mb`가 사실상 SQL 실행 횟수에 비례합니다.
+* 실제 스캔 효율을 보려면 `bytes_processed_mb`를 함께 확인해야 합니다.
 
 ```python
 # phase2_agent/agent.py (v3 시스템 프롬프트 핵심 변경분 발췌, 회계 산식, 컬럼명 하드코딩 없음)
@@ -192,9 +200,9 @@ Dev(5) 실행 결과에서 세 가지 핵심 패턴이 나타났습니다.
 
 `AGENTS` 스키마와 `OKF v0.3`를 둘 다 도입해야 하는지 확인하기 위해, 동결된 `v3` 평가 실행기에서 `enable_agents`와 `enable_okf` 플래그만 ON/OFF하며 전체 8질의(Dev 5 + Holdout 3, `use_query_cache=False`, `cache_hits=0`)를 비교했습니다.
 
-아래 그림은 Holdout 일반화 결과, 4가지 도입 조합 Ablation, 그리고 3.1절의 비힌트 자연어 평가 결과를 한 장으로 보여 줍니다.
+아래 그림은 Holdout 일반화 결과, 4가지 도입 조합 Ablation, 그리고 3.1절의 ID 미지정 자연어 평가 결과를 한 장으로 보여 줍니다.
 
-![Vertex AI 80건 평가 결과: Holdout 일반화, 4모드 Ablation 및 비힌트 자연어 비교](/assets/image/posts/guoglestore/04b-live-80runs-scorecard-ablation.svg)
+![Vertex AI 80건 평가 결과: Holdout 일반화, 4모드 Ablation 및 ID 미지정 자연어 비교](/assets/image/posts/guoglestore/04b-live-80runs-scorecard-ablation.svg)
 
 4가지 모드의 정확도와 거버넌스 지표는 다음과 같습니다.
 
@@ -225,7 +233,7 @@ Dev(5) 실행 결과에서 세 가지 핵심 패턴이 나타났습니다.
 3. **비정형 정책 거버넌스는 2편 6-Arm 통제 Ablation(실험 4)과 함께 해석**:
    * 원천 문서가 5개뿐인 `before_raw`에서도 `D2`에서 초안 배제 누락이 발생했고, [2편](/guoglestore/02-okf/) 실험 4의 검색 기반 6-Arm 비교에서는 Top-3 청크 비교군(`0%`-`25%`)이 오염, 침묵 필터링, 분절로 실패한 반면 필터, 제외 안내, 충분한 재현율을 갖춘 `Top-10` 청크(`100%`)와 OKF 원자 문서(`100%`)만 `4/4`를 통과했습니다.
 
-**로컬, 라이브 평가 재현 CLI (`eval/run_eval.py`)**
+**로컬, 실제 LLM 평가 재현 CLI (`eval/run_eval.py`)**
 
 ```bash
 # 실험 1 (Dev 5문항 v0-v3) 및 Holdout k=3 일반화 평가
@@ -237,13 +245,13 @@ Dev(5) 실행 결과에서 세 가지 핵심 패턴이 나타났습니다.
 .venv/bin/python eval/run_eval.py --suite natural --modes before_raw,combined --no-bq-cache
 ```
 
-### 3.1 실험 2B: 비힌트 자연어 질의 Ablation (`eval/natural_queries.yaml`, `N1`-`N5`)
+### 3.1 실험 2B: ID 미지정 자연어 질의 Ablation (`eval/natural_queries.yaml`, `N1`-`N5`)
 
 기존 Dev(5), Holdout(3) 질의에는 `` `channel_id` ``, `` `net_recognized_revenue_krw` `` 같은 물리 컬럼명과 정책 힌트가 백틱으로 포함되어 있어 현업 구어체 질문보다 유리한 조건이었습니다. 이를 확인하기 위해 물리 컬럼명, enum, 정책 안내를 모두 제거한 **비힌트 자연어 5문항**([`eval/natural_queries.yaml`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/eval/natural_queries.yaml), `N1`-`N5`)으로 `before_raw`와 `combined`를 단회(`k=1`, 총 10회 실행, 56회 LLM 호출) 비교했습니다.
 
 > **문항 중복 및 `k=1` 고지**: `N1`-`N5`는 기존 Dev 4문항(`N1=D2`, `N2=D3`, `N3=D4`, `N4=D5`)과 Holdout 1문항(`N5=H1`)의 `ground_truth_sql`을 그대로 두고 백틱 힌트만 제거한 대조 실험입니다. 따라서 신규 미공개 일반화가 아니라 백틱 힌트 의존도를 확인하는 단회(`k=1`) 실행입니다.
 
-| ID | 비힌트 자연어 질의 | `before_raw` (SQL, 과금) | `combined` (SQL, 과금) | 핵심 차이 |
+| ID | ID 미지정 자연어 질의 | `before_raw` (SQL, 과금) | `combined` (SQL, 과금) | 핵심 차이 |
 | :---: | :--- | :---: | :---: | :--- |
 | `N1` | "2026년 8월 자사 앱이랑 네이버 스마트스토어 거래액이랑 순매출 비교해줘." | ✅ (4회, 30MB) | ✅ (1회, 20MB) | `combined` 마트 1회 조회 완료 (`0.010MB`, `27.4초` vs `115.0초`) |
 | `N2` | "2026년 8월에 순매출이 가장 높은 상품 5개 뽑아줘." | ✅ (8회, 100MB) | ✅ (3회, 60MB) | SQL 횟수 8회 → 3회, 실스캔 `0.393MB` → `0.153MB` |
@@ -262,24 +270,24 @@ Dev(5) 실행 결과에서 세 가지 핵심 패턴이 나타났습니다.
 
 ### 3.2 72회 에이전트 실행 (총 412회 LLM API 호출) 토큰 비용 추정
 
-전체 평가 레코드는 실험 1 Dev 20건, Holdout 18건, 실험 2 Ablation 24건(신규 실행), 실험 2B 자연어 10건으로 구성되어 실제 라이브 에이전트 실행은 **72회**(총 412회 LLM API 호출)입니다. Vertex AI Global `gemini-4-hydrogen` 정가(입력 `USD 1.50` / 출력 `USD 7.50` per 1M, 추론 토큰은 출력 단가 포함) 기준 추정 비용은 다음과 같습니다.
+전체 평가 레코드는 실험 1 Dev 20건, Holdout 18건, 실험 2 Ablation 24건(신규 실행), 실험 2B 자연어 10건으로 구성되어 실제 에이전트 실행은 **72회**(총 412회 LLM API 호출)입니다. Vertex AI Global `gemini-4-hydrogen` 정가(입력 `USD 1.50` / 출력 `USD 7.50` per 1M, 추론 토큰은 출력 단가 포함) 기준 추정 비용은 다음과 같습니다.
 
 * **실험 1 + 실험 2 (62회 실행, 356회 LLM 호출)**: 입력 `2,532,468` 토큰, 출력 `278,457` 토큰(추론 `137,642` 포함) → 약 `USD 5.89`
 * **실험 2B 자연어 (10회 실행, 56회 LLM 호출)**: 입력 `329,609` 토큰, 출력 `43,239` 토큰(추론 `24,300` 포함) → 약 `USD 0.82`
 * **전체 합산 (72회 실행, 412회 LLM 호출)**: 입력 `2,862,077` 토큰, 출력 `321,696` 토큰(추론 `161,942` 포함) → 약 **`USD 6.71`**
 
-전체 힐클라이밍, 4모드 Ablation, 비힌트 자연어 평가 한 사이클을 `USD 7` 이내에서 재현할 수 있어, 주요 프롬프트나 스키마 변경 시 릴리스 전 회귀 게이트로 운영하기에 부담이 낮습니다.
+전체 힐클라이밍, 4모드 Ablation, ID 미지정 자연어 평가 한 사이클을 `USD 7` 이내에서 재현할 수 있어, 주요 프롬프트나 스키마 변경 시 릴리스 전 회귀 게이트로 운영하기에 부담이 낮습니다.
 
 ### 3.3 OKF, Agents Schema 적용 전후 동작 비교
 
-실험 1의 `v0`-`v3`는 모두 `enable_agents=True`, `enable_okf=True`를 켠 상태에서 프롬프트와 도구만 바꾼 튜닝입니다. 따라서 메타데이터 계층 적용 전후의 순수한 차이는 실험 2(`before_raw` vs `combined`), 실험 2B(비힌트 자연어), 그리고 2편 실험 4(6-Arm 통제 Ablation)를 나란히 놓고 봐야 정확합니다.
+실험 1의 `v0`-`v3`는 모두 `enable_agents=True`, `enable_okf=True`를 켠 상태에서 프롬프트와 도구만 바꾼 튜닝입니다. 따라서 메타데이터 계층 적용 전후의 순수한 차이는 실험 2(`before_raw` vs `combined`), 실험 2B(ID 미지정 자연어), 그리고 2편 실험 4(6-Arm 통제 Ablation)를 나란히 놓고 봐야 정확합니다.
 
 | 비교 축 (출처) | 적용 전 (`before_raw` / Naive RAG) | 적용 후 (`combined` / OKF v0.3) | 변화 해석 |
 | :--- | :---: | :---: | :--- |
 | 최종 정확도, 1차 SQL (실험 2, 8질의) | 75.0% (6/8), 1차 0.0% | **100.0% (8/8), 1차 75.0%** | `before_raw` 사이드카, 초안 배제 2건 실패 해소, `1st-Try SQL +75%p` |
 | 평균 SQL, BQ 실스캔 / 과금 (실험 2) | 5.62회, 0.215MB / 67.5MB | **1.25회, 0.080MB / 43.8MB** | `AGENTS` 계보, 그레인 조회로 SQL `-78%`, 실스캔 `-63%`, 과금 `-35%` |
-| 비힌트 자연어 1차 SQL, 실스캔, 지연 (실험 2B) | 100%, 1차 0%, 0.236MB, `106.1초` (`24.5k` 입력) | **100%, 1차 60%, 0.085MB, `54.6초`** (`41.4k` 입력) | 1차 SQL `+60%p`, 실스캔 `-64%`, 지연 `-49%` vs 입력 토큰 `+69%` |
-| Top-3 검색 오염률 (2편 실험 4) | 33.3% (4/12 청크) | **0.0% (0/12 문서)** | 매니페스트 수명주기 필터로 폐기, 초안 차단 |
+| ID 미지정 자연어 1차 SQL, 실스캔, 지연 (실험 2B) | 100%, 1차 0%, 0.236MB, `106.1초` (`24.5k` 입력) | **100%, 1차 60%, 0.085MB, `54.6초`** (`41.4k` 입력) | 1차 SQL `+60%p`, 실스캔 `-64%`, 지연 `-49%` vs 입력 토큰 `+69%` |
+| Top-3 검색 오염률 (2편 실험 4) | 33.3% (4/12 청크) | **0.0% (0/12 문서)** | 매니페스트 생명주기 필터로 폐기, 초안 차단 |
 | 정책 거버넌스 통과율 (2편 실험 4) | 25.0% (Top-3 필터 `0%`, +안내 `25%`, +중복제거 `25%`) | **100.0% (4/4)** (동일 토큰 `Top-10` +안내도 `100%`) | 필터 + 제외 안내 + 충분한 컨텍스트 재현율로 오염, 침묵 필터링, 분절 해소 |
 
 실제 트레이스 차이를 [`exp2_ablation.json`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/eval/results/exp2_ablation.json)의 Holdout 복합 질의 `H2`(Q3 순매출, 순고객, ARPU + 구정책, 초안 배제) 실행 로그에서 발췌했습니다. 두 모드 모두 `confirmed_at` 3-CTE 정답(`48,276,349원`, `152명`, `317,608원`)을 냈지만, SQL 실행 횟수와 스캔량, 턴 수까지 차이가 났습니다.
@@ -304,7 +312,7 @@ excluded_policies[1]: "policies/q4-2026-promo-draft-memo.md (draft, unverified, 
 | :--- | :--- | :---: | :--- |
 | Dev 최소 회귀셋 | Overall, Tier 1, Tier 2 목표 `100%` | **100% (5/5)** | `1st-Try SQL 100%`, `Step<=10 100%`, 평균 SQL `1.0회` |
 | Holdout 일반화 | 스테이징 `>= 70%` / 정식 운영 `pass@1 >= 85%` | `pass@1` **100.0% (9/9)** / `pass^3` **100.0% (3/3)** (**정식 운영 최소 게이트 통과**) | `v0`(`66.7%`) 대비 `+33.3%p`, 단 3문항 소표본이므로 실운영 전 50+ 문항 평가셋 확장 병행 |
-| 비힌트 자연어 | 전 문항 통과 + 실스캔 절감 | **100% (5/5)**, 실스캔 `-64%`, 지연 `-49%` (입력 `+69%`) | `1st-Try SQL` `0%` → `60%`, 평균 SQL `5.0` → `1.8회` |
+| ID 미지정 자연어 | 전 문항 통과 + 실스캔 절감 | **100% (5/5)**, 실스캔 `-64%`, 지연 `-49%` (입력 `+69%`) | `1st-Try SQL` `0%` → `60%`, 평균 SQL `5.0` → `1.8회` |
 | 로컬 단위 테스트 | 레포지토리 전체 테스트 전원 통과 | **전원 통과** | `pytest` 오프라인 실행 |
 | 평가 사이클 비용 | 1사이클 전체 실행 비용 | **USD 6.71** | `gemini-4-hydrogen` 정가 기준 (3.2절 합산) |
 
@@ -327,7 +335,7 @@ excluded_policies[1]: "policies/q4-2026-promo-draft-memo.md (draft, unverified, 
 
 ### 4.2 운영 LoB 및 전사 라우터로 확장 시 달라지는 Eval 축
 
-1절부터 3절까지 다룬 `±1 KRW` SQL 결과 집합 비교와 OKF 인용 채점은 **재무, 결산 LoB(Read-Only) 에이전트**의 단일 집계 정확도에 최적화된 평가 기준입니다. 이 구조를 MD, 품질, VIP CS 운영 LoB(이하 운영 LoB) 에이전트와 전사 라우터로 확장하면, 단일 숫자 일치 여부만으로는 안전성과 정확도를 판단할 수 없으므로 네 가지 평가 축을 추가해야 합니다.
+1절부터 3절까지 다룬 `±1 KRW` SQL 결과 집합 비교와 OKF 인용 채점은 **재무, 결산 LoB(Read-Only) 에이전트**의 단일 집계 정확도에 최적화된 평가 기준입니다. 이 구조를 MD, 품질, VIP CS 운영 LoB(이하 운영 LoB) 에이전트와 전사 라우터로 확장하면, 단일 숫자 일치 여부만으로는 안전성과 정확도를 판단할 수 없어 네 가지 평가 축을 추가했습니다.
 
 | 확장 평가 축 | 대상 영역 | 핵심 판정 기준 |
 | :--- | :--- | :--- |
@@ -342,7 +350,7 @@ excluded_policies[1]: "policies/q4-2026-promo-draft-memo.md (draft, unverified, 
 
 ## 5. 요약 및 다음 글
 
-4편에서는 2계층 결정론적 평가 파이프라인과 `gemini-4-hydrogen` 80건(라이브 72회, 412호출, `USD 6.71`) 평가 데이터로 `v1`, `v2`(`60%`) 후행 진단 SQL 회귀 원인을 `tier1_any_sql_match`(`100%`)로 분리했습니다. 이어 선주입 정렬과 프롬프트 프로토콜 교정(`v3`)으로 Dev `100% (5/5)`(`1.0` SQL, 실스캔 `-69%`), Holdout `pass@1`, `pass^3` `66.7%` → `100.0%`를 확인했습니다. 4모드 Ablation에서는 `combined`가 `before_raw`(`75.0%`) 대비 `100% (8/8)`, `1st-Try SQL 75%`, 실스캔 `-63%`를 기록했고, 비힌트 자연어 5문항(실험 2B)에서도 `100% (5/5)` 통과와 실스캔 `-64%`, 지연 `-49%`(입력 토큰 `+69%`)를 확인했습니다.
+4편에서는 2계층 결정론적 평가 파이프라인과 `gemini-4-hydrogen` 80건(라이브 72회, 412호출, `USD 6.71`) 평가 데이터로 `v1`, `v2`(`60%`) 후행 진단 SQL 회귀 원인을 `tier1_any_sql_match`(`100%`)로 분리했습니다. 이어 선주입 정렬과 프롬프트 프로토콜 교정(`v3`)으로 Dev `100% (5/5)`(`1.0` SQL, 실스캔 `-69%`), Holdout `pass@1`, `pass^3` `66.7%` → `100.0%`를 확인했습니다. 4모드 Ablation에서는 `combined`가 `before_raw`(`75.0%`) 대비 `100% (8/8)`, `1st-Try SQL 75%`, 실스캔 `-63%`를 기록했고, ID 미지정 자연어 5문항(실험 2B)에서도 `100% (5/5)` 통과와 실스캔 `-64%`, 지연 `-49%`(입력 토큰 `+69%`)를 확인했습니다.
 
 5편과 6편에서는 Read-Only `v3` 에이전트를 프로덕션 배포와 운영 LoB 실행 계층으로 확장합니다.
 

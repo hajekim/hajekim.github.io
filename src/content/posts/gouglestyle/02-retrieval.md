@@ -135,7 +135,7 @@ for ret, weight in self.retrievers:
 
 ## 2. Exp 1 벤치마크 결과: 전체 Recall, Cold-Start 복원과 브랜드 쏠림
 
-`T1`에서 학습한 4개 채널과 멀티채널 융합(`multi_channel_fusion`)을 미래 시점인 `Held-Out T4` 사용자 `2,000`명(재고 보유 양성 기준, Cold-Start 구매자 `1,000`명 + Warm 전용 구매자 `1,000`명 50:50 층화 샘플링, `seed=42`)에 대해 `top_k=50`으로 평가한 결과는 아래와 같습니다([`eval/results/exp1_retrieval.json`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/results/exp1_retrieval.json)).
+`T1`에서 학습한 4개 채널과 멀티채널 융합(`multi_channel_fusion`)을 미래 시점인 `Held-Out T4` 사용자 `2,000`명 대상으로 `top_k=50` 평가했습니다([`eval/results/exp1_retrieval.json`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/results/exp1_retrieval.json)). 평가 표본은 재고 보유 양성 기준으로 Cold-Start 구매자 `1,000`명과 Warm 전용 구매자 `1,000`명을 50:50 층화 샘플링(`seed=42`)했습니다.
 
 | 추출기 (Retriever) | Recall@20 | Recall@50 | NDCG@10 | Cold Recall@50 | Cold NDCG@10 | Max Brand Share@10 | p50 / p95 지연 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -193,8 +193,8 @@ def _in_session_visual_retrieve(self, session_item_ids: list[str], top_k: int = 
 
 | 카탈로그 규모 | 권장 검색 엔진 | 메모리 / 지연 특성 | 트레이드오프 및 Filtered-ANN 주의점 |
 | :--- | :--- | :--- | :--- |
-| **1만 - 10만 SKU** | NumPy Exact / FAISS Flat (`IndexFlatIP`) | 512d 기준 `20-200 MB`, `1-8 ms` | Recall 손실 `0%`, 별도 벡터 DB 운영비 없음 |
-| **10만 - 100만 SKU** | FAISS HNSW / IVF-PQ 또는 Vector Search 2.0 | `5-15 ms` (근사 탐색) | `efSearch` 튜닝에 따라 Exact 대비 Recall `1-3%p` 트레이드오프 |
+| **1만-10만 SKU** | NumPy Exact / FAISS Flat (`IndexFlatIP`) | 512d 기준 `20-200 MB`, `1-8 ms` | Recall 손실 `0%`, 별도 벡터 DB 운영비 없음 |
+| **10만-100만 SKU** | FAISS HNSW / IVF-PQ 또는 Vector Search 2.0 | `5-15 ms` (근사 탐색) | `efSearch` 튜닝에 따라 Exact 대비 Recall `1-3%p` 트레이드오프 |
 | **100만 SKU 이상** | Vertex AI Vector Search 2.0 (ScaNN 분산 샤딩) | 수평 확장, 비트맵 프리필터링 필수 | 포스트필터링 시 후보 고갈 위험. 한편 HNSW 기반 엔진에서는 프리필터 선택도 `< 5%` 구간에서 그래프 단절로 지연이 급증하므로 Exact/IVF 하이브리드 폴백 필요 |
 
 ---

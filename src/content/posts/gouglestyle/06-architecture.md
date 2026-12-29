@@ -19,7 +19,7 @@ series: gouglestyle
 seriesOrder: 6
 ---
 
-오프라인 노트북과 배치 스크립트에서 검증된 추천 모델이라도 온라인 서빙 계층으로 옮기는 순간 전혀 다른 운영 문제가 드러납니다. Stage 1 후보 채널이 중복 호출되어 지연이 두 배로 튀거나, 비로그인 신규 방문자(Cold-Start User)에게 인기 상품만 반복 노출되거나, 인기 상품(Hot SKU)에 클릭 피드백이 몰릴 때 문서형 DB 단일 문서 쓰기 한도에서 경합(Contention)이 발생하는 문제가 대표적입니다.
+오프라인 노트북과 배치 스크립트에서 테스트한 추천 모델이라도 온라인 서빙 계층으로 옮기는 순간 전혀 다른 운영 문제가 드러납니다. Stage 1 후보 채널이 중복 호출되어 지연이 두 배로 튀거나, 비로그인 신규 방문자(Cold-Start User)에게 인기 상품만 반복 노출되거나, 인기 상품(Hot SKU)에 클릭 피드백이 몰릴 때 문서형 DB 단일 문서 쓰기 한도에서 경합(Contention)이 발생하는 문제가 대표적입니다.
 
 6편에서는 [`style_api/app.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_api/app.py)의 **실시간 서빙 API 계약과 JSON 입출력, Stage별 지연 분해**, Hot-SKU Bandit 쓰기 병목과 분산 역행렬 병합 문제를 해소한 **Google Cloud 참조 아키텍처**, **벤더 중립 멀티클라우드 블루프린트**, **장애 폴백 및 SLI/SLO**, 그리고 **월 100만에서 1억 요청까지 규모별 TCO 매트릭스**를 정리합니다.
 
@@ -148,7 +148,7 @@ prop_by_item = {c.item_id: float(exp_u[i] / denom) for i, c in enumerate(cands)}
 | **Stage 2 LightGBM** | 아티팩트 로드 실패(`ranker=None`) | `style_api/app.py` 내장 `s1_fusion_score` 시그모이드 폴백 |
 | **Vector Search 2.0** | 엔드포인트 오류 또는 지연 스파이크 | 컨테이너 로컬 캐시 인기/시각 유사 인덱스 폴백 |
 
-운영 환경에서는 Warm ML `p95 < 50 ms`, `p99 < 100 ms`, 온라인 ECE 드리프트(`> 0.02` 알람), 품절 유출률 `0%`, 빈 슬레이트율 `< 0.1%`, LLM 일일 토큰 소진율 알람을 핵심 SLI/SLO로 두고, GCS 버전 아티팩트(`embeddings`, `lgbm.pkl`, `isotonic.pkl`)를 Cloud Run 리비전 카나리(`5% → 25% → 100%`)와 5편의 OPE/A/B 가드레일을 통과시켜 무중단 승격합니다.
+운영 환경에서는 Warm ML `p95 < 50 ms`, `p99 < 100 ms`, 온라인 ECE 드리프트(`> 0.02` 알람), 품절 유출률 `0%`, 빈 슬레이트율 `< 0.1%`, LLM 일일 토큰 소진율 알람을 핵심 SLI/SLO로 둡니다. 모델 배포 시에는 GCS 버전 아티팩트(`embeddings`, `lgbm.pkl`, `isotonic.pkl`)를 Cloud Run 리비전 카나리(`5% → 25% → 100%`)와 5편의 OPE/A/B 가드레일을 통과시켜 무중단 승격합니다.
 
 ---
 

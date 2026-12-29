@@ -220,7 +220,7 @@ Cloud Storage에 올라간 OKF 문서를 에이전트가 매 질의마다 직접
 }
 ```
 
-3편에서 구현하는 [`tools_gcs.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase2_agent/tools_gcs.py)는 프로세스 공유 120초 TTL 캐시로 이 `okf_manifest.json` 1개만 Cloud Storage에서 읽어 재사용합니다. 런타임에는 캐싱된 매니페스트에서 `trust_tier`, `status`, `is_stale`, `lob_scope`, `tags`를 먼저 필터링한 뒤, 실제로 답변에 필요한 본문 Markdown 1-2개만 선택적으로 다운로드하므로 N+1 병목이 사라집니다. 단, 프로덕션에서 15개 문서와 매니페스트를 덮어쓰기 업로드하면 배포 도중 버전 불일치나 404가 생길 수 있고 120초 TTL 때문에 긴급 정책 철회(Hot-Revoke) 시 인스턴스별 시차가 발생하므로, 실운영에서는 불변 버전 프리픽스(`v<sha>/`)에 전체 문서를 선업로드한 뒤 최신 매니페스트 포인터를 최종 스왑하고 Pub/Sub 이벤트로 즉시 캐시를 무효화합니다.
+3편에서 구현하는 [`tools_gcs.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase2_agent/tools_gcs.py)는 프로세스 공유 120초 TTL 캐시로 이 `okf_manifest.json` 1개만 Cloud Storage에서 읽어 재사용합니다. 런타임에는 캐싱된 매니페스트에서 `trust_tier`, `status`, `is_stale`, `lob_scope`, `tags`를 먼저 필터링한 뒤, 실제로 답변에 필요한 본문 Markdown 1-2개만 선택적으로 다운로드하므로 N+1 병목이 사라집니다. 단, 프로덕션에서 15개 문서와 매니페스트를 덮어쓰기 업로드하면 배포 도중 버전 불일치나 404가 생길 수 있고 120초 TTL 때문에 긴급 정책 철회(Hot-Revoke) 시 인스턴스별 시차가 발생합니다. 실운영에서는 불변 버전 프리픽스(`v<sha>/`)에 전체 문서를 먼저 올린 뒤 최신 매니페스트 포인터를 최종 교체하고, Pub/Sub 이벤트로 즉시 캐시를 무효화합니다.
 
 아래 그림은 로컬 CI 검증부터 매니페스트 생성, Cloud Storage 배포까지의 흐름입니다.
 
@@ -270,11 +270,11 @@ Cloud Storage에 올라간 OKF 문서를 에이전트가 매 질의마다 직접
   4. **Arm 4, 청크 예산 문서중복제거 (vs Arm 3)**: Arm 3과 유사한 약 `4.6k` 입력 토큰 예산 안에서 문서당 최대 1청크(Top-3)만 선택해 문서 슬롯 편중과 문서 내부 규칙 분절을 분리
   5. **Arm 5, 동일 토큰 예산 필터 청크 `Top-10` + 안내 (vs Arm 6)**: Arm 6과 비슷한 입력 토큰 예산(`11.3k` vs `14.2k`)이 되도록 필터 청크를 `Top-10`까지 확장해 토큰 예산 효과와 원자 문서 패키징 효과를 분리
   6. **Arm 6, OKF v0.3 원자 문서 컨텍스트**: 사전 필터 + 생명주기 제외 안내 + 문단 청크 대신 원자적 개념 문서 Top-3 전달
-* **평가 규모 및 비용**: 4개 표적 질의(`R_Q1`-`R_Q4`, `n=4, k=1`), `gemini-embedding-001` + `gemini-4-hydrogen`(`thinking_level="medium"`) 총 24회 라이브 LLM 호출, 합산 추정 생성 비용 약 `USD 0.474`
+* **평가 규모 및 비용**: 4개 표적 질의(`R_Q1`-`R_Q4`, `n=4, k=1`), `gemini-embedding-001` + `gemini-4-hydrogen`(`thinking_level="medium"`) 총 24회 실제 LLM API 호출, 합산 추정 생성 비용 약 `USD 0.474`
   * 표적 질의 4건 구성: `R_Q1`(2025 구정책 vs 2026 현행 반품완료월 차감 기준 및 대체 경위), `R_Q2`(Q4 미승인 초안 메모 적용 불가 판별 및 사유), `R_Q3`(`raw_orders` 8/15 중복 18건/24행 및 `QUALIFY ROW_NUMBER()` 규칙), `R_Q4`(공급망 정산 보류 5천만 원 상한 및 `md-lead`/`cs-lead` HITL 승인 경계).
   * 추정 비용은 `USD 1.50 / USD 7.50` per 1M 토큰 기준(모델 선정, 단가는 3편 1.2절 참조)이며 소규모 일회성 임베딩 비용은 제외했습니다.
 
-### 5.1 6개 비교군 라이브 테스트 결과
+### 5.1 6개 비교군 배포 테스트 결과
 
 | 평가 지표 | 1. 단순 RAG | 2. 필터 청크 | 3. + 제외 안내 | 4. + 문서중복제거 (vs Arm 3) | 5. 동일 토큰 `Top-10` + 안내 | 6. OKF v0.3 원자 문서 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |

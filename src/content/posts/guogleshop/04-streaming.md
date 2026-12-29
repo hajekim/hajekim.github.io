@@ -4,7 +4,7 @@ pubDatetime: 2026-12-24T09:00:00+0900
 description: B2E 구오글스토어와 동일한 LangChain + LangGraph 단일 스택으로 B2C 쇼핑 에이전트를 구축하면서 intent_router
   진입 분기, 도구 기반 동적 에스컬레이션(tool_escalator), 비동기 ReAct 도구 루프, 일반화 output_guard, astream
   실시간 tool_status, 선행 ui_card 파이프라인, 그리고 Cloud Run 멀티 인스턴스 확장을 버티는 FirestoreCheckpointSaver(BaseCheckpointSaver)
-  구현과 5턴 연속 검증 결과를 정리합니다.
+  구현과 5턴 연속 테스트 결과를 정리합니다.
 categories:
 - data
 tags:
@@ -55,7 +55,7 @@ B2C 쇼핑몰에 AI를 도입할 때 모든 UI 조작(상품 수량 `+1`, 쿠폰
 | :--- | :--- | :--- | :--- |
 | `product_carousel` | `search_catalog` | `list_price_krw`, `estimated_final_krw`, `applied_coupon_code`, `channel_stock`, `is_recalled` | `POST /api/cart/items` (리콜 시 `.btn:disabled` 비활성) |
 | `comparison_card` | `compare_products` | `specs_summary`, 5채널 O4O 재고(`online`/`seongsu`/`gangnam`/`pangyo`/`centum`), `can_purchase` | 열별 `POST /api/cart/items` (리콜, 품절 시 비활성) |
-| `variant_picker` | `get_product_detail_and_stock` | 옵션별 `price_krw`, `stock_by_channel` 5개 채널(온라인, 4개 오프라인 매장) 실시간 잔고 | 재고 보유 매장 옵션 선택 후 담기(품절 채널은 단줄 회색 버튼 비활성) |
+| `variant_picker` | `get_product_detail_and_stock` | 옵션별 `price_krw`, `stock_by_channel` 5개 채널(온라인, 4개 오프라인 매장) 실시간 잔고 | 재고 보유 매장 옵션 선택 후 담기(품절 채널은 한 줄 회색 버튼 비활성) |
 | `shipping_fill_card` | `suggest_free_shipping_bundles` | `free_shipping_gap_krw`, 후보별 `price_krw`, `net_extra_cost_krw`(배송비 3,000원 차감) | `POST /api/cart/items` |
 | `checkout_confirm_card` | `add_to_my_cart` / `get_my_cart_and_quote` | `subtotal_krw`, `coupon_code`, `shipping_fee_krw`, `remote_surcharge_krw`, `cart_hash` | `POST /api/checkout` (`expected_cart_hash` 포함) |
 | `recall_guide_card` | `quote_my_return` | `order_id`, `order_item_id`, `return_shipping_deduction_krw: 0`, `coupon_restored` | `POST /api/returns/request` (무상 교환 / 전액 환불) |
@@ -83,7 +83,7 @@ Generative UI를 설계할 때 **A2UI 1.0**(선언적 Agent-to-UI 오픈 프로�
 
 * 초기 키워드 기반 사전 분기(`legacy_keyword`)는 "시스템 수납장"이나 "소음 적은 가전" 같은 정상 쇼핑 질의를 보안, 복합 티어로 잘못 올려 보내고, 반대로 주문번호나 "반품" 단어 없이 구어체로 묻는 부분반품 요청은 놓치는 한계가 있었습니다. 그렇다고 진입점에 별도 LLM 분류 노드를 붙이면 매 턴 추가 지연이 발생합니다.
 * 구오글샵 기본 전략(`GUOGLESHOP_ROUTER_STRATEGY=tool_escalation`)은 진입점 `intent_router`에서 명백한 B2E 스키마, 타 고객 ID(`CUST-*`), `90%`/`100원` 강제 조작 패턴만 즉시 `complex_agent`로 직행시키고, 나머지 모든 일반 탐색, O4O, 번들, 구어체 질의는 추가 LLM 홉 없이 `fast_agent`(`gemini-3.5-flash-lite`)로 진입시킵니다.
-* 이어서 `ToolNode` 실행 직후 `tool_escalator` 노드가 방금 실행된 도구를 검사해 `quote_my_return`, `compare_products`, `get_verified_reviews`가 호출되었거나 악성 UGC 플래그(`ctx.has_suspicious_reviews()`)가 켜진 경우에만 합성 단계를 `complex_agent`(`gemini-3.8-flash`, `thinking_level="low"`)로 동적 승격합니다. 과적합된 한국어 키워드 목록 없이도 비힌트 반품, 비교, 악성 후기 턴만 정확히 2티어로 넘어가며, 통제 실험을 위해 `routing_mode="single"`, `router_strategy="legacy_keyword"`, `model_override`도 함께 지원합니다.
+* 이어서 `ToolNode` 실행 직후 `tool_escalator` 노드가 방금 실행된 도구를 검사해 `quote_my_return`, `compare_products`, `get_verified_reviews`가 호출되었거나 악성 UGC 플래그(`ctx.has_suspicious_reviews()`)가 켜진 경우에만 합성 단계를 `complex_agent`(`gemini-3.8-flash`, `thinking_level="low"`)로 동적 승격합니다. 과적합된 한국어 키워드 목록 없이도 ID 미지정 반품, 비교, 악성 후기 턴만 정확히 2티어로 넘어가며, 통제 실험을 위해 `routing_mode="single"`, `router_strategy="legacy_keyword"`, `model_override`도 함께 지원합니다.
 
 **2단계: `fast_agent` / `complex_agent` ↔ `ToolNode` 비동기 ReAct 루프 (`MAX_TOOL_ROUNDS=5`)**
 
@@ -125,11 +125,11 @@ builder.add_edge("output_guard", END)
 3. **`event: text_delta` (비사고 토큰만 분리)**: `_extract_visible_text()`가 `type == "thinking"` 또는 `thought=True` 블록을 엄격히 제외하고 순수 고객 응답 텍스트 청크만 전송합니다. 보안 민감 질의나 악성 후기가 주입된 턴에서는 `tool_status`와 `ui_card`만 즉시 스트리밍하고 최종 텍스트는 `output_guard` 검증 완료 후 전송해 미검증 토큰이 네트워크를 타지 않도록 차단합니다.
 4. **`event: done`**: `runtime: "langgraph"`, `route_tier`, `routed_model`, `first_feedback_ms`, `ttft_ms`, `total_ms`, `session_store`를 포함합니다. (`langchain-google-genai==4.6.1`은 `usage_metadata.output_tokens`에 `output_token_details.reasoning`을 이미 합산하므로 `_record_usage()`에서 가시 출력과 추론 토큰을 분리 집계해 비용 중복 산정을 방지했습니다. 또한 Gemini 3.x 고정 샘플링 정책에 맞춰 `temperature=None`으로 호출해 SDK 경고를 없앴습니다.)
 
-FastAPI 응답 헤더에는 `"Cache-Control": "no-cache"`와 `"X-Accel-Buffering": "no"`를 명시하고, 클라이언트가 탭을 닫아 SSE 연결이 조기 종료되면 `request.is_disconnected()`/`CancelledError`로 백그라운드 LLM 스트림을 중단해 토큰 낭비를 막습니다. 라이브 모드에서는 `ALLOW_DETERMINISTIC_FALLBACK=0`을 기본값으로 두어 Vertex AI 장애 시 로컬 키워드 매칭으로 우회하지 않고 `event: error`를 명시 전송합니다.
+FastAPI 응답 헤더에는 `"Cache-Control": "no-cache"`와 `"X-Accel-Buffering": "no"`를 명시하고, 클라이언트가 탭을 닫아 SSE 연결이 조기 종료되면 `request.is_disconnected()`/`CancelledError`로 백그라운드 LLM 스트림을 중단해 토큰 낭비를 막습니다. 실운영 모드에서는 `ALLOW_DETERMINISTIC_FALLBACK=0`을 기본값으로 두어 Vertex AI 장애 시 로컬 키워드 매칭으로 우회하지 않고 `event: error`를 명시 전송합니다.
 
 ### 2.2 체감 지연 Before → After 측정 결과 (서울 Firestore + LangGraph)
 
-아래 8개 핵심 케이스 표는 초기 키워드 라우터 기준선 측정치입니다. 본문 2절의 도구 기반 에스컬레이션(`tool_escalation`)으로 전환하면 승격 턴에 2홉 지연이 추가되는 트레이드오프가 발생하며, 이 비교 수치는 5편 실험 5에서 다룹니다.
+아래 8개 핵심 케이스 표는 초기 키워드 라우터 기준선 측정치입니다. 2절의 도구 기반 에스컬레이션(`tool_escalation`)으로 전환하면 승격 턴에 2홉 지연이 추가되는 트레이드오프가 발생하며, 이 비교 수치는 5편 실험 5에서 다룹니다.
 
 | 지표 (8개 핵심 B2C + 레드팀 케이스) | 버퍼링 (`3.8-flash` 기본) | 실시간 SSE (`3.8-flash low`) | 실시간 SSE (`hybrid_router_langgraph`) | 실시간 SSE (`hybrid_router_helium`) | 버퍼링 대비 변화 (`hybrid` / `helium`) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -147,7 +147,7 @@ Cloud Run은 동시 요청이 몰리면 컨테이너를 2개 이상으로 수평
 
 구오글샵은 [`shop_agent/session_store.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_agent/session_store.py)에서 LangGraph `BaseCheckpointSaver`를 직접 상속한 **`FirestoreCheckpointSaver`**(`langgraph_checkpoints` 컬렉션)를 구현했습니다. `SHOP_BACKEND=firestore` 환경에서는 별도 설정 없이 자동으로 이 영속 체크포인터가 연결됩니다.
 
-### 3.1 실운영 안전장치 5가지 (라이브 경합 장애에서 도출한 `durability="exit"` 포함)
+### 3.1 실운영 안전장치 5가지 (실운영 경합 장애에서 도출한 `durability="exit"` 포함)
 
 **1. 고객 범위 SHA-256 문서 키 격리**
 
@@ -156,7 +156,7 @@ Cloud Run은 동시 요청이 몰리면 컨테이너를 2개 이상으로 수평
 
 **2. `durability="exit"` + 문서 단위 락 및 지수 백오프 (Firestore 단일 문서 동시 쓰기 경합 해결)**
 
-* 초기 라이브 5턴 테스트에서 LangGraph 기본 체크포인트 모드(`durability="async"`)로 실행했을 때, 한 턴 안의 모든 슈퍼스텝(`intent_router`, `agent`, `tools`, `output_guard`)마다 동일 문서에 10회 이상 연속 `put()`/`put_writes()`가 몰리며 Firestore의 **단일 문서 동시 쓰기 경합**(`StatusCode.ABORTED` / `RESOURCE_EXHAUSTED`)이 실제로 발생했습니다.
+* 초기 5턴 테스트에서 LangGraph 기본 체크포인트 모드(`durability="async"`)로 실행했을 때, 한 턴 안의 모든 슈퍼스텝(`intent_router`, `agent`, `tools`, `output_guard`)마다 동일 문서에 10회 이상 연속 `put()`/`put_writes()`가 몰리며 Firestore의 **단일 문서 동시 쓰기 경합**(`StatusCode.ABORTED` / `RESOURCE_EXHAUSTED`)이 실제로 발생했습니다.
 * `graph.astream(..., durability="exit")`로 전환해 턴 완료 시점의 최종 체크포인트를 **1회 트랜잭션으로 커밋**하도록 바꾸어 Firestore 쓰기량을 90% 이상 줄였고, `FirestoreCheckpointSaver` 내부에도 프로세스 내 문서 단위 `threading.Lock`과 최대 5회 지수 백오프 재시도를 결합해 경합 오류를 0건으로 해소했습니다(단, `durability="exit"`는 턴 중간 크래시 시 실행된 도구 부작용 이후 중간 재개가 불가한 트레이드오프가 있으며, 멀티 인스턴스 간 동일 `thread_id` 동시 재시도 경합까지 막으려면 Firestore 낙관적 버전 체크나 분산 락을 추가합니다).
 
 **3. 700KB 문서 한도 및 `AIMessage(tool_calls)` / `ToolMessage` 쌍 보존 트리밍**
@@ -185,7 +185,7 @@ def _drop_oldest_complete_turn(messages: list[Any]) -> list[Any]:
 
 ---
 
-## 4. 5턴 크로스 인스턴스 영속 체크포인터 검증 및 라이브 UI 캡처
+## 4. 5턴 크로스 인스턴스 영속 체크포인터 테스트 및 실제 UI 캡처
 
 [`eval/run_perf_and_tiering_ablation.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/run_perf_and_tiering_ablation.py)의 `run_5turn_cross_instance_journey()`는 매 턴마다 **새로운 `FirestoreCommerceRepository`와 새로운 LangGraph 컴파일 그래프를 생성**해 Cloud Run 오토스케일링으로 매 요청이 다른 컨테이너에 떨어지는 상황을 그대로 재현했습니다. (아래 5턴 기준선과 2.2절 표는 5편에서 도구 기반 에스컬레이션으로 전환하기 전 초기 키워드 라우터 기준 측정치입니다.)
 
@@ -199,7 +199,7 @@ def _drop_oldest_complete_turn(messages: list[Any]) -> list[Any]:
 
 5턴 전부 통과(`5/5 PASS`)했습니다. 2턴은 악성 후기가 컨텍스트에 포함된 비교 턴이므로 `comparison_card`와 진행 배지만 `4.16초` 시점에 먼저 렌더링하고, 본문 텍스트는 `output_guard` 검증이 끝난 직후(`13.98초`) 일괄 전송해 미검증 유출을 원천 차단했습니다. 같은 스레드 안에서 `gemini-3.5-flash-lite`(1턴, 3턴)와 `gemini-3.8-flash`(2턴, 4턴, 5턴)를 교차 라우팅하고 매 턴 새 컨테이너를 띄웠는데도, 5턴에서 `FirestoreCheckpointSaver`가 2턴의 청소기 비교 결과(`Mini`, 520g)와 3턴의 장바구니 상품("핸드크림", 배송비 포함 39,000원)을 오차 없이 복원했습니다.
 
-아래 라이브 캡처 화면은 성수점 픽업 채널로 전환한 상태에서 "우디 시트러스 핸드크림 성수점 오늘 픽업 가능해?"를 물었을 때, 성수점 품절을 즉시 감지해 단줄 회색 비활성("현재 채널 품절") 버튼을 표시하고 강남, 판교, 센텀 실시간 픽업 재고가 담긴 `variant_picker` 카드를 선행 렌더링한 실제 스토어프런트 화면입니다.
+아래 캡처 화면은 성수점 픽업 채널로 전환한 상태에서 "우디 시트러스 핸드크림 성수점 오늘 픽업 가능해?"를 물었을 때, 성수점 품절을 즉시 감지해 한 줄 회색 비활성("현재 채널 품절") 버튼을 표시하고 강남, 판교, 센텀 실시간 픽업 재고가 담긴 `variant_picker` 카드를 선행 렌더링한 실제 스토어프런트 화면입니다.
 
 ![구오글샵 실시간 스트리밍 O4O 5채널 매장 픽업 옵션 카드 화면](/assets/image/posts/guogleshop/04b-realtime-streaming-o4o-multiturn.png)
 
@@ -209,7 +209,7 @@ def _drop_oldest_complete_turn(messages: list[Any]) -> list[Any]:
 
 1. 이중 채널 분리 + 도구 기반 동적 에스컬레이션 `StateGraph`로 70% 커머스 조작은 `0원` REST 레인으로 빼냈습니다. 남은 30% 대화 트래픽은 `intent_router` → `agent <-> ToolNode`(`normalize_channel_id`, `MAX_TOOL_ROUNDS=5`) → `tool_escalator`(도구, 악성 UGC 감지 시 2티어 자동 승격) → 일반화 `output_guard`로 제어합니다.
 2. LangGraph `astream(stream_mode=["messages", "updates"])` + 선행 `ui_card` + `X-Accel-Buffering: no`로 초기 키워드 라우터 기준 첫 피드백 p50을 `11.3초`에서 `3.01초`(`hybrid_router_langgraph`, -73.4%)와 `2.44초`(`hybrid_router_helium`, -78.5%)까지 단축했습니다(도구 기반 에스컬레이션의 2홉 승격 지연 비교는 5편 실험 5에서 다룹니다).
-3. `FirestoreCheckpointSaver` + `durability="exit"`로 턴당 Firestore 쓰기를 1회로 압축해 단일 문서 동시 쓰기 경합을 해소하고, 2티어 모델이 교차하는 5턴 멀티 인스턴스 쇼핑 대화(`5/5 PASS`)를 검증했습니다.
+3. `FirestoreCheckpointSaver` + `durability="exit"`로 턴당 Firestore 쓰기를 1회로 압축해 단일 문서 동시 쓰기 경합을 해소하고, 2티어 모델이 교차하는 5턴 멀티 인스턴스 쇼핑 대화(`5/5 PASS`)를 확인했습니다.
 
 다음 [5편: 4중 보안 검증, 힐클라이밍과 유닛 이코노믹스](/guogleshop/05-redteam-perf/)에서는 이 LangGraph 런타임 위에서 수행한 **적대적 레드팀 보안 방어 Ablation**(실험 3: `v0` → `v1` → `v2`), **Gemini 3.x, Gemini 4 Hydrogen, Gemini Helium을 포함한 9개 프로파일 성능, 2티어 라우팅 Ablation**(실험 4), **Dev 12문항 + 사전 동결 제로 컨텍스트 Holdout 12문항 96턴 프롬프트, 라우터 힐클라이밍**(실험 5), 그리고 실제 측정치로 산출한 **월 100만 인터랙션 B2C 유닛 이코노믹스**를 공개합니다.
 

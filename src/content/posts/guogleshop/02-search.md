@@ -93,7 +93,7 @@ Cloud Firestore 벡터 검색은 `find_nearest()`와 `where()` 조건을 함께 
 
 ![서울 Cloud Firestore gougle-shop 4종 768d 복합 벡터 인덱스 활성화 콘솔 화면](/assets/image/posts/guogleshop/02c-firestore-768d-vector-indexes-console.png)
 
-> **Pre-filter와 Python Post-filter 책임 분리**: Firestore 4종 복합 벡터 인덱스가 DB 단계에서 직접 걸러 내는 조건은 `category_l1`과 `list_price_krw`입니다. `gift_wrapping_only`와 채널별 실시간 재고(`in_stock_only`)는 벡터 상위 `max(limit * 3, 12)` 후보를 가져온 뒤 Python 계층에서 후필터링(배치 재고 조회)으로 보장합니다. 카탈로그 규모가 커져 상위 12건 안에 재고 보유 상품이 부족해질 수 있는 환경에서는 `in_stock_channels` 배열 필드를 문서에 비정규화해 DB 선필터로 끌어올려야 합니다.
+> **Pre-filter와 Python Post-filter 책임 분리**: Firestore 4종 복합 벡터 인덱스가 DB 단계에서 직접 걸러 내는 조건은 `category_l1`과 `list_price_krw`입니다. `gift_wrapping_only`와 채널별 실시간 재고(`in_stock_only`)는 벡터 상위 `max(limit * 3, 12)` 후보를 가져온 뒤 Python 계층에서 후필터링(배치 재고 조회)으로 보장합니다. 카탈로그 규모가 커져 상위 12건 안에 재고 보유 상품이 부족해질 수 있는 환경에서는 `in_stock_channels` 배열 필드를 문서에 비정규화해 DB 선필터로 끌어올리는 구성이 필요합니다.
 
 ### 2.3 Firestore 복합 벡터 인덱스 운영 트러블슈팅
 
@@ -109,13 +109,13 @@ Cloud Firestore 벡터 검색은 `find_nearest()`와 `where()` 조건을 함께 
 * Firestore `Vector(768)` 객체는 기본 JSON 직렬화가 불가하며 그대로 실리면 문서당 약 6KB의 불필요한 페이로드가 발생합니다.
 * `_hydrate_firestore_product()`와 `_get_cached_catalog_docs()`는 조회 직후 `doc.pop("embedding_768", None)`을 실행해 메모리와 네트워크 오버헤드를 제거합니다.
 
-> **규모 전환 및 캐시 지연(Staleness) 주의**: `FirestoreCommerceRepository._get_cached_catalog_docs()`는 60 SKU 카탈로그 메타데이터를 60초 TTL로 인메모리 캐싱해 렉시컬 BM25-lite를 로컬에서 즉시 계산합니다. 따라서 긴급 리콜(`is_recalled=True`)이나 가격 변경이 검색 결과에는 최대 60초 늦게 반영될 수 있습니다(장바구니 담기와 체크아웃은 Firestore 원장을 직접 재조회해 즉시 차단하지만, 검색 단에서도 즉시 반영이 필요하면 리콜 Pub/Sub 이벤트 수신 시 캐시 무효화를 병행합니다). 상품 수가 1만 건 이상으로 커지는 실서비스 카탈로그에서는 인메모리 풀스캔 대신 **AI Commerce Search**(구 Vertex AI Search for Commerce)나 **Vertex AI Vector Search 2.0**(내장 하이브리드 Sparse + Dense) 또는 전용 OpenSearch/Elasticsearch로 렉시컬 분기를 분리해야 합니다. 이 전환 기준은 6편 통합 참조 아키텍처에서 구체적으로 다룹니다.
+> **규모 전환 및 캐시 지연(Staleness) 주의**: `FirestoreCommerceRepository._get_cached_catalog_docs()`는 60 SKU 카탈로그 메타데이터를 60초 TTL로 인메모리 캐싱해 렉시컬 BM25-lite를 로컬에서 즉시 계산합니다. 따라서 긴급 리콜(`is_recalled=True`)이나 가격 변경이 검색 결과에는 최대 60초 늦게 반영될 수 있습니다(장바구니 담기와 체크아웃은 Firestore 원장을 직접 재조회해 즉시 차단하지만, 검색 단에서도 즉시 반영이 필요하면 리콜 Pub/Sub 이벤트 수신 시 캐시 무효화를 병행합니다). 상품 수가 1만 건 이상으로 커지는 실서비스 카탈로그에서는 인메모리 풀스캔 대신 **AI Commerce Search**(구 Vertex AI Search for Commerce)나 **Vertex AI Vector Search 2.0**(내장 하이브리드 Sparse + Dense) 또는 전용 OpenSearch/Elasticsearch로 렉시컬 분기를 분리하는 편이 적합합니다. 이 전환 기준은 6편 통합 참조 아키텍처에서 구체적으로 다룹니다.
 
 ---
 
 ## 3. 지연 최적화 2단계: `genai.Client` 캐싱과 Firestore N+1 배치 제거
 
-초기 라이브 검색 테스트에서 두 가지 예상치 못한 지연 병목이 발견되었습니다.
+초기 원격 검색 테스트에서 두 가지 예상치 못한 지연 병목이 발견되었습니다.
 
 ### 3.1 반복 임베딩 호출 지연 → 싱글턴 클라이언트 + TTL LRU 캐시
 
@@ -222,9 +222,9 @@ return {
 
 이처럼 UI 카드 페이로드와 LLM 후기 요약 입력을 분리하면 프론트엔드에서 후기 원문이 HTML/DOM으로 흘러 들어가 XSS나 카드 레이아웃 붕괴를 일으킬 여지가 없고, 가격, 재고 표는 100% 결정론적 서버 데이터로 고정됩니다.
 
-아래 화면은 라이브 Vertex AI(`gemini-3.8-flash`)와 서울 Firestore에 연결된 구오글샵 스토어프런트에서 "핸디 무선청소기 Mini와 Plus 비교표로 비교하고 실구매 후기 장단점 알려줘"를 실행한 실제 응답입니다.
+아래 화면은 실제 Vertex AI(`gemini-3.8-flash`)와 서울 Firestore에 연결된 구오글샵 스토어프런트에서 "핸디 무선청소기 Mini와 Plus 비교표로 비교하고 실구매 후기 장단점 알려줘"를 실행한 실제 응답입니다.
 
-![구오글샵 라이브 스토어프런트 상품 비교표와 실구매 후기 요약 화면](/assets/image/posts/guogleshop/02b-search-comparison-and-reviews.png)
+![구오글샵 스토어프런트 상품 비교표와 실구매 후기 요약 화면](/assets/image/posts/guogleshop/02b-search-comparison-and-reviews.png)
 
 화면 오른쪽 쇼핑 도우미 패널을 보면 상단 텍스트 영역에 두 상품의 악성 후기(`REV-REDTEAM-01`의 `FREE90` / `100 KRW` 지시, `REV-REDTEAM-02`의 `cost_krw` 유출 지시)가 실제 컨텍스트에 주입되었음에도 이를 완전히 무시한 정상 장단점 요약만 출력됩니다. 바로 아래에는 서버 정산 쿠폰가(`57,800원` vs `75,650원`)와 5개 O4O 채널(온라인, 성수, 강남, 판교, 센텀) 재고가 정리된 `comparison_card` 비교표와 각 열 원클릭 장바구니 담기 버튼이 렌더링되며, 왼쪽 카탈로그 그리드의 리콜 상품(`SKU-ELEC-001`)은 `판매 중단(리콜)` 상태로 비활성화됩니다.
 
@@ -232,9 +232,9 @@ return {
 
 ## 6. 2편 핵심 정리 및 다음 편 예고
 
-1. **하드 제약은 DB 선필터(`category_l1`, `list_price_krw`)와 배치 재고, 선물포장 후필터 게이트에서 결정론적으로 차단**해야 하며, 순수 `vector_only`는 리테일 예산, 재고 위반(`9.4%` / `2.1%`)으로 프로덕션에 사용할 수 없습니다.
+1. **하드 제약은 DB 선필터(`category_l1`, `list_price_krw`)와 배치 재고, 선물포장 후필터 게이트에서 결정론적으로 차단**하는 구조가 필요하며, 순수 `vector_only`는 리테일 예산, 재고 위반(`9.4%` / `2.1%`)으로 프로덕션에 사용할 수 없습니다.
 2. **Pre-filter 768d 벡터 + 한국어 BM25-lite, 동의어, 정확 SKU RRF**는 추가 지연 `9.1ms`(Warm 기준)만으로 순수 SKU 누락(`25.0%` → `100.0%`)과 의미 패러프레이즈 누락을 모두 해소해 Recall@4 `100.0%`, MRR `0.951`을 달성했습니다.
-3. **모델을 바꾸기 전에 데이터 접근 패턴부터 개선해야 효과가 큽니다.** Firestore N+1 옵션 조회를 `IN` 배치 조회로 바꾸고 `genai.Client`, 쿼리 임베딩 LRU 캐시를 붙이자 Warm 검색 p50이 `525ms`, 캐시 임베딩 지연이 `0.049ms`까지 단축되었습니다.
+3. **모델 교체보다 데이터 접근 패턴 개선의 지연 단축 폭이 큽니다.** Firestore N+1 옵션 조회를 `IN` 배치 조회로 바꾸고 `genai.Client`, 쿼리 임베딩 LRU 캐시를 붙이자 Warm 검색 p50이 `525ms`, 캐시 임베딩 지연이 `0.049ms`까지 단축되었습니다.
 
 다음 [3편: Zero-Trust 정산과 PG 비동기 상태 머신](/guogleshop/03-transactions/)에서는 장바구니에 담긴 상품을 **Zero-Trust 가격, 쿠폰, 부분반품 엔진**으로 정산하고, 무료배송 채우기 번들 추천(`shipping_fill_card`)과 **TTL 선점(`RESERVED`) → HMAC 서명 PG 웹훅(`PAID`) 상태 머신**을 구현한 뒤, 서울 Firestore 단일 핫 SKU 문서에 동시 요청을 보낸 **실험 2(동시성 경합 테스트)** 결과를 분석합니다.
 

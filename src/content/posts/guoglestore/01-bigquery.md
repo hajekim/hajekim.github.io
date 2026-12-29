@@ -72,8 +72,15 @@ seriesOrder: 1
 
 정형 스키마 메타데이터와 비정형 정책 문서를 한쪽에 몰아넣거나 양쪽에 복제하면 곧바로 드리프트가 발생합니다. 구오글스토어 아키텍처는 단일 진실 원천(SSOT) 원칙에 따라 두 계층의 책임을 엄격히 분리합니다.
 
-* **BigQuery `AGENTS` 데이터셋 (정형 계층 SSOT)**: 물리 테이블, 컬럼 스키마, 테이블 그레인(grain), 기본키, 외래키, 모델 간 DAG 계보, 저카디널리티 enum 목록, 그리고 SQL 위생 규칙(중복 제거, 마트 우선 조회)을 담당합니다. 정책 개정 이력이나 장애 상세 서술은 넣지 않습니다.
-* **Cloud Storage `OKF v0.3` 번들 (비정형 계층 SSOT)**: 2026 현행 정책, 2025 폐기 정책(`superseded_by`), 8월 장애 사후보고서, 미승인 Q4 초안의 생명주기와 3단계 신뢰 등급을 담당합니다. 컬럼 전체 목록을 복제하지 않고 `bigquery://<PROJECT_ID>/...` URI로 물리 테이블만 교차 참조합니다.
+**BigQuery `AGENTS` 데이터셋 (정형 계층 SSOT)**
+
+* 물리 테이블, 컬럼 스키마, 테이블 그레인(grain), 기본키, 외래키, 모델 간 DAG 계보, 저카디널리티 enum 목록, 그리고 SQL 위생 규칙(중복 제거, 마트 우선 조회)을 담당합니다.
+* 정책 개정 이력이나 장애 상세 서술은 넣지 않습니다.
+
+**Cloud Storage `OKF v0.3` 번들 (비정형 계층 SSOT)**
+
+* 2026 현행 정책, 2025 폐기 정책(`superseded_by`), 8월 장애 사후보고서, 미승인 Q4 초안의 생명주기와 3단계 신뢰 등급을 담당합니다.
+* 컬럼 전체 목록을 복제하지 않고 `bigquery://<PROJECT_ID>/...` URI로 물리 테이블만 교차 참조합니다.
 
 아래 그림은 두 계층의 책임 경계와 교차 참조 방향을 보여 줍니다.
 
@@ -128,7 +135,7 @@ seriesOrder: 1
    * **구매확정월 인식 매출(공급가액, `confirmed_at` KST 기준)**: `item_status IN ('confirmed', 'returned') AND confirmed_at IS NOT NULL` 라인에 `(item_gross_krw - item_company_coupon_krw) / NUMERIC '1.1'` 반올림을 적용합니다. 플랫폼 부담 쿠폰(`item_platform_coupon_krw`)은 네이버 스마트스토어 정산 보전액으로 보아 차감하지 않습니다.
    * **반품완료월 차감 매출(공급가액, `completed_date` 월 기준)**: `refund_status = 'completed'`(`pending`, `rejected` 제외) 대상에 `refund_amount_krw / NUMERIC '1.1'` 반올림을 적용합니다. `refund_amount_krw`(`item_gross_krw - item_company_coupon_krw`)는 판매자 귀속 매출 취소액이며 `naver_smartstore` 반품 시 플랫폼 쿠폰 보전분 회수액까지 포함합니다.
 3. **3-CTE `UNION ALL` 기반 월 순매출 합산**: 주문월 GMV(`ordered_at`), 구매확정월 인식 매출(`confirmed_at`), 반품완료월 차감(`completed_date`) CTE를 `(revenue_month, channel_id, category_l1)`로 각각 집계한 뒤 `UNION ALL`과 `GROUP BY`로 합산합니다. 교차월 구매확정(83건)과 교차월 반품이 공존하므로 단일 월 `GROUP BY`나 `LEFT JOIN` 차감은 월별 귀속을 깨뜨립니다.
-4. **Non-additive `distinct_customers` 규칙**: 마트의 `distinct_customers`는 구매확정월(`confirmed_at` KST) CTE의 구매확정 고객 수(`COUNT(DISTINCT customer_id)`)로만 산출하고 GMV, 반품 CTE에서는 `NULL`로 둡니다. 동일 고객이 같은 달에 여러 채널이나 카테고리에서 구매할 수 있으므로, 전사 순고객 수나 ARPU를 구할 때 `SUM(distinct_customers)`로 합산하지 말고 원천 테이블에서 재집계해야 합니다.
+4. **Non-additive `distinct_customers` 규칙**: 마트의 `distinct_customers`는 구매확정월(`confirmed_at` KST) CTE의 구매확정 고객 수(`COUNT(DISTINCT customer_id)`)로만 산출하고 GMV, 반품 CTE에서는 `NULL`로 둡니다. 동일 고객이 같은 달에 여러 채널이나 카테고리에서 구매할 수 있으므로, 전사 순고객 수나 ARPU를 구할 때 `SUM(distinct_customers)`로 합산하면 중복 집계되므로 원천 테이블에서 재집계합니다.
 
 아래 그림은 GMV와 순매출 산출 경로, 그리고 `UNION ALL` 반품 귀속 흐름을 보여 줍니다.
 
@@ -224,7 +231,11 @@ ORDER BY 1;
 * **오프라인 직영점 POS 제약**:
   * `offline_store`(강남, 성수, 판교, 센텀) 주문과 반품 요청(`requested_at`)은 매장 영업시간(`10:00-21:59 KST`) 내로 제한합니다. 현장 결제는 즉시 구매확정(`confirmed_at = ordered_at`, `updated_at = ordered_at`)으로 처리해 미확정(`paid`), 부분취소, `naverpay`, `shipping_delay` 반품을 차단합니다.
   * 오프라인 매장은 민법, 소비자분쟁해결기준 적용 대상이며 실무에서는 POS 환불 전표 발행일에 매출을 취소하고 정산 시차를 분리 관리합니다. 여기서는 `completed_date` 2-9일 정산 시차로 통일해 9월 말 오프라인 단순 변심 2건도 `pending` 상태로 남습니다.
-* **타임스탬프 인과 무결성 및 PG 웹훅 시점**: `2026-08-15` PG 중복 웹훅 24행은 결제 당일(`2026-08-15` KST, `order_status = 'paid'`)에 기록되고 최종 확정 이벤트 1행만 후행 `confirmed`로 적재됩니다. 전체 주문에서 `updated_at >= MAX(item.confirmed_at)` 및 `updated_at <= 2026-09-30 22:00 KST`를 강제해 시간 역전과 컷오프 이탈을 0건으로 유지합니다.
+
+**타임스탬프 인과 무결성 및 PG 웹훅 시점**
+
+* `2026-08-15` PG 중복 웹훅 24행은 결제 당일(`2026-08-15` KST, `order_status = 'paid'`)에 기록되고 최종 확정 이벤트 1행만 후행 `confirmed`로 적재됩니다.
+* 전체 주문에서 `updated_at >= MAX(item.confirmed_at)` 및 `updated_at <= 2026-09-30 22:00 KST`를 강제해 시간 역전과 컷오프 이탈을 0건으로 유지합니다.
 * **리콜 출고 보류 및 환불 마감 정합성**:
   * 8월 말 미확정(`paid`) 12건은 형제 공용 부품 SKU(`SKU-LIV-001`, `SKU-LIV-002`)의 온라인 출고 보류 코호트로 한정해 리콜 기간(`2026-08-25`-`08-31`) 온라인 출고 누출을 `0건`으로 차단했습니다.
   * 1-8월 비리콜 미처리 반품은 전자상거래법 제17조 제3항(판매자 귀책 청약철회 거절 금지)을 지켜 단순 변심(`change_of_mind`) 건만 `rejected`로 종결했습니다. 이에 따라 `pending` 반품은 8월 고위험 배터리 결함 검수 대기 5건과 9월 말 컷오프 직전 접수 4건(총 9건)으로만 남습니다.
@@ -252,17 +263,36 @@ ORDER BY 1;
 
 실무 관점에서 네 가지 설계 포인트를 반영했습니다.
 
-* **이중 타깃과 방언 일치**: 로컬 무과금 테스트는 `[project.optional-dependencies] dbt-local`(`dbt-duckdb==1.12.0`)로 실행합니다. [`macros/sql_dialect.sql`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/dbt_project/macros/sql_dialect.sql) 매크로가 BigQuery(`NUMERIC '1.1'` + `ROUND_HALF_AWAY_FROM_ZERO`)와 DuckDB(`DECIMAL`) 방언 차이를 흡수해 159행, 9개월 전체 `±0 KRW` 일치를 강제합니다.
+**이중 타깃과 방언 일치**
+
+* 로컬 무과금 테스트는 `[project.optional-dependencies] dbt-local`(`dbt-duckdb==1.12.0`)로 실행합니다.
+* [`macros/sql_dialect.sql`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/dbt_project/macros/sql_dialect.sql) 매크로가 BigQuery(`NUMERIC '1.1'` + `ROUND_HALF_AWAY_FROM_ZERO`)와 DuckDB(`DECIMAL`) 방언 차이를 흡수해 159행, 9개월 전체 `±0 KRW` 일치를 강제합니다.
 * **라이브 `dbt-bigquery` 의존성 격리**: `dbt-bigquery==1.12.5`의 하위 의존성(`google-cloud-aiplatform`)이 `google-genai<3.0.0`을 요구하므로, 메인 에이전트 환경(`google-genai==3.12.0`)과 충돌하지 않도록 `uvx --from dbt-core==1.12.8 --with dbt-bigquery==1.12.5` 격리 환경에서 실행합니다.
-* **원천 7개 전량 등록**: `source.guoglestore.guoglestore_raw.*` 원천 7개를 `AGENTS.DBT_MODEL`에 빠짐없이 등록합니다. 마트 모델만 넣고 원천을 생략하면 `AGENTS.DBT_COLUMN.model_unique_id` 조인 시 고아 컬럼이 생기고 `DBT_DEPENDENCY` 계보가 끊깁니다. `meta.resource_type`에 `'source'`와 `'model'`을 명시하고 DuckDB 전용 `external_location` 키는 동기화 시 제거합니다.
-* **외래키 계보와 품질 테스트의 단일화**: dbt의 기본 `depends_on`은 `source → mart` 간선 5개만 기록합니다. 원천 테이블 간 6개 외래키를 `sources.yml`의 dbt `relationships` 테스트로 선언해 두면, `dbt test`가 참조 무결성을 실제 검증하는 동시에 `sync_agents_schema.py`가 같은 선언에서 `foreign_key` 간선 6개를 자동 추출해 총 11개 DAG 간선을 유지합니다.
+
+**원천 7개 전량 등록**
+
+* `source.guoglestore.guoglestore_raw.*` 원천 7개를 `AGENTS.DBT_MODEL`에 빠짐없이 등록합니다.
+* 마트 모델만 넣고 원천을 생략하면 `AGENTS.DBT_COLUMN.model_unique_id` 조인 시 고아 컬럼이 생기고 `DBT_DEPENDENCY` 계보가 끊깁니다.
+* `meta.resource_type`에 `'source'`와 `'model'`을 명시하고 DuckDB 전용 `external_location` 키는 동기화 시 제거합니다.
+
+**외래키 계보와 품질 테스트의 단일화**
+
+* dbt의 기본 `depends_on`은 `source → mart` 간선 5개만 기록합니다.
+* 원천 테이블 간 6개 외래키를 `sources.yml`의 dbt `relationships` 테스트로 선언해 두면, `dbt test`가 참조 무결성을 실제 검증하는 동시에 `sync_agents_schema.py`가 같은 선언에서 `foreign_key` 간선 6개를 자동 추출해 총 11개 DAG 간선을 유지합니다.
 
 ### 4.2 BigQuery 네이티브 `JSON` 적재 함정과 enum, 스킬 작성 원칙
 
 `phase1_data/sync_agents_schema.py`를 BigQuery에 적재하면서 가장 주의해야 하는 함정은 **`meta` 컬럼의 네이티브 `JSON` 이중 인코딩**입니다.
 
-* **함정**: `bigquery.SchemaField("meta", "JSON")` 테이블에 `client.load_table_from_json(rows, ...)`을 호출할 때 파이썬 딕셔너리를 `json.dumps(meta)`로 변환해 넘기면 안 됩니다. 문자열 리터럴로 저장되어 `JSON_VALUE`로 `owner` 키를 조회할 때 `NULL`이 반환됩니다.
-* **해결**: `load_table_from_json`에는 파이썬 `dict` 객체를 그대로 전달해야 BigQuery 네이티브 `JSON` 객체로 적재됩니다. [BigQuery JSON 데이터 작업 문서](https://cloud.google.com/bigquery/docs/json-data) 기준대로 적재한 뒤, CI 스모크 테스트에서 아래 쿼리로 8건이 모두 정상 추출되는지 확인합니다.
+**함정**
+
+* `bigquery.SchemaField("meta", "JSON")` 테이블에 `client.load_table_from_json(rows, ...)`을 호출할 때 파이썬 딕셔너리를 `json.dumps(meta)`로 변환해 넘기면 안 됩니다.
+* 문자열 리터럴로 저장되어 `JSON_VALUE`로 `owner` 키를 조회할 때 `NULL`이 반환됩니다.
+
+**해결**
+
+* `load_table_from_json`에는 파이썬 `dict` 객체를 그대로 전달해야 BigQuery 네이티브 `JSON` 객체로 적재됩니다.
+* [BigQuery JSON 데이터 작업 문서](https://cloud.google.com/bigquery/docs/json-data) 기준대로 적재한 뒤, CI 스모크 테스트에서 아래 쿼리로 8건이 모두 정상 추출되는지 확인합니다.
 
 ```sql
 SELECT COUNT(*) AS valid_owners
@@ -311,11 +341,11 @@ WHERE JSON_VALUE(meta, '$.owner') IS NOT NULL;
 
 ## 5. Local-First 무과금 테스트에서 Google Cloud 승격, 배포까지
 
-에이전트 데이터 계층을 처음부터 클라우드에서 수작업으로 맞추면 스키마 오타나 회계 산식 오류를 잡는 데 불필요한 시간과 비용이 듭니다. 구오글스토어는 **로컬 무과금 테스트 → 승격 기준 확인 → Google Cloud 배포 및 라이브 스모크 테스트**의 3단계로 운영합니다.
+에이전트 데이터 계층을 처음부터 클라우드에서 수작업으로 맞추면 스키마 오타나 회계 산식 오류를 잡는 데 불필요한 시간과 비용이 듭니다. 구오글스토어는 **로컬 무과금 테스트 → 승격 기준 확인 → Google Cloud 배포 및 클라우드 스모크 테스트**의 3단계로 운영합니다.
 
 ### 5.1 1단계: 로컬 무과금 테스트 (비용 0 KRW)
 
-`hajekim/blog-labs` (`gougle-store/`) 디렉토리에서 아래 명령으로 데이터 생성, `AGENTS` JSONL 드라이런, 회계, 채널, 공급망 불변식 테스트를 클라우드 과금 없이 끝냅니다.
+`hajekim/blog-labs` (`gougle-store/`) 디렉터리에서 아래 명령으로 데이터 생성, `AGENTS` JSONL 드라이런, 회계, 채널, 공급망 불변식 테스트를 클라우드 과금 없이 끝냅니다.
 
 ```bash
 # 1. 결정론적 CSV, 원천 문서, Ground Truth 생성
@@ -342,9 +372,9 @@ WHERE JSON_VALUE(meta, '$.owner') IS NOT NULL;
 | 환경 변수, 마스킹 분리 | `GOOGLE_CLOUD_PROJECT`, `GUOGLESTORE_BUCKET` 환경 변수 주입 (코드 내 프로젝트 ID 하드코딩 금지) |
 | 운영 규모 판단 | 팀원, 에이전트 공유 조회, BigQuery IAM Read-Only 권한 격리 및 `maximum_bytes_billed` 가드레일 필요 시 승격 |
 
-### 5.3 3단계: BigQuery 배포 및 라이브 스모크 테스트 결과
+### 5.3 3단계: BigQuery 배포 및 클라우드 스모크 테스트 결과
 
-환경 변수를 설정하고 [`phase1_data/deploy_gcp.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase1_data/deploy_gcp.py)를 실행하면 `guoglestore_raw`(7), `guoglestore_mart`(1), `AGENTS`(5)를 일괄 적재한 뒤 라이브 스모크 테스트까지 자동으로 수행합니다(크로스 리전 조회 오류를 막기 위해 BigQuery 데이터셋 로케이션은 5편 Cloud Run과 동일 리전인 `us-central1` 또는 서울 프로덕션 기준 `asia-northeast3`로 맞춥니다). `--run-dbt` 옵션을 붙이면 마트 CSV 빠른 적재 대신 격리된 `dbt-bigquery`로 `guoglestore_mart`를 직접 빌드합니다.
+환경 변수를 설정하고 [`phase1_data/deploy_gcp.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase1_data/deploy_gcp.py)를 실행하면 `guoglestore_raw`(7), `guoglestore_mart`(1), `AGENTS`(5)를 일괄 적재한 뒤 클라우드 스모크 테스트까지 자동으로 수행합니다(크로스 리전 조회 오류를 막기 위해 BigQuery 데이터셋 로케이션은 5편 Cloud Run과 동일 리전인 `us-central1` 또는 서울 프로덕션 기준 `asia-northeast3`로 맞춥니다). `--run-dbt` 옵션을 붙이면 마트 CSV 빠른 적재 대신 격리된 `dbt-bigquery`로 `guoglestore_mart`를 직접 빌드합니다.
 
 ```bash
 export GOOGLE_CLOUD_PROJECT=<PROJECT_ID>
@@ -352,7 +382,7 @@ export GUOGLESTORE_BUCKET=<BUCKET>
 .venv/bin/python phase1_data/deploy_gcp.py --run-dbt
 ```
 
-라이브 BigQuery 환경에서 실행한 스모크 테스트 결과는 다음과 같습니다.
+실제 BigQuery 환경에서 실행한 스모크 테스트 결과는 다음과 같습니다.
 
 * **행 수 및 카탈로그 무결성**: 원천 7개 + 마트 1개(159행) 전량 일치, `AGENTS.DBT_COLUMN` 고아 컬럼 0건(65개 컬럼 전원 매칭), `AGENTS.DBT_DEPENDENCY` 계보 간선 11건 확인
 * **네이티브 `JSON` 검증**: `AGENTS.DBT_MODEL.meta`의 `JSON_VALUE` `owner` 추출 확인 8건 전원 통과 (이중 인코딩 없음)

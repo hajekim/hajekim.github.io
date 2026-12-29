@@ -2,7 +2,7 @@
 title: '[구오글스타일 RecSys 4/7] 추천에서 LLM의 역할과 지연, 비용 한계'
 pubDatetime: 2026-12-30T08:10:00+0900
 description: 패션 추천 파이프라인에서 Vertex AI Gemini(gemini-3.5-flash-lite, gemini-3.8-flash)를
-  직접 랭킹, Top-20 리랭킹, 오프라인 신상품 태깅으로 라이브 테스트한 Exp 3 결과, 4단계 JSON 폴백 및 환각 ID 차단 코드, 그리고
+  직접 랭킹, Top-20 리랭킹, 오프라인 신상품 태깅으로 배포 테스트한 Exp 3 결과, 4단계 JSON 폴백 및 환각 ID 차단 코드, 그리고
   Structured Output, Batch API, 캐싱, 표시광고법 가드레일까지 프로덕션 LLM Ops를 정리합니다.
 categories:
 - data
@@ -21,13 +21,13 @@ seriesOrder: 4
 
 추천 시스템 설계에서는 ML 모델 대신 사용자 이력과 상품 후보를 LLM 프롬프트에 넣어 직접 정렬할 수 있는지 자주 논의됩니다.
 
-이를 수치로 확인하기 위해 [`style_llm/fashion_llm.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_llm/fashion_llm.py)와 [`eval/run_exp3_llm_role.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/run_exp3_llm_role.py)를 작성해 실제 Vertex AI 엔드포인트(`gemini-3.5-flash-lite`, `gemini-3.8-flash`)를 `Held-Out T4` 20개 사용자 세션에 대해 라이브 호출했습니다. 모든 온라인 호출은 지연과 출력 비용을 제어하기 위해 `thinking_budget=0`으로 설정했고, 실제 입출력 토큰(`usage_metadata`)을 기준으로 월 100만 추천 요청당 비용(2026년 도입 단가 및 2027년 표준 단가)을 환산했습니다.
+이를 수치로 확인하기 위해 [`style_llm/fashion_llm.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_llm/fashion_llm.py)와 [`eval/run_exp3_llm_role.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/run_exp3_llm_role.py)를 작성해 실제 Vertex AI 엔드포인트(`gemini-3.5-flash-lite`, `gemini-3.8-flash`)를 `Held-Out T4` 20개 사용자 세션에 대해 API 호출했습니다. 모든 온라인 호출은 지연과 출력 비용을 제어하기 위해 `thinking_budget=0`으로 설정했고, 실제 입출력 토큰(`usage_metadata`)을 기준으로 월 100만 추천 요청당 비용(2026년 도입 단가 및 2027년 표준 단가)을 환산했습니다.
 
 <!--more-->
 
 ---
 
-## 1. Exp 3 라이브 테스트: 토큰 단가, 정확도 vs 계절 문맥, 지연과 비용
+## 1. Exp 3 배포 테스트: 토큰 단가, 정확도 vs 계절 문맥, 지연과 비용
 
 Exp 3(`eval/run_exp3_llm_role.py`)은 `Held-Out T4` 20개 세션마다 사용자당 음성 39개를 포함한 후보 풀을 구성합니다. `llm_direct_top40_lite`는 Stage 1 `s1_fusion_score` Top-40을 LLM에 바로 넘기고, `lgbm_plus_*` 두 모드는 Stage 2 LightGBM Top-20을 넘깁니다. 프롬프트에는 사용자 요약(선호 브랜드 상위 3개, 선호 카테고리 상위 2개, 평균 구매가)과 현재 월, 서울 평균 기온, 그리고 후보별 `item_id`, `brand`, `price`, `season`, `title[:90]`을 직렬화해 입력합니다.
 
@@ -47,7 +47,7 @@ Exp 3(`eval/run_exp3_llm_role.py`)은 `Held-Out T4` 20개 세션마다 사용자
 | `lgbm_plus_gemini_35_lite_rerank` | 0.2710 | 43.67% | **0.8506** | 1,323.9 ms | 1,662.8 ms | `$985.59` | `$985.59` |
 | `lgbm_plus_gemini_38_flash_rerank` | 0.2621 | 47.83% | **0.8996** | 2,908.4 ms | 4,316.4 ms | `$1,770.97` | `$3,541.95` |
 
-테스트 결과 ML 모델과 LLM은 서로 다른 축에서 강점을 보입니다. 표에서 `lightgbm_only`의 지연(`1.2 ms`)은 Exp 3에서 세션별 재측정 대신 Stage 2 참조 상수로 기입한 값이며, `$0.00`은 LLM 토큰 비용만 산정한 수치입니다. 20개 라이브 세션 표본은 호출당 지연과 토큰 단가 추산에는 충분하지만, 미세한 오프라인 순위 격차에 대한 통계적 검정력은 제한적이므로 큰 폭의 구조적 경향 위주로 해석합니다.
+테스트 결과 ML 모델과 LLM은 서로 다른 축에서 강점을 보입니다. 표에서 `lightgbm_only`의 지연(`1.2 ms`)은 Exp 3에서 세션별 재측정 대신 Stage 2 참조 상수로 기입한 값이며, `$0.00`은 LLM 토큰 비용만 산정한 수치입니다. 20개 세션 표본은 호출당 지연과 토큰 단가 추산에는 충분하지만, 미세한 오프라인 순위 격차에 대한 통계적 검정력은 제한적이므로 큰 폭의 구조적 경향 위주로 해석합니다.
 
 ### 1.1 Pure-LLM 직접 정렬(`llm_direct_top40_lite`)이 실패하는 세 가지 구조적 원인
 
@@ -66,9 +66,9 @@ LightGBM 상위 20개를 Gemini로 리랭킹하면 지표 방향이 엇갈립니
 
 주목할 지점은 `gemini-3.8-flash`의 `Recall@10`(`47.83%`)이 `gemini-3.5-flash-lite`(`43.67%`)보다 높고 LightGBM 단독(`50.17%`)에 근접하는데도 `NDCG@10`(`0.2621`)은 더 낮다는 점입니다. `gemini-3.8-flash`는 정답 상품을 Top-10 범위 안에 더 잘 유지하지만, 1-3위 최상단 슬롯에 서울 기온에 맞는 계절 상품을 강하게 끌어올리면서 할인 가중치(`1 / log2(rank + 1)`)가 큰 상위 구간의 과거 역시즌 정답 순위가 밀려났습니다.
 
-### 1.3 라이브 호출 네 가지 운영 방어 로직
+### 1.3 API 호출 네 가지 운영 방어 로직
 
-실제 Vertex AI 라이브 호출에서는 오프라인 테스트에서 보이지 않는 운영 이슈가 발생했습니다. `response_mime_type="application/json"`을 지정했더라도 경량 모델이 간헐적으로 객체(`{"ranked_ids": [...]}`) 대신 최상위 배열(`[...]`)을 반환하거나, 세션마다 신규 클라이언트를 생성하면 OAuth 토큰 갱신 및 TLS 재연결 과정에서 `SSLEOFError`가 발생했습니다. 또한 출력 토큰 한도(`max_output_tokens=600`) 절단이나 후보 외 환각 ID 생성도 발생할 수 있어 별도 방어가 필요했습니다. [`style_llm/fashion_llm.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_llm/fashion_llm.py)는 클라이언트 캐싱, 선형 백오프 재시도(`1.5초`, `3.0초`), 4단계 JSON 폴백 파서, `valid_ids` 환각 차단 및 LightGBM 순위 백필 네 가지 방어 로직을 적용했습니다.
+실제 Vertex AI API 호출에서는 오프라인 테스트에서 보이지 않는 운영 이슈가 발생했습니다. `response_mime_type="application/json"`을 지정했더라도 경량 모델이 간헐적으로 객체(`{"ranked_ids": [...]}`) 대신 최상위 배열(`[...]`)을 반환하거나, 세션마다 신규 클라이언트를 생성하면 OAuth 토큰 갱신 및 TLS 재연결 과정에서 `SSLEOFError`가 발생했습니다. 또한 출력 토큰 한도(`max_output_tokens=600`) 절단이나 후보 외 환각 ID 생성도 발생할 수 있어 별도 방어가 필요했습니다. [`style_llm/fashion_llm.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_llm/fashion_llm.py)는 클라이언트 캐싱, 선형 백오프 재시도(`1.5초`, `3.0초`), 4단계 JSON 폴백 파서, `valid_ids` 환각 차단 및 LightGBM 순위 백필 네 가지 방어 로직을 적용했습니다.
 
 ```python
 # style_llm/fashion_llm.py: 4-stage JSON fallback parser + valid_ids hallucination guard
@@ -162,7 +162,7 @@ Visual 벡터 검색은 "네이비 슬랙스와 비슷한 또 다른 네이비 �
 
 ### 2.3 확정된 Top-10에 대한 비동기 1줄 추천 사유 생성
 
-Stage 3에서 최종 Top-10 상품 목록이 확정된 뒤 상품 카드만 먼저 화면에 띄우고, 1줄 추천 사유는 비동기 백그라운드 호출로 뒤이어 채워 넣습니다. Exp 3 라이브 실행에서 `gemini-3.5-flash-lite` Top-20 리랭킹 시 상위 3개 상품에 대해 함께 생성된 한국어 추천 사유 예시는 다음과 같습니다. 프로덕션에서는 동일한 프롬프트 패턴을 Stage 3 확정 이후 비동기 경로로 분리합니다.
+Stage 3에서 최종 Top-10 상품 목록이 확정된 뒤 상품 카드만 먼저 화면에 띄우고, 1줄 추천 사유는 비동기 백그라운드 호출로 뒤이어 채워 넣습니다. Exp 3 실제 실행에서 `gemini-3.5-flash-lite` Top-20 리랭킹 시 상위 3개 상품에 대해 함께 생성된 한국어 추천 사유 예시는 다음과 같습니다. 프로덕션에서는 동일한 프롬프트 패턴을 Stage 3 확정 이후 비동기 경로로 분리합니다.
 
 - 3월 서울 세션(`B0BLXPNPQV`, 계절형): `"3월 서울의 쌀쌀한 날씨에 입기 좋은 따뜻한 풀집 플리스입니다."`
 - 12월 서울 세션(`B086DWC5BN`, 계절형): `"12월 겨울 날씨에 어울리는 따뜻한 패딩 베스트입니다."`
@@ -177,7 +177,7 @@ Stage 3에서 최종 Top-10 상품 목록이 확정된 뒤 상품 카드만 먼�
 
 ### 3.1 Structured Output과 온라인 Hard Timeout, Circuit Breaker 분리
 
-`response_mime_type="application/json"`은 유연하지만 최상위 배열 드리프트가 발생하므로, 프로덕션에서는 `response_schema` (**Constrained Decoding**)로 JSON 스키마를 강제하고 `valid_ids` allowlist를 이중 적용합니다. 또한 `fashion_llm.py`의 선형 백오프 재시도(`1.5초`, `3.0초`)는 오프라인 벤치마크용이며, 온라인 코디 경로에서는 p95가 `4.3초`에 달하는 `gemini-3.8-flash`를 동기 경로에서 제외하고 `gemini-3.5-flash-lite` 단일 모델에 재시도 없는 **Hard Timeout(`2,000-2,500 ms`, 사유 생성을 분리해 출력 토큰을 줄인 경우 `1,500 ms`) + Circuit Breaker**를 둡니다. 블랙프라이데이 같은 트래픽 급증 시 `429 Resource Exhausted`나 지연 스파이크가 터지면 즉시 Stage 3 ML 슬레이트로 폴백합니다.
+`response_mime_type="application/json"`은 유연하지만 최상위 배열 드리프트가 발생하므로, 프로덕션에서는 `response_schema` (**Constrained Decoding**)로 JSON 스키마를 강제하고 `valid_ids` allowlist를 이중 적용합니다. 또한 `fashion_llm.py`의 선형 백오프 재시도(`1.5초`, `3.0초`)는 오프라인 벤치마크용입니다. 온라인 코디 경로에서는 p95가 `4.3초`에 달하는 `gemini-3.8-flash`를 동기 경로에서 제외하고, `gemini-3.5-flash-lite` 단일 모델에 재시도 없는 **Hard Timeout(`2,000-2,500 ms`, 사유 생성 분리 시 `1,500 ms`) + Circuit Breaker**를 둡니다. 블랙프라이데이 같은 트래픽 급증 시 `429 Resource Exhausted`나 지연 스파이크가 터지면 즉시 Stage 3 ML 슬레이트로 폴백합니다.
 
 ### 3.2 비용 절감 레버: Batch API, PDP 캐싱과 한국어 출력 토큰 통제
 
