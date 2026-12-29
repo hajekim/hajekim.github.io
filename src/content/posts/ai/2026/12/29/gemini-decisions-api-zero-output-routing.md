@@ -1,5 +1,5 @@
 ---
-title: '출력 토큰 0원의 비생성 라우팅과 Eval: Gemini Decisions API (gemini-decision-2) 기반 가드레일과 LLM Judge 비용, 지연 절감 가이드'
+title: 'Gemini Decisions API: 출력 토큰 0원으로 라우팅과 가드레일 비용, 지연 줄이기'
 pubDatetime: 2026-12-29T17:55:00+0900
 description: '비생성 평가 전용 Gemini Decisions API(gemini-decision-2)의 API 계약, 4가지 구현 함정, Vertex AI 교차 A/B 벤치마크 결과(지연 3.99배 단축, 비용 26.79배 절감)를 정리했습니다. 회사나 국내 서비스에 도입할 때 따져볼 리전, 데이터 레지던시, ZDR 제약 및 Preview 폴백 아키텍처까지 다뤘습니다.'
 categories:
