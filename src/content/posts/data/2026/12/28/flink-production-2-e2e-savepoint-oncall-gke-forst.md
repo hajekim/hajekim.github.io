@@ -262,6 +262,18 @@ spec:
     state: running
 ```
 
+위 `FlinkDeployment` 전체 매니페스트(`k8s/flink-gke-production.yaml`), Kubernetes HA ConfigMap 권한용 RBAC(`k8s/flink-ha-rbac.yaml`), `flink-gs-fs-hadoop` 플러그인 포함 `Dockerfile`, 그리고 옵트인 GCS 체크포인트 검증 스크립트는 [hajekim/blog-labs/apache-flink-production](https://github.com/hajekim/blog-labs/tree/main/apache-flink-production)에서 바로 내려받을 수 있습니다.
+
+```bash
+git clone https://github.com/hajekim/blog-labs.git
+cd blog-labs/apache-flink-production
+uv run pytest -v
+
+# 선택: 로컬 Flink에서 GCS Checkpointing 검증 (ADC 및 flink-gs-fs-hadoop 플러그인 필요)
+export GOOGLE_CLOUD_PROJECT="[YOUR_PROJECT_ID]"
+uv run python scripts/run_benchmarks.py --scenarios idle --gcs-checkpoint-dir "gs://[YOUR_BUCKET]/flink-ops-lab/checkpoints"
+```
+
 ---
 
 ## 5. Flink 2.0+ ForSt 분리형 상태 백엔드의 제약과 1.20 LTS 전환 경계
@@ -290,6 +302,7 @@ spec:
 
 ## 참고 자료
 
+* [실습 및 배포 매니페스트: hajekim/blog-labs/apache-flink-production](https://github.com/hajekim/blog-labs/tree/main/apache-flink-production)
 * [Apache Flink 1.20 Docs: End-to-End Exactly-Once Kafka Connector](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/datastream/kafka/)
 * [Apache Flink 1.20 Docs: State Schema Evolution](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/fault-tolerance/serialization/schema_evolution/)
 * [Apache Flink 1.20 Docs: Savepoints & Upgrading Applications](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/state/savepoints/)

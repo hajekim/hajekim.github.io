@@ -45,6 +45,19 @@ seriesOrder: 1
 | **Lab B: 백프레셔 체크포인트 타임아웃** | 종료 시점 완료 6건 중 성공 3 / 실패 3(실패율 50%, 진행 중 1건 제외), 완료 건도 `3,860-3,978ms` | Unaligned + Buffer Debloating 적용 후 `13/13` 완료(100%), `391-905ms` | 오퍼레이터 상태 `0.00 MiB`인데 인플라이트 버퍼 직렬화로 스냅샷 `1.21-1.45 MiB` 증가, 처리량 감소(`5,459 → 2,960`) |
 | **Lab C: RocksDB 상태 폭주** | No TTL 기준 63초 만에 `8.99 MiB → 314.52 MiB` 선형 폭증 | 10s TTL + Compaction Filter 적용 후 `83.7-168.1 MiB` 톱니 상한 수렴 | 만료 즉시 삭제되지 않고 컴팩션 시점까지 지연 회수(피크 약 2배 디스크 여유), 컴팩션 직후 증분 업로드 크기 **3배 스파이크**(`28.0-28.4 → 83.8 MiB`) |
 
+`FlinkOpsPlaybookJob` 전체 Java 소스, `pom.xml`, Maven 미설치 환경용 빌드 스크립트(`scripts/build_jar.sh`), REST API 메트릭 수집 하네스(`scripts/run_benchmarks.py`)는 [hajekim/blog-labs/apache-flink-production](https://github.com/hajekim/blog-labs/tree/main/apache-flink-production)에 공개해 두었습니다.
+
+```bash
+git clone https://github.com/hajekim/blog-labs.git
+cd blog-labs/apache-flink-production
+uv run pytest -v
+
+# 로컬 Flink 1.20.x 클러스터에서 Lab A/B/C 재현
+export FLINK_HOME="/path/to/flink-1.20.4"
+bash scripts/build_jar.sh # 또는 mvn clean package
+uv run python scripts/run_benchmarks.py --scenarios idle,backpressure,state-ttl
+```
+
 ---
 
 ## 2. Lab A: 유휴 파티션 워터마크 정체와 Late Data DLQ
@@ -368,6 +381,7 @@ CREATE TABLE order_events (
 
 ## 참고 자료
 
+* [실습 및 재현 코드: hajekim/blog-labs/apache-flink-production](https://github.com/hajekim/blog-labs/tree/main/apache-flink-production)
 * [Apache Flink 1.20 Docs: Generating Watermarks, Idleness & Watermark Alignment](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/event-time/generating_watermarks/)
 * [Apache Flink 1.20 Docs: Checkpointing under Backpressure (Unaligned Checkpoints & Buffer Debloating)](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/state/checkpointing_under_backpressure/)
 * [Apache Flink 1.20 Docs: Working with State & State TTL](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/fault-tolerance/state/)
