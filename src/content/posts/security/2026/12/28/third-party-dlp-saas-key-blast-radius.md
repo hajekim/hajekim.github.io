@@ -261,7 +261,7 @@ kill_switch_runbook_tested: true
 
 한편 테스트에 사용한 샌드박스 GCP 프로젝트에는 Google Workspace 조직이 연결되어 있지 않습니다. 따라서 Workspace 감사 로그 연동은 실제 테넌트 수집 대신 Google 공식 문서를 기준으로 두 경로를 구분해 확인했습니다. 프로젝트 단위 서비스 스트리밍은 `Reporting > Data integrations > Cloud Logging export` 경로를 통해 `projects/PROJECT_ID/logs/workspaceauditlogs.googleapis.com%2Factivity`로 전달됩니다. 조직 단위 5종 감사 로그 공유(`Share data with Google Cloud services`, Access Transparency 별도)는 `cloudaudit.googleapis.com`의 `protoPayload` 스키마를 사용합니다. 주요 추적 필드는 `authenticationInfo.principalEmail`, `requestMetadata.callerIp`, `metadata.event[].parameter`입니다.
 
-5장의 Cloud DLP 신형 주민등록번호 미탐지 재현 스크립트와 4.3절의 사내 SaaS 온보딩 Policy-as-Code 검사기는 [hajekim/blog-labs/saas-ai-security](https://github.com/hajekim/blog-labs/tree/main/saas-ai-security)에 공개해 두었습니다. 모의 시뮬레이션 코드는 제외하고 실제 GCP 프로젝트나 YAML 매니페스트에 바로 실행할 수 있는 도구만 담았습니다.
+5장의 Cloud DLP 신형 주민등록번호 미탐지 재현 스크립트와 4.3절의 사내 SaaS 온보딩 Policy-as-Code 검사기는 [`blog-labs/saas-ai-security`](https://github.com/hajekim/blog-labs/tree/main/saas-ai-security)에 공개해 두었습니다. 모의 시뮬레이션 코드는 제외하고 실제 GCP 프로젝트나 YAML 매니페스트에 바로 실행할 수 있는 도구만 담았습니다.
 
 ```bash
 git clone https://github.com/hajekim/blog-labs.git

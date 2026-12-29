@@ -385,7 +385,7 @@ Enforced 승격 직후 경계 외부 호출에서 반환된 HTTP `403` 응답과
 
 모든 확인을 마친 뒤 `ge_vpcsc_lab_perimeter` 경계 삭제와 임시 샌드박스 프로젝트 삭제(`lifecycleState: DELETE_REQUESTED`)를 즉시 실행해 잔존 리소스가 남지 않도록 정리했습니다.
 
-5장의 Org Policy v2 조회 및 격리 샌드박스 VPC-SC 검증 스크립트(기본 `--dry-run` 미리보기, 종료 시 임시 경계 자동 삭제 포함)와 4.3절의 AI 커넥터 온보딩 Policy-as-Code 검사기는 [hajekim/blog-labs/saas-ai-security](https://github.com/hajekim/blog-labs/tree/main/saas-ai-security)에 공개해 두었습니다.
+5장의 Org Policy v2 조회 및 격리 샌드박스 VPC-SC 검증 스크립트(기본 `--dry-run` 미리보기, 종료 시 임시 경계 자동 삭제 포함)와 4.3절의 AI 커넥터 온보딩 Policy-as-Code 검사기는 [`blog-labs/saas-ai-security`](https://github.com/hajekim/blog-labs/tree/main/saas-ai-security)에 공개해 두었습니다.
 
 ```bash
 git clone https://github.com/hajekim/blog-labs.git
