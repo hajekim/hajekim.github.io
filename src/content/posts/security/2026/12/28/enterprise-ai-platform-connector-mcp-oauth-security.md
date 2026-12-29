@@ -406,7 +406,7 @@ uv run python scripts/check_onboarding_policy.py --type ai --date 2026-12-28 exa
 
 ---
 
-## 6. 한국 엔터프라이즈, 금융권 AI 플랫폼 도입 의사결정 매트릭스
+## 6. 기업 환경, 금융권 AI 플랫폼 도입 의사결정 매트릭스
 
 2026년 4월 20일 시행된 「전자금융감독규정 시행세칙」 제2조의3 및 `[별표 7]`(망분리 대체 정보보호통제)의 내부업무망 SaaS 망분리 예외는 **고유식별정보 또는 개인신용정보를 처리하지 않는** 업무지원용 SaaS에 한정됩니다. 고유식별정보나 개인신용정보가 저장된 저장소에 외부 AI 커넥터를 붙이면 `[별표 7]` 자체평가 대상이 아니라 망분리 예외 범위 자체에서 벗어납니다. 예외 대상에 해당하는 일반 협업 SaaS에 외부 AI 커넥터를 연결할 때도 제3자 앱 추가 기능 통제, 침해사고대응기관 보안성 평가, 반기 1회 자체평가 및 정보보호위원회 보고 요건을 충족해야 합니다.
 
@@ -429,7 +429,7 @@ uv run python scripts/check_onboarding_policy.py --type ai --date 2026-12-28 exa
 | :--- | :--- | :--- | :--- |
 | **Google Cloud, Workspace 표준화 금융 및 대기업** | **Gemini Enterprise** + VPC Service Controls(`discoveryengine.googleapis.com`, `connectors.googleapis.com`) + 비-GCP 연동 PSC + 민감 OU는 실시간 Federation 분리 | CMEK, DRZ(리전 고정), 조직 정책(`allowedDataSources`, `allowedEgressFqdns`, `disableCustomMcpServerConnector`) 제한, 사전 Oversharing 정리 | 고유식별정보 및 개인신용정보 미처리 전제 확인, 개인정보 보호법 제26조 위수탁 및 제28조의8 국외이전 최소화, VPC-SC 증적 및 `[별표 7]` 반기 자체평가, 정보보호위원회 보고 |
 | **멀티 SaaS(Workspace, M365, Slack) + 개발 조직 중심** | **Claude Enterprise** 또는 **ChatGPT Enterprise** 실시간 3LO/MCP 연동 (읽기 전용 기본, 쓰기 도구는 HITL 승인) | 원천 IdP(Workspace/Entra CAE) 앱 Allowlist, Compliance API + 원천 SaaS 이중 SIEM, 커스텀 MCP 게이트웨이(`aud`, `iss`, PKCE S256, Tool Pinning, DCR 차단) | No-Training 계약 + API ZDR/채팅 보존 정책 구분(Covered Models 예외 확인), 개인정보 보호법 제26조, 제28조의8 공개 및 벤더 24시간 통지 SLA |
-| **SMB 또는 규제 미정비 초기 도입 조직** | **커넥터 비활성화 상태의 독립 채팅, 프로젝트 활용** 우선, 수동 파일 업로드 시 브라우저 DLP 적용 | 전사 커넥터 기본 차단, 민감 개인정보 업로드 금지 정책, 관리자 승인 Allowlist 수립 후 단계적 개방 | 최소 권한 온보딩 전까지 OAuth 위임 표면 자체를 0으로 유지 |
+| **소규모 팀 또는 규제 미정비 초기 도입 조직** | **커넥터 비활성화 상태의 독립 채팅, 프로젝트 활용** 우선, 수동 파일 업로드 시 브라우저 DLP 적용 | 전사 커넥터 기본 차단, 민감 개인정보 업로드 금지 정책, 관리자 승인 Allowlist 수립 후 단계적 개방 | 최소 권한 온보딩 전까지 OAuth 위임 표면 자체를 0으로 유지 |
 
 실무 도입 순서를 하나로 정리하면 **원천 IdP(Google Workspace, Entra ID, Slack)의 비인가 앱 동의 차단 → 읽기 전용 커넥터 선행 개방 → 쓰기 도구와 커스텀 MCP는 게이트웨이와 이중 SIEM 구축 후 허용** 순서입니다. 어떤 엔터프라이즈 AI 플랫폼을 고르더라도 커넥터 활성화보다 원천 IdP 킬스위치와 사전 과다 공유 정리가 먼저입니다.
 
