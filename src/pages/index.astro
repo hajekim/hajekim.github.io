@@ -2,13 +2,11 @@
 import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import IconRss from "@/assets/icons/IconRss.svg";
-import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Socials from "@/components/Socials.astro";
 import Card from "@/components/Card.astro";
-import LinkButton from "@/components/LinkButton.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 import { getPublishedSeries } from "@/utils/getSeries";
 import { toTransitionName } from "@/utils/toTransitionName";
@@ -139,7 +137,7 @@ function formatDate(d: Date) {
                 href={getRelativeLocaleUrl(locale, "posts")}
                 class="text-accent text-sm font-medium whitespace-nowrap hover:underline"
               >
-                전체 글 보기 →
+                전체 글 보기 ({sortedPosts.length}) →
               </a>
             </div>
             <ul>
@@ -147,12 +145,6 @@ function formatDate(d: Date) {
                 <Card variant="h3" {...data} />
               ))}
             </ul>
-            <div class="mt-6">
-              <LinkButton href={getRelativeLocaleUrl(locale, "posts")}>
-                전체 글 보기 ({sortedPosts.length}편)
-                <IconArrowRight class="inline-block rtl:-rotate-180" />
-              </LinkButton>
-            </div>
           </section>
         )
       }
