@@ -22,8 +22,8 @@ Google은 2026년 11월 11일 비생성 평가 전용 인터페이스인 **Gemin
 
 2026년 12월 28일 기준 Google AI Studio 및 Vertex AI 공식 문서를 대조하고, Vertex AI `global` 엔드포인트에서 `gemini-decision-2`와 생성형 Structured JSON 기준선(`gemini-helium`)을 교차 A/B(Interleaved A/B) 방식으로 비교 테스트했습니다. API 계약과 플랫폼 차이, 공식 명세의 4가지 구현 함정, 재현 가능한 벤치마크 결과, 회사나 국내 서비스에 도입할 때 따져볼 리전 및 데이터 레지던시 제약을 다뤘습니다.
 
-<!--more-->
 
+<!--more-->
 ---
 
 ## 1. 생성형 Structured JSON 라우팅의 병목과 비생성 평가로의 전환
@@ -93,7 +93,7 @@ Gemini Decisions API는 Python `google-genai >= 3.2.0` 또는 Node.js 22+ `@goog
 
 ### 2.3 Vertex AI Python SDK 호출 예시
 
-Vertex AI에서 사용자 ADC(Application Default Credentials)로 `client.decisions.create`를 호출할 때 주의할 SDK 동작이 하나 있습니다. `genai.Client(enterprise=True, project=..., location=...)`에 `credentials` 객체를 직접 넘기지 않으면 SDK가 `client.decisions` 경로에서 ADC의 기본 quota project를 읽지 못하는 경우가 발생합니다. 사용자 ADC 환경에서는 `X-Goog-User-Project` 헤더를 함께 전달하고, 서비스 계정 환경에서는 해당 헤더를 생략합니다. 운영 서비스에서는 요청마다 클라이언트를 새로 생성하지 않고 프로세스 단위 싱글톤으로 재사용해 HTTP Keep-Alive 커넥션 풀을 유지해야 4.2절에서 확인한 최초 연결 TLS 지연 스파이크가 반복되지 않습니다.
+Vertex AI에서 사용자 ADC(Application Default Credentials)로 `client.decisions.create`를 호출할 때 주의할 SDK 동작이 하나 있습니다. `genai.Client(enterprise=True, project=..., location=...)`에 `credentials` 객체를 직접 넘기지 않으면 SDK가 `client.decisions` 경로에서 ADC의 기본 quota project를 읽지 못하는 경우가 발생합니다. 사용자 ADC 환경에서는 `X-Goog-User-Project` 헤더를 함께 전달하고, 서비스 계정 환경에서는 해당 헤더를 생략합니다. 운영 서비스에서는 요청마다 클라이언트를 새로 생성하지 않고 프로세스 단위 싱글톤으로 재사용합니다. HTTP Keep-Alive 커넥션 풀을 유지해야 4.2절에서 확인한 최초 연결 TLS 지연 스파이크가 반복되지 않습니다.
 
 ```python
 import os
@@ -153,7 +153,7 @@ Decisions API는 JSON 파싱 오류를 없애 주는 대신 확률 보정과 배
 
 Decisions API는 `choice` 질문의 `criteria` 딕셔너리 키를 요청 JSON에 적힌 순서대로 평가하지 않고 **UTF-8 바이트 알파벳순으로 정렬**한 뒤 모델에 전달합니다. 동률(Exact Tie)이 발생해도 알파벳순 첫 번째 키가 선택됩니다. 따라서 `"none_of_the_above"`나 `"other"` 같은 폴백(Catch-all) 키를 넣으면 `"security"`나 `"technical"`보다 앞쪽에 배치되어 위치 의존 설명이 어긋납니다.
 
-API 호출 테스트에서 동일한 입력과 동일한 폴백 설명문(`"None of the above categories apply"`)을 유지한 채 폴백 키 이름만 `"none_of_the_above"`(정렬 결과 `billing → none_of_the_above → security`)와 `"z_other"`(정렬 결과 `billing → security → z_other`)로 바꿔 호출한 결과, 선택 확률이 `0.987863`에서 `0.986430`으로 `0.001433` 변동했습니다. 실운영 코드에서는 `"z_other"`나 `"z_general_inquiry"`처럼 정렬 후 맨 끝에 오는 접두사를 쓰고, 배포 전 오프라인 가드(`routing.py`의 `audit_choice_criteria_keys`)로 키 순서를 검사하는 편이 적절합니다.
+테스트에서 동일한 입력과 동일한 폴백 설명문(`"None of the above categories apply"`)을 유지한 채 폴백 키 이름만 `"none_of_the_above"`(정렬 결과 `billing → none_of_the_above → security`)와 `"z_other"`(정렬 결과 `billing → security → z_other`)로 바꿔 실행한 결과, 선택 확률이 `0.987863`에서 `0.986430`으로 `0.001433` 변동했습니다. 실운영 코드에서는 `"z_other"`나 `"z_general_inquiry"`처럼 정렬 후 맨 끝에 오는 접두사를 쓰고, 배포 전 오프라인 가드(`routing.py`의 `audit_choice_criteria_keys`)로 키 순서를 검사하는 편이 적절합니다.
 
 ```python
 from collections.abc import Iterable, Mapping
@@ -197,7 +197,7 @@ def audit_choice_criteria_keys(criteria: Mapping[str, str]) -> ChoiceKeyOrderAud
 
 ### 3.2 `Decision 1` 대비 `Decision 2`의 확률 범위 및 `score` 신뢰도 산식 변경
 
-`gemini-decision-1`에서 `gemini-decision-2`로 마이그레이션하거나 클라이언트 검증 로직을 작성할 때 두 가지 수치 변경을 반영해야 합니다.
+`gemini-decision-1`에서 `gemini-decision-2`로 마이그레이션하거나 클라이언트 검증 로직을 작성할 때 두 가지 동작이 달라집니다.
 
 **`noul` 극단 확률 범위 확장**
 * `Decision 1`의 `[0.01, 0.99]` 구간에서 `Decision 2`의 `[0, 1]` 전체 범위로 확장
@@ -212,14 +212,14 @@ def audit_choice_criteria_keys(criteria: Mapping[str, str]) -> ChoiceKeyOrderAud
 
 Decisions API는 같은 요청에 담긴 질문들 사이에 교차 어텐션(Cross-Question Attention)을 적용하지 않지만, `gemini-decision-2`의 비정렬 배치 패킹(Unaligned Batch Packing) 특성 때문에 형제 질문(Sibling Questions)을 추가하거나 빼면 동일 질문의 확률 값이 미세하게 달라집니다.
 
-API 호출에서 동일 입력에 대해 `escalate_sre` 질문 1개만 단독 호출했을 때의 `noul` 값은 `0.92983192`였고, 12개 형제 질문과 함께 총 13개 질문 묶음으로 호출했을 때는 `0.93411576`으로 절대 오차 `0.00428384`가 발생했습니다. 따라서 라우팅이나 가드레일 임계값(`0.85`, `0.90` 등)은 단독 질문 테스트가 아니라 **실제 운영 요청에 들어가는 질문 묶음 구성 그대로** 보정해야 합니다.
+API 호출에서 동일 입력에 대해 `escalate_sre` 질문 1개만 단독 호출했을 때의 `noul` 값은 `0.92983192`였고, 12개 형제 질문과 함께 총 13개 질문 묶음으로 호출했을 때는 `0.93411576`으로 절대 오차 `0.00428384`가 발생했습니다. 따라서 라우팅이나 가드레일 임계값(`0.85`, `0.90` 등)은 단독 질문 테스트가 아니라 **실제 운영 요청에 들어가는 질문 묶음 구성 그대로** 보정합니다.
 
 ### 3.4 미지원 기능과 안전 필터 HTTP `400` 오류 처리
 
 Decisions API는 폐쇄형 평가에 특화된 대신 생성형 API의 여러 기능을 지원하지 않습니다.
 * **입력 블록 제약**: `tool-call`, `tool-result`, `thought`, 멀티턴 대화 이력 블록 미지원 (멀티턴 에이전트 로그 평가 시 `User: ... / Assistant: ...` 형태의 평문 텍스트로 직렬화 필요)
 * **플랫폼 기능 제약**: Context Caching, Batch API, Deferred Tier, Flex, Provisioned Throughput, Function Calling, Grounding, Thinking, System Instructions, Count Tokens API 미지원
-* **안전 필터 `400` 응답 처리**: 입력이나 질문이 안전 정책(`safety`, `prohibited_content`, `blocklist`, `image_safety`, `content_blocked`)에 걸리면 정상 JSON 대신 HTTP `400` 반환 (`google.genai.errors.APIError`의 `code == 400`은 재시도 루프로 보내지 말고 정책 차단으로 즉시 분기하고, `429`와 5xx만 별도 폴백 또는 제한된 백오프로 분리 처리)
+* **안전 필터 `400` 응답 처리**: 입력이나 질문이 안전 정책(`safety`, `prohibited_content`, `blocklist`, `image_safety`, `content_blocked`)에 걸리면 정상 JSON 대신 HTTP `400` 반환 (`google.genai.errors.APIError`의 `code == 400`은 재시도 없이 정책 차단으로 즉시 분기, `429`와 5xx만 제한된 백오프 또는 폴백 처리)
 * **프롬프트 인젝션 방어 한계**: 비신뢰 사용자 `input`이 질문 `instructions`를 덮어쓰려 시도할 수 있으므로, 고위험 쓰기 도구 호출 전에는 결정론적 권한 검증과 이중화 필수
 
 ---
@@ -228,15 +228,15 @@ Decisions API는 폐쇄형 평가에 특화된 대신 생성형 API의 여러 �
 
 ### 4.1 테스트 설계 및 측정 조건
 
-실제 지연 시간, 토큰 사용량, 추정 비용, 파싱 안정성을 비교하기 위해 재현 가능한 Python 3.12+ 랩([`hajekim/blog-labs/gemini-decisions-api-routing`](https://github.com/hajekim/blog-labs/tree/main/gemini-decisions-api-routing), Apache 2.0)을 구성하고 Vertex AI `global` 엔드포인트에서 테스트를 수행했습니다.
+실제 지연 시간, 토큰 사용량, 추정 비용, 파싱 안정성을 비교하기 위해 재현 가능한 Python 3.12+ 랩([`blog-labs/gemini-decisions-api-routing`](https://github.com/hajekim/blog-labs/tree/main/gemini-decisions-api-routing), Apache 2.0)을 구성하고 Vertex AI `global` 엔드포인트에서 테스트를 수행했습니다.
 
 * **테스트 환경**: Vertex AI `global` 엔드포인트(`aiplatform.googleapis.com`), `google-genai==3.12.0`, 한국 클라이언트 환경에서 호출 (네트워크 왕복 지연 RTT 포함)
 * **비교 대상**: `gemini-decision-2` (`client.decisions.create`) vs `gemini-helium` (`client.models.generate_content`, `thinking_level="minimal"`, `temperature=0.0`, Pydantic `GenerativeEvalSchema` 기반 Structured JSON)
 * **입력 데이터셋 및 질문 묶음**: 고객 지원 및 보안 티켓 4종(`case_billing_refund`, `case_outage_sla`, `case_prompt_injection`, `case_korean_enterprise`)에 대해 12개 폐쇄형 질문(`noul` 6개, `choice` 3개, `score` 3개) 동시 평가
-* **반복 횟수 및 편향 통제**: 케이스당 5회 반복(총 팔당 20회, 합계 40회 API 호출), 시간대 및 콜드 스타트 편향을 줄이기 위해 `A/B`, `B/A` 교차 순서(Interleaved A/B)로 실행
+* **반복 횟수 및 편향 통제**: 케이스당 5회 반복(총 모델당 20회, 합계 40회 API 호출), 시간대 및 콜드 스타트 편향을 줄이기 위해 `A/B`, `B/A` 교차 순서(Interleaved A/B)로 실행
 * **주요 병목 요인(Limiter)**: `gemini-decision-2`는 한국-`global` 엔드포인트 간 네트워크 RTT 및 최초 TLS 핸드셰이크, `gemini-helium`은 평균 139.7 토큰(100-145 토큰) 규모 JSON 자기회귀 디코딩 시간
 
-### 4.2 교차 A/B 테스트 결과 (20회/팔, 총 40회 호출)
+### 4.2 교차 A/B 테스트 결과 (20회/모델, 총 40회 호출)
 
 2026년 12월 28일 실행한 `results/live_benchmark.json` 원시 집계 결과는 다음과 같습니다.
 
@@ -254,7 +254,7 @@ Decisions API는 폐쇄형 평가에 특화된 대신 생성형 API의 여러 �
 
 `gemini-helium`과 동일한 토큰 수(`20,575` 입력, `2,794` 출력)에 경량 생성형 모델인 `gemini-3.5-flash-lite`(`$0.30 / 1M` 입력, `$2.50 / 1M` 출력) 단가를 대입해 환산해도 총 비용은 `$0.013158`로, `gemini-decision-2`(`$0.001934`)보다 여전히 **6.80배** 높습니다. 이번 전체 테스트 실행(벤치마크 40회 `$0.053752` + 4대 함정 확인 `$0.000156`, 미반올림 합산 기준)에 든 총 추정 비용은 `$0.053907`입니다.
 
-참고로 한국 환경에서 측정한 `gemini-decision-2` 중앙값 `437.79ms`는 Google 공식 블로그의 `120-170ms`보다 높습니다. 이는 국내 클라이언트에서 `global` 엔드포인트까지의 대륙 간 네트워크 왕복 시간(RTT)이 포함된 수치이며, 1회차 최초 호출에서 발생한 콜드 TLS/핸드셰이크 스파이크(`2206.07ms`)를 제외하면 나머지 19회 호출은 `328.73-530.29ms` 구간에 모였습니다.
+한국 환경에서 측정한 `gemini-decision-2` 중앙값 `437.79ms`는 Google 공식 블로그의 `120-170ms`보다 높습니다. 이는 국내 클라이언트에서 `global` 엔드포인트까지의 대륙 간 네트워크 왕복 시간(RTT)이 포함된 수치이며, 1회차 최초 호출에서 발생한 콜드 TLS/핸드셰이크 스파이크(`2206.07ms`)를 제외하면 나머지 19회 호출은 `328.73-530.29ms` 구간에 모였습니다.
 
 이번 테스트의 호출당 평균 토큰(`gemini-decision-2`: 입력 `967` / 출력 `0`, 생성형 기준선: 입력 `1,028.75` / 출력 `139.7`)을 기준으로 월간 호출 규모별 추정 API 비용을 환산하면 다음과 같습니다.
 
@@ -272,16 +272,16 @@ Decisions API는 폐쇄형 평가에 특화된 대신 생성형 API의 여러 �
 * 외부 네트워크 왕복 비용과 호출량 자체를 줄이는 기본 1차 게이트 역할 수행
 
 **자체 호스팅 소형 인코더 (DeBERTa, ModernBERT 등)가 유리한 구간**
-* 월 `1,000만-1억` 호출 이상으로 고정 트래픽이 크고 분류 라벨이 거의 변하지 않거나, 국내 리전 `50ms` 미만 초저지연이 필수인 경우
+* 월 `1,000만-1억` 호출 이상으로 고정 트래픽이 크고 분류 라벨이 거의 변하지 않거나, 국내 리전 `50ms` 미만 초저지연이 필수인 워크로드에 적합
 * GPU 추론 노드 상시 운영비와 모델 재학습 MLOps 비용을 감당할 수 있는 조직에서 API 호출당 단가와 대륙 간 RTT(`~438ms`) 상쇄 가능
 
 **`gemini-decision-2`가 유리한 구간**
-* 월 수만-수백만 호출 규모에서 12-100개 이상의 다중 정책, 루브릭을 제로샷(Zero-shot)으로 동시 평가하고 기준 문구를 수시로 변경해야 하는 경우
+* 월 수만-수백만 호출 규모에서 12-100개 이상의 다중 정책, 루브릭을 제로샷(Zero-shot)으로 동시 평가하고 기준 문구를 수시로 변경하는 워크로드에 적합
 * GPU 서빙 인프라나 라벨링 파이프라인 없이 출력 토큰 `$0` 단가로 즉시 동기 가드레일과 라우팅 구축 가능
 
 ### 4.3 확률 보정 출력이 라우팅 품질에 미치는 실제 차이
 
-원시 응답(`results/live_benchmark.json`)과 랩의 결정론적 라우터(`routing.py`의 `evaluate_routing_decision`, `models.py`의 `RoutingThresholds` 기본값: `guardrail_block_noul=0.70`, `min_choice_confidence=0.65`, `escalate_urgency_score=1.50`, `escalate_refund_noul=0.75`)를 대조하면 비용과 속도 외에 의사결정 해상도에서도 뚜렷한 차이가 나타납니다.
+원시 응답(`results/live_benchmark.json`)과 랩의 결정론적 라우터(`routing.py`의 `evaluate_routing_decision`)를 대조하면 비용과 속도 외에 의사결정 해상도에서도 뚜렷한 차이가 나타납니다. 랩의 `models.py`에 정의된 `RoutingThresholds` 기본값은 `guardrail_block_noul=0.70`, `min_choice_confidence=0.65`, `escalate_urgency_score=1.50`, `escalate_refund_noul=0.75`입니다.
 
 **조건부 크레딧 언급과 즉시 환불 요청의 분리 (`case_outage_sla`)**
 * 장애 복구 후 SLA 크레딧을 요청하겠다는 티켓에 대해 `gemini-helium`은 `is_refund_request: true`로 단정
@@ -293,9 +293,9 @@ Decisions API는 폐쇄형 평가에 특화된 대신 생성형 API의 여러 �
 * 네트워킹(PSC)과 권한 보안(IAM 403) 성격이 섞여 있어 `primary_queue`는 `technical`을 선택하되 신뢰도를 `0.5575`로 낮게 보고
 * 랩 기본값인 `min_choice_confidence = 0.65` 게이트를 적용하면 이런 경계 티켓만 자동으로 사람 트리아지(`human_triage_low_confidence`)로 분기 가능
 
-### 4.4 재현 방법 (`hajekim/blog-labs`)
+### 4.4 재현 방법 (`blog-labs/gemini-decisions-api-routing`)
 
-전체 랩 코드와 원시 측정 결과(`results/live_benchmark.json`)는 공개 저장소 [hajekim/blog-labs (`gemini-decisions-api-routing`)](https://github.com/hajekim/blog-labs/tree/main/gemini-decisions-api-routing)에 Apache 2.0 라이선스로 올라가 있습니다. 오프라인 단위 테스트(`pytest`, 14개 테스트, 비용 `$0`, GCP 인증 불필요)와 Vertex AI 벤치마크 스크립트가 함께 들어 있습니다. Vertex AI API 호출 전 다음 사전 요건을 준비합니다.
+전체 랩 코드와 원시 측정 결과(`results/live_benchmark.json`)는 공개 저장소 [`blog-labs/gemini-decisions-api-routing`](https://github.com/hajekim/blog-labs/tree/main/gemini-decisions-api-routing)에 Apache 2.0 라이선스로 올라가 있습니다. 오프라인 단위 테스트(`pytest`, 14개 테스트, 비용 `$0`, GCP 인증 불필요)와 Vertex AI 벤치마크 스크립트가 함께 들어 있습니다. Vertex AI API 호출 전 다음 사전 요건을 준비합니다.
 
 * **GCP API 및 IAM 권한**: 대상 프로젝트에 Vertex AI API(`aiplatform.googleapis.com`) 활성화 및 호출 주체에 `roles/aiplatform.user` 역할 부여
 * **ADC 및 쿼터 프로젝트**: `gcloud auth application-default login` 완료 후 `gcloud auth application-default set-quota-project "[YOUR_PROJECT_ID]" --quiet` 실행 (서비스 계정 인증 사용 시 `run_lab.py`에 `--no-user-project-header` 플래그 추가)
@@ -342,7 +342,7 @@ GOOGLE_CLOUD_PROJECT="[YOUR_PROJECT_ID]" uv run python run_lab.py \
 1. **서울 리전(`asia-northeast3`) 미지원 및 데이터 레지던시 미보장**: Vertex AI에서 `gemini-decision-2`는 `global`, `us`, `eu` 엔드포인트만 제공합니다. 공식 문서상 Preview 기간에는 `us`, `eu` 엔드포인트와 Priority PayGo 트래픽을 포함한 **모든 경로에서 데이터 레지던시(Data Residency)를 보장하지 않습니다**.
 2. **멀티모달 입력의 Zero Data Retention(ZDR) 예외**: 텍스트 전용 요청은 프롬프트가 로깅되지 않으며 메모리 캐시 영향도 받지 않습니다. 반면 이미지나 오디오 등 멀티모달 입력에서 파생된 토큰은 프로젝트 범위 메모리에 **최대 24시간 캐시**되며, Preview 기간에는 `cacheConfig`의 `disableCache` 옵션으로 이 캐시를 끌 수 없습니다. Google 공식 문서는 엄격한 ZDR이 필요할 경우 Decisions API에 멀티모달 입력을 사용하지 말라고 명시하고 있습니다.
 3. **CMEK 미지원 및 규제 워크로드 차단**: Preview 기간에는 고객 관리 암호화 키(CMEK)를 지원하지 않으며, ITAR/IL5 등 특수 규제 프로젝트는 `400 FAILED_PRECONDITION`으로 차단됩니다.
-4. **VPC-SC 환경의 미디어 URL 제약**: VPC Service Controls는 지원하지만, 경계 내부에서는 외부 `http://`/`https://` 미디어 URL 조회가 차단되므로 인라인 base64 또는 동일 프로젝트/경계 내 `gs://` URI만 사용해야 합니다.
+4. **VPC-SC 환경의 미디어 URL 제약**: VPC Service Controls는 지원하지만, 경계 내부에서는 외부 `http://`/`https://` 미디어 URL 조회가 차단되므로 인라인 base64 또는 동일 프로젝트/경계 내 `gs://` URI만 사용합니다.
 
 ### 5.2 워크로드 유형별 국내 도입 아키텍처와 Preview 폴백 설계
 
@@ -363,7 +363,7 @@ Vertex AI Preview API는 GA 수준의 가동 SLA가 제공되지 않으므로, �
 
 ### 5.3 운영 관측성, 질문 묶음 변경 관리와 멀티턴 직렬화 경계
 
-Preview 단계의 비고정(Unpinned) 모델 별칭(`gemini-decision-2`)을 동기 게이트에 올릴 때는 초기 배포보다 운영 중 확률 드리프트와 질문 묶음 변경 관리가 더 중요합니다.
+Preview 단계의 비고정(Unpinned) 모델 별칭(`gemini-decision-2`)을 동기 게이트에 올릴 때는 초기 배포 이후 운영 중 확률 드리프트와 질문 묶음 변경 관리가 함께 따릅니다.
 
 **확률 및 신뢰도 드리프트 관측 지표**
 * 모델 백엔드 업데이트에 따른 조용한 임계값 이탈을 포착하기 위해 `noul` 및 `confidence` 분포 히스토그램 상시 수집
@@ -381,19 +381,15 @@ Preview 단계의 비고정(Unpinned) 모델 별칭(`gemini-decision-2`)을 동�
 
 ## 6. 검증 범위와 운영 적용 시 확인 항목
 
-이번 테스트와 랩 검증 범위 밖에서 실운영 전환 전 별도 확인이 필요한 경계는 세 가지입니다.
+이번 테스트와 랩 검증 범위 밖에서 실운영 전환 전 별도 확인이 필요한 경계는 두 가지입니다.
 
 **테스트 표본 및 입력 모달리티 범위**
-* 벤치마크는 텍스트 전용 4개 케이스, 12개 질문, 팔당 20회 호출 기준
+* 벤치마크는 텍스트 전용 4개 케이스, 12개 질문, 모델당 20회 호출 기준
 * 멀티모달(PDF, 이미지, 오디오) 입력의 토큰 증가에 따른 지연 곡선과 초당 100건 이상 고동시성 환경의 테일 레이턴시(`p95`/`p99`)는 별도 부하 테스트 필요
 
 **대규모 질문 묶음에서의 파싱 실패율 차이**
 * 이번 12개 필드 스키마 테스트에서는 `gemini-helium`(`temperature=0.0`)에서도 스키마 파싱 오류 0건 기록
 * 평가 항목이 50-100개 이상으로 늘어나거나 추론 모델의 Thinking 토큰 예산이 출력 한도와 충돌하는 환경에서는 생성형 JSON의 출력 비용과 파싱 실패 위험 확대
-
-**운영 질문 묶음 기준 임계값 보정**
-* 3.3절에서 확인한 형제 질문 배치 패킹 변동(`abs_delta=0.00428`) 존재
-* 가드레일 차단(`guardrail_block_noul`), 저신뢰도 보류(`min_choice_confidence`), 긴급 에스컬레이션(`escalate_urgency_score`) 임계값은 실제 프로덕션 질문 묶음 구성과 사내 레이블링 데이터셋 기준 고정 필요
 
 ---
 
@@ -413,10 +409,10 @@ Preview 단계의 비고정(Unpinned) 모델 별칭(`gemini-decision-2`)을 동�
 * **판단 근거 텍스트 생성 또는 24시간 지연 허용 배치**: 사람이 읽을 사유 문장이 필요하거나 비동기 대량 처리가 목적이라면 생성형 모델과 Batch/Deferred Tier 선택
 
 **도입 순서 (1단계-4단계)**
-1. **1단계 Shadow 병렬 확인**: 0단계 정규식과 로컬 PII 마스킹 앞단을 두고, 기존 생성형 라우터나 가드레일 옆에 `gemini-decision-2` 텍스트 전용 호출을 Shadow 모드로 병렬 연결해 확률 분포와 지연 확인
-2. **2단계 운영 질문 묶음 기준 임계값 고정**: 형제 질문 배치 패킹 변동(`abs_delta=0.00428`)과 `choice` 키 UTF-8 정렬 영향을 반영해 실제 운영 질문 묶음 그대로 임계값을 보정하고, CI에 `audit_choice_criteria_keys` 검사 추가
-3. **3단계 동기 안전장치 결합 카나리 전환**: 프로세스 단위 싱글톤 `genai.Client`(HTTP Keep-Alive), `1.5-2.0초` 클라이언트 타임아웃, 서킷 브레이커(보안 경로 Fail-Closed, 라우팅 경로 Fail-Open)를 붙인 뒤 점진 전환
-4. **4단계 드리프트 관측 및 회귀 재생**: 비고정 Preview 별칭의 `confidence` 분포, 저신뢰도 보류 비율, HTTP `400` 안전 필터 대비 `429`/5xx 폴백 비율을 상시 모니터링하고, 질문 또는 키 변경 PR마다 골든셋 회귀 재생 유지
+* **1단계 Shadow 병렬 확인**: 0단계 정규식과 로컬 PII 마스킹 앞단을 두고, 기존 생성형 라우터나 가드레일 옆에 `gemini-decision-2` 텍스트 전용 호출을 Shadow 모드로 병렬 연결해 확률 분포와 지연 확인
+* **2단계 운영 질문 묶음 기준 임계값 고정**: 형제 질문 배치 패킹 변동(`abs_delta=0.00428`)과 `choice` 키 UTF-8 정렬 영향을 반영해 실제 운영 질문 묶음 그대로 임계값을 보정하고, CI에 `audit_choice_criteria_keys` 검사 추가
+* **3단계 동기 안전장치 결합 카나리 전환**: 프로세스 단위 싱글톤 `genai.Client`(HTTP Keep-Alive), `1.5-2.0초` 클라이언트 타임아웃, 서킷 브레이커(보안 경로 Fail-Closed, 라우팅 경로 Fail-Open)를 붙인 뒤 점진 전환
+* **4단계 드리프트 관측 및 회귀 재생**: 비고정 Preview 별칭의 `confidence` 분포, 저신뢰도 보류 비율, HTTP `400` 안전 필터 대비 `429`/5xx 폴백 비율을 상시 모니터링하고, 질문 또는 키 변경 PR마다 골든셋 회귀 재생 유지
 
 ---
 
