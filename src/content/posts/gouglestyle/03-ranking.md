@@ -83,11 +83,11 @@ self.calibrator.fit(raw_va_prob, y_va)
 | **손실 함수** | Pointwise Binary LogLoss | Pairwise/Listwise (LambdaRank) | LambdaRank는 임의 실수 스코어를 출력해 `P(click) × margin_rate` 기대 마진 계산에 직접 투입 불가 |
 | **모델 아키텍처** | LightGBM (연속, 집계 피처 19개, CPU 서빙) | Deep Ranking (DCN-v2, DIN, DLRM) | 19개 정형 피처와 CPU 1-10 ms 예산에서는 GBDT가 우위. 1,000만+ 희소 ID와 실시간 클릭 시퀀스 어텐션이 필요할 때 Deep Ranking으로 전환 |
 
-### 1.2 Negative Sampling Prior Shift와 두 가지 평가 함정
+### 1.2 Negative Sampling Prior Shift와 두 가지 평가 왜곡
 
 오프라인 랭킹 실험에서는 코드가 오류 없이 끝나더라도 수치에 착시가 생기는 문제가 발생합니다.
 
-#### 함정 1: 음성 샘플링(Negative Sampling) 점수 절단과 Prior Shift 복원
+#### 함정 1: Negative Sampling 점수 절단과 Prior Shift 복원
 초기 실험에서는 Stage 1 Top-100 딕셔너리에 없는 랜덤 음성 샘플의 Stage 1 점수를 `0.0`으로 채웠습니다. 그 결과 LightGBM이 "점수가 0이 아니면 양성"이라는 지름길을 학습해 `s1_fusion_score` 중요도가 `89%`까지 쏠리고 `NDCG@10`이 비현실적으로 치솟았습니다. 이를 바로잡기 위해 [`eval/run_exp2_ranking.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/run_exp2_ranking.py)는 `fusion.recommend(uid, top_k=60)`에서 Hard Negative 50% + 재고 풀에서 Random Negative 50%(T2/T3 사용자당 30개, T4 35개)를 뽑고, 모든 `(user, item)` 쌍에 대해 `score_pair()` 연속 점수와 선형 결합 `s1_fusion_score = 0.40 * s_als + 0.35 * s_vis + 0.25 * s_tt`를 계산합니다. 이때 2편의 RRF(순위 역수 합)와 달리 랜덤 음성 샘플까지 빠짐없이 연속 점수를 산출하기 위해 선형 결합을 사용했으나, 채널별 스케일이 비정규화된 상태이므로 프로덕션에서는 채널별 z-score, 분위수 정규화나 RRF 순위 피처를 함께 투입하는 편이 안정적입니다.
 
 또한 음성을 다운샘플링(음성 유지 비율 $w \in (0, 1]$, 예: `0.2`)하면 학습 셋의 양성 비율이 약 `4.8%`로 실제 노출 CTR(`0.5-2.0%`)보다 높아집니다. 프로덕션에서 기대 마진을 과대추정하지 않으려면 서빙 시점에 아래 **Log-Odds Prior Correction**으로 실제 노출 분포 확률을 복원합니다.
@@ -96,8 +96,8 @@ $$
 p_{\text{true}} = \frac{p_{\text{sampled}}}{p_{\text{sampled}} + (1 - p_{\text{sampled}}) / w}
 $$
 
-#### 함정 2: Isotonic 계단형 동점(Tie) 정렬 순서 편향
-Isotonic Regression은 계단형(Piecewise Constant) 단조 함수이므로 같은 구간에 속한 여러 후보가 동일한 보정 확률을 받습니다. 만약 평가 프레임에 양성(Label=1) 행이 먼저 쌓여 있으면 동점 정렬 시 양성이 상위로 올라가 보정 전보다 `NDCG@10`이 인위적으로 높아집니다. 아래 코드처럼 사용자별 후보 쌍을 무작위 셔플(`rng.shuffle`)하고, 동점 발생 시 원본 LightGBM 연속 점수(`tiebreak`)로 2차 정렬해 단조 보정의 수학적 성질(순위 보존 + 확률 오차 감소)을 일치시켰습니다.
+#### 함정 2: Isotonic 계단형 동점 정렬 순서 편향
+Isotonic Regression은 계단형 단조 함수이므로 같은 구간에 속한 여러 후보가 동일한 보정 확률을 받습니다. 만약 평가 프레임에 양성(Label=1) 행이 먼저 쌓여 있으면 동점 정렬 시 양성이 상위로 올라가 보정 전보다 `NDCG@10`이 인위적으로 높아집니다. 아래 코드처럼 사용자별 후보 쌍을 무작위 셔플(`rng.shuffle`)하고, 동점 발생 시 원본 LightGBM 연속 점수(`tiebreak`)로 2차 정렬해 단조 보정의 수학적 성질(순위 보존 + 확률 오차 감소)을 일치시켰습니다.
 
 ```python
 # eval/run_exp2_ranking.py: Candidate shuffle + raw-score tie-breaking
@@ -150,9 +150,9 @@ $$
 
 ---
 
-## 3. 피처 중요도(Gain Share), Gain 0.0% 피처 진단과 프로덕션 확장
+## 3. 피처 중요도, Gain 0.0% 피처 진단과 프로덕션 확장
 
-`lgbm_context_calibrated`의 상위 10개 피처 중요도(Gain Share)는 Stage 1 신호, 상품 신뢰도, 문맥 피처에 고르게 분포했습니다.
+`lgbm_context_calibrated`의 상위 10개 피처 중요도는 Stage 1 신호, 상품 신뢰도, 문맥 피처에 고르게 분포했습니다.
 
 | 순위 | 피처명 | Gain 비중 | 역할 |
 | :---: | :--- | :---: | :--- |

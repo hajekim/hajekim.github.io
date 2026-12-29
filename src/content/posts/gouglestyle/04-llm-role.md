@@ -31,7 +31,7 @@ seriesOrder: 4
 
 Exp 3(`eval/run_exp3_llm_role.py`)은 `Held-Out T4` 20개 세션마다 사용자당 음성 39개를 포함한 후보 풀을 구성합니다. `llm_direct_top40_lite`는 Stage 1 `s1_fusion_score` Top-40을 LLM에 바로 넘기고, `lgbm_plus_*` 두 모드는 Stage 2 LightGBM Top-20을 넘깁니다. 프롬프트에는 사용자 요약(선호 브랜드 상위 3개, 선호 카테고리 상위 2개, 평균 구매가)과 현재 월, 서울 평균 기온, 그리고 후보별 `item_id`, `brand`, `price`, `season`, `title[:90]`을 직렬화해 입력합니다.
 
-비용 환산에는 Vertex AI Global 공개 단가(`fashion_llm.py`)를 적용했습니다. 출력 과금 토큰은 `bill_out = candidates_token_count + thoughts_token_count`로 합산되므로, 온라인 추천에서는 추론(thinking) 토큰을 최소화하거나 비활성화하지 않으면 지연과 출력 비용이 동시에 급증합니다. *(참고: 아래 Exp 3 실험 코드는 실행 시점 설정대로 `ThinkingConfig(thinking_budget=0)`을 사용했으나, Gemini 3.x 이상 프로덕션 구현에서는 deprecated된 `thinking_budget` 대신 `thinking_level` 파라미터 사용을 권장합니다.)*
+비용 환산에는 Vertex AI Global 공개 단가(`fashion_llm.py`)를 적용했습니다. 출력 과금 토큰은 `bill_out = candidates_token_count + thoughts_token_count`로 합산되므로, 온라인 추천에서는 thinking 토큰을 최소화하거나 비활성화하지 않으면 지연과 출력 비용이 동시에 급증합니다. *(참고: 아래 Exp 3 실험 코드는 실행 시점 설정대로 `ThinkingConfig(thinking_budget=0)`을 사용했으나, Gemini 3.x 이상 프로덕션 구현에서는 deprecated된 `thinking_budget` 대신 `thinking_level` 파라미터 사용을 권장합니다.)*
 
 | 모델 ID | 2026년 단가 (입력 / 출력, 1M 토큰) | 2027년 표준 단가 (입력 / 출력, 1M 토큰) | 추론 토큰 설정 (실험 / 프로덕션) |
 | :--- | :---: | :---: | :---: |
@@ -55,7 +55,7 @@ Stage 2 LightGBM 없이 후보 40개를 `gemini-3.5-flash-lite`에 바로 넘겨
 
 1. **협업 필터링 및 확률 보정 신호 부재**: 텍스트 요약(`preferred_brands`, `avg_price`)만으로는 수십만 건 인터랙션에서 학습한 ALS, Two-Tower 잠재 벡터와 LightGBM의 Isotonic 보정 확률(`P(click)`)을 대체할 수 없습니다.
 2. **컨텍스트 위치 편향(Lost in the Middle)과 후보 수 선형 비용**: 후보 40개를 직렬화하면 입력 토큰이 늘어나 prefill 지연과 비용(`$1,277.43` vs Top-20 `$985.59`)이 증가하고 목록 중간 후보에 대한 주의력이 떨어집니다.
-3. **자기회귀(Autoregressive) JSON 디코딩 병목**: LightGBM이 40개 후보를 벡터화 연산으로 `1.2 ms`에 일괄 채점하는 반면, LLM은 JSON 키와 ID 문자열을 토큰 단위로 순차 생성하므로 p50 지연이 `1.3-2.9초` 밑으로 내려가지 않습니다.
+3. **Autoregressive JSON 디코딩 병목**: LightGBM이 40개 후보를 벡터화 연산으로 `1.2 ms`에 일괄 채점하는 반면, LLM은 JSON 키와 ID 문자열을 토큰 단위로 순차 생성하므로 p50 지연이 `1.3-2.9초` 밑으로 내려가지 않습니다.
 
 ### 1.2 Top-20 리랭킹의 트레이드오프와 `Recall@10` vs `NDCG@10` 역전
 
@@ -64,7 +64,7 @@ LightGBM 상위 20개를 Gemini로 리랭킹하면 지표 방향이 엇갈립니
 - `NDCG@10`은 LightGBM 단독(`0.3183`) 대비 `gemini-3.5-flash-lite`(`0.2710`, `-14.9%`)와 `gemini-3.8-flash`(`0.2621`, `-17.7%`)에서 뚜렷하게 하락했습니다.
 - 반면 `Season-Fit@10`은 `0.6903`에서 `gemini-3.5-flash-lite` **`0.8506`** (+0.160), `gemini-3.8-flash` **`0.8996`** (+0.209)까지 크게 상승했습니다.
 
-주목할 지점은 `gemini-3.8-flash`의 `Recall@10`(`47.83%`)이 `gemini-3.5-flash-lite`(`43.67%`)보다 높고 LightGBM 단독(`50.17%`)에 근접하는데도 `NDCG@10`(`0.2621`)은 더 낮다는 점입니다. `gemini-3.8-flash`는 정답 상품을 Top-10 범위 안에 더 잘 유지하지만, 1-3위 최상단 슬롯에 서울 기온에 맞는 계절 상품을 강하게 끌어올리면서 할인 가중치(`1 / log2(rank + 1)`)가 큰 상위 구간의 과거 역시즌 정답 순위가 밀려났습니다.
+`gemini-3.8-flash`의 `Recall@10`(`47.83%`)이 `gemini-3.5-flash-lite`(`43.67%`)보다 높고 LightGBM 단독(`50.17%`)에 근접하는데도 `NDCG@10`(`0.2621`)은 더 낮습니다. `gemini-3.8-flash`는 정답 상품을 Top-10 범위 안에 더 잘 유지하지만, 1-3위 최상단 슬롯에 서울 기온에 맞는 계절 상품을 강하게 끌어올리면서 할인 가중치(`1 / log2(rank + 1)`)가 큰 상위 구간의 과거 역시즌 정답 순위가 밀려났습니다.
 
 ### 1.3 API 호출 네 가지 운영 방어 로직
 

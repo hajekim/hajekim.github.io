@@ -42,7 +42,7 @@ seriesOrder: 1
 
 ---
 
-## 2. 한국 금융, 엔터프라이즈의 DLP 역설
+## 2. 외부 DLP 연동이 공격 표면을 넓히는 구조
 
 2026년 4월 20일 시행된 「전자금융감독규정 시행세칙」 제2조의3 및 `[별표 7]`(망분리 대체 정보보호통제) 개정은 국내 금융권 내부 업무망에서 문서작성, 화상회의, 협업 SaaS를 규제 샌드박스 심사 없이 상시 이용할 수 있도록 문을 열었습니다. 다만 이용자의 고유식별정보나 개인신용정보를 처리하는 업무는 예외 대상에서 제외되며, `[별표 7]`의 내부 업무망 SaaS 세부 통제 항목을 충족해야 합니다.
 
@@ -61,17 +61,17 @@ seriesOrder: 1
 
 ---
 
-## 3. 실무에서 자주 놓치는 5가지 API 경계 함정
+## 3. 실무에서 자주 놓치는 5가지 API 경계 제약
 
 서드파티 DLP나 협업 앱을 연동할 때 운영팀이 자주 가정하는 통제 방식과 Google Workspace, Slack 공식 API의 실제 동작 사이에는 5가지 구조적 차이가 있습니다.
 
 ### 3.1 Google Workspace DWD 전사 권한과 VPC Service Controls 미지원
 
-Google Workspace의 전사 위임(Domain-Wide Delegation, DWD)은 테넌트 전체 단위로 동작합니다. 특정 조직 단위(OU)만 제외하거나 HR, 재무 부서를 빼고 위임하는 네이티브 파라미터가 존재하지 않습니다. DWD Client ID에 `drive.readonly` 스코프가 부여되면 Super Admin을 포함한 전사 사용자의 드라이브를 가장(impersonation)해 읽을 수 있습니다. 벤더 관리 콘솔에서 "HR OU 제외" 옵션을 켜더라도 이는 벤더 애플리케이션 내부의 후처리 필터일 뿐이므로, 공격자가 탈취한 DWD 자격증명으로 Google API를 직접 호출하면 전혀 막지 못합니다.
+Google Workspace의 전사 위임(Domain-Wide Delegation, DWD)은 테넌트 전체 단위로 동작합니다. 특정 조직 단위(OU)만 제외하거나 HR, 재무 부서를 빼고 위임하는 네이티브 파라미터가 존재하지 않습니다. DWD Client ID에 `drive.readonly` 스코프가 부여되면 Super Admin을 포함한 전사 사용자의 드라이브를 가장해 읽을 수 있습니다. 벤더 관리 콘솔에서 "HR OU 제외" 옵션을 켜더라도 이는 벤더 애플리케이션 내부의 후처리 필터일 뿐이므로, 공격자가 탈취한 DWD 자격증명으로 Google API를 직접 호출하면 전혀 막지 못합니다.
 
-네트워크 경계 통제도 같은 한계를 가집니다. Context-Aware Access(CAA)는 사용자의 대화형 로그인뿐 아니라 사용자 컨텍스트 기반 OAuth API 접근에도 적용할 수 있지만, 서비스 계정이 JWT 서명으로 직접 호출하는 DWD 요청에는 CAA나 고객 측 IP 바인딩을 강제할 수 없습니다. 또한 `drive.googleapis.com` 등 Google Workspace API는 GCP VPC Service Controls의 보호 대상(Restricted Service)이 아니므로 외부 벤더의 DWD 호출을 VPC-SC 경계로 차단할 수 없습니다. 민감 OU 격리가 필요한 환경에서는 DWD를 배제하는 구조(Zero-DWD)로 전환하거나, GCP 내부의 Cloud DLP 파이프라인만 별도 분리해 VPC-SC로 보호하는 방식으로 경계를 나눕니다.
+네트워크 경계 통제도 같은 한계를 가집니다. Context-Aware Access(CAA)는 사용자의 대화형 로그인뿐 아니라 사용자 컨텍스트 기반 OAuth API 접근에도 적용할 수 있지만, 서비스 계정이 JWT 서명으로 직접 호출하는 DWD 요청에는 CAA나 고객 측 IP 바인딩을 강제할 수 없습니다. 또한 `drive.googleapis.com` 등 Google Workspace API는 GCP VPC Service Controls의 보호 대상이 아니므로 외부 벤더의 DWD 호출을 VPC-SC 경계로 차단할 수 없습니다. 민감 OU 격리가 필요한 환경에서는 DWD를 배제하는 구조(Zero-DWD)로 전환하거나, GCP 내부의 Cloud DLP 파이프라인만 별도 분리해 VPC-SC로 보호하는 방식으로 경계를 나눕니다.
 
-### 3.2 DWD 기발급 토큰의 60분 잔존 창과 `users.tokens.delete`의 범위
+### 3.2 DWD 기발급 토큰의 60분 잔존 구간과 `users.tokens.delete`의 범위
 
 침해 발생 시 Admin Console에서 DWD Client ID를 삭제하거나 서비스 계정 키를 폐기하면 1초 만에 모든 접근이 끊긴다고 오해하기 쉽습니다. DWD 서비스 계정이 JWT 서명으로 발급받은 Access Token은 Refresh Token 없이 최대 **1시간(3,600초)** TTL을 가집니다. DWD Client ID 삭제는 **신규 토큰 발급만 즉시 차단**하며, 공격자가 삭제 직전에 발급받은 Bearer 토큰은 만료 시점까지 계속 유효합니다. 또한 조직에 다자 승인(Multi-Party Approval, MPA)이 활성화되어 있으면 긴급 상황에서 DWD Client ID를 삭제하거나 스코프를 수정할 때도 다른 Super Admin의 승인이 필요합니다. 야간 및 휴일 침해 대응 런북에는 보조 Super Admin 비상 호출 경로를 미리 포함해 둡니다.
 
@@ -79,7 +79,7 @@ Admin SDK의 `users.tokens.delete` API 역시 용도가 다릅니다. 이 API는
 
 ### 3.3 Google Workspace 감사 로그 지연 특성과 두 가지 Cloud Logging 연동 경로
 
-Google Workspace 공식 지연 시간 기준에 따르면 `Drive log events`, `Gmail log events`, `Chat log events`는 통상 **근실시간**(Near real time, 수 분)으로 기록됩니다. 반면 권한 위임과 토큰 발급 행위를 추적하는 `OAuth` 이벤트는 **최대 수 시간**(`Up to a few hours`), `Token log events`는 **수 시간**(`A couple of hours`)의 전파 지연이 발생하며, 집계형 `Drive report`는 `1-3일`이 걸립니다. 여기에 공식 문서가 명시하는 예외적 꼬리 지연(tail delay)이나 순서 역전 도착까지 겹치므로, 15분이나 60분 간격의 단순 폴링 배치만으로는 OAuth 토큰 탈취 직후의 지연 이벤트를 누락하게 됩니다.
+Google Workspace 공식 지연 시간 기준에 따르면 `Drive log events`, `Gmail log events`, `Chat log events`는 통상 **근실시간**(Near real time, 수 분)으로 기록됩니다. 반면 권한 위임과 토큰 발급 행위를 추적하는 `OAuth` 이벤트는 **최대 수 시간**(`Up to a few hours`), `Token log events`는 **수 시간**(`A couple of hours`)의 전파 지연이 발생하며, 집계형 `Drive report`는 `1-3일`이 걸립니다. 여기에 공식 문서가 명시하는 예외적 tail delay이나 순서 역전 도착까지 겹치므로, 15분이나 60분 간격의 단순 폴링 배치만으로는 OAuth 토큰 탈취 직후의 지연 이벤트를 누락하게 됩니다.
 
 실시간 탐지 환경에서는 Google Workspace가 제공하는 두 가지 Cloud Logging 연동 경로의 역할을 구분해 구성합니다.
 
@@ -119,7 +119,7 @@ Slack Audit Logs API(`GET /audit/v1/logs`)는 Enterprise Grid 전용이며 읽�
 
 ## 4. 3단계 로컬 검증: 폭발 반경, 킬스위치, 온보딩 정책 게이트
 
-위 5가지 API 경계와 격리 아키텍처의 규칙 동작을 확인하기 위해 Python 3.12 기반의 결정론적 로컬 시뮬레이션 하네스(고정 시드 `seed=42`)를 구성해 실행했습니다. 이 절은 유료 Enterprise Grid나 운영 Workspace 테넌트 대신 공식 API 명세의 제약(DWD 3,600초 잔존 창, OAuth 및 Token 로그 다시간 지연과 예외적 꼬리 지연, Slack Audit API 사각지대와 `must_revoke_access` 오류)을 상태 기계로 구조화한 규칙 검증용 모의 모델이며, 실제 클라우드 API 거동은 이어지는 5장에서 별도로 테스트했습니다.
+위 5가지 API 경계와 격리 아키텍처의 규칙 동작을 확인하기 위해 Python 3.12 기반의 결정론적 로컬 시뮬레이션 하네스(고정 시드 `seed=42`)를 구성해 실행했습니다. 이 절은 유료 Enterprise Grid나 운영 Workspace 테넌트 대신 공식 API 명세의 제약(DWD 3,600초 잔존 구간, OAuth 및 Token 로그 다시간 지연과 예외적 꼬리 지연, Slack Audit API 사각지대와 `must_revoke_access` 오류)을 상태 기계로 구조화한 규칙 검증용 모의 모델이며, 실제 클라우드 API 거동은 이어지는 5장에서 별도로 테스트했습니다.
 
 합성 테넌트 픽스처는 4개 OU(`Engineering` 200명, `Sales` 150명, `HR-PII` 50명, `Finance-Exec` 100명, 총 500명)와 총 620개 리소스로 구성했습니다.
 
@@ -168,13 +168,13 @@ Slack Audit Logs API(`GET /audit/v1/logs`)는 Enterprise Grid 전용이며 읽�
 
 실제 기업 환경에서는 야간 백업이나 BI 커넥터처럼 합법적으로 대량 API를 호출하는 서비스 계정이 상시 동작합니다. 단순 고정 SIEM 임계치(`global_threshold_detector`)는 적대적 공격 17건을 모두 포착하지만, 정상 대용량 서비스 계정 4건까지 오탐(`16.67%`)으로 묶어 경보 피로를 유발합니다. 반면 서비스 계정별 예상 호출량, 전용 CIDR, User-Agent 기준선을 분리해 평가하는 `profile_aware_detector`는 적대적 탐지율 100.00%(17/17)를 유지하면서 정상 오탐을 0/24(0.00%)로 낮췄습니다. 구조적 사각지대 대조군 3건(`users.list`, `conversations.history`)은 두 탐지기 모두 0/3으로 Slack Audit Logs API 미기록 한계를 그대로 확인했습니다.
 
-킬스위치 API 실행 테스트에서는 각 플랫폼의 회수 경계와 잔존 창을 그대로 확인했습니다. Slack Web API는 인증이나 권한 오류 시에도 HTTP `200` 본문의 `{"ok": false, "error": "..."}` 필드로 결과를 반환합니다.
+킬스위치 API 실행 테스트에서는 각 플랫폼의 회수 경계와 잔존 구간을 그대로 확인했습니다. Slack Web API는 인증이나 권한 오류 시에도 HTTP `200` 본문의 `{"ok": false, "error": "..."}` 필드로 결과를 반환합니다.
 
 | 킬스위치 대상 및 호출 API | 응답 및 동작 결과 | 실무 대응 포인트 |
 | :--- | :--- | :--- |
 | **Slack `auth.revoke`** (벤더 원문 토큰 미보유) | HTTP `200` (`{"ok": false, "error": "invalid_auth"}`) | 고객 제어 평면 킬스위치로 사용 불가 |
-| **Workspace 3-legged OAuth `users.tokens.delete`** | HTTP `200`/`204` 빈 응답, 로컬 모의 환경 즉시 `401` 차단 | OAuth 그랜트와 Refresh Token 즉시 무효화 (실운영에서는 리소스 서버 캐시 TTL 동안 짧은 Access Token 잔존 가능, 단 DWD 60분 잔존 창 대비 극소) |
-| **Workspace DWD Client ID 삭제** | 신규 토큰 발급 1초 이내 차단 (`403`), 기발급 토큰(`3,600초` TTL)은 `+1초`, `+1800초`, `+3599초` HTTP `200` 유지 후 `+3601초`에 `401` 전환 | 최대 60분 잔존 창 존재(MPA 활성화 시 보조 관리자 승인 필요), DWD 자체 회피가 근본 대책 |
+| **Workspace 3-legged OAuth `users.tokens.delete`** | HTTP `200`/`204` 빈 응답, 로컬 모의 환경 즉시 `401` 차단 | OAuth 그랜트와 Refresh Token 즉시 무효화 (실운영에서는 리소스 서버 캐시 TTL 동안 짧은 Access Token 잔존 가능, 단 DWD 60분 잔존 구간 대비 극소) |
+| **Workspace DWD Client ID 삭제** | 신규 토큰 발급 1초 이내 차단 (`403`), 기발급 토큰(`3,600초` TTL)은 `+1초`, `+1800초`, `+3599초` HTTP `200` 유지 후 `+3601초`에 `401` 전환 | 최대 60분 잔존 구간 존재(MPA 활성화 시 보조 관리자 승인 필요), DWD 자체 회피가 근본 대책 |
 | **Slack `admin.apps.restrict`** | 기발급 토큰 HTTP `200` (`{"ok": true}`) 유지 | 추가 설치 차단 전용, 이미 발급된 침해 토큰 무효화 불가 |
 | **Slack `admin.apps.uninstall(team_ids=...)`** | Org-Wide 앱 대상 호출 시 HTTP `200` (`{"ok": false, "error": "must_revoke_access"}`) | Org-Wide 배포 앱에는 `enterprise_id` 파라미터 필수 |
 | **Slack `admin.apps.uninstall(enterprise_id=...)`** | 기존 토큰 무효화 후 재호출 시 HTTP `200` (봇 토큰 `account_inactive`, 사용자 토큰 `token_revoked`) | Enterprise Grid Org-Wide 앱 표준 킬스위치 |

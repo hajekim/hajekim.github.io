@@ -29,7 +29,7 @@ seriesOrder: 2
 
 ---
 
-## 1. End-to-End Exactly-Once 함정: Kafka 2PC와 BigLake Iceberg 커밋
+## 1. End-to-End Exactly-Once가 깨지는 구간: Kafka 2PC와 BigLake Iceberg 커밋
 
 Flink 내부 체크포인트가 `EXACTLY_ONCE`로 동작해도, 외부 싱크와 커밋 경계를 맞추지 않으면 다운스트림에서는 중복 적재나 데이터 유실이 발생합니다.
 
@@ -38,7 +38,7 @@ Flink 내부 체크포인트가 `EXACTLY_ONCE`로 동작해도, 외부 싱크와
 Flink의 `KafkaSink`를 `DeliveryGuarantee.EXACTLY_ONCE`로 구성하면 체크포인트마다 Kafka 트랜잭션을 열고 체크포인트 완료 시점에 커밋합니다. 운영에서 자주 발생하는 설정 충돌은 세 가지입니다.
 
 1. **트랜잭션 타임아웃 불일치 기동 실패**: Flink Kafka 커넥터의 기본 `transaction.timeout.ms`는 **1시간**인 반면, Kafka 브로커의 기본 `transaction.max.timeout.ms`는 **15분**입니다. 이를 맞추지 않고 배포하면 잡이 기동 직후 `InvalidTxnTimeoutException`으로 실패합니다. 보통 프로덕션에서는 Flink 측 `transaction.timeout.ms`를 브로커 상한 이하(예: 10-15분)로 명시하고, 최소한 `checkpointInterval + maxCheckpointDuration + maxDowntime`보다 크게 잡습니다.
-2. **체크포인트 지연 초과 및 `transactionalIdPrefix` 충돌로 인한 `ProducerFencedException`**: 장애 복구나 장시간 GC로 인해 이전 체크포인트의 미커밋 트랜잭션이 `transaction.timeout.ms`를 넘기면, Kafka 브로커가 해당 트랜잭션을 강제 중단(Abort)합니다. 또한 동일 Kafka 클러스터 내 여러 Flink 잡이나 싱크가 같은 `transactionalIdPrefix`를 공유해도 서로 펜싱(`ProducerFencedException`)되므로 잡마다 고유 prefix를 부여합니다.
+2. **체크포인트 지연 초과 및 `transactionalIdPrefix` 충돌로 인한 `ProducerFencedException`**: 장애 복구나 장시간 GC로 인해 이전 체크포인트의 미커밋 트랜잭션이 `transaction.timeout.ms`를 넘기면, Kafka 브로커가 해당 트랜잭션을 Abort합니다. 또한 동일 Kafka 클러스터 내 여러 Flink 잡이나 싱크가 같은 `transactionalIdPrefix`를 공유해도 서로 펜싱(`ProducerFencedException`)되므로 잡마다 고유 prefix를 부여합니다.
 3. **다운스트림 컨슈머 `isolation.level` 누락**: Flink가 2PC로 정확히 1회 커밋하더라도, 하류 Kafka 컨슈머 기본값은 `isolation.level=read_uncommitted`입니다. 하류 컨슈머에 `read_committed`를 명시하지 않으면 장애 전 롤백된 미커밋 레코드까지 그대로 읽어 중복 처리가 발생합니다. 또한 `read_committed`를 켜면 다음 체크포인트가 커밋될 때까지 하류 소비 지연이 최소 체크포인트 1주기만큼 늘어납니다.
 
 ```java
@@ -154,7 +154,7 @@ stream
 * **로컬 NVMe (`file://`)**: `0.12 MiB` 체크포인트 `12-30ms`
 * **원격 GCS (`gs://`, 로컬 WAN `chk-1` 콜드스타트)**: 동일 `0.12 MiB` 체크포인트 **`3,282ms`**
 
-이 수치는 로컬 PC(WAN)에서 인증, 커넥션 초기화가 포함된 첫 체크포인트(`chk-1`) 1회 측정이므로, 동일 리전 GKE → GCS의 정상 상태(Steady-State) 절대 지연으로 일반화할 수는 없습니다. 다만 동일 리전 GKE 환경에서도 GCS 오브젝트 메타데이터 커밋 비용, API 스로틀링, 그리고 1편 4.2절에서 확인한 컴팩션 직후 SST 3배 재업로드 스파이크가 존재합니다.
+이 수치는 로컬 PC(WAN)에서 인증, 커넥션 초기화가 포함된 첫 체크포인트(`chk-1`) 1회 측정이므로, 동일 리전 GKE → GCS의 Steady-State 절대 지연으로 일반화할 수는 없습니다. 다만 동일 리전 GKE 환경에서도 GCS 오브젝트 메타데이터 커밋 비용, API 스로틀링, 그리고 1편 4.2절에서 확인한 컴팩션 직후 SST 3배 재업로드 스파이크가 존재합니다.
 
 Flink 1.20에서는 **FLIP-306 Checkpoint File Merging**(`execution.checkpointing.file-merging.enabled: true`)으로 소형 체크포인트 파일 폭증과 GCS Class A/B API 호출 비용을 줄일 수 있습니다. 다만 Flink 1.20 기준 FLIP-306은 아직 `@Experimental` 단계이며 공간 증폭(`max-space-amplification`)과 Unaligned Checkpoint 조합 시 운영 리스크가 있으므로 스테이징 테스트 후 옵트인으로 활성화합니다. 강제 종료 시 남는 고아 파일을 정리하도록 **GCS Bucket Lifecycle 정책**(예: 7-14일 경과 미참조 경로 삭제)도 함께 설정합니다.
 
@@ -165,9 +165,9 @@ Flink 1.20에서는 **FLIP-306 Checkpoint File Merging**(`execution.checkpointin
 Google Cloud에서 Flink를 안정적으로 운영할 때는 다음 5가지 구성을 표준 패턴으로 둡니다.
 
 1. **이벤트 백본**: `Google Cloud Managed Service for Apache Kafka` 또는 `Datastream` CDC로 이벤트를 수집합니다.
-2. **GKE Local NVMe SSD와 노드풀 선택**: 기본 컨테이너 Overlay FS에 RocksDB를 쓰면 I/O 병목과 `DiskPressure` Eviction이 발생합니다. GKE 노드풀에 Local NVMe SSD 기반 `ephemeral-storage`를 붙이고 `emptyDir` 볼륨을 `state.backend.rocksdb.localdir`로 마운트합니다(영구 디스크 PD 대비 IOPS가 높고 비용이 낮은 대신, 파드 재스케줄링 시 GCS에서 상태를 다시 내려받는 리하이드레이션 시간이 소요됩니다). 대규모 Stateful RocksDB TaskManager에 GKE Spot VM을 쓰면 선점(Preemption) 시마다 수십-수백 GiB SST 재다운로드 폭풍이 발생하므로 On-Demand 또는 CUD 노드풀을 쓰고, Spot VM은 Stateless 잡이나 향후 ForSt 환경으로 한정합니다.
+2. **GKE Local NVMe SSD와 노드풀 선택**: 기본 컨테이너 Overlay FS에 RocksDB를 쓰면 I/O 병목과 `DiskPressure` Eviction이 발생합니다. GKE 노드풀에 Local NVMe SSD 기반 `ephemeral-storage`를 붙이고 `emptyDir` 볼륨을 `state.backend.rocksdb.localdir`로 마운트합니다(영구 디스크 PD 대비 IOPS가 높고 비용이 낮은 대신, 파드 재스케줄링 시 GCS에서 상태를 다시 내려받는 리하이드레이션 시간이 소요됩니다). 대규모 Stateful RocksDB TaskManager에 GKE Spot VM을 쓰면 Preemption 시마다 수십-수백 GiB SST 재다운로드 폭풍이 발생하므로 On-Demand 또는 CUD 노드풀을 쓰고, Spot VM은 Stateless 잡이나 향후 ForSt 환경으로 한정합니다.
 3. **GKE Workload Identity와 K8s HA RBAC**: GCS, BigLake 접근 인증은 정적 JSON 키 없이 **GKE Workload Identity**로 위임합니다. 추가로 `high-availability.type: kubernetes`를 쓸 때는 해당 ServiceAccount(`flink-workload-sa`)에 HA ConfigMap CRUD 권한을 주는 K8s `Role`과 `RoleBinding`이 필수입니다.
-4. **Operator Autoscaler**: `job.autoscaler.enabled: "true"`와 `jobmanager.scheduler: adaptive`로 부하에 맞춰 병렬도를 조정하되, 잦은 스케일링(Flapping)을 막기 위해 `stabilization.interval`, `metrics.window`, `scale-down.interval`을 명시합니다(소스 병렬도는 Kafka 토픽 파티션 수를 넘을 수 없습니다).
+4. **Operator Autoscaler**: `job.autoscaler.enabled: "true"`와 `jobmanager.scheduler: adaptive`로 부하에 맞춰 병렬도를 조정하되, Flapping을 막기 위해 `stabilization.interval`, `metrics.window`, `scale-down.interval`을 명시합니다(소스 병렬도는 Kafka 토픽 파티션 수를 넘을 수 없습니다).
 5. **이중 서빙 분리**: 1.2절 기준에 따라 Hot OLAP(ClickHouse, BigQuery) 잡은 10초 체크포인트로 별도 운영합니다. Cold `BigLake Iceberg REST Catalog` 잡은 `GCSFileIO`와 테이블 단위 단기 임시 자격증명(`vended-credentials`), 체크포인트 기반 Iceberg 스냅샷 2PC 커밋을 조합해 120-300초 체크포인트의 독립 `FlinkDeployment`로 분리합니다.
 
 ```yaml

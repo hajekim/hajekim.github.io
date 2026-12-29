@@ -19,7 +19,7 @@ series: gouglestyle
 seriesOrder: 6
 ---
 
-오프라인 노트북과 배치 스크립트에서 테스트한 추천 모델이라도 온라인 서빙 계층으로 옮기는 순간 전혀 다른 운영 문제가 드러납니다. Stage 1 후보 채널이 중복 호출되어 지연이 두 배로 튀거나, 비로그인 신규 방문자(Cold-Start User)에게 인기 상품만 반복 노출되거나, 인기 상품(Hot SKU)에 클릭 피드백이 몰릴 때 문서형 DB 단일 문서 쓰기 한도에서 경합(Contention)이 발생하는 문제가 대표적입니다.
+오프라인 노트북과 배치 스크립트에서 테스트한 추천 모델이라도 온라인 서빙 계층으로 옮기는 순간 전혀 다른 운영 문제가 드러납니다. Stage 1 후보 채널이 중복 호출되어 지연이 두 배로 튀거나, Cold-Start User에게 인기 상품만 반복 노출되거나, Hot SKU에 클릭 피드백이 몰릴 때 문서형 DB 단일 문서 쓰기 한도에서 경합이 발생하는 문제가 대표적입니다.
 
 6편에서는 [`style_api/app.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_api/app.py)의 **실시간 서빙 API 계약과 JSON 입출력, Stage별 지연 분해**, Hot-SKU Bandit 쓰기 병목과 분산 역행렬 병합 문제를 해소한 **Google Cloud 참조 아키텍처**, **벤더 중립 멀티클라우드 블루프린트**, **장애 폴백 및 SLI/SLO**, 그리고 **월 100만에서 1억 요청까지 규모별 TCO 매트릭스**를 정리합니다.
 
@@ -99,7 +99,7 @@ prop_by_item = {c.item_id: float(exp_u[i] / denom) for i, c in enumerate(cands)}
 
 ### 1.2 온라인 지연 예산 분해 (Warm ML 경로 `p95 < 50 ms`)
 
-아래 표는 프로덕션 운영 목표 구간이며, 참조 아키텍처 SVG 카드 하단의 Stage별 상한(`Stage 1 < 20 ms`, `Stage 2 < 15 ms`, `Stage 3 < 10 ms`)은 슬레이트 SLA 상한선(Ceiling)입니다.
+아래 표는 프로덕션 운영 목표 구간이며, 참조 아키텍처 SVG 카드 하단의 Stage별 상한(`Stage 1 < 20 ms`, `Stage 2 < 15 ms`, `Stage 3 < 10 ms`)은 슬레이트 SLA 상한선입니다.
 
 | 서빙 구간 | 목표 지연 예산 | 주요 연산 및 병목 제어 |
 | :--- | :---: | :--- |
@@ -117,7 +117,7 @@ prop_by_item = {c.item_id: float(exp_u[i] / denom) for i, c in enumerate(cands)}
 
 ![Google Cloud 패션 AI 추천 및 Decision Model 참조 아키텍처](/assets/image/posts/gouglestyle/06a-gcp-fashion-recsys-reference-arch.svg)
 
-로컬 PoC에서 프로덕션 멀티 인스턴스로 옮길 때 가장 먼저 분리할 영역은 **온라인 상태 저장소**입니다. 한국 패션 커머스 플랫폼은 저녁 21-23시, 시즌오프, 라이브커머스 앱 푸시 직후 1-5분간 평균 대비 **10-30배 피크 트래픽**(예: 월 1,000만 몰에서 순간 `40-100+ QPS`)이 몰립니다. 이때 인기 상품(Hot SKU)에 클릭이 집중되면 Cloud Firestore 단일 문서 쓰기 한도(초당 1회 권장)에서 즉시 경합이 발생합니다.
+로컬 PoC에서 프로덕션 멀티 인스턴스로 옮길 때 가장 먼저 분리할 영역은 **온라인 상태 저장소**입니다. 한국 패션 커머스 플랫폼은 저녁 21-23시, 시즌오프, 라이브커머스 앱 푸시 직후 1-5분간 평균 대비 **10-30배 피크 트래픽**(예: 월 1,000만 몰에서 순간 `40-100+ QPS`)이 몰립니다. 이때 Hot SKU에 클릭이 집중되면 Cloud Firestore 단일 문서 쓰기 한도(초당 1회 권장)에서 즉시 경합이 발생합니다.
 
 또한 분산 Cloud Run 인스턴스 간에는 두 인스턴스의 LinUCB 역행렬($A^{-1}$)을 선형 병합할 수 없습니다($(A + \Delta_1 + \Delta_2)^{-1} \neq A^{-1} + \dots$). 따라서 각 계층의 역할을 아래처럼 분리합니다.
 
@@ -138,7 +138,7 @@ prop_by_item = {c.item_id: float(exp_u[i] / denom) for i, c in enumerate(cands)}
 - **Cloud Firestore**는 읽기 비중이 높은 SKU 실시간 품절 플래그, 주력 사이즈(`M/L`) 가용 비율, 마진 티어, 그리고 Redis Bandit 통계량의 비동기 영속 스냅샷을 보관하며, 타임세일 품절 이벤트는 OMS/WMS → Pub/Sub → Firestore로 5초 이내에 반영해 이중 차단합니다.
 - **Vertex AI Gemini** (Stage 4)는 홈 피드 직렬 경로에서 격리하고 대화형 코디 질의나 PDP 한정 Top-20 리랭킹과 비동기 1줄 사유만 분기하며, `(item_id, month, style_segment)` 키로 Redis에 24시간 캐싱해 호출 비용을 70-85% 절감합니다.
 
-### 2.1 장애 격리(Graceful Degradation), SLI/SLO와 카나리 배포
+### 2.1 Graceful Degradation, SLI/SLO와 카나리 배포
 
 | 장애 구간 | 감지 조건 | 즉시 폴백 동작 |
 | :--- | :--- | :--- |
@@ -169,9 +169,9 @@ prop_by_item = {c.item_id: float(exp_u[i] / denom) for i, c in enumerate(cands)}
 
 ### 3.1 월 100만 요청(평균 0.38 QPS) 기준 4종 아키텍처 TCO (Exp 5)
 
-[`eval/run_exp5_cloud_tco.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/run_exp5_cloud_tco.py)는 **10만 SKU, 월 1만 신규 SKU, 월 100만 추천 요청** 가정 하에 네 가지 아키텍처의 Warm p95 지연, 유휴 비용 바닥(Idle Floor), 월 추정 비용을 비교합니다(원화 참고치 `1 USD = 1,400 KRW` 기준).
+[`eval/run_exp5_cloud_tco.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/run_exp5_cloud_tco.py)는 **10만 SKU, 월 1만 신규 SKU, 월 100만 추천 요청** 가정 하에 네 가지 아키텍처의 Warm p95 지연, Idle Floor, 월 추정 비용을 비교합니다(원화 참고치 `1 USD = 1,400 KRW` 기준).
 
-| 아키텍처 구성 | 서빙 p95 (Warm) | 유휴 비용 (Idle Floor) | 월 추정 비용 (1M req) | 적합한 운영 규모 |
+| 아키텍처 구성 | 서빙 p95 (Warm) | Idle Floor | 월 추정 비용 (1M req) | 적합한 운영 규모 |
 | :--- | :---: | :---: | :---: | :--- |
 | **Serverless Hybrid** (Cloud Run + 인메모리/Firestore + LightGBM + 경량 비동기 10% LLM) | `35-65 ms` | `$0` | `$92 / 월` (약 13만 원) | 1만-10만 SKU, 트래픽 변동이 큰 패션 커머스 |
 | **Managed Vector + ML** (Cloud Run + Vector Search 2.0 + LightGBM + 경량 비동기 10% LLM) | `45-85 ms` | `$0` | `$165 / 월` (약 23만 원) | 10만-100만+ SKU, 사용량 기반 ANN 확장 필요 환경 |

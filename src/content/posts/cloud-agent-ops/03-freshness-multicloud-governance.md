@@ -142,7 +142,7 @@ jobs:
 **망분리, 폐쇄망 및 성숙도 트레이드오프**
 * Managed Remote MCP는 외부 Google 엔드포인트 호출이 전제되므로 인터넷이 차단된 폐쇄망에서는 사용할 수 없으며, VPC-SC와 Private Service Connect 지원 범위도 서비스마다 다릅니다.
 * 일부 클라우드 MCP와 Cloud Assist Investigations(`geminicloudassist.googleapis.com/mcp`, `ask_cloud_operator`)는 Preview 단계여서 계정팀을 통한 Allowlist 등록이 필요하거나 도구 스키마가 바뀔 수 있습니다.
-* 규제 및 폐쇄망 환경에서는 사내 GKE/Cloud Run에 자체 호스팅하는 오픈소스 MCP(`googleapis/mcp-toolbox` 등)와 로컬 CLI, 사내 문서 미러로 대체하고, 핵심 자동화의 최종 진실 공급원(Source of Truth)은 CLI, Terraform, CI 게이트에 둡니다.
+* 규제 및 폐쇄망 환경에서는 사내 GKE/Cloud Run에 자체 호스팅하는 오픈소스 MCP(`googleapis/mcp-toolbox` 등)와 로컬 CLI, 사내 문서 미러로 대체하고, 핵심 자동화의 Source of Truth은 CLI, Terraform, CI 게이트에 둡니다.
 
 **과잉 도입 경계 (CLI vs MCP)**
 * 이미 검증된 `gcloud`, `bq`, `terraform` 래퍼 스크립트가 잘 작동하는 단순 조회까지 모두 MCP로 감쌀 필요는 없습니다.
@@ -208,7 +208,7 @@ jobs:
 ### 3.1 필수 거버넌스 점검 항목
 
 **읽기 및 쓰기 자격 증명 물리 분리**
-* 개발자 워크스테이션과 에이전트 MCP 세션에는 기본(Primitive) 역할인 `roles/viewer` 대신 아래 표의 직무별 사전 정의 최소 읽기 역할과 `roles/mcp.toolUser`만 부여합니다.
+* 개발자 워크스테이션과 에이전트 MCP 세션에는 Primitive 역할인 `roles/viewer` 대신 아래 표의 직무별 사전 정의 최소 읽기 역할과 `roles/mcp.toolUser`만 부여합니다.
 * 프로덕션 변경은 Workload Identity Federation(WIF)으로 인증된 격리 CI 러너와 ITSM 결재 승인 이후에만 허용합니다.
 
 | 직군 | 필수 사전 정의 최소 읽기 역할 (`roles/mcp.toolUser` 공통 포함) | 비고 |
@@ -233,7 +233,7 @@ jobs:
 
 조직 규모와 규제 수준에 따라 적용 범위는 다르게 가져갑니다. 10명 이하 소규모 팀(SMB)은 배포 속도를 유지하면서 대형 사고만 막는 1-2단계(읽기 전용 최소 권한, BigQuery 스캔 상한, PR 최신성 게이트)에서 멈추어도 충분하며, 전담 플랫폼 및 보안팀을 둔 다중 클라우드와 규제 조직만 3-4단계(사내 MCP Gateway, WORM 감사, ITSM 결재)로 확장합니다. 기술 및 보안 리더는 1편의 책임 경계표를 기준으로 현재 개발자 워크스테이션에 열려 있는 광범위 권한(`roles/editor` 등 Shadow AI 리스크)부터 우선 차단할 수 있습니다.
 
-| 도입 단계 | 적용 대상 및 권한 범위 | 핵심 산출물 및 승격 기준 (Exit Criteria) |
+| 도입 단계 | 적용 대상 및 권한 범위 | 핵심 산출물 및 승격 기준 |
 | :--- | :--- | :--- |
 | **1단계: 읽기 전용 진단 및 그라운딩 (1-2주)** | 개발 및 스테이징 프로젝트 직무별 사전 정의 읽기 전용 역할 + `roles/mcp.toolUser` | Developer Knowledge MCP 및 `gcloud` 스킬 배포, `gcloud help` 검증 및 `--limit`/`--filter` 준수율 확인 |
 | **2단계: Dry-Run 및 PR 초안 자동화 (2-4주)** | GKE GitOps, Terraform, Dataform 파일럿 저장소 | `terraform plan`, `bq --dry_run`, `maximumBytesBilled` 가드레일 CI 연동, 프로덕션 직접 쓰기 0건 유지 |

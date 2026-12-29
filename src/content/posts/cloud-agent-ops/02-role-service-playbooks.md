@@ -143,9 +143,9 @@ deny contains msg if {
 
 ## 3. Data / Analytics: BigQuery 스캔 상한, `mcp-toolbox` v1.0+와 데이터 파이프라인 가드레일
 
-Data 엔지니어 환경에서 코딩 에이전트가 일으키는 대표 사고는 파티션 필터가 빠진 `SELECT *`로 수십 테라바이트를 스캔해 월 예산을 소진하는 사고와, 스키마 계보(Lineage)를 모른 채 프로덕션 테이블을 덮어쓰는 사고입니다. SQL을 작성하기 전에 Dataplex Universal Catalog와 BigQuery `INFORMATION_SCHEMA.TABLES`, `COLUMNS`, `PARTITIONS`에서 파티션 키, 클러스터링 컬럼, PII 정책 태그(Policy Tag)를 먼저 조회합니다.
+Data 엔지니어 환경에서 코딩 에이전트가 일으키는 대표 사고는 파티션 필터가 빠진 `SELECT *`로 수십 테라바이트를 스캔해 월 예산을 소진하는 사고와, 스키마 Lineage를 모른 채 프로덕션 테이블을 덮어쓰는 사고입니다. SQL을 작성하기 전에 Dataplex Universal Catalog와 BigQuery `INFORMATION_SCHEMA.TABLES`, `COLUMNS`, `PARTITIONS`에서 파티션 키, 클러스터링 컬럼, PII Policy Tag를 먼저 조회합니다.
 
-동반 레포의 `configs/mcp/toolbox_bigquery.yaml`은 `googleapis/mcp-toolbox` v1.0+ 플랫 포맷(`kind: source`, `kind: tool`, `kind: group`)을 따르며, `writeMode: blocked`, `allowedDatasets`, `maxQueryResultRows`, `maximumBytesBilled`를 설정 파일 수준에서 강제합니다. On-Demand 요금제에서는 프로젝트 및 사용자별 `QueryUsagePerUserPerDay` 커스텀 쿼터를 병행하고, BigQuery Editions(Slot 예약) 환경에서는 에이전트 전용 Reservation과 최대 슬롯(Max Slots) 상한으로 비용과 프로덕션 배치 성능을 격리합니다.
+동반 레포의 `configs/mcp/toolbox_bigquery.yaml`은 `googleapis/mcp-toolbox` v1.0+ 플랫 포맷(`kind: source`, `kind: tool`, `kind: group`)을 따르며, `writeMode: blocked`, `allowedDatasets`, `maxQueryResultRows`, `maximumBytesBilled`를 설정 파일 수준에서 강제합니다. On-Demand 요금제에서는 프로젝트 및 사용자별 `QueryUsagePerUserPerDay` 커스텀 쿼터를 병행하고, BigQuery Editions(Slot 예약) 환경에서는 에이전트 전용 Reservation과 Max Slots 상한으로 비용과 프로덕션 배치 성능을 격리합니다.
 
 ```yaml
 kind: source
@@ -241,7 +241,7 @@ WHERE DATE(event_ts) >= DATE_SUB(CURRENT_DATE("Asia/Seoul"), INTERVAL 30 DAY)
 ```
 
 **BigQuery 외 Google Cloud 데이터 서비스별 가드레일 경계**
-* **Cloud SQL, AlloyDB, Spanner**: `googleapis/mcp-toolbox` 연결 대상을 프로덕션 프라이머리 인스턴스가 아닌 읽기 전용 복제본(Read Replica)으로 분리하고, 커넥션 풀 상한과 스테이트먼트 타임아웃(예: 10초)을 설정해 OLTP 잠금 전파를 막습니다.
+* **Cloud SQL, AlloyDB, Spanner**: `googleapis/mcp-toolbox` 연결 대상을 프로덕션 프라이머리 인스턴스가 아닌 Read Replica으로 분리하고, 커넥션 풀 상한과 스테이트먼트 타임아웃(예: 10초)을 설정해 OLTP 잠금 전파를 막습니다.
 * **Dataflow 및 Cloud Composer**: 에이전트가 실행 중인 스트리밍 잡을 중지하거나 DAG를 직접 트리거하지 않도록 `roles/dataflow.viewer`, `roles/composer.user` 미만 읽기 범위로 제한하고, 파이프라인 코드나 DAG 수정은 스테이징 드라이런과 단위 테스트를 거친 Git PR로만 반영합니다.
 
 ---
@@ -260,7 +260,7 @@ AI 플랫폼 엔지니어는 모델 세대 교체와 SDK 통합 주기가 가장
 * 기존 워크로드는 용도별 지연과 비용 특성에 맞춰 `gemini-3.8-flash`, `gemini-3.5-flash-lite` 또는 현행 Gemini 4 라인업(`gemini-4-carbon`, `gemini-4-neon`, `gemini-4-hydrogen`)으로 이전하고, 모델 ID를 소스 코드에 하드코딩하지 않고 환경 변수나 설정 레지스트리로 분리합니다.
 
 **에이전트 런타임 통합 및 리전 가용성 대응**
-* 2026년 11월 26일 하드 셧다운된 Vertex AI Extensions 기반 코드는 Gemini Enterprise Agent Platform과 Agent Development Kit(ADK) 구조로 이관하고, `google/agents-cli` 및 `google-gemini/gemini-skills`로 평가(Eval)와 Cloud Run/GKE 배포 매니페스트를 표준화합니다.
+* 2026년 11월 26일 하드 셧다운된 Vertex AI Extensions 기반 코드는 Gemini Enterprise Agent Platform과 Agent Development Kit(ADK) 구조로 이관하고, `google/agents-cli` 및 `google-gemini/gemini-skills`로 Eval와 Cloud Run/GKE 배포 매니페스트를 표준화합니다.
 * `gemini-3.8-flash`와 최신 Gemini 4 모델 중 다수는 `global` 엔드포인트에서 우선 제공되므로, 코드에 `location="asia-northeast3"`을 하드코딩하면 `404 Publisher Model was not found` 오류가 발생할 수 있습니다. 환경 변수 `GOOGLE_CLOUD_LOCATION`(기본 `global`)으로 엔드포인트를 분리하고, 국내 리전 데이터 레지던시가 필수인 규제 워크로드만 사전 확인된 리전 지원 모델로 라우팅합니다.
 
 ```python

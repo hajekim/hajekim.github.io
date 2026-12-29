@@ -21,7 +21,7 @@ seriesOrder: 1
 
 과거 DevOps, Cloud, Data 엔지니어의 일상은 `gcloud` 플래그를 외우고, Terraform HCL 모듈과 Shell 스크립트를 작성하며, BigQuery SQL과 Kubernetes YAML의 문법 오류를 수동으로 잡는 작업이 대부분을 차지했습니다. 코딩 에이전트가 터미널과 IDE에 깊이 통합된 지금은 구문 작성과 반복 조회의 상당 부분을 에이전트에 위임하고, 엔지니어는 아키텍처 경계 설계, 검증 레일 구축, 정책 및 권한 통제에 집중하는 구조로 업무가 재편되었습니다.
 
-다만 애플리케이션 코드 생성과 클라우드 인프라 및 데이터 운영은 실패 시 피해 반경이 다릅니다. 코드 저장소의 오작동은 테스트 실패나 PR 반려로 끝나지만, 클라우드 운영 에이전트의 환각이나 권한 오남용은 프로덕션 리소스 삭제, IAM 잠금(Lockout), VPC Service Controls 경계 위반, 테라바이트 단위 BigQuery 스캔 과금으로 직결됩니다. [Anthropic의 자율 SDLC 구조를 대한민국 엔터프라이즈 환경에 맞게 설계하고 구현해 본 기록](/ai-engineering/enterprise-autonomous-sdlc/)에서 정립한 **생성과 검증의 분리**, **결정론적 레일 우선**, **제어면과 실행면의 분리** 원칙을 클라우드 운영과 데이터 영역으로 확장해 3부작 글과 실행 가능한 동반 레포로 정리합니다.
+다만 애플리케이션 코드 생성과 클라우드 인프라 및 데이터 운영은 실패 시 피해 반경이 다릅니다. 코드 저장소의 오작동은 테스트 실패나 PR 반려로 끝나지만, 클라우드 운영 에이전트의 환각이나 권한 오남용은 프로덕션 리소스 삭제, IAM Lockout, VPC Service Controls 경계 위반, 테라바이트 단위 BigQuery 스캔 과금으로 직결됩니다. [Anthropic의 자율 SDLC 구조를 대한민국 엔터프라이즈 환경에 맞게 설계하고 구현해 본 기록](/ai-engineering/enterprise-autonomous-sdlc/)에서 정립한 **생성과 검증의 분리**, **결정론적 레일 우선**, **제어면과 실행면의 분리** 원칙을 클라우드 운영과 데이터 영역으로 확장해 3부작 글과 실행 가능한 동반 레포로 정리합니다.
 
 <!--more-->
 
@@ -35,7 +35,7 @@ seriesOrder: 1
 | :--- | :--- | :--- | :--- |
 | **지식 기준** | 엔지니어 기억 및 웹 검색 | 모델 학습 컷오프에 의존한 플래그와 API 추측 | Developer Knowledge MCP 및 `gcloud help <leaf>` 강제 그라운딩 |
 | **도구 연결** | 로컬 CLI, 개별 자격 증명, 수동 셸 파이프 | 광범위 OAuth/SA 키를 에이전트 셸에 직접 노출 | Managed Remote MCP(`roles/mcp.toolUser`)와 로컬 읽기 전용 도구 분리 |
-| **컨텍스트 관리** | 위키 및 런북 수동 참조 | 모든 도구 스키마를 세션 시작 시 일괄 로드 | Agent Skills 점진적 공개(Progressive Disclosure) 및 `--limit`/`--filter` 데이터 축소 |
+| **컨텍스트 관리** | 위키 및 런북 수동 참조 | 모든 도구 스키마를 세션 시작 시 일괄 로드 | Agent Skills Progressive Disclosure 및 `--limit`/`--filter` 데이터 축소 |
 | **변경 및 비용 통제** | 담당자 수동 검토 및 사후 알람 | 에이전트가 직접 `apply`, `delete`, 무제한 쿼리 실행 | Dry-Run, `maximumBytesBilled`, Denylist 선행 검증 후 GitOps/ITSM 경유 반영 |
 
 ---
@@ -62,7 +62,7 @@ seriesOrder: 1
 * `gcloud` 명령어와 플래그는 웹 검색이나 상위 그룹 도움말(`gcloud help compute`)로 추정하지 않습니다.
 * 실행이나 제안 직전 실제 실행 대상인 리프 명령어(`gcloud help compute instances create`)를 호출해 플래그와 `--dry-run`/`--validate-only` 지원 여부를 확인합니다.
 
-### 2.2 실행 및 도구 계층 (MCP Server Layer)
+### 2.2 실행 및 도구 계층
 
 Google Cloud MCP 생태계는 Google이 직접 호스팅하는 **Managed Remote MCP 서버**와 로컬 또는 사내 Cloud Run/GKE에 띄우는 **Open-Source MCP 서버**로 나뉩니다.
 
@@ -114,12 +114,12 @@ Google Cloud MCP 생태계는 Google이 직접 호스팅하는 **Managed Remote 
 * OAuth 액세스 토큰으로 원격 MCP나 Developer Knowledge REST API를 호출할 때 쿼터 프로젝트 헤더(`X-Goog-User-Project`)나 `gcloud --billing-project=<PROJECT_ID>`를 누락하면 OAuth 클라이언트 프로젝트로 쿼터가 청구되어 HTTP 403(`API has not been used in project ...`) 오류가 발생합니다.
 * 반대로 서비스 계정 키(`GOOGLE_APPLICATION_CREDENTIALS`)나 GCE 메타데이터 서버 인증 환경에서 `--billing-project`를 강제 지정하면 `USER_PROJECT_DENIED` 403이 발생하므로, 인증 방식에 따라 쿼터 프로젝트 전달 경로를 분리합니다.
 
-### 2.3 절차 및 가드레일 계층 (Agent Skills Layer)
+### 2.3 절차 및 가드레일 계층
 
-수십 개의 MCP 도구 스키마와 서비스별 운영 매뉴얼을 세션 시작 시 전부 프롬프트에 넣으면 컨텍스트가 포화되고 지시 이행률이 급락합니다. `github.com/google/skills`를 비롯한 오픈 표준 Agent Skills는 **점진적 공개(Progressive Disclosure)** 방식으로 이 문제를 해결합니다.
+수십 개의 MCP 도구 스키마와 서비스별 운영 매뉴얼을 세션 시작 시 전부 프롬프트에 넣으면 컨텍스트가 포화되고 지시 이행률이 급락합니다. `github.com/google/skills`를 비롯한 오픈 표준 Agent Skills는 **Progressive Disclosure** 방식으로 이 문제를 해결합니다.
 
-1. **탐색(Discovery)**: 세션 시작 시 스킬 이름과 짧은 설명 메타데이터만 로드합니다.
-2. **활성화(Activation)**: 사용자 요청이 특정 도메인(`gke-*`, `bigquery-*`, `cloud-run-*`, `gcloud`, `google-cloud-recipe-auth`)과 일치할 때만 해당 `SKILL.md`와 `references/` 문서를 로드합니다.
+1. **Discovery**: 세션 시작 시 스킬 이름과 짧은 설명 메타데이터만 로드합니다.
+2. **Activation**: 사용자 요청이 특정 도메인(`gke-*`, `bigquery-*`, `cloud-run-*`, `gcloud`, `google-cloud-recipe-auth`)과 일치할 때만 해당 `SKILL.md`와 `references/` 문서를 로드합니다.
 3. **계층적 우선순위**: `Built-in Skills → Extension Skills → User Skills (~/.agents/skills/, ~/.gemini/skills/) → Workspace Skills (.agents/skills/, .gemini/skills/)` 순서로 덮어쓰므로, 사내 보안 규정과 리전 정책은 저장소 단위의 Workspace Skill에 배치해 조직 표준을 강제할 수 있습니다.
 
 공식 `gcloud` 스킬의 결정론적 실행 규칙은 동반 레포의 `src/agent_ops/gcloud_guard.py`에 코드 게이트로 구현해 두었습니다.
@@ -127,7 +127,7 @@ Google Cloud MCP 생태계는 Google이 직접 호스팅하는 **Managed Remote 
 * **데이터 축소 의무화**: 모든 `list` 명령에 양의 정수 `--limit`이나 비어 있지 않은 `--filter`/`--format`을 강제하며, 스키마가 불분명하면 `--limit=1 --format=json`으로 단일 항목만 먼저 확인합니다.
 * **비대화형 및 명시적 스코프**: TTY 대기 교착을 막기 위해 모든 리소스 명령에 `--quiet`와 비어 있지 않은 `--project=<PROJECT_ID>`를 코드 게이트로 강제하고, 리전 및 존 스코프가 필요한 서비스 명령에는 역할별 스킬 규칙으로 `--region`/`--zone` 명시를 병행합니다.
 * **단일 명령 및 연산자 금지**: 파이프(`|`), 백그라운드(`&`), 개행(`\r`/`\n`), 리다이렉션(`>`), 명령 치환(`$(...)`, `${...}`), 체이닝(`&&`, `;`) 없이 단일 명령 단위로 실행해 감사 로그와 승인 검토 가독성을 유지합니다.
-* **자율 실행 금지 목록(Denylist) 및 읽기 전용 강제**: 글로벌 플래그 위치나 `alpha`/`beta` 트랙 여부와 무관하게 위치 토큰을 정규화해 IAM 정책 및 바인딩 변경, `delete`/`delete-*`, `billing`/`organizations`/`kms`, `infra-manager deployments apply`, `services enable`, `secrets versions access`, `--flags-file` 주입, 그리고 `deploy`/`create`/`update-*`/`set-*`/`execute-*` 같은 프로덕션 변경 동사를 원천 차단합니다.
+* **Denylist 및 읽기 전용 강제**: 글로벌 플래그 위치나 `alpha`/`beta` 트랙 여부와 무관하게 위치 토큰을 정규화해 IAM 정책 및 바인딩 변경, `delete`/`delete-*`, `billing`/`organizations`/`kms`, `infra-manager deployments apply`, `services enable`, `secrets versions access`, `--flags-file` 주입, 그리고 `deploy`/`create`/`update-*`/`set-*`/`execute-*` 같은 프로덕션 변경 동사를 원천 차단합니다.
 
 ### 2.4 `gcloud_guard.py` 토큰 정규화와 레드팀 우회 방어 사례
 
@@ -162,7 +162,7 @@ Google Cloud MCP 생태계는 Google이 직접 호스팅하는 **Managed Remote 
 
 **로컬 훅의 한계와 간접 프롬프트 인젝션 위협 모델**
 * 로컬 `PreToolUse` 훅은 개발자 실수와 에이전트 환각을 즉각 잡는 1차 레일이지만, 로컬 환경에서는 에이전트가 `python3`이나 `curl`로 GCP REST API를 직접 호출하거나 사용자가 훅을 비활성화해 우회할 수 있습니다.
-* Cloud Logging 로그 문자열, Kubernetes 리소스 라벨, 외부 MCP 서버의 도구 설명(Tool Description)에 악성 지시가 숨어 들어오는 간접 프롬프트 인젝션(Indirect Prompt Injection) 및 MCP Tool Poisoning 공격도 발생할 수 있습니다.
+* Cloud Logging 로그 문자열, Kubernetes 리소스 라벨, 외부 MCP 서버의 도구 설명에 악성 지시가 숨어 들어오는 간접 프롬프트 인젝션(Indirect Prompt Injection) 및 MCP Tool Poisoning 공격도 발생할 수 있습니다.
 * 따라서 훅과 프롬프트는 1차 방어선으로만 취급하고, 에이전트 세션 자체에 부여하는 자격 증명을 **사전 정의 최소 읽기 IAM**으로 고정해 우회가 발생하더라도 프로덕션 변경이나 시크릿 탈취가 불가능하게 막습니다.
 
 ---

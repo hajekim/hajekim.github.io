@@ -19,7 +19,7 @@ series: apache-flink
 seriesOrder: 1
 ---
 
-전체 데이터 팀 기준으로 보면 Apache Flink는 대중적인 도구가 아닙니다. 대다수 기업은 15분-1시간 증분 배치(BigQuery, Snowflake, dbt)나 관리형 Cloud Dataflow, 단순 Kafka Consumer로 요구사항을 충족합니다. 그러나 초당 수만 건 이상의 이벤트에서 상태(State)를 유지하며 수 초 이내에 집계, 조인, 이상 탐지를 처리해야 하는 환경에서는 기존 배치나 단순 컨슈머만으로 지연과 상태 일관성 요구를 맞추기 어렵습니다.
+전체 데이터 팀 기준으로 보면 Apache Flink는 대중적인 도구가 아닙니다. 대다수 기업은 15분-1시간 증분 배치(BigQuery, Snowflake, dbt)나 관리형 Cloud Dataflow, 단순 Kafka Consumer로 요구사항을 충족합니다. 그러나 초당 수만 건 이상의 이벤트에서 State를 유지하며 수 초 이내에 집계, 조인, 이상 탐지를 처리해야 하는 환경에서는 기존 배치나 단순 컨슈머만으로 지연과 상태 일관성 요구를 맞추기 어렵습니다.
 
 국내에서도 토스, 네이버, 카카오, 우아한형제들, 당근처럼 대규모 실시간 정산, CDC, 광고 빈도 제한(Frequency Capping), 실시간 추천과 이벤트 팬아웃 파이프라인을 운영하는 조직들이 공개 기술 블로그와 컨퍼런스를 통해 Flink 운영 사례를 공유하고 있습니다. 토스는 Kafka와 Flink 스택에 RocksDB 메모리, 컴팩션 튜닝을 적용해 광고 Frequency Capping 집계를 일주일 단위까지 확장했고, 네이버는 네이버페이의 대규모 DB CDC 복제 파이프라인과 실시간 광고 집계(Flink + Paimon)에 도입했습니다. 카카오는 Flink CDC와 Iceberg 적재 및 쿠버네티스 기반 실시간 로그 플랫폼을, 우아한형제들은 실시간 마케팅과 반응형 추천 파이프라인을 운영 사례로 공개했습니다. 당근 역시 하루 160억 건 규모의 실시간 Event Bus(`Broadcast State`)와 Flink Kubernetes Operator 기반의 MongoDB CDC 체크포인트 자동 복구 체계를 공유했습니다.
 
@@ -39,7 +39,7 @@ seriesOrder: 1
 
 ![Apache Flink 프로덕션 3대 장애 메커니즘과 트레이드오프](/assets/image/posts/data-engineering/flink-01-3-failure-modes-overview.svg)
 
-| 장애 시나리오 | 장애 상태 (`fix=false`) | 처방 적용 후 (`fix=true`) | 운영 부작용 및 주의점 (Trade-off) |
+| 장애 시나리오 | 장애 상태 (`fix=false`) | 처방 적용 후 (`fix=true`) | 운영 부작용 및 주의점 |
 | :--- | :--- | :--- | :--- |
 | **Lab A: 유휴 파티션 워터마크 정체** | 21초 이상 윈도우 방출 `0건` 정체 후 재개 시 36개 일괄 폭주 | `withIdleness(5s)` 적용 후 유휴 정체 해소(누적 `16 → 36건`), 지연 이벤트 `150/150건` DLQ 격리 | 일시 지연 파티션의 Late Data 드롭 위험 및 `allowedLateness` 재방출 중복 위험(DLQ, 멱등 싱크 필수) |
 | **Lab B: 백프레셔 체크포인트 타임아웃** | 종료 시점 완료 6건 중 성공 3 / 실패 3(실패율 50%, 진행 중 1건 제외), 완료 건도 `3,860-3,978ms` | Unaligned + Buffer Debloating 적용 후 `13/13` 완료(100%), `391-905ms` | 오퍼레이터 상태 `0.00 MiB`인데 인플라이트 버퍼 직렬화로 스냅샷 `1.21-1.45 MiB` 증가, 처리량 감소(`5,459 → 2,960`) |
@@ -64,13 +64,13 @@ uv run python scripts/run_benchmarks.py --scenarios idle,backpressure,state-ttl
 
 ### 2.1 장애 메커니즘과 FLIP-27 KafkaSource의 차이
 
-Flink의 이벤트 시간(Event Time) 윈도우는 업스트림에서 들어오는 워터마크 중 **최솟값**(`min`)을 기준으로 전진합니다. Kafka 토픽에 여러 파티션이 있고 트래픽이 적은 새벽 시간대나 특정 지역 파티션 하나에 메시지가 끊기면, 나머지 파티션에 초당 수천 건이 들어와도 전체 워터마크가 멈춥니다. 결과적으로 집계와 경보가 정지했다가, 유휴 파티션에 뒤늦게 메시지 1건이 들어오는 순간 쌓여 있던 수십 개의 윈도우가 한꺼번에 쏟아지며 다운스트림 DB에 스파이크를 일으킵니다.
+Flink의 Event Time 윈도우는 업스트림에서 들어오는 워터마크 중 **최솟값**(`min`)을 기준으로 전진합니다. Kafka 토픽에 여러 파티션이 있고 트래픽이 적은 새벽 시간대나 특정 지역 파티션 하나에 메시지가 끊기면, 나머지 파티션에 초당 수천 건이 들어와도 전체 워터마크가 멈춥니다. 결과적으로 집계와 경보가 정지했다가, 유휴 파티션에 뒤늦게 메시지 1건이 들어오는 순간 쌓여 있던 수십 개의 윈도우가 한꺼번에 쏟아지며 다운스트림 DB에 스파이크를 일으킵니다.
 
-실무에서 주의할 지점은 **워터마크 할당 위치**입니다. 보통 병렬도보다 Kafka 파티션 수가 많습니다(예: 파티션 32개, 병렬도 8 → 서브태스크당 4개 파티션). Flink 1.20의 FLIP-27 `KafkaSource`를 쓸 때 `env.fromSource(kafkaSource, strategy, ...)`로 `WatermarkStrategy`를 직접 넘기면 **개별 파티션(Split) 단위**로 워터마크와 idleness를 추적합니다. 반면 구형 `SourceFunction`이나 다운스트림 `.assignTimestampsAndWatermarks(strategy)`로 붙이면 **서브태스크 단위**로만 동작하므로, 같은 서브태스크 안의 4개 파티션 중 1개만 살아 있어도 나머지 유휴 파티션의 워터마크 정체를 감지하지 못합니다.
+실무에서 주의할 지점은 **워터마크 할당 위치**입니다. 보통 병렬도보다 Kafka 파티션 수가 많습니다(예: 파티션 32개, 병렬도 8 → 서브태스크당 4개 파티션). Flink 1.20의 FLIP-27 `KafkaSource`를 쓸 때 `env.fromSource(kafkaSource, strategy, ...)`로 `WatermarkStrategy`를 직접 넘기면 **개별 Split 단위**로 워터마크와 idleness를 추적합니다. 반면 구형 `SourceFunction`이나 다운스트림 `.assignTimestampsAndWatermarks(strategy)`로 붙이면 **서브태스크 단위**로만 동작하므로, 같은 서브태스크 안의 4개 파티션 중 1개만 살아 있어도 나머지 유휴 파티션의 워터마크 정체를 감지하지 못합니다.
 
 ### 2.2 처방 코드: `withIdleness`, `withWatermarkAlignment`, Late Data 방어
 
-`withIdleness()`만 단독으로 쓰면 빠른 파티션이 앞서나가며 느린 파티션의 정상 데이터를 대량 Late Drop시키거나 윈도우 상태를 폭증시킬 수 있습니다. Flink 1.15+에서 도입된 **Watermark Alignment**(`withWatermarkAlignment`, FLIP-182/217)를 함께 두어 파티션 간 최대 워터마크 편차(Drift)를 제한합니다. 다만 단일 파티션에 과거 타임스탬프가 오염되어 있거나 장시간 지연이 걸리면 정상 파티션 소비까지 함께 일시 정지될 수 있습니다. 장애 복구 시 완화할 수 있도록 `maxAllowedWatermarkDrift`는 코드에 하드코딩하지 않고 외부 설정 파라미터로 주입합니다. `withIdleness` 임계치는 가장 한산한 파티션의 평시 메시지 간격(p99)보다 넉넉하게(예: 1-5분) 잡는 것이 실무 기준입니다.
+`withIdleness()`만 단독으로 쓰면 빠른 파티션이 앞서나가며 느린 파티션의 정상 데이터를 대량 Late Drop시키거나 윈도우 상태를 폭증시킬 수 있습니다. Flink 1.15+에서 도입된 **Watermark Alignment**(`withWatermarkAlignment`, FLIP-182/217)를 함께 두어 파티션 간 최대 워터마크 Drift를 제한합니다. 다만 단일 파티션에 과거 타임스탬프가 오염되어 있거나 장시간 지연이 걸리면 정상 파티션 소비까지 함께 일시 정지될 수 있습니다. 장애 복구 시 완화할 수 있도록 `maxAllowedWatermarkDrift`는 코드에 하드코딩하지 않고 외부 설정 파라미터로 주입합니다. `withIdleness` 임계치는 가장 한산한 파티션의 평시 메시지 간격(p99)보다 넉넉하게(예: 1-5분) 잡는 것이 실무 기준입니다.
 
 또한 `allowedLateness`를 켜면 이미 닫힌 윈도우에 지연 레코드가 도착할 때마다 윈도우가 **재방출**(Late Firing)됩니다. 다운스트림 싱크(ClickHouse, RDB, Kafka)가 멱등 Upsert나 Retraction을 지원하지 않으면 매출, 정산 수치가 중복 집계됩니다. 멱등 싱크가 없는 환경에서는 `allowedLateness` 대신 `sideOutputLateData`로 지연 레코드를 DLQ 토픽에 격리합니다. 주의할 점은 `WindowOperator` 내부 구현상 `sideOutputLateData`를 설정하면 지연 레코드가 Side Output으로 라우팅되면서 기본 `numLateRecordsDropped` 메트릭은 `0`으로 유지된다는 사실입니다. 따라서 DLQ를 쓸 때는 DLQ 싱크 출력량이나 커스텀 카운터(예: Lab A의 `late_dlq`)에 알람을 걸고, `numLateRecordsDropped`는 Side Output 없이 지연 레코드를 폐기하는 파이프라인에서만 알람 지표로 씁니다.
 
@@ -112,7 +112,7 @@ SingleOutputStreamOperator<String> windowed = stream
 
 ### 3.1 장애 메커니즘과 근본 원인 진단 순서
 
-기본 Aligned Checkpoint는 데이터 스트림에 삽입된 체크포인트 배리어(Barrier)가 인플라이트(In-flight) 레코드 뒤를 따라 이동합니다. 다운스트림 싱크(ClickHouse, 외부 API, DB)가 느려져 네트워크 버퍼가 가득 차는 백프레셔(Backpressure)가 걸리면 배리어가 버퍼에 갇혀 오퍼레이터까지 도달하지 못합니다. 여기에 `execution.checkpointing.tolerable-failed-checkpoints` 기본값이 `0`이기 때문에, 백프레셔로 체크포인트가 1회만 타임아웃되어도 잡 전체가 재시작 루프에 빠집니다.
+기본 Aligned Checkpoint는 데이터 스트림에 삽입된 체크포인트 Barrier가 In-flight 레코드 뒤를 따라 이동합니다. 다운스트림 싱크(ClickHouse, 외부 API, DB)가 느려져 네트워크 버퍼가 가득 차는 Backpressure가 걸리면 배리어가 버퍼에 갇혀 오퍼레이터까지 도달하지 못합니다. 여기에 `execution.checkpointing.tolerable-failed-checkpoints` 기본값이 `0`이기 때문에, 백프레셔로 체크포인트가 1회만 타임아웃되어도 잡 전체가 재시작 루프에 빠집니다.
 
 **Unaligned Checkpoints**는 느린 싱크나 병목 구간에서도 체크포인트를 완료시켜 대규모 리플레이 악순환을 막는 안전장치입니다. 백프레셔 자체를 줄이려면 먼저 `busyTimeMsPerSecond`, `backPressuredTimeMsPerSecond`, `outPoolUsage`와 Flink Web UI Flame Graph로 병목 오퍼레이터를 찾고, 외부 호출은 `AsyncDataStream.unorderedWait` 비동기 I/O, 싱크는 벌크 배치 플러시, 편향 키는 Salting이나 Local-Global Aggregation으로 원인을 해소합니다.
 
@@ -195,7 +195,7 @@ desc.enableTimeToLive(ttlConfig);
 테스트 결과에는 대규모 운영에서 자주 놓치는 **네 가지 함정**이 드러납니다.
 
 1. **쓰기량 기반 지연 회수(Lazy Compaction Reclamation)**: 그래프의 톱니는 고정 시간(20초) 타이머가 아닌 쓰기량 기준입니다. **RocksDB L0 SST 파일 개수 임계치**가 찰 때마다 컴팩션이 발동하며 나타난 패턴입니다. 피크(`168.1 MiB`)가 바닥(`83.7 MiB`)의 약 2배까지 치솟으므로 로컬 SSD는 정상 상태의 2-2.5배 여유가 필요하며, 트래픽이 끊기는 야간에는 쓰기가 없어 만료된 상태가 수 시간 동안 디스크에 남을 수 있어 `periodicCompactionTime` 설정이 중요합니다.
-2. **컴팩션 직후 증분 체크포인트 3배 쓰기 증폭(Write Amplification)**: `fix=true`의 원본 측정 로그에서 평상시 체크포인트당 원격 업로드 크기(`checkpointed_size`)는 `28.0-28.4 MiB`였으나, 1차, 2차 컴팩션 직후인 `chk-5`(`t=25.1s`)와 `chk-9`(`t=45.1s`)에서는 **`83.8 MiB`와 `83.7 MiB`로 3배 급증**했습니다. 컴팩션으로 기존 SST 파일이 새로운 L1 SST 파일로 재작성되면서 Flink가 새 파일 전체를 원격 스토리지(GCS/S3)에 재업로드하기 때문입니다. 대규모 상태 잡에서 컴팩션과 체크포인트가 겹치면 네트워크 대역폭과 GCS PUT 트래픽이 순간 폭증합니다.
+2. **컴팩션 직후 증분 체크포인트 3배 Write Amplification**: `fix=true`의 원본 측정 로그에서 평상시 체크포인트당 원격 업로드 크기(`checkpointed_size`)는 `28.0-28.4 MiB`였으나, 1차, 2차 컴팩션 직후인 `chk-5`(`t=25.1s`)와 `chk-9`(`t=45.1s`)에서는 **`83.8 MiB`와 `83.7 MiB`로 3배 급증**했습니다. 컴팩션으로 기존 SST 파일이 새로운 L1 SST 파일로 재작성되면서 Flink가 새 파일 전체를 원격 스토리지(GCS/S3)에 재업로드하기 때문입니다. 대규모 상태 잡에서 컴팩션과 체크포인트가 겹치면 네트워크 대역폭과 GCS PUT 트래픽이 순간 폭증합니다.
 3. **Processing Time 전용 제약**: `StateTtlConfig`는 Processing Time만 지원합니다. 장애 복구로 Kafka 과거 오프셋을 대량 리플레이하면 이미 지난 이벤트가 현재 시각으로 다시 쓰이며 TTL이 연장됩니다.
 4. **Event Time 타이머 폭주 방어 (`Timer Coalescing`과 `Timer Service`)**: Event Time 기준 정밀 만료가 필요해 `KeyedProcessFunction`의 `registerEventTimeTimer()`를 쓸 때는, 수천만 키마다 개별 타이머를 등록하면 Timer State 폭주와 동시 Firing 스파이크가 생깁니다. 이때 `long bucketTs = ((eventTs / 60_000L) + 1) * 60_000L;`처럼 1분, 5분 버킷으로 반올림해 묶는 **Timer Coalescing**을 적용합니다. 또한 `state.backend.rocksdb.timer-service.factory` 기본값인 `ROCKSDB`는 디스크 I/O가 증가하는 대신 메모리가 안전하고, `HEAP`으로 바꾸면 Firing이 빨라지지만 수천만 타이머가 쌓일 때 JVM Heap OOM 위험이 생깁니다.
 
@@ -353,7 +353,7 @@ JOIN payments p ON o.order_id = p.order_id;
 **Changelog Normalize 숨겨진 상태 비용 (`upsert-kafka` vs `kafka`)**
 
 * `connector = 'upsert-kafka'` 소스를 읽을 때 Flink SQL은 이전 값(`UPDATE_BEFORE`)을 복원하기 위해 `EXPLAIN` 플랜에 `ChangelogNormalize` 오퍼레이터를 자동 삽입해 전체 키의 최신 행을 RocksDB에 저장합니다.
-* 단순 추가(Append-Only) 이벤트라면 `connector = 'kafka'`를 써야 `ChangelogNormalize`의 상태 복제와 메모리 소모를 피할 수 있습니다.
+* Append-Only 이벤트라면 `connector = 'kafka'`를 써야 `ChangelogNormalize`의 상태 복제와 메모리 소모를 피할 수 있습니다.
 
 ```sql
 -- Append-Only 이벤트는 'kafka' 커넥터 사용 (ChangelogNormalize 미생성)

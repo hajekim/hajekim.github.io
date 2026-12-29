@@ -16,9 +16,9 @@ tags:
 
 > 작성자의 개인적인 기술 견해이며 소속 기업의 공식 입장과 무관합니다.
 
-에이전트나 챗봇 앞단에 생성형 LLM으로 의도 분류, 입력 가드레일, LLM-as-a-judge 평가를 붙이면 세 가지 부담이 동시에 쌓입니다. 첫째, 출력 토큰 단가가 입력 토큰보다 5-8배 높습니다. 둘째, JSON 키와 값을 토큰 단위로 하나씩 차례로 생성(디코딩)하므로 평가 항목이 늘어날수록 응답 지연이 선형으로 길어집니다. 셋째, `bool`이나 정수 라벨만 반환하는 구조에서는 경계 사례(Edge Case)의 확신도를 구분하기 어렵고, 출력 길이가 길어질수록 스키마 파싱 실패 위험도 커집니다.
+에이전트나 챗봇 앞단에 생성형 LLM으로 의도 분류, 입력 가드레일, LLM-as-a-judge 평가를 붙이면 세 가지 부담이 동시에 쌓입니다. 첫째, 출력 토큰 단가가 입력 토큰보다 5-8배 높습니다. 둘째, JSON 키와 값을 토큰 단위로 하나씩 차례로 생성(디코딩)하므로 평가 항목이 늘어날수록 응답 지연이 선형으로 길어집니다. 셋째, `bool`이나 정수 라벨만 반환하는 구조에서는 Edge Case의 확신도를 구분하기 어렵고, 출력 길이가 길어질수록 스키마 파싱 실패 위험도 커집니다.
 
-Google은 2026년 11월 11일 비생성 평가 전용 인터페이스인 **Gemini Decisions API**와 `gemini-decision-1`을 공개했고, 2026년 12월 15일 후속 모델인 `gemini-decision-2`를 출시했습니다. Decisions API는 텍스트를 생성하지 않고 단일 순전파(Forward Pass)에서 최대 262,144 토큰 컨텍스트 위 최대 1,000개의 폐쇄형 질문(`noul`, `choice`, `score`)에 대한 보정 확률을 반환합니다. 입력 토큰 단가는 `$0.10 / 1M`이고 출력 토큰 과금은 없습니다. AI 에이전트와 챗봇 앞단의 멀티 가드레일, 의도 라우팅, 실시간 Eval에 잘 어울리는 구조입니다.
+Google은 2026년 11월 11일 비생성 평가 전용 인터페이스인 **Gemini Decisions API**와 `gemini-decision-1`을 공개했고, 2026년 12월 15일 후속 모델인 `gemini-decision-2`를 출시했습니다. Decisions API는 텍스트를 생성하지 않고 단일 Forward Pass에서 최대 262,144 토큰 컨텍스트 위 최대 1,000개의 폐쇄형 질문(`noul`, `choice`, `score`)에 대한 보정 확률을 반환합니다. 입력 토큰 단가는 `$0.10 / 1M`이고 출력 토큰 과금은 없습니다. AI 에이전트와 챗봇 앞단의 멀티 가드레일, 의도 라우팅, 실시간 Eval에 잘 어울리는 구조입니다.
 
 2026년 12월 28일 기준 Google AI Studio와 Vertex AI 공식 문서를 대조하고, Vertex AI `global` 엔드포인트에서 `gemini-decision-2`와 생성형 Structured JSON 기준선(`gemini-helium`)을 교차 A/B(Interleaved A/B) 방식으로 비교해보았습니다. API 계약과 플랫폼 차이, 공식 명세의 4가지 구현 함정, 재현 가능한 벤치마크 결과, 실제 회사 서비스에 도입할 때 따져볼 리전과 데이터 레지던시 제약까지 함께 살펴보았습니다.
 
@@ -34,7 +34,7 @@ Google은 2026년 11월 11일 비생성 평가 전용 인터페이스인 **Gemin
 
 이 구조에서는 두 가지 비효율이 발생합니다.
 * **출력 토큰 과금 배수**: `gemini-helium` 기준 입력 단가는 `$1.50 / 1M`이지만 출력 단가는 `$7.50 / 1M`으로 5배 높으며, `gemini-3.5-flash-lite` 역시 입력 `$0.30 / 1M` 대비 출력 `$2.50 / 1M`으로 8.3배 차이 발생
-* **디코딩 지연과 확률 정보 손실**: 출력 토큰이 140개만 생겨도 프리필(Prefill) 이후 수백 ms에서 1초 이상의 디코딩 시간이 추가되며, 이산 값(`true`/`false`, `0`/`1`/`2`)만 반환하므로 모델의 확신도(Confidence) 기반 보류(Human Triage) 분기 불가
+* **디코딩 지연과 확률 정보 손실**: 출력 토큰이 140개만 생겨도 Prefill 이후 수백 ms에서 1초 이상의 디코딩 시간이 추가되며, 이산 값(`true`/`false`, `0`/`1`/`2`)만 반환하므로 모델의 Confidence 기반 보류 분기 불가
 
 ### 1.2 Gemini Decisions API (`gemini-decision-2`)의 실행 구조와 모델 비교
 
@@ -145,13 +145,13 @@ print(response.answers["urgency_level"].score, response.usage.total_output_token
 
 ---
 
-## 3. 공식 명세와 테스트에서 확인한 4가지 구현 함정
+## 3. 공식 명세와 테스트에서 확인한 4가지 구현 주의점
 
 Decisions API는 JSON 파싱 오류를 없애 주는 대신 확률 보정과 배치 평가 구조에서 비롯되는 고유한 동작 특성을 가집니다. 공식 문서에 기재된 4가지 주의사항을 Vertex AI `global` 엔드포인트 API 호출(`results/live_benchmark.json`의 `quirks` 섹션, 총 비용 `$0.0001559`)로 확인해보았습니다.
 
 ### 3.1 `choice` 옵션 키의 UTF-8 바이트 알파벳순 강제 정렬
 
-Decisions API는 `choice` 질문의 `criteria` 딕셔너리 키를 요청 JSON에 적힌 순서대로 평가하지 않고 **UTF-8 바이트 알파벳순으로 정렬**한 뒤 모델에 전달합니다. 동률(Exact Tie)이 발생해도 알파벳순 첫 번째 키가 선택됩니다. 따라서 `"none_of_the_above"`나 `"other"` 같은 폴백(Catch-all) 키를 넣으면 `"security"`나 `"technical"`보다 앞쪽에 배치되어 위치 의존 설명이 어긋납니다.
+Decisions API는 `choice` 질문의 `criteria` 딕셔너리 키를 요청 JSON에 적힌 순서대로 평가하지 않고 **UTF-8 바이트 알파벳순으로 정렬**한 뒤 모델에 전달합니다. 동률이 발생해도 알파벳순 첫 번째 키가 선택됩니다. 따라서 `"none_of_the_above"`나 `"other"` 같은 Catch-all 키를 넣으면 `"security"`나 `"technical"`보다 앞쪽에 배치되어 위치 의존 설명이 어긋납니다.
 
 테스트에서 동일한 입력과 동일한 폴백 설명문(`"None of the above categories apply"`)을 유지한 채 폴백 키 이름만 `"none_of_the_above"`(정렬 결과 `billing → none_of_the_above → security`)와 `"z_other"`(정렬 결과 `billing → security → z_other`)로 바꿔 실행한 결과, 선택 확률이 `0.987863`에서 `0.986430`으로 `0.001433` 변동했습니다. 실운영 코드에서는 `"z_other"`나 `"z_general_inquiry"`처럼 정렬 후 맨 끝에 오는 접두사를 쓰고, 배포 전 오프라인 가드(`routing.py`의 `audit_choice_criteria_keys`)로 키 순서를 검사하는 편이 적절합니다.
 
@@ -202,9 +202,9 @@ def audit_choice_criteria_keys(criteria: Mapping[str, str]) -> ChoiceKeyOrderAud
 **`noul` 극단 확률 범위 확장**
 * `Decision 1`의 `[0.01, 0.99]` 구간에서 `Decision 2`의 `[0, 1]` 전체 범위로 확장
 * API 호출 기준 명확한 참/거짓 케이스의 `noul` 값은 각각 `0.996785`, `0.002356`으로 `Decision 1` 경계 외부 도달
-* 클라이언트에 `0.01 <= p <= 0.99` 검증 조건(Assertion)이 남아 있으면 제거 후 임계값 재보정 필요
+* 클라이언트에 `0.01 <= p <= 0.99` Assertion이 남아 있으면 제거 후 임계값 재보정 필요
 
-**`score` 신뢰도의 분산 반영 (Spread-Aware Confidence)**
+**`score` 신뢰도의 분산 반영**
 * `Decision 1`의 단순 `max(probabilities.values())` 방식에서 확률 분포의 퍼짐 정도를 함께 반영하는 산식으로 변경
 * API 호출에서 `max(probabilities)`는 `0.530264`였으나 API 반환 `score` `confidence`는 `0.49621`로 더 보수적인 값 출력
 
@@ -233,8 +233,8 @@ Decisions API는 폐쇄형 평가에 특화된 대신 생성형 API의 여러 �
 * **테스트 환경**: Vertex AI `global` 엔드포인트(`aiplatform.googleapis.com`), `google-genai==3.12.0`, 한국 클라이언트 환경에서 호출 (네트워크 왕복 지연 RTT 포함)
 * **비교 대상**: `gemini-decision-2` (`client.decisions.create`) vs `gemini-helium` (`client.models.generate_content`, `thinking_level="minimal"`, `temperature=0.0`, Pydantic `GenerativeEvalSchema` 기반 Structured JSON)
 * **입력 데이터셋 및 질문 묶음**: 고객 지원 및 보안 티켓 4종(`case_billing_refund`, `case_outage_sla`, `case_prompt_injection`, `case_korean_enterprise`)에 대해 12개 폐쇄형 질문(`noul` 6개, `choice` 3개, `score` 3개) 동시 평가
-* **반복 횟수 및 편향 통제**: 케이스당 5회 반복(총 모델당 20회, 합계 40회 API 호출), 시간대 및 콜드 스타트 편향을 줄이기 위해 `A/B`, `B/A` 교차 순서(Interleaved A/B)로 실행
-* **주요 병목 요인(Limiter)**: `gemini-decision-2`는 한국-`global` 엔드포인트 간 네트워크 RTT 및 최초 TLS 핸드셰이크, `gemini-helium`은 평균 139.7 토큰(100-145 토큰) 규모 JSON 자기회귀 디코딩 시간
+* **반복 횟수 및 편향 통제**: 케이스당 5회 반복(총 모델당 20회, 합계 40회 API 호출), 시간대 및 콜드 스타트 편향을 줄이기 위해 `A/B`, `B/A` Interleaved A/B로 실행
+* **주요 병목 요인**: `gemini-decision-2`는 한국-`global` 엔드포인트 간 네트워크 RTT 및 최초 TLS 핸드셰이크, `gemini-helium`은 평균 139.7 토큰(100-145 토큰) 규모 JSON 자기회귀 디코딩 시간
 
 ### 4.2 교차 A/B 테스트 결과 (20회/모델, 총 40회 호출)
 
@@ -243,8 +243,8 @@ Decisions API는 폐쇄형 평가에 특화된 대신 생성형 API의 여러 �
 | 측정 항목 | `gemini-decision-2` (Decisions API) | `gemini-helium` (Structured JSON) | 비교 배율 / 차이 |
 | :--- | :---: | :---: | :--- |
 | **성공 호출 / 전체 호출** | `20 / 20` | `20 / 20` | 오류 없음 (`parse_err=0`, `api_err=0`, `429=0`) |
-| **응답 지연 중앙값 (Median)** | **`437.79 ms`** | **`1747.16 ms`** | `gemini-decision-2` **3.99배 빠름** |
-| **응답 지연 범위 (Min-Max)** | `328.73-2206.07 ms` | `1361.97-2280.33 ms` | Decisions API 최대값 `2206.07 ms`는 1회차 최초 연결 TLS 스파이크 |
+| **응답 지연 중앙값** | **`437.79 ms`** | **`1747.16 ms`** | `gemini-decision-2` **3.99배 빠름** |
+| **응답 지연 범위** | `328.73-2206.07 ms` | `1361.97-2280.33 ms` | Decisions API 최대값 `2206.07 ms`는 1회차 최초 연결 TLS 스파이크 |
 | **총 입력 토큰 (20회 합산)** | `19,340` | `20,575` | 유사한 수준 |
 | **총 출력 토큰 (20회 합산)** | **`0`** | **`2,794`** | 출력 토큰 100% 제거 (`thoughts=0`) |
 | **총 추정 비용 (20회 합산)** | **`$0.001934`** | **`$0.051818`** | `gemini-helium` 대비 **26.79배 절감** |
@@ -276,7 +276,7 @@ Decisions API는 폐쇄형 평가에 특화된 대신 생성형 API의 여러 �
 * GPU 추론 노드 상시 운영비와 모델 재학습 MLOps 비용을 감당할 수 있는 조직에서 API 호출당 단가와 대륙 간 RTT(`~438ms`) 상쇄 가능
 
 **`gemini-decision-2`가 유리한 구간**
-* 월 수만-수백만 호출 규모에서 12-100개 이상의 다중 정책, 루브릭을 제로샷(Zero-shot)으로 동시 평가하고 기준 문구를 수시로 변경하는 워크로드에 적합
+* 월 수만-수백만 호출 규모에서 12-100개 이상의 다중 정책, 루브릭을 Zero-shot으로 동시 평가하고 기준 문구를 수시로 변경하는 워크로드에 적합
 * GPU 서빙 인프라나 라벨링 파이프라인 없이 출력 토큰 `$0` 단가로 즉시 동기 가드레일과 라우팅 구축 가능
 
 ### 4.3 확률 보정 출력이 라우팅 품질에 미치는 실제 차이
@@ -339,7 +339,7 @@ GOOGLE_CLOUD_PROJECT="[YOUR_PROJECT_ID]" uv run python run_lab.py \
 
 ### 5.1 Preview 단계의 4가지 핵심 컴플라이언스 제약
 
-1. **서울 리전(`asia-northeast3`) 미지원 및 데이터 레지던시 미보장**: Vertex AI에서 `gemini-decision-2`는 `global`, `us`, `eu` 엔드포인트만 제공합니다. 공식 문서상 Preview 기간에는 `us`, `eu` 엔드포인트와 Priority PayGo 트래픽을 포함한 **모든 경로에서 데이터 레지던시(Data Residency)를 보장하지 않습니다**.
+1. **서울 리전(`asia-northeast3`) 미지원 및 데이터 레지던시 미보장**: Vertex AI에서 `gemini-decision-2`는 `global`, `us`, `eu` 엔드포인트만 제공합니다. 공식 문서상 Preview 기간에는 `us`, `eu` 엔드포인트와 Priority PayGo 트래픽을 포함한 **모든 경로에서 Data Residency를 보장하지 않습니다**.
 2. **멀티모달 입력의 Zero Data Retention(ZDR) 예외**: 텍스트 전용 요청은 프롬프트가 로깅되지 않으며 메모리 캐시 영향도 받지 않습니다. 반면 이미지나 오디오 등 멀티모달 입력에서 파생된 토큰은 프로젝트 범위 메모리에 **최대 24시간 캐시**되며, Preview 기간에는 `cacheConfig`의 `disableCache` 옵션으로 이 캐시를 끌 수 없습니다. Google 공식 문서는 엄격한 ZDR이 필요할 경우 Decisions API에 멀티모달 입력을 사용하지 말라고 명시하고 있습니다.
 3. **CMEK 미지원 및 규제 워크로드 차단**: Preview 기간에는 고객 관리 암호화 키(CMEK)를 지원하지 않으며, ITAR/IL5 등 특수 규제 프로젝트는 `400 FAILED_PRECONDITION`으로 차단됩니다.
 4. **VPC-SC 환경의 미디어 URL 제약**: VPC Service Controls는 지원하지만, 경계 내부에서는 외부 `http://`/`https://` 미디어 URL 조회가 차단되므로 인라인 base64 또는 동일 프로젝트/경계 내 `gs://` URI만 사용합니다.
@@ -348,7 +348,7 @@ GOOGLE_CLOUD_PROJECT="[YOUR_PROJECT_ID]" uv run python run_lab.py \
 
 Vertex AI Preview API는 GA 수준의 가동 SLA가 제공되지 않으므로, 동기 게이트웨이에서는 연결 재사용, 타임아웃 상한, 서킷 브레이커와 경로별 폴백을 함께 묶어 두는 편이 적절해 보입니다.
 
-* **클라이언트 연결 재사용 (Keep-Alive)**: 프로세스 단위 싱글톤 `genai.Client`로 HTTP 커넥션 풀을 유지해 4.2절에서 확인한 최초 TLS 지연 스파이크(`2206.07ms`) 반복 방지
+* **Keep-Alive**: 프로세스 단위 싱글톤 `genai.Client`로 HTTP 커넥션 풀을 유지해 4.2절에서 확인한 최초 TLS 지연 스파이크(`2206.07ms`) 반복 방지
 * **클라이언트 타임아웃 예산**: 한국-`global` 웜 응답 구간(`328.73-530.29ms`) 기준으로 `1.5-2.0초` 상한을 적용해 Preview 지연 시 업스트림 워커 풀 고갈 차단
 * **서킷 브레이커 및 경로별 폴백**: 연속 `429`, 5xx, 타임아웃 임계치 초과 시 서킷을 열어 Half-Open 프로브로 복구를 확인하며, 오픈 상태에서는 **보안 가드레일 경로**(Fail-Closed 차단)와 **일반 의도 라우팅 경로**(Fail-Open, 로컬 규칙 또는 `gemini-helium` 폴백)를 분리 처리
 
@@ -363,7 +363,7 @@ Vertex AI Preview API는 GA 수준의 가동 SLA가 제공되지 않으므로, �
 
 ### 5.3 운영 관측성, 질문 묶음 변경 관리와 멀티턴 직렬화 경계
 
-Preview 단계의 비고정(Unpinned) 모델 별칭(`gemini-decision-2`)을 동기 게이트에 올릴 때는 초기 배포 이후 운영 중 확률 드리프트와 질문 묶음 변경 관리가 함께 따릅니다.
+Preview 단계의 Unpinned 모델 별칭(`gemini-decision-2`)을 동기 게이트에 올릴 때는 초기 배포 이후 운영 중 확률 드리프트와 질문 묶음 변경 관리가 함께 따릅니다.
 
 **확률 및 신뢰도 드리프트 관측 지표**
 * 모델 백엔드 업데이트에 따른 조용한 임계값 이탈을 포착하기 위해 `noul` 및 `confidence` 분포 히스토그램 상시 수집
@@ -371,10 +371,10 @@ Preview 단계의 비고정(Unpinned) 모델 별칭(`gemini-decision-2`)을 동�
 
 **질문 묶음 원자적 버전 관리와 CI 골든셋 재생**
 * 3.3절의 형제 질문 배치 패킹 변동(`abs_delta=0.00428`)과 3.1절의 `choice` 키 UTF-8 정렬 영향으로 질문 1개만 추가하거나 바꿔도 기존 질문의 확률이 미세 이동
-* 질문 딕셔너리(`questions`)와 `RoutingThresholds`를 단일 원자적 버전으로 관리하고, 질문 또는 `choice` 키 변경 PR마다 CI에서 `audit_choice_criteria_keys` 검사와 골든셋(Golden Set) 임계값 회귀 재생 실행
+* 질문 딕셔너리(`questions`)와 `RoutingThresholds`를 단일 원자적 버전으로 관리하고, 질문 또는 `choice` 키 변경 PR마다 CI에서 `audit_choice_criteria_keys` 검사와 Golden Set 임계값 회귀 재생 실행
 
 **멀티턴 대화 이력 직렬화 경계**
-* 3.4절의 멀티턴 블록 미지원 제약으로 에이전트 대화 로그를 평문 직렬화할 때는 장문 세션의 토큰 폭증을 막기 위한 슬라이딩 윈도우 절단(Truncation) 정책 적용
+* 3.4절의 멀티턴 블록 미지원 제약으로 에이전트 대화 로그를 평문 직렬화할 때는 장문 세션의 토큰 폭증을 막기 위한 슬라이딩 윈도우 Truncation 정책 적용
 * 비신뢰 사용자 발화 안에 `Assistant:`나 `System:` 같은 역할 구분자가 섞여 평가 기준을 교란(Role-Delimiter Spoofing)하지 않도록 구분자 이스케이프 또는 명시적 경계 태그(`<turn role="user">...</turn>`) 래핑 병행
 
 ---

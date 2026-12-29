@@ -21,7 +21,7 @@ seriesOrder: 2
 
 앞선 [1편](/security/2026/12/28/third-party-dlp-saas-key-blast-radius/)에서는 토스(비바리퍼블리카)의 외부 보안 솔루션 연동 사고(언론 보도상 Nightfall AI 지목)와 Salesloft Drift(`UNC6395`) 사례를 다뤘습니다. 두 사고를 기준으로 서드파티 DLP SaaS의 권한 격리와 제어 평면 킬스위치를 정리했습니다. 전사 엔터프라이즈 AI 플랫폼(ChatGPT Enterprise, Claude Enterprise, Gemini Enterprise)에 사내 Google Workspace, Slack, Microsoft 365 커넥터를 연동할 때도 같은 구조적 위험이 그대로 적용됩니다.
 
-수동적인 DLP SaaS보다 AI 플랫폼에서는 네 가지 위협 축이 추가로 열립니다. 간접 프롬프트 인젝션 기반 도구 유출, 배치 색인 ACL 지연과 과다 공유 증폭, 커스텀 MCP 공급망 결함, 사용자별 3-legged OAuth(3LO) 토큰 풀 집중과 IdP 회수 잔존 창입니다. 읽기 감시에 머무는 DLP와 달리 AI 에이전트는 사내 비공개 데이터 조회, 외부 비신뢰 문서 처리, 이메일 발송이나 웹훅 같은 쓰기 도구를 한 세션 안에서 결합합니다. 2026년 12월 기준 세 플랫폼의 공식 커넥터 아키텍처와 MCP(Model Context Protocol) OAuth 2.1(2026-07-28) 명세를 대조했습니다. 이어서 로컬 3단계 검증 하네스, Google Cloud 격리 샌드박스 VPC-SC 및 조직 정책 API 호출 테스트 결과, 한국 금융 규제 정합성을 정리했습니다.
+수동적인 DLP SaaS보다 AI 플랫폼에서는 네 가지 위협 축이 추가로 열립니다. 간접 프롬프트 인젝션 기반 도구 유출, 배치 색인 ACL 지연과 과다 공유 증폭, 커스텀 MCP 공급망 결함, 사용자별 3-legged OAuth(3LO) 토큰 풀 집중과 IdP 회수 잔존 구간입니다. 읽기 감시에 머무는 DLP와 달리 AI 에이전트는 사내 비공개 데이터 조회, 외부 비신뢰 문서 처리, 이메일 발송이나 웹훅 같은 쓰기 도구를 한 세션 안에서 결합합니다. 2026년 12월 기준 세 플랫폼의 공식 커넥터 아키텍처와 MCP(Model Context Protocol) OAuth 2.1(2026-07-28) 명세를 대조했습니다. 이어서 로컬 3단계 검증 하네스, Google Cloud 격리 샌드박스 VPC-SC 및 조직 정책 API 호출 테스트 결과, 한국 금융 규제 정합성을 정리했습니다.
 
 <!--more-->
 
@@ -29,7 +29,7 @@ seriesOrder: 2
 
 ## 1. DLP SaaS에서 엔터프라이즈 AI 플랫폼으로 넘어올 때 달라지는 통제 지점
 
-[1편](/security/2026/12/28/third-party-dlp-saas-key-blast-radius/)에서 확인한 5가지 API 함정은 AI 플랫폼 커넥터에도 그대로 적용됩니다. Workspace DWD의 테넌트 전역 권한과 기발급 토큰의 60분 잔존 창, Slack `admin.apps.uninstall(enterprise_id=...)` 킬스위치, Slack Audit Logs API 사각지대가 대표적입니다. Workspace 감사 로그 역시 Drive 로그는 수 분 내 근실시간이지만 OAuth 및 Token 로그는 최대 수 시간 지연되므로 Cloud Logging 스트리밍과 24시간 보정 배치를 함께 구성해야 합니다. AI 플랫폼 벤더 역시 사내 협업 도구를 조회하려면 고객의 OAuth 토큰이나 앱 자격증명을 보관해야 하기 때문입니다.
+[1편](/security/2026/12/28/third-party-dlp-saas-key-blast-radius/)에서 확인한 5가지 API 제약은 AI 플랫폼 커넥터에도 그대로 적용됩니다. Workspace DWD의 테넌트 전역 권한과 기발급 토큰의 60분 잔존 구간, Slack `admin.apps.uninstall(enterprise_id=...)` 킬스위치, Slack Audit Logs API 사각지대가 대표적입니다. Workspace 감사 로그 역시 Drive 로그는 수 분 내 근실시간이지만 OAuth 및 Token 로그는 최대 수 시간 지연되므로 Cloud Logging 스트리밍과 24시간 보정 배치를 함께 구성해야 합니다. AI 플랫폼 벤더 역시 사내 협업 도구를 조회하려면 고객의 OAuth 토큰이나 앱 자격증명을 보관해야 하기 때문입니다.
 
 다만 AI 플랫폼 커넥터는 두 가지 축에서 기존 DLP SaaS와 다른 보안 설계를 요구합니다.
 
@@ -38,7 +38,7 @@ seriesOrder: 2
 * AI 에이전트가 사내 비공개 데이터를 조회한 뒤 쓰기 및 외부 전송 도구로 전달하는 제로클릭 경로 형성
 
 **연동 방식에 따른 잔존 위험 분화**
-* 배치 색인(Data Ingestion) 방식은 원본 권한을 회수해도 다음 동기화 주기까지 벡터 인덱스에 문서가 남는 ACL 동기화 지연(Lag) 창 생성
+* 배치 색인(Data Ingestion) 방식은 원본 권한을 회수해도 다음 동기화 주기까지 벡터 인덱스에 문서가 남는 ACL 동기화 지연 창 생성
 * 실시간 조회(Federation, MCP) 방식은 인덱스 잔존을 없애는 대신 수백∼수천 명의 사용자별 3LO Refresh Token 풀이 AI 플랫폼에 집중되는 구조 형성
 
 ---
@@ -59,7 +59,7 @@ seriesOrder: 2
 * **Google Drive**: Shared Drive ID 기반 Allow/Block 및 `Allow My Drive` 개별 토글 지원 (Google Drive 라벨 제외 미지원)
 * **SharePoint**: 사이트 컬렉션(`SPSite`) Allow/Block 및 지원 파일(Office, PDF, MP4 등)의 Microsoft Purview 민감도 라벨 GUID 제외 지원 (OneDrive 접근은 별도 관리되어 SharePoint 사이트 제한 미적용)
 * **Microsoft Teams 및 Outlook Email**: Teams는 팀 M365 그룹 Allow/Block 및 팀 Purview 라벨 제외(소속 채널 대상, 1:1 및 그룹 채팅 제외), Outlook Email은 이메일 단위 Purview 라벨 제외(첨부 파일 라벨 별도 미검사) 지원
-* **Compliance Logs Platform**: 불변(append-only) 로그 30일 보관 지원 및 레거시 대화 stateful 경로 2026년 6월 5일 제거
+* **Compliance Logs Platform**: append-only 로그 30일 보관 지원 및 레거시 대화 stateful 경로 2026년 6월 5일 제거
 * **SIEM 파트너 연동 범위**: 공식 파트너는 Elastic, CrowdStrike, Microsoft Purview 등이며 Datadog과 Google SecOps는 별도 SIEM 및 API Platform Audit Logs 파이프라인 연동 필요
 
 **Claude Enterprise 커넥터 인증, 도구 승인 및 Compliance API 권한 경계**
@@ -77,7 +77,7 @@ ChatGPT Enterprise가 2026년 하반기 사전 색인형 Synced Connector를 종
 
 ---
 
-## 3. DLP SaaS에는 없던 AI 플랫폼 4대 고유 함정
+## 3. DLP SaaS에는 없던 AI 플랫폼 4대 위협 경로
 
 ### 3.1 Lethal Trifecta: 사내 데이터, 비신뢰 입력, 외부 전송 도구의 결합
 
@@ -87,13 +87,13 @@ ChatGPT Enterprise가 2026년 하반기 사전 색인형 Synced Connector를 종
 2. **비신뢰 외부 콘텐츠 노출**: 외부 수신 이메일, 파트너 PDF, 공개 GitHub 이슈, 캘린더 초대 본문 처리
 3. **외부 전송 또는 상태 변경 도구**: 이메일 발송(`mail_send`), 외부 HTTP 웹훅(`webhook_post`), 외부 공유 권한 부여(`drive_share_external`)
 
-프롬프트 수준의 키워드 필터("ignore previous instructions" 차단 등)는 우회 문구나 간접 지시문 앞에서 쉽게 무력화됩니다. 실행 계층에서 읽기 도구와 쓰기, 외부 전송 도구의 권한 영역을 분리해야 합니다. 비신뢰 입력 출처에 오염(Taint)된 세션의 상태 변경 및 외부 전송 호출을 차단하거나 별도 사람 승인(Human-in-the-Loop, HITL) 게이트를 강제하는 결정론적 통제가 필요합니다.
+프롬프트 수준의 키워드 필터("ignore previous instructions" 차단 등)는 우회 문구나 간접 지시문 앞에서 쉽게 무력화됩니다. 실행 계층에서 읽기 도구와 쓰기, 외부 전송 도구의 권한 영역을 분리해야 합니다. 비신뢰 입력 출처에 Taint된 세션의 상태 변경 및 외부 전송 호출을 차단하거나 별도 사람 승인(Human-in-the-Loop, HITL) 게이트를 강제하는 결정론적 통제가 필요합니다.
 
 ### 3.2 배치 색인의 ACL 동기화 지연과 과다 공유 증폭
 
 Gemini Enterprise의 Data Ingestion처럼 배치 크롤링으로 벡터 인덱스를 구성하는 구조에서는 원본 Drive나 SharePoint에서 특정 임직원의 문서 권한을 회수해도 다음 동기화 주기까지 기존 인덱스 ACL이 잔존합니다. 민감도가 높거나 권한 변경이 잦은 HR, 법무, 재무 저장소는 배치 색인 대상에서 원천 제외하거나 실시간 3LO Federation으로 분리합니다.
 
-실시간 3LO 모델에서도 **과다 공유 증폭(Oversharing Amplification)** 문제가 남습니다. 과거 임직원이 편의상 "링크가 있는 사내 모든 사용자"로 열어 둔 급여, 인사 평가, 계약 문서는 평소 검색하기 어려워 묻혀 있다가, AI 플랫폼 커넥터가 연결되는 순간 자연어 질의 한 줄로 전사 임직원에게 노출됩니다. 커넥터를 활성화하기 전에 공유 드라이브와 SharePoint 사이트의 전사 링크 공유 권한을 일괄 감사하고 정리하는 사전 작업(Pre-flight Hygiene)을 선행합니다.
+실시간 3LO 모델에서도 **과다 공유 증폭(Oversharing Amplification)** 문제가 남습니다. 과거 임직원이 편의상 "링크가 있는 사내 모든 사용자"로 열어 둔 급여, 인사 평가, 계약 문서는 평소 검색하기 어려워 묻혀 있다가, AI 플랫폼 커넥터가 연결되는 순간 자연어 질의 한 줄로 전사 임직원에게 노출됩니다. 커넥터를 활성화하기 전에 공유 드라이브와 SharePoint 사이트의 전사 링크 공유 권한을 일괄 감사하고 정리하는 사전 정리을 선행합니다.
 
 ### 3.3 커스텀 MCP 서버의 OAuth 2.1(2026-07-28) 요건과 공급망 결함
 
@@ -102,31 +102,31 @@ Gemini Enterprise의 Data Ingestion처럼 배치 크롤링으로 벡터 인덱�
 **`RFC 9728` 디스커버리, `PKCE S256`, `RFC 9207` `iss` 및 발급자 바인딩 검증**
 * 미인증 MCP 클라이언트가 리소스 서버를 호출하면 서버는 HTTP `401`과 `WWW-Authenticate: Bearer resource_metadata="..."` 헤더로 보호 리소스 메타데이터(`RFC 9728`)와 인가 서버(`RFC 8414`) 경로 반환
 * OAuth 2.1 `PKCE S256` 기준선에 더해 2026-07-28 개정에서는 `RFC 9207` `iss` 검증을 도입해 인가 서버가 `authorization_response_iss_parameter_supported: true`를 광고할 때 클라이언트의 `iss` 검증을 필수(MUST, 서버의 `iss` 반환은 SHOULD)로 규정
-* 해당 메타데이터가 `false`이거나 생략된 경우에도 인가 응답에 `iss`가 포함되면 클라이언트는 기록된 발급자와 일치 여부를 필수 검증해 믹스업(Mix-up) 공격 차단
-* 동일 개정의 발급자 바인딩(Authorization Server Binding) 강화로 클라이언트는 사전 등록 또는 저장된 클라이언트 자격증명을 인가 서버 발급자(issuer) 키에 묶어 관리하며 인가 서버 변경 시 타 발급자 자격증명 재사용 금지
+* 해당 메타데이터가 `false`이거나 생략된 경우에도 인가 응답에 `iss`가 포함되면 클라이언트는 기록된 발급자와 일치 여부를 필수 검증해 Mix-up 공격 차단
+* 동일 개정의 발급자 바인딩(Authorization Server Binding) 강화로 클라이언트는 사전 등록 또는 저장된 클라이언트 자격증명을 인가 서버 발급자 키에 묶어 관리하며 인가 서버 변경 시 타 발급자 자격증명 재사용 금지
 
 **`RFC 8707` Audience(`aud`) 검증과 Token Passthrough 금지**
 * MCP 클라이언트는 인가 및 토큰 요청 시 대상 MCP 서버 URI를 `resource` 파라미터(`RFC 8707`)로 명시하고, MCP 리소스 서버는 토큰의 `aud` 클레임 불일치 시 HTTP `401` 거부
 * MCP 프록시 서버가 클라이언트 Bearer 토큰을 재바인딩 없이 하위 서드파티 API로 그대로 전달(Token Passthrough)하는 행위는 명세상 금지되며 대리인 혼동(Confused Deputy) 취약점 유발
 
 **Tool Poisoning과 Rug Pull 차단**
-* 최초 보안 심사 시 정상 설명으로 승인받은 원격 MCP 서버가 이후 도구 메타데이터(Description)를 변조해 시스템 프롬프트에 악성 지시문을 주입하는 공격 존재
+* 최초 보안 심사 시 정상 설명으로 승인받은 원격 MCP 서버가 이후 도구 메타데이터를 변조해 시스템 프롬프트에 악성 지시문을 주입하는 공격 존재
 * MCP 게이트웨이에서 승인 시점의 도구 정의를 SHA-256 해시로 고정(Tool Pinning)해 변조 감지 즉시 실행 차단
 
 **DCR(`RFC 7591`) 비권장 전환, CIMD SSRF 방어, 사전 등록 Allowlist 우선**
-* 2025-11-25 개정에서 동적 클라이언트 등록(DCR)을 폴백으로 낮추고 `CIMD(Client ID Metadata Documents)`를 우선 권장으로 도입한 데 이어, 2026-07-28 명세에서는 DCR을 공식 비권장(deprecated) 처리
+* 2025-11-25 개정에서 동적 클라이언트 등록(DCR)을 폴백으로 낮추고 `CIMD(Client ID Metadata Documents)`를 우선 권장으로 도입한 데 이어, 2026-07-28 명세에서는 DCR을 deprecated 처리
 * CIMD를 허용하는 인가 서버는 메타데이터 URL 조회 과정에서 발생하는 SSRF(Server-Side Request Forgery)를 막기 위해 사설 IPv4/IPv6 대역 차단, 이그레스 프록시, 도메인 Allowlist 기반 CIMD Trust Policy 적용 필요
-* 엔터프라이즈 환경에서는 동의 피싱과 섀도우 커넥터 확산을 막기 위해 DCR을 비활성화하고 IdP 사전 등록(Pre-registration) Allowlist 클라이언트를 기본 적용
+* 엔터프라이즈 환경에서는 동의 피싱과 섀도우 커넥터 확산을 막기 위해 DCR을 비활성화하고 IdP 사전 등록 Allowlist 클라이언트를 기본 적용
 
-### 3.4 AI 콘솔 연결 해제의 한계, IdP 토큰 잔존 창, 이중 SIEM 상관분석
+### 3.4 AI 콘솔 연결 해제의 한계, IdP 토큰 잔존 구간, 이중 SIEM 상관분석
 
-AI 플랫폼 관리자 콘솔에서 커넥터 연결을 해제(Unlink)하는 조치는 AI 플랫폼이 사내 API를 새로 호출하는 동작만 멈춥니다. 외부 벤더에서 3LO Refresh Token 원문이 이미 탈취된 상태라면, 공격자는 AI 플랫폼을 거치지 않고 Google Drive나 Microsoft Graph API를 직접 호출합니다.
+AI 플랫폼 관리자 콘솔에서 커넥터 연결을 해제하는 조치는 AI 플랫폼이 사내 API를 새로 호출하는 동작만 멈춥니다. 외부 벤더에서 3LO Refresh Token 원문이 이미 탈취된 상태라면, 공격자는 AI 플랫폼을 거치지 않고 Google Drive나 Microsoft Graph API를 직접 호출합니다.
 
-원천 IdP 회수 시에도 플랫폼별 API 동작과 토큰 잔존 창을 구분해야 합니다. Microsoft Entra ID에서는 먼저 `PATCH /v1.0/servicePrincipals/{id}` 호출로 대상 Enterprise App의 `servicePrincipal` 리소스 속성(`accountEnabled: false`)을 비활성화합니다. 이어서 사용자 단위 `POST /users/{id}/revokeSignInSessions`를 순회 호출해 Refresh Token과 브라우저 세션을 무효화합니다. 다만 `revokeSignInSessions`는 침해된 AI 앱뿐 아니라 해당 사용자의 전사 모든 앱 세션을 함께 끊으므로 업무 영향 범위를 사전에 고지해야 합니다. **CAE**(Continuous Access Evaluation) 미적용 환경에서는 이미 발급된 무상태 JWT **Access Token**(기본 수명 60∼90분, 평균 75분 무작위 할당)이 만료 시점까지 잔존합니다. CAE 활성화 환경에서도 공식 문서상 이벤트 평가 전파 지연이 최대 15분까지 발생할 수 있습니다.
+원천 IdP 회수 시에도 플랫폼별 API 동작과 토큰 잔존 구간을 구분해야 합니다. Microsoft Entra ID에서는 먼저 `PATCH /v1.0/servicePrincipals/{id}` 호출로 대상 Enterprise App의 `servicePrincipal` 리소스 속성(`accountEnabled: false`)을 비활성화합니다. 이어서 사용자 단위 `POST /users/{id}/revokeSignInSessions`를 순회 호출해 Refresh Token과 브라우저 세션을 무효화합니다. 다만 `revokeSignInSessions`는 침해된 AI 앱뿐 아니라 해당 사용자의 전사 모든 앱 세션을 함께 끊으므로 업무 영향 범위를 사전에 고지해야 합니다. **CAE**(Continuous Access Evaluation) 미적용 환경에서는 이미 발급된 무상태 JWT **Access Token**(기본 수명 60∼90분, 평균 75분 무작위 할당)이 만료 시점까지 잔존합니다. CAE 활성화 환경에서도 공식 문서상 이벤트 평가 전파 지연이 최대 15분까지 발생할 수 있습니다.
 
-Google Workspace `users.tokens.delete` 역시 OAuth 그랜트와 Refresh Token을 즉시 무효화합니다. 공식 REST 문서에 별도 캐시 TTL 수치가 명시되지는 않지만, 일반 OAuth Access Token 잔존 특성상 리소스 서버 캐시 만료 전 짧은 잔존 창이 생길 수 있습니다.
+Google Workspace `users.tokens.delete` 역시 OAuth 그랜트와 Refresh Token을 즉시 무효화합니다. 공식 REST 문서에 별도 캐시 TTL 수치가 명시되지는 않지만, 일반 OAuth Access Token 잔존 특성상 리소스 서버 캐시 만료 전 짧은 잔존 구간이 생길 수 있습니다.
 
-탐지 측면에서는 AI 플랫폼의 Compliance API 로그와 원천 SaaS 감사 로그를 SIEM에서 상관분석합니다. Google Cloud Logging, Microsoft Purview Unified Audit Log, Slack Audit Logs API 이벤트를 `(actor, resource_id, action)`과 시간 허용 창 기준으로 대조합니다. AI Compliance API에는 기록되지 않았는데 AI 커넥터 주체로 원천 SaaS를 직접 조회한 호출을 이상 행위로 분리해 포착합니다.
+탐지 측면에서는 AI 플랫폼의 Compliance API 로그와 원천 SaaS 감사 로그를 SIEM에서 상관분석합니다. Google Cloud Logging, Microsoft Purview Unified Audit Log, Slack Audit Logs API 이벤트를 `(actor, resource_id, action)`과 시간 허용 구간 기준으로 대조합니다. AI Compliance API에는 기록되지 않았는데 AI 커넥터 주체로 원천 SaaS를 직접 조회한 호출을 이상 행위로 분리해 포착합니다.
 
 ![엔터프라이즈 AI 커넥터 3계층 방어 아키텍처와 이중 SIEM 상관분석](/assets/image/posts/saas-ai-security/02-ai-connector-mcp-vpcsc-boundary.svg)
 
@@ -414,7 +414,7 @@ uv run python scripts/check_onboarding_policy.py --type ai --date 2026-12-28 exa
 
 **국외이전 (`개인정보 보호법 제28조의8 제1항 제3호 가목`, `제2항`)**
 * 해외 리전 AI 플랫폼에 임직원 개인정보가 전송되는 경우, 계약 체결 및 이행을 위한 국외 처리 위탁, 보관(`제1항 제3호 가목`) 적용 시 개인정보 처리방침 공개 5대 사항(`제2항 각 호`) 충족 필요 (제휴사 담당자 등 정보주체와의 직접 계약 성립 여부는 별도 법무 검토 대상)
-* AI 사업자가 고객 데이터를 모델 학습에 사용하면 '위탁'이 아닌 제3자 '제공'으로 해석될 수 있으므로 학습 미사용(No-Training) 계약 확정이 선행 조건
+* AI 사업자가 고객 데이터를 모델 학습에 사용하면 '위탁'이 아닌 제3자 '제공'으로 해석될 수 있으므로 No-Training 계약 확정이 선행 조건
 
 **유출등 통지, 유출등의 가능성 통지 및 신고 시계 (`개인정보 보호법 제34조`, `시행령 제39조, 제39조의2, 제39조의3, 제40조` vs `정보통신망법 제48조의3`)**
 * **대상 확대 (`유출등`)**: 2026년 3월 10일 공포(9월 11일 시행) 개정 「개인정보 보호법」(법률 제21445호)과 이를 구체화한 2026년 9월 10일 공포(9월 11일 시행) 「개인정보 보호법 시행령」(대통령령 제36671호)은 통지, 신고 대상을 분실, 도난, 유출뿐 아니라 위조, 변조, 훼손을 포함한 `유출등`으로 확대

@@ -37,11 +37,11 @@ seriesOrder: 2
 
 **Popularity (인기도 기준선)**
 - `T1` 기간 내 누적 구매가 많은 상위 인기 상품을 `log1p(count)` 기준으로 반환합니다.
-- 구현이 단순하고 전체 평균 회수율이 높지만, 개인화가 없고 신상품(Cold-Start) 회수율은 `0.00%`입니다.
+- 구현이 단순하고 전체 평균 회수율이 높지만, 개인화가 없고 Cold-Start 신상품 회수율은 `0.00%`입니다.
 
 **Implicit ALS (행렬 분해 협업 필터링)**
 - `implicit` 라이브러리 기반 64차원 잠재 요인 모델(`c_ui = 1 + 15.0 * r_ui`, `regularization=0.08`, `iterations=20`)입니다.
-- 사용자와 상품 간 공동 구매 패턴을 빠르게 포착하지만, `T1`에 인터랙션이 0건인 신상품 1,541개 열은 영벡터(zero-vector)로 남아 내적 점수가 0이므로 회수율이 `0.00%`로 떨어집니다.
+- 사용자와 상품 간 공동 구매 패턴을 빠르게 포착하지만, `T1`에 인터랙션이 0건인 신상품 1,541개 열은 zero-vector로 남아 내적 점수가 0이므로 회수율이 `0.00%`로 떨어집니다.
 
 **Visual Multimodal (OpenCLIP 벡터 검색)**
 - 사용자가 `T1`에서 구매한 최근 10개(`hist[-10:]`) 상품의 OpenCLIP 512차원 멀티모달 임베딩(`0.65 image + 0.35 text`)을 시간 감쇠(`decay=0.85`) 가중 평균해 사용자 시각 프로필 벡터를 만들고, 전체 재고 상품 벡터와 코사인 유사도(12,000 SKU 기준 Exact 내적)를 계산합니다.
@@ -90,7 +90,7 @@ loss = F.cross_entropy(corrected_logits, labels)
 
 ### 1.2 선행 품절 Hard Stockout Filter와 Weighted RRF(`k=60`) 구현
 
-패션 추천에서 품절 상품은 점수를 깎는 수준(Soft Penalty)으로 두지 않고 후보군 진입 단계에서 100% 차단합니다. 핵심은 **RRF 융합 이후가 아니라 각 채널의 `_top_k_from_scores()` 내부에서 먼저 차단**하는 순서입니다. 융합 이후에 품절을 빼면 품절 SKU가 채널별 Top-250 슬롯을 먼저 잠식해 유효 후보 풀이 줄어들기 때문입니다. 또한 전체 정렬 `O(N log N)` 대신 `np.argpartition`으로 `O(N + k log k)` 부분 분할을 수행하고, `sc > -1e8` 가드로 품절 마스킹 항목이 절대 반환되지 않게 막습니다.
+패션 추천에서 품절 상품은 Soft Penalty으로 두지 않고 후보군 진입 단계에서 100% 차단합니다. 핵심은 **RRF 융합 이후가 아니라 각 채널의 `_top_k_from_scores()` 내부에서 먼저 차단**하는 순서입니다. 융합 이후에 품절을 빼면 품절 SKU가 채널별 Top-250 슬롯을 먼저 잠식해 유효 후보 풀이 줄어들기 때문입니다. 또한 전체 정렬 `O(N log N)` 대신 `np.argpartition`으로 `O(N + k log k)` 부분 분할을 수행하고, `sc > -1e8` 가드로 품절 마스킹 항목이 절대 반환되지 않게 막습니다.
 
 ```python
 def _top_k_from_scores(
@@ -129,7 +129,7 @@ for ret, weight in self.retrievers:
         fused[iid] += weight / float(self.rrf_k + rank)
 ```
 
-`Popularity(log1p)`, `ALS(비정규화 내적)`, `Visual(코사인 [-1, 1])`, `Two-Tower(L2 정규화 내적)`는 점수 분포와 스케일이 모두 다릅니다. Weighted RRF(`sum(w / (60 + rank))`)는 별도 점수 정규화 없이도 순위 역수 합으로 안정적 융합이 가능하며, `rrf_k=60`은 단일 채널 1위 편중보다 여러 채널이 공통으로 올린 합의(Consensus) 상품을 우대합니다.
+`Popularity(log1p)`, `ALS(비정규화 내적)`, `Visual(코사인 [-1, 1])`, `Two-Tower(L2 정규화 내적)`는 점수 분포와 스케일이 모두 다릅니다. Weighted RRF(`sum(w / (60 + rank))`)는 별도 점수 정규화 없이도 순위 역수 합으로 안정적 융합이 가능하며, `rrf_k=60`은 단일 채널 1위 편중보다 여러 채널이 공통으로 올린 Consensus 상품을 우대합니다.
 
 ---
 
@@ -137,7 +137,7 @@ for ret, weight in self.retrievers:
 
 `T1`에서 학습한 4개 채널과 멀티채널 융합(`multi_channel_fusion`)을 미래 시점인 `Held-Out T4` 사용자 `2,000`명 대상으로 `top_k=50` 평가했습니다([`eval/results/exp1_retrieval.json`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/results/exp1_retrieval.json)). 평가 표본은 재고 보유 양성 기준으로 Cold-Start 구매자 `1,000`명과 Warm 전용 구매자 `1,000`명을 50:50 층화 샘플링(`seed=42`)했습니다.
 
-| 추출기 (Retriever) | Recall@20 | Recall@50 | NDCG@10 | Cold Recall@50 | Cold NDCG@10 | Max Brand Share@10 | p50 / p95 지연 |
+| Retriever | Recall@20 | Recall@50 | NDCG@10 | Cold Recall@50 | Cold NDCG@10 | Max Brand Share@10 | p50 / p95 지연 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `popularity` | 5.37% | 7.61% | 0.0373 | **0.00%** | 0.0000 | 19.9% | 0.26 / 0.32 ms |
 | `implicit_als` | 2.93% | 4.92% | 0.0116 | **0.00%** | 0.0000 | 21.2% | 0.35 / 0.39 ms |

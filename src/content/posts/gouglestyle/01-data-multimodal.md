@@ -19,7 +19,7 @@ series: gouglestyle
 seriesOrder: 1
 ---
 
-실제 의류 데이터로 추천 파이프라인을 돌려보면 문서 설계 단계에서 놓치기 쉬운 데이터 구조와 평가 방식의 문제가 먼저 드러납니다. 무작위(Random) 8:2 분할로 학습한 추천 모델은 미래 구매 이력과 인기 편향이 학습 셋에 스며들어 오프라인 지표가 과대평가됩니다. 반대로 실제 패션 커머스 현장에서는 매주 수백 개의 신상품(Cold-Start SKU)이 입고되고, 계절이 바뀔 때마다 여름 반팔에서 겨울 패딩으로 수요가 이동하며, 인기 상품의 주력 사이즈가 수시로 품절됩니다.
+실제 의류 데이터로 추천 파이프라인을 돌려보면 문서 설계 단계에서 놓치기 쉬운 데이터 구조와 평가 방식의 문제가 먼저 드러납니다. Random 8:2 분할로 학습한 추천 모델은 미래 구매 이력과 인기 편향이 학습 셋에 스며들어 오프라인 지표가 과대평가됩니다. 반대로 실제 패션 커머스 현장에서는 매주 수백 개의 신상품(Cold-Start SKU)이 입고되고, 계절이 바뀔 때마다 여름 반팔에서 겨울 패딩으로 수요가 이동하며, 인기 상품의 주력 사이즈가 수시로 품절됩니다.
 
 구오글스토어(B2E 7편)와 구오글샵(B2C 6편)에 이어 **구오글스타일(GougleStyle)** 시리즈에서는 같은 리테일 도메인 위에 패션 의류 AI 추천 시스템을 구축하고 테스트합니다. 동반 레포지토리 [`blog-labs/gougle-style`](https://github.com/hajekim/blog-labs/tree/main/gougle-style)을 기준으로 ML 모델(ALS, Two-Tower, LightGBM), Decision Model(Contextual Bandit, 다목적 슬레이트 최적화), 멀티모달 및 LLM 모델, 그리고 실시간 서빙 아키텍처의 역할을 나누어 실험으로 확인합니다. 1편에서는 **4-Window 시계열 분할과 3종 누수 차단**, **한국 패션 도메인 제약 오버레이 구현**, **공개 데이터셋과 한국 패션 실무 간 경계**, 그리고 **OpenCLIP Late Fusion과 Vertex AI Gemini Embedding 2 비교 결과**를 다룹니다.
 
@@ -33,10 +33,10 @@ seriesOrder: 1
 
 | 패션 도메인 제약 | 현장에서 발생하는 문제 | 파이프라인 반영 위치 |
 | :--- | :--- | :--- |
-| **시각적 유사성 (Visual Taste)** | 텍스트 제목만으로는 핏, 소재, 실루엣, 컬러 톤 구분 불가 | 오프라인 멀티모달 임베딩 + Stage 1 Visual 벡터 검색 |
-| **뚜렷한 계절성 (Seasonality)** | 1월 영하 날씨에 여름 린넨 셔츠 노출 시 클릭률, 신뢰도 동시 하락 | 서울 월별 기온표 기반 `season_fit` 피처 + Stage 2/3 반영 |
-| **짧은 수명과 신상품 비중 (Cold-Start)** | 매 시즌 신상품은 클릭, 구매 이력이 0건이라 협업 필터링 후보에서 제외 | Visual/Two-Tower 후보 복원 + Stage 3 Bandit 탐색 쿼터 |
-| **브랜드, 마진, 품절 제약 (Business Constraints)** | 클릭 확률(CTR) 1위 상품만 나열하면 한 브랜드 도배, 저마진 편중, 품절 노출 발생 | Stage 1 품절 Hard Filter + Stage 3 다목적 슬레이트 최적화 |
+| **시각적 유사성** | 텍스트 제목만으로는 핏, 소재, 실루엣, 컬러 톤 구분 불가 | 오프라인 멀티모달 임베딩 + Stage 1 Visual 벡터 검색 |
+| **뚜렷한 계절성** | 1월 영하 날씨에 여름 린넨 셔츠 노출 시 클릭률, 신뢰도 동시 하락 | 서울 월별 기온표 기반 `season_fit` 피처 + Stage 2/3 반영 |
+| **짧은 수명과 Cold-Start 비중** | 매 시즌 신상품은 클릭, 구매 이력이 0건이라 협업 필터링 후보에서 제외 | Visual/Two-Tower 후보 복원 + Stage 3 Bandit 탐색 쿼터 |
+| **브랜드, 마진, 품절 제약** | 클릭 확률(CTR) 1위 상품만 나열하면 한 브랜드 도배, 저마진 편중, 품절 노출 발생 | Stage 1 품절 Hard Filter + Stage 3 다목적 슬레이트 최적화 |
 
 이 네 가지 문제를 단일 모델 하나로 풀려고 하면 모델이 무거워지거나 목표가 충돌합니다. 구오글스타일 파이프라인은 역할을 네 단계로 분리합니다.
 
@@ -49,17 +49,17 @@ seriesOrder: 1
 
 ## 2. 4-Window 시계열 분할과 3종 시점 누수 차단 설계
 
-다단계(Multi-Stage) 추천 시스템에서는 세 가지 시점 누수(Data Leakage)를 모두 막아야 오프라인 평가가 온라인 지표와 어긋나지 않습니다.
+Multi-Stage 추천 시스템에서는 세 가지 Data Leakage를 모두 막아야 오프라인 평가가 온라인 지표와 어긋나지 않습니다.
 
-- **미래 시점 누수 (Temporal Leakage)**: 무작위 8:2 분할 시 미래 트렌드와 인기 편향이 학습 셋에 그대로 유입되는 문제입니다.
-- **캐스케이드 스태킹 누수 (Cascade Overfitting)**: Stage 1(ALS, Two-Tower)과 Stage 2(LightGBM)를 같은 `T1` 기간으로 학습하면, 랭커가 이미 정답을 암기한 Stage 1 점수 피처에만 과적합합니다.
-- **확률 보정 과적합 (Calibration Leakage)**: Isotonic Regression을 랭커 학습 셋(`T2`)에 피팅하면 과신(Overconfident) 확률이 나오므로, 별도 검증 창(`T3`)을 분리해야 외표본 ECE를 정확히 맞출 수 있습니다.
+- **미래 시점 누수**: 무작위 8:2 분할 시 미래 트렌드와 인기 편향이 학습 셋에 그대로 유입되는 문제입니다.
+- **캐스케이드 스태킹 누수**: Stage 1(ALS, Two-Tower)과 Stage 2(LightGBM)를 같은 `T1` 기간으로 학습하면, 랭커가 이미 정답을 암기한 Stage 1 점수 피처에만 과적합합니다.
+- **확률 보정 과적합**: Isotonic Regression을 랭커 학습 셋(`T2`)에 피팅하면 과신 확률이 나오므로, 별도 검증 창(`T3`)을 분리해야 외표본 ECE를 정확히 맞출 수 있습니다.
 
 ![4-Window 시계열 분할과 패션 멀티모달 임베딩 파이프라인](/assets/image/posts/gouglestyle/01a-fashion-recsys-4window-multimodal.svg)
 
 구오글스타일은 Hugging Face에 공개된 벤치마크 데이터셋인 [McAuley-Lab/Amazon-Reviews-2023](https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023) (`Clothing_Shoes_and_Jewelry`, 5-core timestamp) 원천에서 실제 의류 상품 `12,000` SKU(`4,557`개 브랜드)와 `98,376`명 사용자의 인터랙션 `459,908`건을 추출해 아래 네 구간으로 분할했습니다.
 
-| 시계열 창 (Window) | 기간 | 인터랙션 수 (제거 후) | 고유 사용자 / 상품 수 | 타임스탬프 분위 (제거 전) | 파이프라인 용도 |
+| 시계열 구간 | 기간 | 인터랙션 수 (제거 후) | 고유 사용자 / 상품 수 | 타임스탬프 분위 (제거 전) | 파이프라인 용도 |
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | **T1 (Base History)** | `2019-01-01` - `2022-04-05` | 269,828 | 77,915 / 9,222 | 60% | Stage 1 추출기(ALS, Visual, Two-Tower) 학습 후 동결 |
 | **T2 (Ranker Train)** | `2022-04-05` - `2022-08-27` | 67,241 | 37,487 / 8,253 | 15% | Stage 2 LightGBM 랭커 학습 (T1 기준 인과 피처만 사용) |
@@ -91,7 +91,7 @@ df = df[~((df["window"].isin(["T1", "T2", "T3"])) & (df["item_id"].isin(cold_ite
 
 ### 2.2 한국 패션 도메인 제약 오버레이 구현
 
-공개 리뷰 데이터셋에는 한국 기온 기반 계절 적합도, 사이즈별 재고, 상품 마진율 컬럼이 없습니다. [`style_data/overlays.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_data/overlays.py)는 실제 상품 제목, 카테고리, 가격대(결측 시 기본값 `$39.99`)와 `item_id` SHA-256 해시를 조합해 재현 가능한(Deterministic) 세 가지 도메인 오버레이를 산출합니다.
+공개 리뷰 데이터셋에는 한국 기온 기반 계절 적합도, 사이즈별 재고, 상품 마진율 컬럼이 없습니다. [`style_data/overlays.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_data/overlays.py)는 실제 상품 제목, 카테고리, 가격대(결측 시 기본값 `$39.99`)와 `item_id` SHA-256 해시를 조합해 결정론적 세 가지 도메인 오버레이를 산출합니다.
 
 ```python
 def compute_season_fit_score(garment_season: str, month: int) -> float:
@@ -157,7 +157,7 @@ def build_item_business_overlay(item_id: str, title: str, category: str, price_u
 
 ## 4. 멀티모달 임베딩: OpenCLIP Late Fusion vs Vertex AI Gemini Embedding 2
 
-패션 추천에서 멀티모달 임베딩은 신상품(Cold-Start)을 메타데이터와 함께 개인화 복원하는 핵심 신호입니다. 사용자가 최근에 본 코트나 니트 이미지의 평균 벡터로 유사한 실루엣과 컬러의 신상품을 찾아냅니다.
+패션 추천에서 멀티모달 임베딩은 Cold-Start 신상품을 메타데이터와 함께 개인화 복원하는 핵심 신호입니다. 사용자가 최근에 본 코트나 니트 이미지의 평균 벡터로 유사한 실루엣과 컬러의 신상품을 찾아냅니다.
 
 [`style_data/multimodal.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_data/multimodal.py)는 16-스레드 `ThreadPoolExecutor`로 의류 썸네일을 `224x224` JPEG(quality 85, `> 256 B` 유효성 확인)로 캐싱해 `12,000` SKU 중 `11,952`건(커버리지 `99.6%`)을 확보했습니다. 로컬 OpenCLIP(`ViT-B-32/laion2b_s34b_b79k`, 512차원)도 이미지 단독이 아니라 상품 텍스트(`brand`, `title`, `category`, `garment_season`) 벡터와 이미지 벡터를 각각 L2 정규화한 뒤 `0.65 * img + 0.35 * text` **가중합**(Late Fusion)으로 결합하며, 이미지가 누락된 48건(`0.4%`)은 텍스트 벡터로 자동 폴백합니다.
 
@@ -193,7 +193,7 @@ Apple Silicon MPS(`batch_size=128`)에서 11,952장 전수 인코딩에는 `96.8
 
 1. **의미, 계절 표현력**: Native Unified Multimodal인 `gemini-embedding-2`가 앞섭니다. 동일 카테고리 P@5는 `+2.4%p`, 의류에서 중요한 동일 계절 P@5는 `42.3%`에서 `47.0%`로 `+4.7%p` 높게 나왔습니다. 한편 두 모델 모두 `동일 브랜드 P@5`가 `1.0-1.3%`로 낮은 이유는 `12,000` SKU에 `4,557`개 브랜드(브랜드당 평균 `2.63` SKU)가 넓게 분산되어 60개 샘플 내 동일 브랜드 쌍 자체가 희소하기 때문입니다. 또한 60건 API 호출 샘플은 상품당 지연과 방향성 확인용 소규모 프로브이므로 소수점 단위 정확도 격차는 전체 카탈로그 배치 평가에서 추가 확인이 필요합니다.
 2. **인코딩 지연(`659.3 ms`)과 오프라인 배치 구조**: Vertex AI의 `659.3 ms`(`p95 793.9 ms`)는 `us-central1` 왕복 네트워크 RTT가 포함된 단건 순차 RPC 기준이며, 프로덕션 신상품 등록 큐에서는 동시성 16-32 비동기 워커로 병렬 처리합니다. 초기 수십만 SKU 대량 백필은 로컬 GPU의 OpenCLIP이나 패션 도메인 파인튜닝 모델(FashionCLIP, Marqo-FashionSigLIP)로 처리하고, 일 단위 신상품 등록(예: 월 1만 SKU)은 Vertex AI `gemini-embedding-2`로 인코딩하는 하이브리드 패턴이 비용과 품질 균형에 맞습니다.
-3. **벡터 메모리 풋프린트와 정규화**: MRL 절단(`output_dimensionality=768`)을 쓴 경우 클라이언트 측 L2 정규화를 거친 `float32` 임베딩은 `12,000 × 512` 기준 약 `24.6 MB`, 10만 SKU × 768차원 기준 약 `307 MB`로 단일 컨테이너 메모리에 올라가며, Stage 1에서 내적(Inner Product) 1회만으로 코사인 유사도를 계산합니다.
+3. **벡터 메모리 풋프린트와 정규화**: MRL 절단(`output_dimensionality=768`)을 쓴 경우 클라이언트 측 L2 정규화를 거친 `float32` 임베딩은 `12,000 × 512` 기준 약 `24.6 MB`, 10만 SKU × 768차원 기준 약 `307 MB`로 단일 컨테이너 메모리에 올라가며, Stage 1에서 내적 1회만으로 코사인 유사도를 계산합니다.
 
 ### 4.1 데이터 파이프라인 산출물 계약과 로컬 재현
 
