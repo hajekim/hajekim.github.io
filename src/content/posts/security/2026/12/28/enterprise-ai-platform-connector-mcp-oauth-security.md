@@ -17,7 +17,7 @@ series: saas-ai-security
 seriesOrder: 2
 ---
 
-> 작성자의 개인적인 기술 견해이며 소속 기업의 공식 입장과 무관합니다. 플랫폼별 공식 문서와 MCP, OAuth 2.1 명세 대조에는 AI 에이전트를 활용했고, 5장의 Google Cloud 샌드박스 Org Policy v2 및 VPC-SC 호출 테스트와 아키텍처 우선순위 판단은 작성자가 직접 검증했습니다.
+> 작성자의 개인적인 기술 견해이며 소속 기업의 공식 입장과 무관합니다.
 
 앞선 [1편](/security/2026/12/28/third-party-dlp-saas-key-blast-radius/)에서는 토스(비바리퍼블리카)의 외부 보안 솔루션 연동 사고(언론 보도상 Nightfall AI 지목)와 Salesloft Drift(`UNC6395`) 사례를 다뤘습니다. 두 사고를 기준으로 서드파티 DLP SaaS의 권한 격리와 제어 평면 킬스위치를 정리했습니다. 전사 엔터프라이즈 AI 플랫폼(ChatGPT Enterprise, Claude Enterprise, Gemini Enterprise)에 사내 Google Workspace, Slack, Microsoft 365 커넥터를 연동할 때도 같은 구조적 위험이 그대로 적용됩니다.
 
