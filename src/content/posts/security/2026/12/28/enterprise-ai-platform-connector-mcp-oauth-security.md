@@ -1,7 +1,7 @@
 ---
 title: '엔터프라이즈 AI 플랫폼 커넥터 보안 설계: Claude, ChatGPT, Gemini 연동의 OAuth, MCP, VPC-SC 격리 가이드'
 pubDatetime: 2026-12-28T15:40:00+0900
-description: 'ChatGPT Enterprise, Claude Enterprise, Gemini Enterprise 커넥터의 OAuth 2.1, MCP(2026-07-28), VPC-SC 권한 격리와 Personal, Team(Business) 플랜 보안 격차, 3단계 로컬 검증 및 격리 GCP 샌드박스 라이브 확인 결과를 정리했습니다.'
+description: 'ChatGPT Enterprise, Claude Enterprise, Gemini Enterprise 커넥터의 OAuth 2.1, MCP(2026-07-28), VPC-SC 권한 격리와 Personal, Team(Business) 플랜 보안 격차, 3단계 로컬 검증 및 격리 GCP 샌드박스 API 호출 테스트 결과를 정리했습니다.'
 categories:
 - security
 tags:
@@ -17,11 +17,11 @@ series: saas-ai-security
 seriesOrder: 2
 ---
 
-> 작성자의 개인적인 기술 견해이며 소속 기업의 공식 입장과 무관합니다.
+> 작성자의 개인적인 기술 견해이며 소속 기업의 공식 입장과 무관합니다. 플랫폼별 공식 문서와 MCP, OAuth 2.1 명세 대조에는 AI 에이전트를 활용했고, 5장의 Google Cloud 샌드박스 Org Policy v2 및 VPC-SC 호출 테스트와 아키텍처 우선순위 판단은 작성자가 직접 검증했습니다.
 
 앞선 [1편](/security/2026/12/28/third-party-dlp-saas-key-blast-radius/)에서는 토스(비바리퍼블리카)의 외부 보안 솔루션 연동 사고(언론 보도상 Nightfall AI 지목)와 Salesloft Drift(`UNC6395`) 사례를 다뤘습니다. 두 사고를 기준으로 서드파티 DLP SaaS의 권한 격리와 제어 평면 킬스위치를 정리했습니다. 전사 엔터프라이즈 AI 플랫폼(ChatGPT Enterprise, Claude Enterprise, Gemini Enterprise)에 사내 Google Workspace, Slack, Microsoft 365 커넥터를 연동할 때도 같은 구조적 위험이 그대로 적용됩니다.
 
-수동적인 DLP SaaS보다 AI 플랫폼에서는 네 가지 위협 축이 추가로 열립니다. 간접 프롬프트 인젝션 기반 도구 유출, 배치 색인 ACL 지연과 과다 공유 증폭, 커스텀 MCP 공급망 결함, 사용자별 3-legged OAuth(3LO) 토큰 풀 집중과 IdP 회수 잔존 창입니다. 읽기 감시에 머무는 DLP와 달리 AI 에이전트는 사내 비공개 데이터 조회, 외부 비신뢰 문서 처리, 이메일 발송이나 웹훅 같은 쓰기 도구를 한 세션 안에서 결합합니다. 2026년 12월 기준 세 플랫폼의 공식 커넥터 아키텍처와 MCP(Model Context Protocol) OAuth 2.1(2026-07-28) 명세를 대조했습니다. 이어서 로컬 3단계 검증 하네스, Google Cloud 격리 샌드박스 VPC-SC 및 조직 정책 라이브 확인 결과, 한국 금융 규제 정합성을 정리했습니다.
+수동적인 DLP SaaS보다 AI 플랫폼에서는 네 가지 위협 축이 추가로 열립니다. 간접 프롬프트 인젝션 기반 도구 유출, 배치 색인 ACL 지연과 과다 공유 증폭, 커스텀 MCP 공급망 결함, 사용자별 3-legged OAuth(3LO) 토큰 풀 집중과 IdP 회수 잔존 창입니다. 읽기 감시에 머무는 DLP와 달리 AI 에이전트는 사내 비공개 데이터 조회, 외부 비신뢰 문서 처리, 이메일 발송이나 웹훅 같은 쓰기 도구를 한 세션 안에서 결합합니다. 2026년 12월 기준 세 플랫폼의 공식 커넥터 아키텍처와 MCP(Model Context Protocol) OAuth 2.1(2026-07-28) 명세를 대조했습니다. 이어서 로컬 3단계 검증 하네스, Google Cloud 격리 샌드박스 VPC-SC 및 조직 정책 API 호출 테스트 결과, 한국 금융 규제 정합성을 정리했습니다.
 
 <!--more-->
 
@@ -134,7 +134,7 @@ Google Workspace `users.tokens.delete` 역시 OAuth 그랜트와 Refresh Token�
 
 ## 4. 3단계 로컬 검증: Lethal Trifecta, ACL 지연과 3LO 킬스위치, AI 정책 게이트
 
-위 4가지 위협 축과 방어 설계를 정량 확인하기 위해 Python 3.12+ 기반의 로컬 결정론적 검증 하네스(`seed=42`)를 별도로 구성해 실행했습니다. 유료 엔터프라이즈 테넌트 대신 상태 기반 모의 리소스 서버, MCP 프록시 게이트웨이, 시간 창 상관분석 로직으로 공식 API 명세와 권한 회수 동작을 재현한 로컬 모델입니다.
+위 4가지 위협 축과 방어 설계의 규칙 동작을 확인하기 위해 Python 3.12+ 기반의 로컬 결정론적 검증 하네스(`seed=42`)를 별도로 구성해 실행했습니다. 이 절은 유료 엔터프라이즈 테넌트 대신 상태 기반 모의 리소스 서버, MCP 프록시 게이트웨이, 시간 창 상관분석 로직으로 정책 규칙을 점검하는 로컬 모델이며, 실제 Google Cloud 제어 평면 거동은 이어지는 5장에서 별도로 테스트했습니다.
 
 ### 4.1 검증 1: Lethal Trifecta, Tool Pinning, `RFC 8707` `aud` 차단 대조 (33개 픽스처)
 
@@ -254,11 +254,11 @@ kill_switch_runbook_tested: true
 
 ---
 
-## 5. Google Cloud 샌드박스 라이브 검증: Gemini Enterprise VPC-SC와 조직 정책
+## 5. Google Cloud 샌드박스 API 테스트: Gemini Enterprise VPC-SC와 조직 정책
 
-ChatGPT Enterprise와 Claude Enterprise의 관리형 보안 기능은 엔터프라이즈 테넌트 라이선스 제약으로 공식 문서와 API 명세 기준으로 대조했습니다. 반면 Gemini Enterprise의 네트워크 경계와 조직 정책은 Google Cloud 격리 샌드박스에서 라이브 API 호출로 직접 확인했습니다. 2026년 12월 28일 임시 샌드박스 프로젝트에 `discoveryengine.googleapis.com`과 `connectors.googleapis.com`을 활성화해 Org Policy v2 API와 VPC Service Controls 경계 동작을 점검했습니다. 기존 공용 프로젝트나 운영 워크로드는 VPC-SC 경계에 포함하지 않았으며, 확인이 끝난 직후 임시 경계와 샌드박스 프로젝트를 모두 삭제했습니다.
+ChatGPT Enterprise와 Claude Enterprise의 관리형 보안 기능은 엔터프라이즈 테넌트 라이선스 제약으로 공식 문서와 API 명세 기준으로 대조했습니다. 반면 Gemini Enterprise의 네트워크 경계와 조직 정책은 Google Cloud 격리 샌드박스에서 실제 API 호출로 확인했습니다. 2026년 12월 28일 임시 샌드박스 프로젝트에 `discoveryengine.googleapis.com`과 `connectors.googleapis.com`을 활성화해 Org Policy v2 API와 VPC Service Controls 경계 동작을 점검했습니다. 기존 공용 프로젝트나 운영 워크로드는 VPC-SC 경계에 포함하지 않았으며, 확인이 끝난 직후 임시 경계와 샌드박스 프로젝트를 모두 삭제했습니다.
 
-### 5.1 Org Policy v2 라이브 조회 (`constraints/discoveryengine.managed.*`)
+### 5.1 Org Policy v2 실제 API 조회 (`constraints/discoveryengine.managed.*`)
 
 실제 `orgpolicy.googleapis.com/v2` REST API에서 조직 단위 제약 목록을 조회하면 `discoveryengine.*` 네임스페이스로 3개의 관리형 불리언 제약(`discoveryengine.managed.*`)이 반환됩니다. 세 제약 모두 대상 리소스가 `discoveryengine.googleapis.com/DataConnector`이며, `CREATE` 시점에 `actionType: "DENY"`로 동작하고 `supportsDryRun: true`, `supportsSimulation: true`를 지원합니다.
 
@@ -276,7 +276,7 @@ curl -sS -H "Authorization: Bearer $(gcloud auth print-access-token)" \
 | `constraints/discoveryengine.managed.allowedDataSources` | `DataConnector` (`CREATE`, `DENY`) | `!parameters.allowedDataSources.exists(d, resource.dataSource == d) && (resource.vpcscEnabled \|\| parameters.enforcedProjects.exists(p, resource.name.startsWith(p)))` (`allowedDataSources`, `enforcedProjects` 리스트 파라미터) | `supportsDryRun: true`, `supportsSimulation: true` |
 | `constraints/discoveryengine.managed.allowedEgressFqdns` | `DataConnector` (`CREATE`, `DENY`) | `!resource.egressFqdns.all(d, d in parameters.allowedEgressFqdns) && (resource.vpcscEnabled \|\| parameters.enforcedProjects.exists(p, resource.name.startsWith(p)))` (`allowedEgressFqdns`, `enforcedProjects` 리스트 파라미터) | `supportsDryRun: true`, `supportsSimulation: true` |
 
-라이브 CEL 정의와 공식 문서에서 확인되는 핵심 운영 주의사항은 네 가지입니다.
+실제 조회한 CEL 정의와 공식 문서에서 확인되는 핵심 운영 주의사항은 네 가지입니다.
 
 * **VPC-SC 프로젝트 자동 강제**: `allowedDataSources`와 `allowedEgressFqdns` 조건식에 `resource.vpcscEnabled`를 포함해 VPC-SC 적용 프로젝트에 자동 강제
 * **비-VPC-SC 프로젝트 확장 기준**: 비-VPC-SC 프로젝트에 적용할 때는 실제 `DataConnector`의 `resource.name` 접두사(`projects/<project-number-or-id>/`) 일치 여부 확인 후 `enforcedProjects` 등록
@@ -385,6 +385,25 @@ Enforced 승격 직후 경계 외부 호출에서 반환된 HTTP `403` 응답과
 
 모든 확인을 마친 뒤 `ge_vpcsc_lab_perimeter` 경계 삭제와 임시 샌드박스 프로젝트 삭제(`lifecycleState: DELETE_REQUESTED`)를 즉시 실행해 잔존 리소스가 남지 않도록 정리했습니다.
 
+5장의 Org Policy v2 조회 및 격리 샌드박스 VPC-SC 검증 스크립트(기본 `--dry-run` 미리보기, 종료 시 임시 경계 자동 삭제 포함)와 4.3절의 AI 커넥터 온보딩 Policy-as-Code 검사기는 [hajekim/blog-labs/saas-ai-security](https://github.com/hajekim/blog-labs/tree/main/saas-ai-security)에 공개해 두었습니다.
+
+```bash
+git clone https://github.com/hajekim/blog-labs.git
+cd blog-labs/saas-ai-security
+uv run pytest -v
+
+# 5장: 격리 샌드박스 VPC-SC 및 Org Policy v2 검증 명령 미리보기 (--execute 실행 시 격리 샌드박스 전용)
+SANDBOX_PROJECT_ID="[YOUR_SANDBOX_PROJECT_ID]" \
+SANDBOX_PROJECT_NUMBER="[YOUR_SANDBOX_PROJECT_NUMBER]" \
+ORG_ID="[YOUR_ORG_ID]" \
+ACCESS_POLICY_ID="[YOUR_ACCESS_POLICY_ID]" \
+CALLER_EMAIL="[YOUR_CALLER_EMAIL]" \
+bash scripts/reproduce_gemini_vpcsc.sh --dry-run
+
+# 4.3절: 엔터프라이즈 AI 커넥터, MCP 온보딩 YAML 매니페스트 정책 검사
+uv run python scripts/check_onboarding_policy.py --type ai --date 2026-12-28 examples/ai_connector_example.yaml
+```
+
 ---
 
 ## 6. 한국 엔터프라이즈, 금융권 AI 플랫폼 도입 의사결정 매트릭스
@@ -411,6 +430,8 @@ Enforced 승격 직후 경계 외부 호출에서 반환된 HTTP `403` 응답과
 | **Google Cloud, Workspace 표준화 금융 및 대기업** | **Gemini Enterprise** + VPC Service Controls(`discoveryengine.googleapis.com`, `connectors.googleapis.com`) + 비-GCP 연동 PSC + 민감 OU는 실시간 Federation 분리 | CMEK, DRZ(리전 고정), 조직 정책(`allowedDataSources`, `allowedEgressFqdns`, `disableCustomMcpServerConnector`) 제한, 사전 Oversharing 정리 | 고유식별정보 및 개인신용정보 미처리 전제 확인, 개인정보 보호법 제26조 위수탁 및 제28조의8 국외이전 최소화, VPC-SC 증적 및 `[별표 7]` 반기 자체평가, 정보보호위원회 보고 |
 | **멀티 SaaS(Workspace, M365, Slack) + 개발 조직 중심** | **Claude Enterprise** 또는 **ChatGPT Enterprise** 실시간 3LO/MCP 연동 (읽기 전용 기본, 쓰기 도구는 HITL 승인) | 원천 IdP(Workspace/Entra CAE) 앱 Allowlist, Compliance API + 원천 SaaS 이중 SIEM, 커스텀 MCP 게이트웨이(`aud`, `iss`, PKCE S256, Tool Pinning, DCR 차단) | No-Training 계약 + API ZDR/채팅 보존 정책 구분(Covered Models 예외 확인), 개인정보 보호법 제26조, 제28조의8 공개 및 벤더 24시간 통지 SLA |
 | **SMB 또는 규제 미정비 초기 도입 조직** | **커넥터 비활성화 상태의 독립 채팅, 프로젝트 활용** 우선, 수동 파일 업로드 시 브라우저 DLP 적용 | 전사 커넥터 기본 차단, 민감 개인정보 업로드 금지 정책, 관리자 승인 Allowlist 수립 후 단계적 개방 | 최소 권한 온보딩 전까지 OAuth 위임 표면 자체를 0으로 유지 |
+
+실무 도입 순서를 하나로 정리하면 **원천 IdP(Google Workspace, Entra ID, Slack)의 비인가 앱 동의 차단 → 읽기 전용 커넥터 선행 개방 → 쓰기 도구와 커스텀 MCP는 게이트웨이와 이중 SIEM 구축 후 허용** 순서입니다. 어떤 엔터프라이즈 AI 플랫폼을 고르더라도 커넥터 활성화보다 원천 IdP 킬스위치와 사전 과다 공유 정리가 먼저입니다.
 
 ### 6.1 Personal, Team(Business) 플랜과 Enterprise의 보안 격차 및 대응
 
@@ -448,14 +469,14 @@ Enterprise 도입 전 단계에서는 AI 플랜 설정에 의존하지 않고 **
 
 ### 6.2 검증 범위와 실운영 적용 시 고려 사항
 
-로컬 3단계 검증 하네스와 Google Cloud 샌드박스 라이브 확인으로 다룬 범위와 실제 프로덕션 운영 사이에는 세 가지 경계가 남습니다.
+로컬 3단계 검증 하네스와 Google Cloud 샌드박스 API 호출 테스트로 다룬 범위와 실제 프로덕션 운영 사이에는 세 가지 경계가 남습니다.
 
 **간접 프롬프트 인젝션 변종과 출력 계층 유출**
 * 검증 1의 0.00% 유출은 결정론적 게이트웨이(입력 오염 판정, HITL, 해시 피닝, `aud` 검증)가 도구 실행 계층에서 차단한 결과
 * 읽기 전용 도구 내부에서 모델이 민감 정보를 요약 문장에 섞어 출력하거나 마크다운 이미지 URL 렌더링으로 브라우저 단에서 유출하는 변종은 CSP(`img-src` 외부 도메인 제한 포함)와 출력 DLP 별도 결합 필요
 
-**라이브 확인 완료 범위와 문서 기준 대조 범위의 구분**
-* Google Cloud 격리 샌드박스에서 Gemini Enterprise VPC-SC(Dry-Run, Enforced `403` 차단, Ingress 허용), Org Policy v2 `constraints/discoveryengine.managed.*` 3종, Discovery Engine Data Store CRUD는 라이브 API 호출로 직접 확인
+**API 테스트 완료 범위와 문서 기준 대조 범위의 구분**
+* Google Cloud 격리 샌드박스에서 Gemini Enterprise VPC-SC(Dry-Run, Enforced `403` 차단, Ingress 허용), Org Policy v2 `constraints/discoveryengine.managed.*` 3종, Discovery Engine Data Store CRUD는 실제 API 호출로 확인
 * ChatGPT Compliance Logs Platform과 Anthropic Compliance API는 엔터프라이즈 테넌트 제약으로 공식 문서 스펙 기준 확인
 * 실제 외부 SaaS 커넥터(Google Workspace, SharePoint, Slack)의 Data Ingestion 및 Federation 종단 간(E2E) 연동, API 레이트 리밋, SIEM 수집 비용과 쿼터, 플랫폼 간 타임스탬프 오차(`±60초` 초과 지연 이벤트)는 파일럿 테넌트에서 별도 측정 필요
 

@@ -17,7 +17,7 @@ series: saas-ai-security
 seriesOrder: 1
 ---
 
-> 작성자의 개인적인 기술 견해이며 소속 기업의 공식 입장과 무관합니다.
+> 작성자의 개인적인 기술 견해이며 소속 기업의 공식 입장과 무관합니다. 공식 API 명세 및 법령 교차 대조와 초안 정리에는 AI 에이전트를 활용했고, 5장의 Google Cloud DLP API 호출 테스트와 아키텍처 우선순위 판단은 작성자가 직접 검증했습니다.
 
 외부 데이터 유출 방지(DLP, Data Loss Prevention) SaaS는 사내 협업 도구에서 민감 정보가 외부로 새는 일을 막기 위해 도입합니다. 그런데 이 도구가 Slack이나 Google Workspace에 전사 읽기 권한을 받아 연동되는 순간, 보안 벤더의 침해는 곧 MFA와 망분리 경계를 우회하는 전사 개인정보 일괄 유출 통로로 바뀝니다.
 
@@ -119,7 +119,7 @@ Slack Audit Logs API(`GET /audit/v1/logs`)는 Enterprise Grid 전용이며 읽�
 
 ## 4. 3단계 로컬 검증: 폭발 반경, 킬스위치, 온보딩 정책 게이트
 
-위 5가지 API 경계와 격리 아키텍처의 효과를 정량 확인하기 위해 Python 3.12 기반의 결정론적 로컬 시뮬레이션 하네스(고정 시드 `seed=42`)를 구성해 실행했습니다. 유료 Enterprise Grid나 운영 Workspace 테넌트 대신 공식 API 명세의 제약(DWD 3,600초 잔존 창, OAuth 및 Token 로그 다시간 지연과 예외적 꼬리 지연, Slack Audit API 사각지대와 `must_revoke_access` 오류)을 상태 기계로 재현한 모의 환경입니다.
+위 5가지 API 경계와 격리 아키텍처의 규칙 동작을 확인하기 위해 Python 3.12 기반의 결정론적 로컬 시뮬레이션 하네스(고정 시드 `seed=42`)를 구성해 실행했습니다. 이 절은 유료 Enterprise Grid나 운영 Workspace 테넌트 대신 공식 API 명세의 제약(DWD 3,600초 잔존 창, OAuth 및 Token 로그 다시간 지연과 예외적 꼬리 지연, Slack Audit API 사각지대와 `must_revoke_access` 오류)을 상태 기계로 구조화한 규칙 검증용 모의 모델이며, 실제 클라우드 API 거동은 이어지는 5장에서 별도로 테스트했습니다.
 
 합성 테넌트 픽스처는 4개 OU(`Engineering` 200명, `Sales` 150명, `HR-PII` 50명, `Finance-Exec` 100명, 총 500명)와 총 620개 리소스로 구성했습니다.
 
@@ -261,6 +261,21 @@ kill_switch_runbook_tested: true
 
 한편 테스트에 사용한 샌드박스 GCP 프로젝트에는 Google Workspace 조직이 연결되어 있지 않습니다. 따라서 Workspace 감사 로그 연동은 실제 테넌트 수집 대신 Google 공식 문서를 기준으로 두 경로를 구분해 확인했습니다. 프로젝트 단위 서비스 스트리밍은 `Reporting > Data integrations > Cloud Logging export` 경로를 통해 `projects/PROJECT_ID/logs/workspaceauditlogs.googleapis.com%2Factivity`로 전달됩니다. 조직 단위 5종 감사 로그 공유(`Share data with Google Cloud services`, Access Transparency 별도)는 `cloudaudit.googleapis.com`의 `protoPayload` 스키마를 사용합니다. 주요 추적 필드는 `authenticationInfo.principalEmail`, `requestMetadata.callerIp`, `metadata.event[].parameter`입니다.
 
+5장의 Cloud DLP 신형 주민등록번호 미탐지 재현 스크립트와 4.3절의 사내 SaaS 온보딩 Policy-as-Code 검사기는 [hajekim/blog-labs/saas-ai-security](https://github.com/hajekim/blog-labs/tree/main/saas-ai-security)에 공개해 두었습니다. 모의 시뮬레이션 코드는 제외하고 실제 GCP 프로젝트나 YAML 매니페스트에 바로 실행할 수 있는 도구만 담았습니다.
+
+```bash
+git clone https://github.com/hajekim/blog-labs.git
+cd blog-labs/saas-ai-security
+uv run pytest -v
+
+# 5장: 실제 GCP 프로젝트에서 Cloud DLP 신형 주민번호 탐지 대조
+export GOOGLE_CLOUD_PROJECT="[YOUR_PROJECT_ID]"
+uv run python scripts/reproduce_cloud_dlp_kr_rrn.py
+
+# 4.3절: 사내 SaaS 온보딩 YAML 매니페스트 정책 검사
+uv run python scripts/check_onboarding_policy.py --type saas --date 2026-12-28 examples/saas_onboarding_example.yaml
+```
+
 ---
 
 ## 6. 조직 규모별 DLP 아키텍처 의사결정 매트릭스
@@ -277,31 +292,9 @@ Google Workspace Enterprise Standard/Plus 이상을 사용하는 조직은 외�
 
 Slack Enterprise Grid, Google Workspace Enterprise, Microsoft 365를 함께 쓰는 중견, 대기업은 서드파티 DLP를 도입하더라도 DWD 전사 위임을 배제하고 개인 영역을 네이티브 DLP로 분리합니다. 여기에 Cloud Logging 스트리밍 탐지, 24시간 보정 배치, `admin.apps.uninstall(enterprise_id=...)` 기반 킬스위치 런북, 온보딩 Policy-as-Code 게이트를 하나의 세트로 묶어 운영합니다.
 
-### 6.1 Microsoft 365 API 대응 매핑과 브라우저, 엔드포인트 DLP 트레이드오프
+실무에서 당장 한 가지만 먼저 실행해야 한다면, 벤더 기능 비교표 작성보다 **전사 DWD 제거와 `admin.apps.uninstall` 킬스위치 1회 리허설**을 최우선으로 둡니다. 이미 보유한 Google Workspace Native DLP로 기본 경계를 세우기 전에 외부 DLP 벤더에 전사 읽기 키를 넘기는 선택은 방어선보다 공격 표면을 더 크게 넓힙니다.
 
-Google Workspace와 Slack의 격리, 킬스위치, 감사 로그 구조는 Microsoft 365에서도 대응하는 API와 네이티브 기능으로 그대로 옮길 수 있습니다.
-
-| 통제 영역 | Google Workspace, Slack 설계 | Microsoft 365 대응 설계 |
-| :--- | :--- | :--- |
-| **권한 격리** | DWD 전사 읽기 배제, Zero-DWD 명시적 Shared Drive 및 공개 채널 바인딩 | 테넌트 전역 `Files.Read.All` 배제, 리소스 한정 `Sites.Selected` 및 사이트별 명시 권한 부여 |
-| **제어 평면 킬스위치** | DWD Client ID 삭제, `users.tokens.delete`, Slack `admin.apps.uninstall(enterprise_id=...)` | Entra ID Enterprise App 비활성화(`accountEnabled: false`), Service Principal 자격증명 제거, 위임 세션 `revokeSignInSessions` 호출 |
-| **감사 로그 수집** | Workspace Cloud Logging Export + 24시간 보정, Slack Audit Logs API | Microsoft Purview Unified Audit Log (SIEM 연동은 Office 365 Management Activity API, 프로그래밍 조회는 Microsoft Graph `AuditLogQuery` API 권장, 기존 `Search-UnifiedAuditLog`는 Microsoft 365 Message Center 공지 `MC1505599` 기준 2027년 10월 15일 은퇴 예정) |
-| **네이티브 DLP** | Google Workspace Native DLP (Drive, Gmail, Chat) | Microsoft Purview DLP (SharePoint, OneDrive, Exchange, Teams, Endpoint) |
-
-Chrome Enterprise Core 관리 환경 위에 Chrome Enterprise Premium을 결합하면 브라우저 계층에서 클립보드 복사, 비인가 웹 업로드, 생성형 AI 프롬프트 붙여넣기를 직접 차단합니다. 외부 DLP 벤더에 테넌트 전역 읽기 키를 넘기지 않고도 개인 드라이브와 웹 SaaS 유출 경로를 덮을 수 있습니다. 대신 전사 단말의 관리형 브라우저(Managed Browser) 등록이 선행 조건이며, 사용자당 추가 라이선스 비용, 외주 및 BYOD 단말 예외 처리, 정상 업무 업로드 오차단에 따른 마찰이 뒤따릅니다.
-
-### 6.2 API 설계만으로 대체할 수 없는 TPRM 및 계약 거버넌스 체크리스트
-
-권한 격리와 킬스위치 자동화는 침해 시 폭발 반경과 체류 시간을 줄여 주지만, 외부 벤더 내부의 키 보관 방식이나 사고 통지 속도 자체를 기술적으로 강제할 수는 없습니다. 온보딩 계약 단계에서 함께 확정하는 비기술 거버넌스 항목입니다.
-
-| 거버넌스 항목 | 계약 및 심사 확인 기준 |
-| :--- | :--- |
-| **침해 인지 후 통지 SLA** | 벤더 침해 또는 고객 토큰 노출 인지 시 최대 24시간 이내 고객 통지 의무 명시 (개인정보 보호법 72시간 통지, 신고 시계 확보) |
-| **개인정보 보호법 제26조 위수탁 및 재위탁 통제** | 개인정보 처리 위수탁 계약 체결, 법 제26조 제6항의 하위 수탁사(Sub-processor) 재위탁 동의 요건을 계약상 사전 서면 동의로 강화 |
-| **원문 비저장 및 암호화 키 통제** | DLP 스캔 완료 후 고객 원문 즉시 파기(Zero-Retention) 또는 고객 관리 키(BYOK) 적용 여부 확인 |
-| **자격증명 보호 및 포렌식, 배상 범위** | API 키와 OAuth 토큰의 KMS/HSM 기반 암호화 보관, 사고 시 벤더 측 포렌식 로그 제공 협조 의무 및 손해배상 책임 한도 명시 |
-
-### 6.3 검증 범위와 운영 적용 시 고려 사항
+### 6.1 검증 범위와 운영 적용 시 고려 사항
 
 로컬 검증 하네스를 실제 사내 운영 환경으로 옮길 때 남는 현실 변수는 세 가지입니다.
 
