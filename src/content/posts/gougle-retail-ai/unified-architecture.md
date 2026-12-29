@@ -215,7 +215,7 @@ class RecallSyncEvent:
 
 세 플레인을 실서비스에 연결하면 개별 플레인 테스트에서는 나타나지 않는 운영 경계 문제가 생깁니다.
 
-### 5.1 크로스 플레인 장애 격리(Circuit Breaker) 및 폴백 매트릭스
+### 5.1 크로스 플레인 Circuit Breaker 및 폴백 매트릭스
 
 한 플레인의 지연이나 장애가 다른 플레인으로 전파되지 않도록 모든 동기 경계에 타임아웃과 fail-open/fail-closed 규칙을 분리 적용합니다.
 
@@ -227,7 +227,7 @@ class RecallSyncEvent:
 | **Vertex AI `429` 쿼터 초과** | B2C / RecSys Stage 4 | B2C는 백오프 재시도 후 결정론 안내 반환, RecSys 비동기 LLM 사유 생성은 큐 재시도(피드 미차단) | 홈 피드 TTFB 영향 `0 ms` |
 | **B2E ERP 웹훅 `ReadTimeout` / 5xx** | B2E Ops Executor | **Fail-Closed**: 60초 실행 리스 유지 + `POST /actions/{id}/reconcile` 수동 대사 전까지 자동 재실행 금지 | 중복 쿠폰 발급 및 이중 정산 보류 차단 |
 
-### 5.2 신원 연합(Identity Federation)과 게스트 → 회원 단방향 병합
+### 5.2 Identity Federation과 게스트 → 회원 단방향 병합
 
 - **B2E**: Google Workspace SSO + Cloud IAP(ES256 JWKS) + RS256 승인자 JWT로 제안자와 승인자를 분리합니다.
 - **B2C ↔ RecSys 게스트 탐색**: 외부 고객은 Identity Platform(카카오, 네이버, Apple OAuth) 로그인 전까지 서버가 발급한 불투명 게스트 ID(`GUEST-*`)로 탐색합니다.
