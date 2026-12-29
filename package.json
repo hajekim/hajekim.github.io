@@ -30,7 +30,7 @@
     "remark-collapse": "^0.1.2",
     "remark-math": "^6.0.0",
     "remark-toc": "^9.0.0",
-    "satori": "^0.63.2",
+    "satori": "^0.67.1",
     "sharp": "^0.35.5",
     "slugify": "^1.6.9",
     "tailwindcss": "^4.3.5"
@@ -45,7 +45,7 @@
     "eslint": "^10.15.0",
     "eslint-plugin-astro": "^3.2.1",
     "pagefind": "^1.6.0",
-    "prettier": "3.10.1",
+    "prettier": "3.10.3",
     "prettier-plugin-astro": "0.14.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "^6.0.3"
