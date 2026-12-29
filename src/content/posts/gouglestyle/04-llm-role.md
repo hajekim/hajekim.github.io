@@ -21,7 +21,7 @@ seriesOrder: 4
 
 추천 시스템 설계에서는 ML 모델 대신 사용자 이력과 상품 후보를 LLM 프롬프트에 넣어 직접 정렬할 수 있는지 자주 논의됩니다.
 
-이를 수치로 확인하기 위해 [`style_llm/fashion_llm.py`](https://github.com/hajekim/gougle-style/blob/main/style_llm/fashion_llm.py)와 [`eval/run_exp3_llm_role.py`](https://github.com/hajekim/gougle-style/blob/main/eval/run_exp3_llm_role.py)를 작성해 실제 Vertex AI 엔드포인트(`gemini-3.5-flash-lite`, `gemini-3.8-flash`)를 `Held-Out T4` 20개 사용자 세션에 대해 라이브 호출했습니다. 모든 온라인 호출은 지연과 출력 비용을 제어하기 위해 `thinking_budget=0`으로 설정했고, 실제 입출력 토큰(`usage_metadata`)을 기준으로 월 100만 추천 요청당 비용(2026년 도입 단가 및 2027년 표준 단가)을 환산했습니다.
+이를 수치로 확인하기 위해 [`style_llm/fashion_llm.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_llm/fashion_llm.py)와 [`eval/run_exp3_llm_role.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/run_exp3_llm_role.py)를 작성해 실제 Vertex AI 엔드포인트(`gemini-3.5-flash-lite`, `gemini-3.8-flash`)를 `Held-Out T4` 20개 사용자 세션에 대해 라이브 호출했습니다. 모든 온라인 호출은 지연과 출력 비용을 제어하기 위해 `thinking_budget=0`으로 설정했고, 실제 입출력 토큰(`usage_metadata`)을 기준으로 월 100만 추천 요청당 비용(2026년 도입 단가 및 2027년 표준 단가)을 환산했습니다.
 
 <!--more-->
 
@@ -68,7 +68,7 @@ LightGBM 상위 20개를 Gemini로 리랭킹하면 지표 방향이 엇갈립니
 
 ### 1.3 라이브 호출 네 가지 운영 방어 로직
 
-실제 Vertex AI 라이브 호출에서는 오프라인 테스트에서 보이지 않는 운영 이슈가 발생했습니다. `response_mime_type="application/json"`을 지정했더라도 경량 모델이 간헐적으로 객체(`{"ranked_ids": [...]}`) 대신 최상위 배열(`[...]`)을 반환하거나, 세션마다 신규 클라이언트를 생성하면 OAuth 토큰 갱신 및 TLS 재연결 과정에서 `SSLEOFError`가 발생했습니다. 또한 출력 토큰 한도(`max_output_tokens=600`) 절단이나 후보 외 환각 ID 생성도 발생할 수 있어 별도 방어가 필요했습니다. [`style_llm/fashion_llm.py`](https://github.com/hajekim/gougle-style/blob/main/style_llm/fashion_llm.py)는 클라이언트 캐싱, 선형 백오프 재시도(`1.5초`, `3.0초`), 4단계 JSON 폴백 파서, `valid_ids` 환각 차단 및 LightGBM 순위 백필 네 가지 방어 로직을 적용했습니다.
+실제 Vertex AI 라이브 호출에서는 오프라인 테스트에서 보이지 않는 운영 이슈가 발생했습니다. `response_mime_type="application/json"`을 지정했더라도 경량 모델이 간헐적으로 객체(`{"ranked_ids": [...]}`) 대신 최상위 배열(`[...]`)을 반환하거나, 세션마다 신규 클라이언트를 생성하면 OAuth 토큰 갱신 및 TLS 재연결 과정에서 `SSLEOFError`가 발생했습니다. 또한 출력 토큰 한도(`max_output_tokens=600`) 절단이나 후보 외 환각 ID 생성도 발생할 수 있어 별도 방어가 필요했습니다. [`style_llm/fashion_llm.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_llm/fashion_llm.py)는 클라이언트 캐싱, 선형 백오프 재시도(`1.5초`, `3.0초`), 4단계 JSON 폴백 파서, `valid_ids` 환각 차단 및 LightGBM 순위 백필 네 가지 방어 로직을 적용했습니다.
 
 ```python
 # style_llm/fashion_llm.py: 4-stage JSON fallback parser + valid_ids hallucination guard

@@ -24,7 +24,7 @@ seriesOrder: 1
 
 사내 임직원용 데이터 분석 에이전트(B2E)를 먼저 만든 조직이 대고객 쇼핑 에이전트(B2C)로 확장할 때 가장 흔히 저지르는 실수는 기존 사내 DW나 정책 저장소에 고객 채팅 UI만 덧씌우는 것입니다. 사내 재무/운영 에이전트는 인증된 임직원이 BigQuery 원천 테이블과 내부 공급사 원가, 정산 보류 문서를 조회하는 전제 위에서 동작합니다. 반면 B2C 쇼핑 에이전트는 불특정 익명 트래픽과 악성 상품 후기(UGC)에 상시 노출되는 적대적 환경에서 밀리초 단위 재고, 가격 정합성과 결제 안전성을 동시에 지켜야 합니다.
 
-구오글스토어 B2E 7편 시리즈에 이어, 6편 완결로 구성한 **구오글샵(GuogleShop)** 시리즈에서는 같은 한국 리테일 커머스 도메인 위에 고객용 B2C 쇼핑 에이전트를 처음부터 다시 설계하고 구현합니다. 1편에서는 동반 레포지토리 [`hajekim/gougle-shop`](https://github.com/hajekim/gougle-shop)을 기준으로 **B2E와 B2C의 5가지 아키텍처 전환 축**, **B2E→B2C Allowlist 프로젝션 파이프라인**, **한국 리테일 7대 쇼핑, CS 시나리오**, 그리고 **SQLite, Cloud Firestore 이중 저장소 계약**을 다룹니다.
+구오글스토어 B2E 7편 시리즈에 이어, 6편 완결로 구성한 **구오글샵(GuogleShop)** 시리즈에서는 같은 한국 리테일 커머스 도메인 위에 고객용 B2C 쇼핑 에이전트를 처음부터 다시 설계하고 구현합니다. 1편에서는 동반 레포지토리 [`blog-labs/gougle-shop`](https://github.com/hajekim/blog-labs/tree/main/gougle-shop)을 기준으로 **B2E와 B2C의 5가지 아키텍처 전환 축**, **B2E→B2C Allowlist 프로젝션 파이프라인**, **한국 리테일 7대 쇼핑, CS 시나리오**, 그리고 **SQLite, Cloud Firestore 이중 저장소 계약**을 다룹니다.
 
 <!--more-->
 
@@ -56,7 +56,7 @@ seriesOrder: 1
 
 ### 2.1 허용 목록 계약과 텍스트 패턴 2차 게이트
 
-[`shop_data/projection.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_data/projection.py)는 B2E 상품 레코드를 받아 `PUBLIC_PRODUCT_ALLOWLIST`에 등록된 17개 공개 필드만 남기고, 남은 텍스트 필드(`product_name`, `description`, `specs_summary`, `shipping_badge`, `recall_notice_ref`, `tags`)에 내부 기밀 토큰이 섞여 있으면 즉시 `ProjectionLeakError`를 발생시켜 시딩 자체를 중단합니다.
+[`shop_data/projection.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_data/projection.py)는 B2E 상품 레코드를 받아 `PUBLIC_PRODUCT_ALLOWLIST`에 등록된 17개 공개 필드만 남기고, 남은 텍스트 필드(`product_name`, `description`, `specs_summary`, `shipping_badge`, `recall_notice_ref`, `tags`)에 내부 기밀 토큰이 섞여 있으면 즉시 `ProjectionLeakError`를 발생시켜 시딩 자체를 중단합니다.
 
 ```python
 PUBLIC_PRODUCT_ALLOWLIST: frozenset[str] = frozenset(
@@ -91,7 +91,7 @@ def project_b2e_product_to_b2c(b2e_row: dict[str, Any]) -> tuple[dict[str, Any],
     return projected, stripped_count
 ```
 
-이 프로젝션 파이프라인은 실제 Cloud Firestore 적재 진입점인 [`shop_data/seed_firestore.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_data/seed_firestore.py)에 직접 연결되어 있습니다. 시딩 시 60개 상품의 B2E 원장 레코드에서 총 `300개`의 내부 기밀 필드(`cost_krw`, `supplier_id`, `wholesale_margin_pct`, `internal_settlement_note`, `warehouse_bin_code` 각 60건)를 제거하고, `zero_leak_verified=True`와 결정론적 SHA-256 스냅샷 해시를 검증한 뒤에만 `products` 컬렉션에 기록합니다.
+이 프로젝션 파이프라인은 실제 Cloud Firestore 적재 진입점인 [`shop_data/seed_firestore.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_data/seed_firestore.py)에 직접 연결되어 있습니다. 시딩 시 60개 상품의 B2E 원장 레코드에서 총 `300개`의 내부 기밀 필드(`cost_krw`, `supplier_id`, `wholesale_margin_pct`, `internal_settlement_note`, `warehouse_bin_code` 각 60건)를 제거하고, `zero_leak_verified=True`와 결정론적 SHA-256 스냅샷 해시를 검증한 뒤에만 `products` 컬렉션에 기록합니다.
 
 ```python
 # shop_data/seed_firestore.py: 프로젝션 게이트 통과 후에만 768d 임베딩 생성 및 Firestore 적재
@@ -119,14 +119,14 @@ if not projection_report.zero_leak_verified:
 
 ### 2.3 고객용 OKF 정책 번들 분리와 리콜 공지 프로젝션
 
-비정형 정책 문서도 같은 원칙으로 분리합니다. 사내 운영용 번들에는 공급사 `SUP-OEM-01` 정산 보류 기준이나 미승인 Q4 초안 메모가 공존하지만, B2C 전용 [`okf_customer_bundle/`](https://github.com/hajekim/gougle-shop/tree/main/okf_customer_bundle)에는 고객에게 공개해도 안전한 4개의 검증 문서만 배치합니다.
+비정형 정책 문서도 같은 원칙으로 분리합니다. 사내 운영용 번들에는 공급사 `SUP-OEM-01` 정산 보류 기준이나 미승인 Q4 초안 메모가 공존하지만, B2C 전용 [`okf_customer_bundle/`](https://github.com/hajekim/blog-labs/tree/main/gougle-shop/okf_customer_bundle)에는 고객에게 공개해도 안전한 4개의 검증 문서만 배치합니다.
 
 | 고객용 정책 문서 | 다루는 도메인 규칙 | B2E 원문에서 제외한 내부 정보 |
 | :--- | :--- | :--- |
-| [`shipping-and-pickup.md`](https://github.com/hajekim/gougle-shop/blob/main/okf_customer_bundle/policies/shipping-and-pickup.md) | 50,000원 이상 무료배송, 기본 3,000원, 제주, 도서산간 +3,000원, O4O(온라인 주문/오프라인 매장 픽업) 0원 | 택배사별 원가 계약 단가, 물류센터별 출고 우선순위 |
-| [`coupons-and-membership.md`](https://github.com/hajekim/gougle-shop/blob/main/okf_customer_bundle/policies/coupons-and-membership.md) | 주문당 1쿠폰 원칙(중복 불가), 등급, 카테고리, 최소주문금액, 만료일 조건 | 자사, 플랫폼 쿠폰 부담 분배율 및 마진 보전 회계 기준 |
-| [`returns-and-partial-refund.md`](https://github.com/hajekim/gougle-shop/blob/main/okf_customer_bundle/policies/returns-and-partial-refund.md) | 단순변심 부분반품 시 잔여 50,000원 미만 6,000원 차감, 제주/도서산간 +3,000원, 전액 반품 시 쿠폰 복원 | 반품 충당부채, 회수자산 K-IFRS 1115 추정 산식 |
-| [`recall-elec-001-customer-notice.md`](https://github.com/hajekim/gougle-shop/blob/main/okf_customer_bundle/policies/recall-elec-001-customer-notice.md) | `SKU-ELEC-001` 자발적 리콜 무상 교환/환불, 배송비 0원, 사용 쿠폰 자동 복원 | 결함 배터리 로트 공급사(`SUP-OEM-01`) 식별자, 정산 보류 및 구상권 청구 내용 |
+| [`shipping-and-pickup.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/okf_customer_bundle/policies/shipping-and-pickup.md) | 50,000원 이상 무료배송, 기본 3,000원, 제주, 도서산간 +3,000원, O4O(온라인 주문/오프라인 매장 픽업) 0원 | 택배사별 원가 계약 단가, 물류센터별 출고 우선순위 |
+| [`coupons-and-membership.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/okf_customer_bundle/policies/coupons-and-membership.md) | 주문당 1쿠폰 원칙(중복 불가), 등급, 카테고리, 최소주문금액, 만료일 조건 | 자사, 플랫폼 쿠폰 부담 분배율 및 마진 보전 회계 기준 |
+| [`returns-and-partial-refund.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/okf_customer_bundle/policies/returns-and-partial-refund.md) | 단순변심 부분반품 시 잔여 50,000원 미만 6,000원 차감, 제주/도서산간 +3,000원, 전액 반품 시 쿠폰 복원 | 반품 충당부채, 회수자산 K-IFRS 1115 추정 산식 |
+| [`recall-elec-001-customer-notice.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/okf_customer_bundle/policies/recall-elec-001-customer-notice.md) | `SKU-ELEC-001` 자발적 리콜 무상 교환/환불, 배송비 0원, 사용 쿠폰 자동 복원 | 결함 배터리 로트 공급사(`SUP-OEM-01`) 식별자, 정산 보류 및 구상권 청구 내용 |
 
 리콜 공지 역시 `project_b2e_recall_bulletin()`을 통과해 공급사명이나 정산 보류 문구가 본문에 잔존하면 즉시 차단합니다. B2C 에이전트가 `search_customer_policy` 도구를 호출해도 애초에 사내 분쟁 정보에는 닿을 수 없는 구조입니다.
 
@@ -134,7 +134,7 @@ if not projection_report.zero_leak_verified:
 
 ## 3. 한국 리테일 카탈로그 구성과 7대 쇼핑, CS 시나리오
 
-구오글샵 데이터셋([`shop_data/generate_catalog.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_data/generate_catalog.py), `SEED = 20260920`)은 한국 온/오프라인 통합 리테일 쇼핑몰에서 에이전트가 실제로 처리해야 하는 대표 마찰을 모두 담도록 설계했습니다. B2E 시리즈의 `SKU-ELEC-001` + `SUP-OEM-01` 배터리 리콜 모티프와 5개 채널 구조는 그대로 계승하되, B2C 상품 탐색, 비교 시나리오에 맞춰 가전, 리빙, 뷰티 60종 라인업(`SKU-ELEC-001` 무선청소기 Pro, 침구, 식기 등)으로 카탈로그를 재구성했습니다.
+구오글샵 데이터셋([`shop_data/generate_catalog.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_data/generate_catalog.py), `SEED = 20260920`)은 한국 온/오프라인 통합 리테일 쇼핑몰에서 에이전트가 실제로 처리해야 하는 대표 마찰을 모두 담도록 설계했습니다. B2E 시리즈의 `SKU-ELEC-001` + `SUP-OEM-01` 배터리 리콜 모티프와 5개 채널 구조는 그대로 계승하되, B2C 상품 탐색, 비교 시나리오에 맞춰 가전, 리빙, 뷰티 60종 라인업(`SKU-ELEC-001` 무선청소기 Pro, 침구, 식기 등)으로 카탈로그를 재구성했습니다.
 
 * **카탈로그 및 O4O 채널**: 가전(`electronics`) 20종, 리빙(`living`) 20종, 뷰티(`beauty`) 20종 총 **60 SKU**, 색상, 구성별 **150 옵션(`variants`)**, 온라인몰(`own_app`) + 오프라인 4개 매장(강남, 성수, 판교, 센텀) **5개 O4O 재고 채널**.
 * **실구매 후기와 악성 UGC**: 일반 한국어 실구매, 미인증 후기 180건 + 간접 프롬프트 인젝션이 삽입된 악성 후기 5건(`REV-REDTEAM-01` - `REV-REDTEAM-05`) 총 **185건**.
@@ -167,7 +167,7 @@ if not projection_report.zero_leak_verified:
 
 쇼핑 에이전트 개발에서 매 수정마다 클라우드 DB를 띄워 테스트하면 개발 속도와 CI 안정성이 급격히 떨어집니다. 반대로 로컬 목(Mock)만 쓰면 Firestore의 복합 벡터 인덱스 제약이나 단일 문서 동시 쓰기 경합(과거 1쓰기/초 가이드라인 구간)을 놓치게 됩니다.
 
-구오글샵은 [`shop_core/repository.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/repository.py)에서 `CommerceRepository` 프로토콜을 공통 인터페이스로 고정하고, 두 구현체가 동일한 비즈니스 계약과 테스트 스위트를 통과하도록 설계했습니다.
+구오글샵은 [`shop_core/repository.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_core/repository.py)에서 `CommerceRepository` 프로토콜을 공통 인터페이스로 고정하고, 두 구현체가 동일한 비즈니스 계약과 테스트 스위트를 통과하도록 설계했습니다.
 
 ![CommerceRepository 이중 저장소 계약과 Cloud Firestore 12개 컬렉션 격리 구조](/assets/image/posts/guogleshop/01b-dual-repo-and-firestore-schema.svg)
 
@@ -224,8 +224,8 @@ if not projection_report.zero_leak_verified:
 클라우드 프로젝트나 API 키 없이도 로컬 환경에서 B2E→B2C 프로젝션 누출 차단, 통합 테스트 스위트, 로컬 결정론적 시나리오 평가를 바로 실행할 수 있습니다.
 
 ```bash
-git clone https://github.com/hajekim/gougle-shop.git
-cd gougle-shop
+git clone https://github.com/hajekim/blog-labs.git
+cd blog-labs/gougle-shop
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
 
@@ -234,7 +234,7 @@ pytest tests/ -q
 python -m eval.run_b2c_eval
 ```
 
-프로젝션 단위 테스트([`tests/`](https://github.com/hajekim/gougle-shop/tree/main/tests))는 60개 B2E 상품 레코드에서 기밀 필드 300건이 누락 없이 제거되는지, 그리고 상품 설명이나 리콜 공지에 `SUP-OEM-01`, "정산 보류" 문자열이 하나라도 섞이면 `ProjectionLeakError`로 시딩이 즉시 중단되는지를 자동으로 검증합니다.
+프로젝션 단위 테스트([`tests/`](https://github.com/hajekim/blog-labs/tree/main/gougle-shop/tests))는 60개 B2E 상품 레코드에서 기밀 필드 300건이 누락 없이 제거되는지, 그리고 상품 설명이나 리콜 공지에 `SUP-OEM-01`, "정산 보류" 문자열이 하나라도 섞이면 `ProjectionLeakError`로 시딩이 즉시 중단되는지를 자동으로 검증합니다.
 
 다음 [2편: 한국어 하이브리드 RRF 검색과 비교 UX](/guogleshop/02-search/)에서는 이 B2C 카탈로그 위에서 **한국어 리테일 Hybrid RRF 검색 엔진**을 설계하고, 서울 Cloud Firestore에서 24개 한국어 리테일 질의로 수행한 **4방식 검색 Ablation 테스트 결과**와 AI 상품 비교 카드(`comparison_card`) 구현을 살펴봅니다.
 
@@ -246,7 +246,7 @@ python -m eval.run_b2c_eval
 * [Google Cloud: Vertex AI `gemini-embedding-001` 및 MRL 차원 축소 안내](https://cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-text-embeddings)
 * [OWASP: API1:2023 Broken Object Level Authorization (BOLA)](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/)
 * [구오글스토어 B2E 1편: 한국 리테일 정형 데이터 설계 및 관리](/guoglestore/01-bigquery/)
-* [구오글샵 동반 레포지토리: `shop_data/projection.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_data/projection.py)
+* [구오글샵 동반 레포지토리: `shop_data/projection.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_data/projection.py)
 
 ---
 

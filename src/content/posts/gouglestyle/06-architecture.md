@@ -21,7 +21,7 @@ seriesOrder: 6
 
 오프라인 노트북과 배치 스크립트에서 검증된 추천 모델이라도 온라인 서빙 계층으로 옮기는 순간 전혀 다른 운영 문제가 드러납니다. Stage 1 후보 채널이 중복 호출되어 지연이 두 배로 튀거나, 비로그인 신규 방문자(Cold-Start User)에게 인기 상품만 반복 노출되거나, 인기 상품(Hot SKU)에 클릭 피드백이 몰릴 때 문서형 DB 단일 문서 쓰기 한도에서 경합(Contention)이 발생하는 문제가 대표적입니다.
 
-6편에서는 [`style_api/app.py`](https://github.com/hajekim/gougle-style/blob/main/style_api/app.py)의 **실시간 서빙 API 계약과 JSON 입출력, Stage별 지연 분해**, Hot-SKU Bandit 쓰기 병목과 분산 역행렬 병합 문제를 해소한 **Google Cloud 참조 아키텍처**, **벤더 중립 멀티클라우드 블루프린트**, **장애 폴백 및 SLI/SLO**, 그리고 **월 100만에서 1억 요청까지 규모별 TCO 매트릭스**를 정리합니다.
+6편에서는 [`style_api/app.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_api/app.py)의 **실시간 서빙 API 계약과 JSON 입출력, Stage별 지연 분해**, Hot-SKU Bandit 쓰기 병목과 분산 역행렬 병합 문제를 해소한 **Google Cloud 참조 아키텍처**, **벤더 중립 멀티클라우드 블루프린트**, **장애 폴백 및 SLI/SLO**, 그리고 **월 100만에서 1억 요청까지 규모별 TCO 매트릭스**를 정리합니다.
 
 <!--more-->
 
@@ -29,7 +29,7 @@ seriesOrder: 6
 
 ## 1. FastAPI 실시간 서빙 계약과 Stage별 지연 분해
 
-[`style_api/app.py`](https://github.com/hajekim/gougle-style/blob/main/style_api/app.py)는 Stage 1(Multi-Channel Retrieval) → Stage 2(Calibrated LightGBM) → Stage 3(LinUCB + 3-Pass Slate)를 단일 서빙 번들(`StyleRecService`)로 묶어 네 개의 엔드포인트를 제공합니다.
+[`style_api/app.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_api/app.py)는 Stage 1(Multi-Channel Retrieval) → Stage 2(Calibrated LightGBM) → Stage 3(LinUCB + 3-Pass Slate)를 단일 서빙 번들(`StyleRecService`)로 묶어 네 개의 엔드포인트를 제공합니다.
 
 | 엔드포인트 | 메서드 | 핵심 입력 | 핵심 응답 및 역할 |
 | :--- | :---: | :--- | :--- |
@@ -169,7 +169,7 @@ prop_by_item = {c.item_id: float(exp_u[i] / denom) for i, c in enumerate(cands)}
 
 ### 3.1 월 100만 요청(평균 0.38 QPS) 기준 4종 아키텍처 TCO (Exp 5)
 
-[`eval/run_exp5_cloud_tco.py`](https://github.com/hajekim/gougle-style/blob/main/eval/run_exp5_cloud_tco.py)는 **10만 SKU, 월 1만 신규 SKU, 월 100만 추천 요청** 가정 하에 네 가지 아키텍처의 Warm p95 지연, 유휴 비용 바닥(Idle Floor), 월 추정 비용을 비교합니다(원화 참고치 `1 USD = 1,400 KRW` 기준).
+[`eval/run_exp5_cloud_tco.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/run_exp5_cloud_tco.py)는 **10만 SKU, 월 1만 신규 SKU, 월 100만 추천 요청** 가정 하에 네 가지 아키텍처의 Warm p95 지연, 유휴 비용 바닥(Idle Floor), 월 추정 비용을 비교합니다(원화 참고치 `1 USD = 1,400 KRW` 기준).
 
 | 아키텍처 구성 | 서빙 p95 (Warm) | 유휴 비용 (Idle Floor) | 월 추정 비용 (1M req) | 적합한 운영 규모 |
 | :--- | :---: | :---: | :---: | :--- |
@@ -200,4 +200,4 @@ prop_by_item = {c.item_id: float(exp_u[i] / denom) for i, c in enumerate(cands)}
 - **Decision Model (LinUCB/Thompson Sampling + 3-Pass Slate + OPE)**: 보정된 확률 위에 마진, 계절, 브랜드 다양성, 신상품 탐색(`0% → 19.5%`), 주력 사이즈 결품 패널티를 결합하고 Propensity 로깅과 A/B 가드레일로 안전하게 정책을 개선합니다.
 - **LLM (Vertex AI Gemini)**: 온라인 홈 피드 직렬 경로에서 빠져, 1만 SKU당 `$2.18`(Batch API `$1.09`)의 오프라인 신상품 태깅, 고의도 코디 보완재 리랭킹(`Season-Fit@10 0.8506-0.8996`), 비동기 1줄 추천 사유 생성에 집중합니다.
 
-전체 파이프라인 코드와 5개 실험 재현 스크립트, FastAPI 서빙 테스트는 [`hajekim/gougle-style`](https://github.com/hajekim/gougle-style) 레포지토리에 공개되어 있으며, 로컬 환경에서 과금 없이 바로 테스트해 볼 수 있습니다. 이어지는 마지막 [7편: B2E, B2C, 추천 모델을 하나로 잇는 3-Plane 통합 아키텍처](/gougle-retail-ai/unified-architecture/)에서는 이 추천 엔진을 B2E(구오글스토어) 및 B2C(구오글샵) 에이전트와 하나의 3-Plane 신뢰 경계와 CDC 계약으로 통합하는 전체 아키텍처를 정리합니다.
+전체 파이프라인 코드와 5개 실험 재현 스크립트, FastAPI 서빙 테스트는 [`blog-labs/gougle-style`](https://github.com/hajekim/blog-labs/tree/main/gougle-style) 레포지토리에 공개되어 있으며, 로컬 환경에서 과금 없이 바로 테스트해 볼 수 있습니다. 이어지는 마지막 [7편: B2E, B2C, 추천 모델을 하나로 잇는 3-Plane 통합 아키텍처](/gougle-retail-ai/unified-architecture/)에서는 이 추천 엔진을 B2E(구오글스토어) 및 B2C(구오글샵) 에이전트와 하나의 3-Plane 신뢰 경계와 CDC 계약으로 통합하는 전체 아키텍처를 정리합니다.

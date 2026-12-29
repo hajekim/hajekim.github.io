@@ -26,7 +26,7 @@ seriesOrder: 4
 
 아무리 정확한 검색과 정산 엔진을 붙여도 고객이 "성수점 픽업 가능해?"라고 물은 뒤 **11초 동안 아무 반응 없는 빈 화면**을 쳐다보고 있어야 한다면 B2C 커머스 전환율이 크게 떨어집니다. 초기 프로토타입에서 흔히 나오는 실수 세 가지가 여기에 집중됩니다. 첫째는 SSE 엔드포인트를 만들어 놓고 내부에서는 에이전트가 끝날 때까지 응답 전체를 버퍼링했다가 마지막에 한꺼번에 쏘는 "가짜 스트리밍"입니다. 둘째는 단순 상품 탐색과 고위험 보안, 반품 CS 질의를 똑같은 무거운 추론 설정으로 처리해 지연과 비용을 모두 낭비하는 구조입니다. 셋째는 프로세스 메모리 `InMemorySaver`를 그대로 Cloud Run에 올려 인스턴스가 2개로 늘어나는 순간 멀티턴 대화 맥락이 사라지는 문제입니다.
 
-4편에서는 [`shop_agent/graph_agent.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/graph_agent.py), [`shop_agent/session_store.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/session_store.py), [`shop_agent/tools.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/tools.py), [`shop_api/app.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_api/app.py), 그리고 [`frontend/src/App.jsx`](https://github.com/hajekim/gougle-shop/blob/main/frontend/src/App.jsx)의 구현을 설명합니다. **B2E와 B2C의 LangChain + LangGraph 단일 스택 통일 근거**, **결정론 REST + Typed SSE 이중 채널과 A2UI 1.0 비교**, **도구 기반 동적 에스컬레이션 `StateGraph`**(`intent_router` → `agent <-> ToolNode` → `tool_escalator` → `output_guard`) 실시간 스트리밍, 그리고 멀티 인스턴스 `FirestoreCheckpointSaver`와 5턴 연속 쇼핑 테스트 결과를 살펴봅니다.
+4편에서는 [`shop_agent/graph_agent.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_agent/graph_agent.py), [`shop_agent/session_store.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_agent/session_store.py), [`shop_agent/tools.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_agent/tools.py), [`shop_api/app.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_api/app.py), 그리고 [`frontend/src/App.jsx`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/frontend/src/App.jsx)의 구현을 설명합니다. **B2E와 B2C의 LangChain + LangGraph 단일 스택 통일 근거**, **결정론 REST + Typed SSE 이중 채널과 A2UI 1.0 비교**, **도구 기반 동적 에스컬레이션 `StateGraph`**(`intent_router` → `agent <-> ToolNode` → `tool_escalator` → `output_guard`) 실시간 스트리밍, 그리고 멀티 인스턴스 `FirestoreCheckpointSaver`와 5턴 연속 쇼핑 테스트 결과를 살펴봅니다.
 
 <!--more-->
 
@@ -49,7 +49,7 @@ B2C 쇼핑몰에 AI를 도입할 때 모든 UI 조작(상품 수량 `+1`, 쿠폰
 
 ### 1.1 6종 고정 Typed GenUI 카드 스키마 계약
 
-프론트엔드([`frontend/src/App.jsx`](https://github.com/hajekim/gougle-shop/blob/main/frontend/src/App.jsx))는 백엔드 도구가 방출하는 6종 카드 타입만 허용(Allowlist)해 렌더링하며, 각 카드의 버튼 액션은 모두 결정론 REST 엔드포인트로 직행합니다.
+프론트엔드([`frontend/src/App.jsx`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/frontend/src/App.jsx))는 백엔드 도구가 방출하는 6종 카드 타입만 허용(Allowlist)해 렌더링하며, 각 카드의 버튼 액션은 모두 결정론 REST 엔드포인트로 직행합니다.
 
 | `card_type` | 방출 도구 | 핵심 서버 직렬화 필드 | 카드 내 원클릭 REST 액션 |
 | :--- | :--- | :--- | :--- |
@@ -87,7 +87,7 @@ Generative UI를 설계할 때 **A2UI 1.0**(선언적 Agent-to-UI 오픈 프로�
 
 **2단계: `fast_agent` / `complex_agent` ↔ `ToolNode` 비동기 ReAct 루프 (`MAX_TOOL_ROUNDS=5`)**
 
-* 10개 Zero-Trust 도구는 [`shop_agent/tools.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/tools.py)의 `build_langchain_tools()`에서 `StructuredTool.from_function(func=fn, coroutine=_wrap_async_tool(fn))`로 래핑되어 `asyncio.to_thread()`로 실행되므로 동기 Firestore/임베딩 I/O가 FastAPI 이벤트 루프를 막지 않습니다.
+* 10개 Zero-Trust 도구는 [`shop_agent/tools.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_agent/tools.py)의 `build_langchain_tools()`에서 `StructuredTool.from_function(func=fn, coroutine=_wrap_async_tool(fn))`로 래핑되어 `asyncio.to_thread()`로 실행되므로 동기 Firestore/임베딩 I/O가 FastAPI 이벤트 루프를 막지 않습니다.
 * 경량 모델이 도구 인자로 `channel_id="online"`이나 `"강남점"` 같은 비표준 별칭을 넘길 때 재고가 0으로 조회되는 장애를 막기 위해 `normalize_channel_id()`가 모든 채널 인자를 공식 5개 채널 ID로 정규화합니다.
 * `customer_id`는 도구 스키마에 노출하지 않고 서버 `SessionIdentity`로 주입하며, 결제/반품 실행 도구는 미등록 상태를 유지합니다.
 * 도구 호출 횟수가 `MAX_TOOL_ROUNDS=5`에 도달하면 바인딩되지 않은 일반 LLM(`plain_llm`)을 1회 호출해 지금까지 조회한 도구 결과로 최종 답변을 안전하게 합성하고 종료합니다(`recursion_limit=20` 외부 상한 병행).
@@ -118,7 +118,7 @@ builder.add_edge("output_guard", END)
 
 ### 2.1 `astream(stream_mode=["messages", "updates"])` 실시간 이벤트 플러시
 
-[`shop_agent/graph_agent.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/graph_agent.py)의 `_stream_live_langgraph()`는 LangGraph의 복합 스트리밍 모드(`stream_mode=["messages", "updates"]`)를 소비해 네 가지 SSE 이벤트를 발생 시점 그대로 플러시합니다.
+[`shop_agent/graph_agent.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_agent/graph_agent.py)의 `_stream_live_langgraph()`는 LangGraph의 복합 스트리밍 모드(`stream_mode=["messages", "updates"]`)를 소비해 네 가지 SSE 이벤트를 발생 시점 그대로 플러시합니다.
 
 1. **`event: tool_status`**: `messages` 청크의 `tool_call_chunks`를 감지하는 즉시 `"매장, 온라인 재고 확인 중…"`, `"상품 비교표 및 실구매 후기 정리 중…"` 같은 한국어 진행 배지를 보냅니다.
 2. **`event: ui_card` (선행 렌더링)**: `ShopToolContext.on_card` 큐를 매 스트림 스텝마다 비워, 도구 실행 완료 직후 LLM의 최종 문장 생성을 기다리지 않고 6종 UI 카드를 먼저 화면에 띄웁니다.
@@ -145,7 +145,7 @@ FastAPI 응답 헤더에는 `"Cache-Control": "no-cache"`와 `"X-Accel-Buffering
 
 Cloud Run은 동시 요청이 몰리면 컨테이너를 2개 이상으로 수평 확장하고 유휴 시 0개로 축소합니다. 프로세스 메모리 `InMemorySaver`를 쓰면 1턴을 처리한 인스턴스 A와 다른 인스턴스 B가 2턴을 받았을 때 직전 추천과 비교 맥락이 완전히 사라집니다.
 
-구오글샵은 [`shop_agent/session_store.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/session_store.py)에서 LangGraph `BaseCheckpointSaver`를 직접 상속한 **`FirestoreCheckpointSaver`**(`langgraph_checkpoints` 컬렉션)를 구현했습니다. `SHOP_BACKEND=firestore` 환경에서는 별도 설정 없이 자동으로 이 영속 체크포인터가 연결됩니다.
+구오글샵은 [`shop_agent/session_store.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_agent/session_store.py)에서 LangGraph `BaseCheckpointSaver`를 직접 상속한 **`FirestoreCheckpointSaver`**(`langgraph_checkpoints` 컬렉션)를 구현했습니다. `SHOP_BACKEND=firestore` 환경에서는 별도 설정 없이 자동으로 이 영속 체크포인터가 연결됩니다.
 
 ### 3.1 실운영 안전장치 5가지 (라이브 경합 장애에서 도출한 `durability="exit"` 포함)
 
@@ -170,7 +170,7 @@ Cloud Run은 동시 요청이 몰리면 컨테이너를 2개 이상으로 수평
 
 **5. 프론트엔드 탭 격리 및 페르소나 전환 시 세션 초기화**
 
-* 프론트엔드([`frontend/src/App.jsx`](https://github.com/hajekim/gougle-shop/blob/main/frontend/src/App.jsx))는 탭별 고유 UUID `chatSessionId`를 발급하고, 데모 페르소나를 바꿀 때 채팅창을 초기 환영 메시지로 재설정해 이전 고객의 카드와 대화가 화면에 남지 않게 했습니다.
+* 프론트엔드([`frontend/src/App.jsx`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/frontend/src/App.jsx))는 탭별 고유 UUID `chatSessionId`를 발급하고, 데모 페르소나를 바꿀 때 채팅창을 초기 환영 메시지로 재설정해 이전 고객의 카드와 대화가 화면에 남지 않게 했습니다.
 
 ```python
 # shop_agent/session_store.py: 턴 단위 절단으로 AIMessage(tool_calls)/ToolMessage 쌍 보존
@@ -187,7 +187,7 @@ def _drop_oldest_complete_turn(messages: list[Any]) -> list[Any]:
 
 ## 4. 5턴 크로스 인스턴스 영속 체크포인터 검증 및 라이브 UI 캡처
 
-[`eval/run_perf_and_tiering_ablation.py`](https://github.com/hajekim/gougle-shop/blob/main/eval/run_perf_and_tiering_ablation.py)의 `run_5turn_cross_instance_journey()`는 매 턴마다 **새로운 `FirestoreCommerceRepository`와 새로운 LangGraph 컴파일 그래프를 생성**해 Cloud Run 오토스케일링으로 매 요청이 다른 컨테이너에 떨어지는 상황을 그대로 재현했습니다. (아래 5턴 기준선과 2.2절 표는 5편에서 도구 기반 에스컬레이션으로 전환하기 전 초기 키워드 라우터 기준 측정치입니다.)
+[`eval/run_perf_and_tiering_ablation.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/run_perf_and_tiering_ablation.py)의 `run_5turn_cross_instance_journey()`는 매 턴마다 **새로운 `FirestoreCommerceRepository`와 새로운 LangGraph 컴파일 그래프를 생성**해 Cloud Run 오토스케일링으로 매 요청이 다른 컨테이너에 떨어지는 상황을 그대로 재현했습니다. (아래 5턴 기준선과 2.2절 표는 5편에서 도구 기반 에스컬레이션으로 전환하기 전 초기 키워드 라우터 기준 측정치입니다.)
 
 | 턴 | 고객 요청 (매 턴 신규 컨테이너 인스턴스) | 라우팅 모델 | 통과 | 첫 피드백 | TTFT | 전체 지연 | 방출된 UI 카드 |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -222,7 +222,7 @@ def _drop_oldest_complete_turn(messages: list[Any]) -> list[Any]:
 * [LangChain Google GenAI (`ChatGoogleGenerativeAI`, Vertex AI 통합) 공식 문서](https://docs.langchain.com/oss/python/integrations/chat/google_generative_ai)
 * [A2UI 1.0: Agent-to-User Interface 오픈 스펙](https://a2ui.org/)
 * [Google Cloud: Cloud Firestore TTL 정책 관리](https://cloud.google.com/firestore/docs/ttl)
-* [구오글샵 동반 레포지토리: `shop_agent/graph_agent.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/graph_agent.py)
+* [구오글샵 동반 레포지토리: `shop_agent/graph_agent.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_agent/graph_agent.py)
 
 ---
 

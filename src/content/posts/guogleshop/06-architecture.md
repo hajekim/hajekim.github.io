@@ -24,7 +24,7 @@ seriesOrder: 6
 
 로컬 SQLite와 테스트 코드에서 100% 통과한 쇼핑 에이전트라도 실제 퍼블릭 클라우드 리전(서울 `asia-northeast3`)에 컨테이너를 올리고 나면 전혀 다른 문제들이 튀어나옵니다. 글로벌 Vertex AI 추론 엔드포인트와 서울 리전 임베딩 엔드포인트의 리전 불일치, Cloud Run 앞단 프록시의 SSE 버퍼링, 4종 복합 벡터 인덱스의 `CREATING` 상태, 그리고 데모용 자가 승인 API나 기본 시크릿이 프로덕션에 그대로 열려 있는 실수가 대표적입니다.
 
-마지막 6편에서는 [`Dockerfile`](https://github.com/hajekim/gougle-shop/blob/main/Dockerfile)과 [`eval/run_b2c_live_eval.py`](https://github.com/hajekim/gougle-shop/blob/main/eval/run_b2c_live_eval.py)를 기준으로 **서울 Cloud Run(`$0 Idle`) + Firestore 배포 런북**, **18항목 라이브 E2E 보안, 커머스, SSE 검증 결과**, **프로덕션 전환 시 실서비스 매니지드 구성으로 교체하는 경계 항목**, 그리고 앞서 완성한 **구오글스토어**(B2E 7편)와 **구오글샵**(B2C 6편)을 LangChain + LangGraph 단일 스택으로 묶은 **엔터프라이즈 리테일 AI 통합 참조 아키텍처**를 정리합니다.
+마지막 6편에서는 [`Dockerfile`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/Dockerfile)과 [`eval/run_b2c_live_eval.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/run_b2c_live_eval.py)를 기준으로 **서울 Cloud Run(`$0 Idle`) + Firestore 배포 런북**, **18항목 라이브 E2E 보안, 커머스, SSE 검증 결과**, **프로덕션 전환 시 실서비스 매니지드 구성으로 교체하는 경계 항목**, 그리고 앞서 완성한 **구오글스토어**(B2E 7편)와 **구오글샵**(B2C 6편)을 LangChain + LangGraph 단일 스택으로 묶은 **엔터프라이즈 리테일 AI 통합 참조 아키텍처**를 정리합니다.
 
 <!--more-->
 
@@ -32,7 +32,7 @@ seriesOrder: 6
 
 ## 1. 서울 Cloud Run 단일 컨테이너 배포와 Firestore 4종 벡터 인덱스
 
-구오글샵은 [`Dockerfile`](https://github.com/hajekim/gougle-shop/blob/main/Dockerfile) 멀티스테이지 빌드로 `node:24-slim` 단계에서 React 19.3 + Vite 8.4 정적 번들(`frontend/dist`)을 컴파일하고, `python:3.13-slim` 런타임 이미지에 비루트 계정(`appuser`, UID `10001`)으로 FastAPI + LangChain 1.7.1 + LangGraph 1.3.6을 패키징합니다. 프론트엔드와 API가 동일 오리진에서 서빙되므로 와일드카드 CORS를 열 필요 없이(`CORS_ALLOW_ORIGINS=""` 기본값) 프리플라이트 지연과 교차 출처 악용 표면을 함께 제거합니다.
+구오글샵은 [`Dockerfile`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/Dockerfile) 멀티스테이지 빌드로 `node:24-slim` 단계에서 React 19.3 + Vite 8.4 정적 번들(`frontend/dist`)을 컴파일하고, `python:3.13-slim` 런타임 이미지에 비루트 계정(`appuser`, UID `10001`)으로 FastAPI + LangChain 1.7.1 + LangGraph 1.3.6을 패키징합니다. 프론트엔드와 API가 동일 오리진에서 서빙되므로 와일드카드 CORS를 열 필요 없이(`CORS_ALLOW_ORIGINS=""` 기본값) 프리플라이트 지연과 교차 출처 악용 표면을 함께 제거합니다.
 
 ### 1.1 서울 Firestore 4종 768d 복합 벡터 인덱스 프로비저닝
 
@@ -100,7 +100,7 @@ gcloud run deploy gougle-shop \
 
 ## 2. 서울 Cloud Run 라이브 E2E 보안, 커머스, SSE 검증 결과
 
-배포된 서울 Cloud Run 서비스에 대해 [`eval/run_b2c_live_eval.py`](https://github.com/hajekim/gougle-shop/blob/main/eval/run_b2c_live_eval.py)의 `--suite cloudrun-e2e`를 실행해 보안, 트랜잭션, 실시간 SSE 전체 18개 항목을 통과(`18/18 PASS`)했습니다. 세부 원시 로그는 [`eval/results/cloudrun_smoke.json`](https://github.com/hajekim/gougle-shop/blob/main/eval/results/cloudrun_smoke.json)에 저장되어 있으며, 핵심 영역별 결과는 다음과 같습니다.
+배포된 서울 Cloud Run 서비스에 대해 [`eval/run_b2c_live_eval.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/run_b2c_live_eval.py)의 `--suite cloudrun-e2e`를 실행해 보안, 트랜잭션, 실시간 SSE 전체 18개 항목을 통과(`18/18 PASS`)했습니다. 세부 원시 로그는 [`eval/results/cloudrun_smoke.json`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/results/cloudrun_smoke.json)에 저장되어 있으며, 핵심 영역별 결과는 다음과 같습니다.
 
 | 검증 영역 | 핵심 확인 내용 | 결과 |
 | :--- | :--- | :---: |
@@ -172,7 +172,7 @@ gcloud run deploy gougle-shop \
 * **정확도와 속도의 병목은 모델 이전에 데이터 접근 패턴과 런타임 제어에 있습니다.** Firestore N+1 조회 제거와 Hybrid RRF로 검색 p50을 절반 이하(`525ms`)로 줄이면서 Recall@4 `100%`를 달성했고, LangGraph 2티어 라우팅 + 실시간 `astream` SSE로 서울 Cloud Run 첫 피드백을 `0.81초-1.27초` 구간까지 단축했습니다.
 * **REST 분리와 조건부 2티어 라우팅으로 B2C 운영 비용을 크게 낮출 수 있습니다.** 전체 커머스 조작의 70%를 결정론 REST로 오프로드하고 `hybrid_router_langgraph`(`3.5-flash-lite` + `3.8-flash low`)를 결합하면 월 100만 인터랙션 규모에서도 2026년 `$1,648/월`(2027년 표준가 `$2,947/월`)로 Pure-LLM 기본 구성 대비 `84.9%` 절감된 단가를 확보합니다. 지연이 더 중요하다면 2티어만 `gemini-helium`으로 교체하는 `hybrid_router_helium`(`$3,494/월`)으로 p50을 `6.0초`까지 단축할 수 있습니다.
 
-전체 코드, 통합, 보안, 상태 머신, LangGraph 테스트 스위트, 통제 실험 러너(Dev 12문항 + 사전 동결 Holdout 12문항 힐클라이밍 포함), 그리고 코딩 에이전트용 안내서([`AGENTS.md`](https://github.com/hajekim/gougle-shop/blob/main/AGENTS.md))는 [`github.com/hajekim/gougle-shop`](https://github.com/hajekim/gougle-shop)에 공개되어 있습니다. 로컬 SQLite 모드에서 3분 만에 클론해 직접 실행하고 각 조직의 리테일 요건에 맞게 확장할 수 있습니다.
+전체 코드, 통합, 보안, 상태 머신, LangGraph 테스트 스위트, 통제 실험 러너(Dev 12문항 + 사전 동결 Holdout 12문항 힐클라이밍 포함), 그리고 코딩 에이전트용 안내서([`AGENTS.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/AGENTS.md))는 [`github.com/hajekim/blog-labs` (`gougle-shop/`)](https://github.com/hajekim/blog-labs/tree/main/gougle-shop)에 공개되어 있습니다. 로컬 SQLite 모드에서 3분 만에 클론해 직접 실행하고 각 조직의 리테일 요건에 맞게 확장할 수 있습니다.
 
 ---
 
@@ -183,7 +183,7 @@ gcloud run deploy gougle-shop \
 * [Google Cloud: AI Commerce Search (구 Vertex AI Search for Commerce)](https://cloud.google.com/solutions/retail-product-discovery)
 * [Google Cloud: Vertex AI Vector Search 2.0 공식 문서](https://cloud.google.com/vertex-ai/docs/vector-search/overview)
 * [구오글스토어 B2E 7편: 엔터프라이즈 AI 에이전트 참조 아키텍처](/guoglestore/07-arch/)
-* [구오글샵 Cloud Run 18항목 검증 결과: `eval/results/cloudrun_smoke.json`](https://github.com/hajekim/gougle-shop/blob/main/eval/results/cloudrun_smoke.json)
+* [구오글샵 Cloud Run 18항목 검증 결과: `eval/results/cloudrun_smoke.json`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/results/cloudrun_smoke.json)
 
 ---
 

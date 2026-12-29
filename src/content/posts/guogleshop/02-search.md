@@ -23,7 +23,7 @@ seriesOrder: 2
 
 B2C 쇼핑 에이전트의 추천 품질은 LLM보다 **상품 검색 계층**에 먼저 좌우됩니다. 고객이 "5만원 이하 집들이 선물"을 물었을 때 69,000원짜리 냄비나 품절 상품이 검색 결과로 넘어오면, 아무리 뛰어난 모델이라도 잘못된 추천 카드를 띄우거나 없는 재고를 팔게 됩니다. 반대로 고객이 `SKU-ELEC-005`처럼 정확한 모델 코드만 입력했는데 의미 벡터가 비슷한 다른 청소기를 반환하면 쇼핑몰 기본 검색보다도 못한 경험이 됩니다.
 
-2편에서는 [`shop_core/search.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/search.py)와 [`shop_core/repository.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/repository.py)에 구현한 **한국어 리테일 Hybrid RRF 검색 엔진**을 살펴봅니다. 서울 Cloud Firestore에서 24개 한국어 리테일 질의로 수행한 **4방식 검색 Ablation 테스트 결과**, Firestore N+1 옵션 조회 병목을 `IN` 배치 조회로 제거해 Warm 캐시 기준 p50 지연을 `524.6ms`까지 단축한 최적화 과정, 그리고 **AI 상품 비교 카드**(`comparison_card`)와 실구매 후기 요약 UX를 함께 정리합니다.
+2편에서는 [`shop_core/search.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_core/search.py)와 [`shop_core/repository.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_core/repository.py)에 구현한 **한국어 리테일 Hybrid RRF 검색 엔진**을 살펴봅니다. 서울 Cloud Firestore에서 24개 한국어 리테일 질의로 수행한 **4방식 검색 Ablation 테스트 결과**, Firestore N+1 옵션 조회 병목을 `IN` 배치 조회로 제거해 Warm 캐시 기준 p50 지연을 `524.6ms`까지 단축한 최적화 과정, 그리고 **AI 상품 비교 카드**(`comparison_card`)와 실구매 후기 요약 UX를 함께 정리합니다.
 
 <!--more-->
 
@@ -49,7 +49,7 @@ B2C 쇼핑 에이전트의 추천 품질은 LLM보다 **상품 검색 계층**�
 
 ### 2.1 한국어 조사 제거, 동의어 확장과 RRF 가중치 설계
 
-[`shop_core/search.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/search.py)는 별도의 외부 형태소 분석기 바이너리 의존성 없이 컨테이너 경량성을 유지하면서 한국어 리테일 검색에 필요한 핵심 처리를 수행합니다.
+[`shop_core/search.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_core/search.py)는 별도의 외부 형태소 분석기 바이너리 의존성 없이 컨테이너 경량성을 유지하면서 한국어 리테일 검색에 필요한 핵심 처리를 수행합니다.
 
 * **정확 SKU 정규식 추출**: `SKU_PATTERN = r"\bSKU-[A-Z]+-\d{3}\b"`로 품번을 즉시 분리해 렉시컬 점수 `+100.0`, RRF 최종 점수 `+1.0`의 하드 앵커를 부여합니다.
 * **한국어 조사 탈락 및 복합어 분해**: `에서`, `으로`, `까지`, `은/는/이/가/을/를` 등 22개 조사를 제거하고, 4글자 이상 합성어(`핸디청소기`, `무선청소기` 등) 내부에 포함된 리테일 핵심 어근을 함께 추출합니다.
@@ -82,7 +82,7 @@ def rrf_fuse(
 
 ### 2.2 서울 Firestore 4종 768d 복합 벡터 인덱스
 
-Cloud Firestore 벡터 검색은 `find_nearest()`와 `where()` 조건을 함께 쓸 때 조합별로 복합 벡터 인덱스가 미리 `READY` 상태여야 합니다. 구오글샵은 [`README.md`](https://github.com/hajekim/gougle-shop/blob/main/README.md)와 6편 배포 런북에 4개 인덱스 생성 명령을 정리하고, 배포 후 4개 조합의 HTTP 200 응답을 자동 확인합니다.
+Cloud Firestore 벡터 검색은 `find_nearest()`와 `where()` 조건을 함께 쓸 때 조합별로 복합 벡터 인덱스가 미리 `READY` 상태여야 합니다. 구오글샵은 [`README.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/README.md)와 6편 배포 런북에 4개 인덱스 생성 명령을 정리하고, 배포 후 4개 조합의 HTTP 200 응답을 자동 확인합니다.
 
 1. `embedding_768 (768d, flat)` 단독 인덱스: 전체 카탈로그 시맨틱 탐색
 2. `category_l1 ASC + embedding_768 (768d)`: 카테고리 고정 탐색
@@ -119,7 +119,7 @@ Cloud Firestore 벡터 검색은 `find_nearest()`와 `where()` 조건을 함께 
 
 ### 3.1 반복 임베딩 호출 지연 → 싱글턴 클라이언트 + TTL LRU 캐시
 
-매 질의마다 `genai.Client(vertexai=True, ...)`를 새로 생성하면 gRPC/TLS 초기화 오버헤드가 반복됩니다. [`shop_core/search.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/search.py)에 `(project_id, location)` 키 기준 싱글턴 클라이언트 풀(`_get_genai_client`)과 스레드 안전 TTL LRU 캐시(`QueryEmbeddingCache`, 최대 512건, 15분 TTL)를 도입해 반복 검색의 임베딩 왕복을 제거했습니다.
+매 질의마다 `genai.Client(vertexai=True, ...)`를 새로 생성하면 gRPC/TLS 초기화 오버헤드가 반복됩니다. [`shop_core/search.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_core/search.py)에 `(project_id, location)` 키 기준 싱글턴 클라이언트 풀(`_get_genai_client`)과 스레드 안전 TTL LRU 캐시(`QueryEmbeddingCache`, 최대 512건, 15분 TTL)를 도입해 반복 검색의 임베딩 왕복을 제거했습니다.
 
 * **Cold 임베딩 평균 지연 (클라이언트 워밍업 후 24질의)**: `446.9 ms`
 * **Warm 캐시 히트 평균 지연**: `0.049 ms` (네트워크 호출 0회, 약 9,100배 단축)
@@ -128,7 +128,7 @@ Cloud Firestore 벡터 검색은 `find_nearest()`와 `where()` 조건을 함께 
 
 초기 구현에서는 검색 결과 후보 SKU의 옵션과 매장 재고를 확인할 때 루프 안에서 SKU마다 `db.collection("variants").where("sku_id", "==", sku).get()`을 순차 호출해, 서울 Firestore 왕복 지연이 후보 수만큼 누적되는 N+1 병목이 발생했습니다.
 
-[`shop_core/repository.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/repository.py)에 `_batch_variants_for_skus()`를 도입해 Firestore의 `in` 필터 한도(30개) 단위로 한 번에 일괄 조회하고, 장바구니, 상세 조회에도 `db.get_all()` 일괄 읽기를 적용했습니다.
+[`shop_core/repository.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_core/repository.py)에 `_batch_variants_for_skus()`를 도입해 Firestore의 `in` 필터 한도(30개) 단위로 한 번에 일괄 조회하고, 장바구니, 상세 조회에도 `db.get_all()` 일괄 읽기를 적용했습니다.
 
 ```python
 def _batch_variants_for_skus(self, sku_ids: list[str]) -> dict[str, list[dict[str, Any]]]:
@@ -159,7 +159,7 @@ def _batch_variants_for_skus(self, sku_ids: list[str]) -> dict[str, list[dict[st
 
 ## 4. 실험 1: 서울 Firestore 24개 한국어 질의 4방식 검색 Ablation
 
-[`eval/run_search_ablation.py`](https://github.com/hajekim/gougle-shop/blob/main/eval/run_search_ablation.py)는 한국어 리테일 핵심 질의 24건을 6개 버킷(순수 SKU 코드 4건, 예산, 선물포장 4건, O4O 매장 재고 제약 4건, 한국어 의미, 증상 질의 4건, 카테고리+예산 복합 4건, 구어체, 동의어 4건)으로 나누어 서울 Firestore(`gougle-shop`)에서 4가지 검색 모드를 비교했습니다. 전체 원본 결과는 [`eval/results/exp1_search_ablation.json`](https://github.com/hajekim/gougle-shop/blob/main/eval/results/exp1_search_ablation.json)에 저장했습니다.
+[`eval/run_search_ablation.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/run_search_ablation.py)는 한국어 리테일 핵심 질의 24건을 6개 버킷(순수 SKU 코드 4건, 예산, 선물포장 4건, O4O 매장 재고 제약 4건, 한국어 의미, 증상 질의 4건, 카테고리+예산 복합 4건, 구어체, 동의어 4건)으로 나누어 서울 Firestore(`gougle-shop`)에서 4가지 검색 모드를 비교했습니다. 전체 원본 결과는 [`eval/results/exp1_search_ablation.json`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/results/exp1_search_ablation.json)에 저장했습니다.
 
 > **측정 조건 공개**: 아래 표의 `p50`/`p95`는 로컬 워크스테이션에서 서울 리전(`asia-northeast3`) Firestore로 WAN 왕복 호출하며, 앞선 Cold 임베딩 벤치마크 직후 **Warm 임베딩 캐시(`0.049ms`) 상태**에서 순수 Firestore 벡터/배치 조회 및 RRF 계산 시간을 측정한 수치입니다(동일 리전 서울 Cloud Run 내부 실행 시 WAN 왕복 지연이 제거됩니다). 캐시가 비어 있는 Cold 질의에서는 `gemini-embedding-001` 호출 평균 `446.9ms`가 더해져 `hybrid_rrf` 총 지연이 약 `972ms`가 됩니다. 또한 24개 질의 중 14건은 정답 SKU 일치(`대상 SKU`), 1건은 품절 상품 제외(`forbidden_skus`), 9건은 예산, 카테고리 적합성(`expected_categories`)으로 평가했습니다.
 
@@ -198,7 +198,7 @@ def _batch_variants_for_skus(self, sku_ids: list[str]) -> dict[str, list[dict[st
 
 한국 이커머스 고객이 쇼핑 에이전트에게 가장 자주 요구하는 작업 중 하나는 검색 결과 자체보다 "A 모델과 B 모델을 한눈에 비교해 주고 실구매 후기 장단점을 정리해 달라"는 요청입니다. 텍스트로만 20줄씩 나열하면 가격, 쿠폰 예상가, 5개 O4O 매장 재고 차이를 한눈에 비교하기 어렵고, 반대로 카드 UI에 비신뢰 후기 원문을 그대로 섞으면 간접 프롬프트 인젝션 표면이 넓어집니다.
 
-구오글샵은 [`shop_agent/tools.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_agent/tools.py)의 `compare_products(sku_ids)` 도구에서 **구조화 비교 데이터**(`comparison_card`)와 **XML 격리 후기 텍스트**를 분리 반환합니다.
+구오글샵은 [`shop_agent/tools.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_agent/tools.py)의 `compare_products(sku_ids)` 도구에서 **구조화 비교 데이터**(`comparison_card`)와 **XML 격리 후기 텍스트**를 분리 반환합니다.
 
 **UI 카드(`comparison_card`)**
 
@@ -245,8 +245,8 @@ return {
 * [Google Cloud: Cloud Firestore Vector Search Pre-filtering 및 복합 인덱스](https://cloud.google.com/firestore/docs/vector-search#pre-filter)
 * [Google Cloud: Vertex AI `gemini-embedding-001` API 문서](https://cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-text-embeddings)
 * [Cormack, Clarke & Buettcher: Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods (SIGIR 2009)](https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf)
-* [구오글샵 동반 레포지토리: `shop_core/search.py`](https://github.com/hajekim/gougle-shop/blob/main/shop_core/search.py)
-* [구오글샵 실험 1 결과: `eval/results/exp1_search_ablation.md`](https://github.com/hajekim/gougle-shop/blob/main/eval/results/exp1_search_ablation.md)
+* [구오글샵 동반 레포지토리: `shop_core/search.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_core/search.py)
+* [구오글샵 실험 1 결과: `eval/results/exp1_search_ablation.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/results/exp1_search_ablation.md)
 
 ---
 
