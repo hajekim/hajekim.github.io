@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 626" font-family="&#x27;Google Sans&#x27;, &#x27;Noto Sans CJK KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, &#x27;Pretendard&#x27;, Roboto, Arial, sans-serif">
+<defs>
+<pattern id="bg-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.1" fill="#CBD5E1" opacity="0.6"/></pattern>
+<filter id="shadow-sm" x="-4%" y="-4%" width="108%" height="112%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0F172A" flood-opacity="0.06"/></filter>
+<filter id="shadow-md" x="-4%" y="-4%" width="108%" height="114%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.08"/></filter>
+<radialGradient id="icon-gemini__paint0_radial_16771_53212" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(2.77876 11.3795) rotate(18.6832) scale(29.8025 238.737)"><stop offset="0.0671246" stop-color="#9168C0" /><stop offset="0.342551" stop-color="#5684D1" /><stop offset="0.672076" stop-color="#1BA1E3" /></radialGradient>
+<symbol id="icon-gemini" viewBox="0 0 28 28" data-sha256="a5bc5050079fb3e1"><path d="M14 28C14 26.0633 13.6267 24.2433 12.88 22.54C12.1567 20.8367 11.165 19.355 9.905 18.095C8.645 16.835 7.16333 15.8433 5.46 15.12C3.75667 14.3733 1.93667 14 0 14C1.93667 14 3.75667 13.6383 5.46 12.915C7.16333 12.1683 8.645 11.165 9.905 9.905C11.165 8.645 12.1567 7.16333 12.88 5.46C13.6267 3.75667 14 1.93667 14 0C14 1.93667 14.3617 3.75667 15.085 5.46C15.8317 7.16333 16.835 8.645 18.095 9.905C19.355 11.165 20.8367 12.1683 22.54 12.915C24.2433 13.6383 26.0633 14 28 14C26.0633 14 24.2433 14.3733 22.54 15.12C20.8367 15.8433 19.355 16.835 18.095 18.095C16.835 19.355 15.8317 20.8367 15.085 22.54C14.3617 24.2433 14 26.0633 14 28Z" fill="url(#icon-gemini__paint0_radial_16771_53212)" /></symbol>
+<symbol id="icon-mat-description-202124" viewBox="0 -960 960 960" data-sha256="1edabd6cd338a4a8"><path d="M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520ZM240-800v200-200 640-640Z" fill="#202124" /></symbol>
+<symbol id="icon-vertex-ai" viewBox="0 0 512 512" data-sha256="5101751b9a0907c1"><g id="icon-vertex-ai__bounding_box"><rect width="512" height="512" fill="none" /></g><g id="icon-vertex-ai__art"><path d="M128,244.99c-8.84,0-16-7.16-16-16v-95.97c0-8.84,7.16-16,16-16s16,7.16,16,16v95.97c0,8.84-7.16,16-16,16Z" fill="#ea4335" /><path d="M256,458c-2.98,0-5.97-.83-8.59-2.5l-186-122c-7.46-4.74-9.65-14.63-4.91-22.09,4.75-7.46,14.64-9.65,22.09-4.91l177.41,116.53,177.41-116.53c7.45-4.74,17.34-2.55,22.09,4.91,4.74,7.46,2.55,17.34-4.91,22.09l-186,122c-2.62,1.67-5.61,2.5-8.59,2.5Z" fill="#fbbc04" /><path d="M256,388.03c-8.84,0-16-7.16-16-16v-73.06c0-8.84,7.16-16,16-16s16,7.16,16,16v73.06c0,8.84-7.16,16-16,16Z" fill="#34a853" /><circle cx="128" cy="70" r="16" fill="#ea4335" /><circle cx="128" cy="292" r="16" fill="#ea4335" /><path d="M384.23,308.01c-8.82,0-15.98-7.14-16-15.97l-.23-94.01c-.02-8.84,7.13-16.02,15.97-16.03h.04c8.82,0,15.98,7.14,16,15.97l.23,94.01c.02,8.84-7.13,16.02-15.97,16.03h-.04Z" fill="#4285f4" /><circle cx="384" cy="70" r="16" fill="#4285f4" /><circle cx="384" cy="134" r="16" fill="#4285f4" /><path d="M320,220.36c-8.84,0-16-7.16-16-16v-103.02c0-8.84,7.16-16,16-16s16,7.16,16,16v103.02c0,8.84-7.16,16-16,16Z" fill="#fbbc04" /><circle cx="256" cy="171" r="16" fill="#34a853" /><circle cx="256" cy="235" r="16" fill="#34a853" /><circle cx="320" cy="265" r="16" fill="#fbbc04" /><circle cx="320" cy="329" r="16" fill="#fbbc04" /><path d="M192,217.36c-8.84,0-16-7.16-16-16v-100.02c0-8.84,7.16-16,16-16s16,7.16,16,16v100.02c0,8.84-7.16,16-16,16Z" fill="#fbbc04" /><circle cx="192" cy="265" r="16" fill="#fbbc04" /><circle cx="192" cy="329" r="16" fill="#fbbc04" /></g></symbol>
+<symbol id="icon-mat-warning-c5221f" viewBox="0 -960 960 960" data-sha256="f80bad8b7f53ddd1"><path d="m40-120 440-760 440 760H40Zm138-80h604L480-720 178-200Zm330.5-51.5Q520-263 520-280t-11.5-28.5Q497-320 480-320t-28.5 11.5Q440-297 440-280t11.5 28.5Q463-240 480-240t28.5-11.5ZM440-360h80v-200h-80v200Zm40-100Z" fill="#c5221f" /></symbol>
+<symbol id="icon-mat-schema-202124" viewBox="0 -960 960 960" data-sha256="6be1fff5fa01d6f5"><path d="M160-40v-240h100v-80H160v-240h100v-80H160v-240h280v240H340v80h100v80h120v-80h280v240H560v-80H440v80H340v80h100v240H160Zm80-80h120v-80H240v80Zm0-320h120v-80H240v80Zm400 0h120v-80H640v80ZM240-760h120v-80H240v80Zm60-40Zm0 320Zm400 0ZM300-160Z" fill="#202124" /></symbol>
+<symbol id="icon-mat-analytics-137333" viewBox="0 -960 960 960" data-sha256="5a74c8ff8174d470"><path d="M280-280h80v-200h-80v200Zm320 0h80v-400h-80v400Zm-160 0h80v-120h-80v120Zm0-200h80v-80h-80v80ZM200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm0-560v560-560Z" fill="#137333" /></symbol>
+<symbol id="icon-mat-check_circle-137333" viewBox="0 -960 960 960" data-sha256="7d598a784f7a0c01"><path d="m424-296 282-282-56-56-226 226-114-114-56 56 170 170Zm56 216q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z" fill="#137333" /></symbol>
+</defs>
+<rect width="1020" height="626" fill="#F8FAFC"/>
+<rect width="1020" height="626" fill="url(#bg-grid)"/>
+<rect x="16" y="16" width="988" height="264" rx="12" fill="#F1F3F4" stroke="#9AA0A6" stroke-width="1.8" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_1"/>
+<path d="M 16 28 Q 16 16 28 16 L 992 16 Q 1004 16 1004 28 L 1004 60 L 16 60 Z" fill="#E8EAED"/>
+<use href="#icon-gemini" x="30" y="25" width="26" height="26"/>
+<text x="66" y="45.5" font-size="18.5" font-weight="700" fill="#3C4043" data-owner="zone_1">생성형 Structured JSON: gemini-helium</text>
+<text x="471.1" y="45.5" font-size="12.5" font-weight="500" fill="#5F6368" data-owner="zone_1">토큰 순차 생성 경로</text>
+<rect x="32" y="74" width="218" height="190" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.6" filter="url(#shadow-sm)" data-box="card" data-box-id="card_2"/>
+<use href="#icon-mat-description-202124" x="44" y="88" width="28" height="28"/>
+<text x="80" y="102" font-size="14.5" font-weight="700" fill="#202124" data-owner="card_2">공유 입력 (1x)</text>
+<text x="80" y="121" font-size="12.5" font-weight="600" fill="#5F6368" data-owner="card_2">문서 + 12개 질문</text>
+<text x="44" y="148" font-size="12" font-weight="400" fill="#3C4043" data-owner="card_2">• 티켓 원문과 정책 스키마</text>
+<text x="44" y="170" font-size="12" font-weight="400" fill="#3C4043" data-owner="card_2">• JSON 출력 지시문 포함</text>
+<rect x="278" y="74" width="218" height="190" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.6" filter="url(#shadow-sm)" data-box="card" data-box-id="card_3"/>
+<use href="#icon-vertex-ai" x="290" y="88" width="28" height="28"/>
+<text x="326" y="102" font-size="14.5" font-weight="700" fill="#202124" data-owner="card_3">Prefill</text>
+<text x="326" y="121" font-size="12.5" font-weight="600" fill="#5F6368" data-owner="card_3">입력 컨텍스트 인코딩</text>
+<text x="290" y="148" font-size="12" font-weight="400" fill="#3C4043" data-owner="card_3">• 평균 1,029 입력 토큰</text>
+<text x="290" y="170" font-size="12" font-weight="400" fill="#3C4043" data-owner="card_3">• KV 캐시 구성 후 디코딩</text>
+<rect x="524" y="74" width="218" height="190" rx="10" fill="#FFFBF0" stroke="#F9AB00" stroke-width="1.6" filter="url(#shadow-sm)" data-box="card" data-box-id="card_4"/>
+<use href="#icon-gemini" x="536" y="88" width="28" height="28"/>
+<text x="572" y="102" font-size="14.5" font-weight="700" fill="#B06000" data-owner="card_4">순차 디코딩</text>
+<text x="572" y="121" font-size="12.5" font-weight="600" fill="#5F6368" data-owner="card_4">평균 140 출력 토큰</text>
+<text x="536" y="148" font-size="12" font-weight="400" fill="#202124" data-owner="card_4">• JSON 1토큰씩 순차 생성</text>
+<text x="536" y="170" font-size="12" font-weight="400" fill="#202124" data-owner="card_4">• 출력 길이에 비례해 지연</text>
+<rect x="770" y="74" width="218" height="190" rx="10" fill="#FFF5F5" stroke="#EA4335" stroke-width="1.6" filter="url(#shadow-sm)" data-box="card" data-box-id="card_5"/>
+<path d="M 770 84 Q 770 74 780 74 L 978 74 Q 988 74 988 84 L 988 110 L 770 110 Z" fill="#FAD2CF"/>
+<use href="#icon-mat-warning-c5221f" x="782" y="81" width="22" height="22"/>
+<text x="812" y="98.1" font-size="14.5" font-weight="700" fill="#C5221F" data-owner="card_5">생성형 비용 / 지연</text>
+<text x="782" y="132" font-size="14" font-weight="700" fill="#202124" data-owner="card_5">출력 $7.50/1M</text>
+<text x="782" y="156" font-size="12" font-weight="400" fill="#202124" data-owner="card_5">• 중앙값 1,747ms</text>
+<text x="782" y="178" font-size="12" font-weight="400" fill="#202124" data-owner="card_5">• 1M 호출 $2,590.88</text>
+<rect x="782" y="226" width="194" height="28" rx="6" fill="#FCE8E6" stroke="#D93025" stroke-width="1.1" data-box="pill" data-box-id="card_5_footer"/>
+<text x="879" y="244.5" font-size="12" font-weight="700" fill="#C5221F" text-anchor="middle" data-owner="card_5_footer">Output-Bound</text>
+<rect x="16" y="296" width="988" height="264" rx="12" fill="#F1F6FE" stroke="#4285F4" stroke-width="1.8" filter="url(#shadow-sm)" data-box="zone" data-box-id="zone_9"/>
+<path d="M 16 308 Q 16 296 28 296 L 992 296 Q 1004 296 1004 308 L 1004 340 L 16 340 Z" fill="#D2E3FC"/>
+<use href="#icon-vertex-ai" x="30" y="305" width="26" height="26"/>
+<text x="66" y="325.5" font-size="18.5" font-weight="700" fill="#1967D2" data-owner="zone_9">비생성 평가: gemini-decision-2</text>
+<text x="376.1" y="325.5" font-size="12.5" font-weight="500" fill="#5F6368" data-owner="zone_9">Vertex AI Decisions API (Zero-Output)</text>
+<rect x="32" y="354" width="218" height="190" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.6" filter="url(#shadow-sm)" data-box="card" data-box-id="card_10"/>
+<use href="#icon-mat-schema-202124" x="44" y="368" width="28" height="28"/>
+<text x="80" y="382" font-size="14.5" font-weight="700" fill="#202124" data-owner="card_10">공유 입력 (1x)</text>
+<text x="80" y="401" font-size="12.5" font-weight="600" fill="#5F6368" data-owner="card_10">단일 요청 + 12개 질문</text>
+<text x="44" y="428" font-size="12" font-weight="400" fill="#3C4043" data-owner="card_10">• 원문 1회 공유 인코딩</text>
+<text x="44" y="450" font-size="12" font-weight="400" fill="#3C4043" data-owner="card_10">• Boolean / Choice / Score</text>
+<rect x="278" y="354" width="218" height="190" rx="10" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.6" filter="url(#shadow-sm)" data-box="card" data-box-id="card_11"/>
+<use href="#icon-vertex-ai" x="290" y="368" width="28" height="28"/>
+<text x="326" y="382" font-size="14.5" font-weight="700" fill="#1967D2" data-owner="card_11">단일 Forward Pass</text>
+<text x="326" y="401" font-size="12.5" font-weight="600" fill="#5F6368" data-owner="card_11">출력 토큰 0</text>
+<text x="290" y="428" font-size="12" font-weight="400" fill="#3C4043" data-owner="card_11">• 평균 967 입력 토큰</text>
+<text x="290" y="450" font-size="12" font-weight="400" fill="#3C4043" data-owner="card_11">• 디코딩 루프 완전 생략</text>
+<rect x="524" y="354" width="218" height="190" rx="10" fill="#F3FBF5" stroke="#34A853" stroke-width="1.6" filter="url(#shadow-sm)" data-box="card" data-box-id="card_12"/>
+<use href="#icon-mat-analytics-137333" x="536" y="368" width="28" height="28"/>
+<text x="572" y="382" font-size="14.5" font-weight="700" fill="#137333" data-owner="card_12">보정 확률 반환</text>
+<text x="572" y="401" font-size="12.5" font-weight="600" fill="#5F6368" data-owner="card_12">noul / choice / score</text>
+<text x="536" y="428" font-size="12" font-weight="400" fill="#202124" data-owner="card_12">• 0-1 연속 확률 산출</text>
+<text x="536" y="450" font-size="12" font-weight="400" fill="#202124" data-owner="card_12">• 임계값 기반 라우팅</text>
+<rect x="770" y="354" width="218" height="190" rx="10" fill="#F3FBF5" stroke="#34A853" stroke-width="1.6" filter="url(#shadow-sm)" data-box="card" data-box-id="card_13"/>
+<path d="M 770 364 Q 770 354 780 354 L 978 354 Q 988 354 988 364 L 988 390 L 770 390 Z" fill="#CEEAD6"/>
+<use href="#icon-mat-check_circle-137333" x="782" y="361" width="22" height="22"/>
+<text x="812" y="378.1" font-size="14.5" font-weight="700" fill="#137333" data-owner="card_13">비생성 비용 / 지연</text>
+<text x="782" y="412" font-size="14" font-weight="700" fill="#202124" data-owner="card_13">출력 $0, 438ms</text>
+<text x="782" y="436" font-size="12" font-weight="400" fill="#202124" data-owner="card_13">• 중앙값 3.99x 단축</text>
+<text x="782" y="458" font-size="12" font-weight="400" fill="#202124" data-owner="card_13">• 1M 호출 $96.70 (26.8x)</text>
+<rect x="782" y="506" width="194" height="28" rx="6" fill="#E6F4EA" stroke="#34A853" stroke-width="1.1" data-box="pill" data-box-id="card_13_footer"/>
+<text x="879" y="524.5" font-size="12" font-weight="700" fill="#137333" text-anchor="middle" data-owner="card_13_footer">Zero-Output</text>
+<rect x="16" y="572" width="988" height="42" rx="8" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.2" data-box="legend" data-box-id="legend_17"/>
+<text x="30" y="597.5" font-size="12.5" font-weight="700" fill="#3C4043" data-owner="legend_17">범례</text>
+<line x1="72.2" y1="593" x2="94.2" y2="593" stroke="#D93025" stroke-width="2.2"/>
+<polygon points="100.2,593 93.2,589.2 93.2,596.8" fill="#D93025"/>
+<text x="106.2" y="597.5" font-size="12" font-weight="500" fill="#3C4043" data-owner="legend_17">상단: 생성형 디코딩 (출력 과금)</text>
+<line x1="300.9" y1="593" x2="322.9" y2="593" stroke="#1A73E8" stroke-width="2.2"/>
+<polygon points="328.9,593 321.9,589.2 321.9,596.8" fill="#1A73E8"/>
+<text x="334.9" y="597.5" font-size="12" font-weight="500" fill="#3C4043" data-owner="legend_17">하단: 비생성 단일 패스 (출력 $0)</text>
+<rect x="788.4" y="579" width="205.6" height="28" rx="8" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1" data-box="pill" data-box-id="pill_18"/>
+<text x="891.2" y="597.3" font-size="12" font-weight="600" fill="#1967D2" text-anchor="middle" data-owner="pill_18">12개 질문, 20회 교차 A/B 요약</text>
+<line x1="250" y1="169" x2="270.5" y2="169" fill="none" stroke="#5F6368" stroke-width="2.2" data-role="arrow" data-arrow-id="arrow_6"/>
+<polygon points="278,169 268,173.8 268,164.2" fill="#5F6368"/>
+<line x1="496" y1="169" x2="516.5" y2="169" fill="none" stroke="#E37400" stroke-width="2.2" data-role="arrow" data-arrow-id="arrow_7"/>
+<polygon points="524,169 514,173.8 514,164.2" fill="#E37400"/>
+<line x1="742" y1="169" x2="762.5" y2="169" fill="none" stroke="#D93025" stroke-width="2.2" data-role="arrow" data-arrow-id="arrow_8"/>
+<polygon points="770,169 760,173.8 760,164.2" fill="#D93025"/>
+<line x1="250" y1="449" x2="270.5" y2="449" fill="none" stroke="#1A73E8" stroke-width="2.2" data-role="arrow" data-arrow-id="arrow_14"/>
+<polygon points="278,449 268,453.8 268,444.2" fill="#1A73E8"/>
+<line x1="496" y1="449" x2="516.5" y2="449" fill="none" stroke="#1A73E8" stroke-width="2.2" data-role="arrow" data-arrow-id="arrow_15"/>
+<polygon points="524,449 514,453.8 514,444.2" fill="#1A73E8"/>
+<line x1="742" y1="449" x2="762.5" y2="449" fill="none" stroke="#1E8E3E" stroke-width="2.2" data-role="arrow" data-arrow-id="arrow_16"/>
+<polygon points="770,449 760,453.8 760,444.2" fill="#1E8E3E"/>
+</svg>
