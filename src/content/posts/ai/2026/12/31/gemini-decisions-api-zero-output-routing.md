@@ -293,7 +293,7 @@ Decisions API는 폐쇄형 평가에 특화된 대신 생성형 API의 여러 �
 * 네트워킹(PSC)과 권한 보안(IAM 403) 성격이 섞여 있어 `primary_queue`는 `technical`을 선택하되 신뢰도를 `0.5575`로 낮게 보고
 * 랩 기본값인 `min_choice_confidence = 0.65` 게이트를 적용하면 이런 경계 티켓만 자동으로 사람 트리아지(`human_triage_low_confidence`)로 분기 가능
 
-### 4.4 독자 재현 방법 (`hajekim/blog-labs`)
+### 4.4 재현 방법 (`hajekim/blog-labs`)
 
 전체 랩 코드와 원시 측정 결과(`results/live_benchmark.json`)는 공개 저장소 [hajekim/blog-labs (`gemini-decisions-api-routing`)](https://github.com/hajekim/blog-labs/tree/main/gemini-decisions-api-routing)에 Apache 2.0 라이선스로 올라가 있습니다. 오프라인 단위 테스트(`pytest`, 14개 테스트, 비용 `$0`, GCP 인증 불필요)와 Vertex AI 벤치마크 스크립트가 함께 들어 있습니다. Vertex AI API 호출 전 다음 사전 요건을 준비합니다.
 
@@ -394,6 +394,29 @@ Preview 단계의 비고정(Unpinned) 모델 별칭(`gemini-decision-2`)을 동�
 **운영 질문 묶음 기준 임계값 보정**
 * 3.3절에서 확인한 형제 질문 배치 패킹 변동(`abs_delta=0.00428`) 존재
 * 가드레일 차단(`guardrail_block_noul`), 저신뢰도 보류(`min_choice_confidence`), 긴급 에스컬레이션(`escalate_urgency_score`) 임계값은 실제 프로덕션 질문 묶음 구성과 사내 레이블링 데이터셋 기준 고정 필요
+
+---
+
+## 7. 마무리: 어디에, 어떻게 쓰면 좋은가
+
+`gemini-decision-2`는 동기 경로에서 반복되는 폐쇄형 판별과 채점의 출력 토큰 비용(`$0`)과 디코딩 지연을 걷어내는 전용 평가 계층으로 쓸 때 효과가 가장 분명합니다.
+
+**잘 맞는 자리**
+* **동기 멀티 가드레일 게이트**: 프롬프트 인젝션, PII 유출 요청, 금칙어, 정책 위반 등 10개 이상 안전 항목을 단일 호출(중앙값 약 `438ms`, 출력 토큰 `0`)로 동시 판별하는 전단 필터
+* **신뢰도 기반 에이전트 라우터**: 다중 큐 분류(`choice`)와 긴급도, 이탈 위험(`score`)을 보정 확률로 받아 `confidence < 0.65` 경계 요청만 사람 트리아지나 상위 모델로 넘기는 분기 게이트
+* **실시간 LLM-as-a-Judge 및 온라인 Eval**: 생성형 답변의 사실성, 톤, 정책 준수 여부를 2-10단계 루브릭(`score`)으로 즉시 채점하는 동기 품질 평가
+* **비민감 멀티모달 속성 태깅**: 이미지, PDF, 오디오 입력에서 수십 개 메타데이터 플래그를 한 번에 추출하는 파이프라인 (엄격한 ZDR 대상이 아닌 워크로드 한정, 24시간 파생 토큰 캐시 예외 고려)
+
+**대안을 고르는 경계**
+* **국내 리전 고정, CMEK, 엄격한 ZDR 필수 경로**: 서울 리전(`asia-northeast3`)과 데이터 레지던시, CMEK가 필요하거나 규제 대상 멀티모달을 다룬다면 `gemini-helium` GA(`asia-northeast3`) 또는 사내 분류기 사용
+* **50ms 미만 초저지연 또는 월 수천만 건 이상 고정 라벨 분류**: 대륙 간 RTT(`~438ms`)와 호출당 단가가 부담이 되는 대규모 정적 트래픽은 0단계 정규식 필터와 자체 호스팅 소형 인코더(DeBERTa, ModernBERT)로 분리
+* **판단 근거 텍스트 생성 또는 24시간 지연 허용 배치**: 사람이 읽을 사유 문장이 필요하거나 비동기 대량 처리가 목적이라면 생성형 모델과 Batch/Deferred Tier 선택
+
+**도입 순서 (1단계-4단계)**
+1. **1단계 Shadow 병렬 확인**: 0단계 정규식과 로컬 PII 마스킹 앞단을 두고, 기존 생성형 라우터나 가드레일 옆에 `gemini-decision-2` 텍스트 전용 호출을 Shadow 모드로 병렬 연결해 확률 분포와 지연 확인
+2. **2단계 운영 질문 묶음 기준 임계값 고정**: 형제 질문 배치 패킹 변동(`abs_delta=0.00428`)과 `choice` 키 UTF-8 정렬 영향을 반영해 실제 운영 질문 묶음 그대로 임계값을 보정하고, CI에 `audit_choice_criteria_keys` 검사 추가
+3. **3단계 동기 안전장치 결합 카나리 전환**: 프로세스 단위 싱글톤 `genai.Client`(HTTP Keep-Alive), `1.5-2.0초` 클라이언트 타임아웃, 서킷 브레이커(보안 경로 Fail-Closed, 라우팅 경로 Fail-Open)를 붙인 뒤 점진 전환
+4. **4단계 드리프트 관측 및 회귀 재생**: 비고정 Preview 별칭의 `confidence` 분포, 저신뢰도 보류 비율, HTTP `400` 안전 필터 대비 `429`/5xx 폴백 비율을 상시 모니터링하고, 질문 또는 키 변경 PR마다 골든셋 회귀 재생 유지
 
 ---
 
