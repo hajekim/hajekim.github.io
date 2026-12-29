@@ -349,3 +349,4 @@ uv run python -m scripts.bootstrap_workspace status
 - **신뢰 경계 및 IAM 매트릭스**: [trust-boundaries-and-iam.md](https://github.com/hajekim/blog-labs/blob/main/gougle-retail-ai/docs/architecture/trust-boundaries-and-iam.md)
 - **크로스 플레인 연동 계약**: [cross-plane-integration.md](https://github.com/hajekim/blog-labs/blob/main/gougle-retail-ai/docs/architecture/cross-plane-integration.md)
 - **13개 서비스 매핑 및 TCO**: [service-mapping-and-tco.md](https://github.com/hajekim/blog-labs/blob/main/gougle-retail-ai/docs/architecture/service-mapping-and-tco.md)
+- **RecSys 원천 패션 데이터셋**: [Hugging Face `McAuley-Lab/Amazon-Reviews-2023` (`Clothing_Shoes_and_Jewelry`)](https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023)

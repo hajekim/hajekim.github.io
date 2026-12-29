@@ -57,7 +57,7 @@ seriesOrder: 1
 
 ![4-Window 시계열 분할과 패션 멀티모달 임베딩 파이프라인](/assets/image/posts/gouglestyle/01a-fashion-recsys-4window-multimodal.svg)
 
-구오글스타일은 공개 벤치마크인 `McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry, 5-core timestamp)` 원천에서 실제 의류 상품 `12,000` SKU(`4,557`개 브랜드)와 `98,376`명 사용자의 인터랙션 `459,908`건을 추출해 아래 네 구간으로 분할했습니다.
+구오글스타일은 Hugging Face에 공개된 벤치마크 데이터셋인 [McAuley-Lab/Amazon-Reviews-2023](https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023) (`Clothing_Shoes_and_Jewelry`, 5-core timestamp) 원천에서 실제 의류 상품 `12,000` SKU(`4,557`개 브랜드)와 `98,376`명 사용자의 인터랙션 `459,908`건을 추출해 아래 네 구간으로 분할했습니다.
 
 | 시계열 창 (Window) | 기간 | 인터랙션 수 (제거 후) | 고유 사용자 / 상품 수 | 타임스탬프 분위 (제거 전) | 파이프라인 용도 |
 | :--- | :--- | :---: | :---: | :---: | :--- |
@@ -141,7 +141,7 @@ def build_item_business_overlay(item_id: str, title: str, category: str, price_u
 
 ## 3. 공개 데이터셋의 한계와 한국 패션 커머스 실무 경계
 
-공개 벤치마크 위에 오버레이를 얹은 PoC 데이터셋과 실제 한국 패션 플랫폼(무신사, 29CM, 지그재그, 에이블리 등)의 운영 로그 사이에는 구조적 차이가 있습니다. 이후 실험 수치도 이 전제 안에서 해석하는 편이 맞습니다.
+공개 벤치마크 위에 오버레이를 얹은 PoC 데이터셋과 실제 한국 패션 커머스 플랫폼의 운영 로그 사이에는 구조적 차이가 있습니다. 이후 실험 수치도 이 전제 안에서 해석하는 편이 맞습니다.
 
 | 실무 영역 | 구오글스타일 PoC 구현 범위 | 한국 패션 커머스 프로덕션 확장 과제 |
 | :--- | :--- | :--- |
@@ -211,3 +211,9 @@ python3 -m eval.run_exp1_retrieval   # OpenCLIP 11,952장 자동 인코딩 및 S
 ```
 
 다음 2편에서는 여기서 구축한 4-Window 데이터셋과 11,952장 실제 의류 멀티모달 임베딩을 바탕으로 Stage 1 4-Channel 후보 추출기(Popularity, Implicit ALS, OpenCLIP Visual, PyTorch Two-Tower)의 코드 구현, Cold-Start Item 및 Cold-Start User(비로그인 인세션) 복원 전략, 그리고 후보 추출 벤치마크(Exp 1) 결과를 분석합니다.
+
+---
+
+### 참고 자료
+- **원천 패션 데이터셋**: [Hugging Face `McAuley-Lab/Amazon-Reviews-2023` (`Clothing_Shoes_and_Jewelry`, 5-core timestamp)](https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023)
+- **데이터 파이프라인 코드**: [`style_data/dataset_builder.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_data/dataset_builder.py), [`style_data/overlays.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_data/overlays.py)

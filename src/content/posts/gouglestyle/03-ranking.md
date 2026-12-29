@@ -200,6 +200,6 @@ $$
 | **Streaming (초-분)** | Kafka / Pub/Sub → Redis | `visual_sim_recent`(최근 8개 클릭), 실시간 `core_size_ratio` |
 | **Request-time (실시간)** | 서빙 컨테이너 즉석 계산 | 기상청 단기예보 체감온도 및 강수확률, 쿠폰 적용 `price_ratio_to_user` |
 
-서빙 시점 실제 피처 벡터를 그대로 BigQuery에 적재해 다음 학습에 재사용하는 **Log-and-Wait** 패턴과, Redis 타임아웃 시 결측치 폴백(`visual_sim_recent=0.0`, `u_price=40.0`)의 온/오프라인 동일 코드를 유지하면 Training-Serving Skew를 방지할 수 있습니다. 또한 무진장 블랙프라이데이 같은 대형 프로모션에서는 기본 CTR이 2-3배 급등해 `T3` 보정기가 즉시 과소 예측(Calibration Drift)을 일으키므로, 슬라이스별 **P/O Ratio** (Predicted / Observed Click Ratio, 허용 구간 `0.95-1.05`)를 감시하고 최근 24시간 로그로 경량 보정기만 시간 단위로 재피팅하는 Fast Recalibration 파이프라인을 둡니다.
+서빙 시점 실제 피처 벡터를 그대로 BigQuery에 적재해 다음 학습에 재사용하는 **Log-and-Wait** 패턴과, Redis 타임아웃 시 결측치 폴백(`visual_sim_recent=0.0`, `u_price=40.0`)의 온/오프라인 동일 코드를 유지하면 Training-Serving Skew를 방지할 수 있습니다. 또한 블랙프라이데이 같은 대형 프로모션에서는 기본 CTR이 2-3배 급등해 `T3` 보정기가 즉시 과소 예측(Calibration Drift)을 일으키므로, 슬라이스별 **P/O Ratio** (Predicted / Observed Click Ratio, 허용 구간 `0.95-1.05`)를 감시하고 최근 24시간 로그로 경량 보정기만 시간 단위로 재피팅하는 Fast Recalibration 파이프라인을 둡니다.
 
 다음 4편에서는 Stage 2 랭킹이나 Top-20 리랭킹을 실제 Vertex AI Gemini 모델(`gemini-3.5-flash-lite`, `gemini-3.8-flash`)로 대체했을 때의 정확도, 계절 적합도, 지연, 비용 트레이드오프(Exp 3)와 프로덕션 LLM Ops를 다룹니다.

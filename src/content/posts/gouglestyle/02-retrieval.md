@@ -182,8 +182,8 @@ def _in_session_visual_retrieve(self, session_item_ids: list[str], top_k: int = 
 
 ### 3.2 한국 패션 커머스의 Stage 1 실전 과제 네 가지
 
-1. **옵션, 사이즈 단위 품절("황금 사이즈 깨짐")**: 현재 `in_stock_global`은 SKU 전체 품절만 차단하지만, 무신사나 29CM 현장에서는 남성 L/XL이나 여성 S/M 등 주력 사이즈만 빠진 상품이 흔합니다. 프로덕션에서는 로그인 사용자의 선호 사이즈가 등록된 경우 `size_in_stock_mask` 프리필터를 Stage 1에 적용하고, 미등록 사용자는 Stage 2/3의 `core_size_ratio` 패널티로 처리하는 2단계 방어를 씁니다.
-2. **시즌 드롭과 급상승 트렌드**: SS/FW 드롭, 무진장 블랙프라이데이, 인플루언서 착장 바이럴은 정적 T1 누적 인기도로 잡을 수 없습니다. 프로덕션 Stage 1에는 `1시간 / 6시간 / 24시간` 슬라이딩 윈도우 기반 **실시간 Trending 채널**과 **세션 공출현 그래프(Swing, Item2Vec, SASRec)** 채널을 함께 둡니다.
+1. **옵션, 사이즈 단위 품절("황금 사이즈 깨짐")**: 현재 `in_stock_global`은 SKU 전체 품절만 차단하지만, 실제 온, 오프라인 패션 커머스 현장에서는 인기 상품의 남성 L/XL이나 여성 S/M 등 주력 사이즈만 먼저 빠지는 경우가 흔합니다. 프로덕션에서는 로그인 사용자의 선호 사이즈가 등록된 경우 `size_in_stock_mask` 프리필터를 Stage 1에 적용하고, 미등록 사용자는 Stage 2/3의 `core_size_ratio` 패널티로 처리하는 2단계 방어를 씁니다.
+2. **시즌 드롭과 급상승 트렌드**: SS/FW 드롭, 블랙프라이데이 대형 세일, 인플루언서 착장 바이럴은 정적 T1 누적 인기도로 잡을 수 없습니다. 프로덕션 Stage 1에는 `1시간 / 6시간 / 24시간` 슬라이딩 윈도우 기반 **실시간 Trending 채널**과 **세션 공출현 그래프(Swing, Item2Vec, SASRec)** 채널을 함께 둡니다.
 3. **다중 스타일 취향(Centroid Collapse)**: 한 사용자가 미니멀 출근룩과 스트릿 주말룩을 동시에 소비하면 단일 평균 벡터(`mean(axis=0)`)가 두 스타일의 중간점으로 뭉개집니다. 대형 패션 몰은 **Multi-Interest User Tower** (MIND, ComiRec)로 사용자당 `K=3-4`개 관심 벡터를 뽑아 각각 검색한 뒤 병합합니다.
 4. **실시간 재고 CDC와 병렬 Fan-out 서빙**: 인기 드롭 품절 시 배치 인덱스 갱신을 기다리면 품절 노출 장애가 발생하므로, 주문 DB CDC(Pub/Sub, Kafka)로 Redis 비트셋이나 Vector Search 2.0 스트리밍 메타데이터를 5초 이내에 갱신합니다. 또한 4개 채널을 비동기 병렬 Fan-out(`asyncio`, gRPC)으로 호출해 전체 지연을 `max(channel_p99) + merge`로 줄이고, 특정 채널이 `15 ms` 타임아웃을 넘기면 응답이 도착한 채널만으로 RRF를 완성하는 Graceful Degradation을 적용합니다.
 
