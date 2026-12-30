@@ -30,7 +30,7 @@ PostgreSQL을 자체 VM이나 베어메탈에서 운영하면 공식 문서의 �
 
 PostgreSQL은 멀티프로세스 구조로 동작합니다. 모든 백엔드 프로세스가 `shared_buffers`, WAL 버퍼, 락 테이블을 담은 단일 공유 메모리 세그먼트를 함께 참조합니다. 기본 오버커밋 정책(`vm.overcommit_memory=0`)에서는 커널이 메모리를 낙관적으로 할당해 주다가 실제 물리 페이지가 바닥나는 순간 OOM Killer를 호출합니다. 이때 백엔드 프로세스 하나가 `SIGKILL`을 맞으면 공유 메모리 내부 상태의 무결성을 보장할 수 없으므로, `postmaster`는 실행 중인 모든 백엔드를 강제 종료하고 WAL redo와 체크포인트를 거쳐 인스턴스 전체를 복구합니다.
 
-ClickHouse 팀이 2026년 7월 공개한 EC2 `m7i.2xlarge`(30.8 GiB RAM, PostgreSQL 16, `shared_buffers=6864MB`, 7.7 GiB HugePages) 부하 테스트 결과가 이 차이를 수치로 보여 줍니다. 20개의 유휴 세션을 열어 둔 채 2 GB씩 메모리를 요구하는 쿼리를 순차 투입했을 때 두 정책의 거동이 완전히 갈렸습니다.
+ClickHouse 팀이 2026년 7월 공개한 EC2 `m7i.2xlarge`(30.8 GiB RAM, PostgreSQL 16, `shared_buffers=6864MB`, 7.7 GiB HugePages) 부하 테스트 결과가 이 차이를 수치로 보여 줍니다. 20개의 유휴 세션을 열어 둔 채 2 GB씩 메모리를 요구하는 쿼리를 순차 투입했을 때 두 정책의 동작이 완전히 달랐습니다.
 
 | 항목 | 기본 정책 (`vm.overcommit_memory=0`) | 엄격 정책 (`vm.overcommit_memory=2`) |
 | :--- | :--- | :--- |
@@ -68,7 +68,7 @@ CommitLimit = SwapTotal + vm.overcommit_kbytes
 
 ## 3. 실제 운영 장애 2건: Ruby 사이드카 `mmap`과 `pg_tokenizer` 프리로드
 
-2026년 12월 22일 ClickHouse 엔지니어링 블로그가 공개한 두 장애는 위 네 가지 커널 규칙이 실제 운영 서버에서 어떻게 겹쳐 장애로 이어졌는지 잘 드러납니다.
+2026년 12월 22일 ClickHouse 엔지니어링 블로그가 공개한 두 장애 사례에서 위 네 가지 커널 규칙이 실제 운영 서버에서 어떻게 겹쳤는지 그대로 드러납니다.
 
 ### 3.1 Ubuntu 26.04 업그레이드와 Ruby 3.3.8의 384 MiB `mmap`
 
