@@ -21,7 +21,7 @@ seriesOrder: 6
 
 오프라인 노트북과 배치 스크립트에서 테스트한 추천 모델이라도 온라인 서빙 계층으로 옮기는 순간 전혀 다른 운영 문제가 드러납니다. Stage 1 후보 채널이 중복 호출되어 지연이 두 배로 튀거나, Cold-Start User에게 인기 상품만 반복 노출되거나, Hot SKU에 클릭 피드백이 몰릴 때 문서형 DB 단일 문서 쓰기 한도에서 경합이 발생하는 문제가 대표적입니다.
 
-6편에서는 [`style_api/app.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_api/app.py)의 **실시간 서빙 API 계약과 JSON 입출력, Stage별 지연 분해**를 살펴봅니다. 이어서 Hot-SKU Bandit 쓰기 병목과 분산 역행렬 병합 문제를 해소한 **Google Cloud 참조 아키텍처**, **벤더 중립 멀티클라우드 블루프린트**, **장애 폴백 및 SLI/SLO**, **월 100만에서 1억 요청까지 규모별 TCO 매트릭스**를 정리합니다.
+6편에서는 [`style_api/app.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_api/app.py)의 실시간 서빙 계약과 지연 분해를 시작으로, 분산 Bandit 쓰기 병목을 분리한 Google Cloud 및 멀티클라우드 참조 아키텍처와 규모별 TCO를 정리합니다.
 
 <!--more-->
 
@@ -195,7 +195,7 @@ prop_by_item = {c.item_id: float(exp_u[i] / denom) for i, c in enumerate(cands)}
 
 ## 4. 4-Stage 통합 정리와 다음 단계
 
-1편부터 6편까지의 실험 결과를 종합하면 ML 모델, Decision Model, LLM의 역할을 분리해 조합할 때 정확도, 비즈니스 목표, 지연, 비용을 함께 맞출 수 있습니다.
+1편부터 6편까지의 실험 결과를 종합하면 ML 모델, Decision Model, LLM의 역할을 나누어 조합하는 편이 정확도와 비즈니스 목표, 지연, 비용의 균형을 맞추기 가장 수월해 보입니다.
 
 - **멀티모달 + 후보 추출, 랭킹 ML 모델 (OpenCLIP/Gemini Embedding 2, ALS, Two-Tower, LightGBM)**: 수만 개 카탈로그에서 2 ms 만에 후보를 추리고, 과거 행동과 계절, 사이즈 문맥을 결합해 보정된 클릭 확률(`ECE 0.00877`)을 예측합니다.
 - **Decision Model (LinUCB/Thompson Sampling + 3-Pass Slate + OPE)**: 보정된 확률 위에 마진, 계절, 브랜드 다양성, 신상품 탐색(`0% → 19.5%`), 주력 사이즈 결품 패널티를 결합하고 Propensity 로깅과 A/B 가드레일로 안전하게 정책을 개선합니다.

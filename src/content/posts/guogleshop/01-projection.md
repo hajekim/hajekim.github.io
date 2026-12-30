@@ -24,7 +24,7 @@ seriesOrder: 1
 
 사내 임직원용 데이터 분석 에이전트(B2E)를 먼저 만든 조직이 대고객 쇼핑 에이전트(B2C)로 확장할 때 가장 흔히 저지르는 실수는 기존 사내 DW나 정책 저장소에 고객 채팅 UI만 덧씌우는 것입니다. 사내 재무/운영 에이전트는 인증된 임직원이 BigQuery 원천 테이블과 내부 공급사 원가, 정산 보류 문서를 조회하는 전제 위에서 동작합니다. 반면 B2C 쇼핑 에이전트는 불특정 익명 트래픽과 악성 상품 후기(UGC)에 상시 노출되는 적대적 환경에서 밀리초 단위 재고, 가격 정합성과 결제 안전성을 동시에 지켜야 합니다.
 
-구오글스토어 B2E 7편 시리즈에 이어, 6편 완결로 구성한 **구오글샵(GuogleShop)** 시리즈에서는 같은 한국 리테일 커머스 도메인 위에 고객용 B2C 쇼핑 에이전트를 처음부터 다시 설계하고 구현합니다. 1편에서는 동반 레포지토리 [`blog-labs/gougle-shop`](https://github.com/hajekim/blog-labs/tree/main/gougle-shop)을 기준으로 **B2E와 B2C의 5가지 아키텍처 전환 축**, **B2E→B2C Allowlist 프로젝션 파이프라인**, **한국 리테일 7대 쇼핑, CS 시나리오**, 그리고 **SQLite, Cloud Firestore 이중 저장소 계약**을 다룹니다.
+구오글스토어 B2E 7편 시리즈에 이어, 6편으로 구성한 **구오글샵(GuogleShop)** 시리즈에서는 같은 한국 리테일 커머스 도메인 위에 고객용 B2C 쇼핑 에이전트를 처음부터 다시 설계하고 구현합니다. 이번 1편에서는 동반 레포지토리 [`blog-labs/gougle-shop`](https://github.com/hajekim/blog-labs/tree/main/gougle-shop)을 기준으로 B2E와 B2C 사이의 5가지 아키텍처 전환 축을 먼저 정리하고, B2E→B2C Allowlist 프로젝션 파이프라인과 한국 리테일 7대 쇼핑, CS 시나리오, SQLite, Cloud Firestore 이중 저장소 구조를 살펴봅니다.
 
 <!--more-->
 
@@ -39,7 +39,7 @@ seriesOrder: 1
 | **사용자 및 신뢰 경계** | Corp SSO 인증 임직원 (`IAP` / `Gemini Enterprise`) | 익명 게스트 + 로그인 고객 + 비신뢰 UGC 후기 | BOLA(타 고객 주문 열람), 익명 봇 429 우회, 간접 프롬프트 인젝션 |
 | **데이터 저장소 및 지연 목표** | BigQuery OLAP + Spanner Graph (`수 초~수십 초`) | Cloud Firestore OLTP + 768d 복합 벡터 인덱스 (`수백 ms`) | 분석 쿼리 경합으로 결제, 장바구니 응답 지연 및 스캔 과금 폭증 |
 | **데이터 공개 범위** | 원가(`cost_krw`), 공급사(`supplier_id`), 정산 보류 메모 조회 | Allowlist 통과 공개 상품, 재고, 고객용 정책만 서빙 | 내부 매입가, 마진율, 공급사 분쟁 문구 외부 유출 |
-| **쓰기(Mutation) 실행 경계** | 관리자 HITL 승인 후 정산 보류, 쿠폰 일괄 발행 | 고객 직접 클릭(`REST`) + `cart_hash` 검증 + PG 비동기 웹훅 | 대화형 LLM 오작동으로 고객 동의 없는 무단 결제 또는 임의 가격 할인 |
+| **쓰기 실행 경계** | 관리자 HITL 승인 후 정산 보류, 쿠폰 일괄 발행 | 고객 직접 클릭(`REST`) + `cart_hash` 검증 + PG 비동기 웹훅 | 대화형 LLM 오작동으로 고객 동의 없는 무단 결제 또는 임의 가격 할인 |
 | **출력 형식 및 UX** | 표, 수치, 감사 추적 중심 텍스트 리포트 | 실시간 `tool_status` + Typed `ui_card` + 점진 텍스트 스트리밍 | 텍스트 완료까지 10초 이상 빈 화면 대기, 카드 클릭 시 2차 환각 발생 |
 
 구오글샵이 B2E BigQuery 원천 테이블을 런타임에 직접 읽지 않는 이유는 응답 속도뿐 아니라 기밀 유출 차단 때문입니다. 시스템 프롬프트에 "원가는 답하지 마라"고 적어 두어도 원천 테이블이나 도구 응답에 `cost_krw`가 들어 있는 순간, 프롬프트 인젝션이나 사회공학 질의로 언제든 우회됩니다. 기밀 데이터는 프롬프트로 가리는 대신 B2C 서빙 계층에 아예 적재하지 않는 구조로 분리했습니다.
@@ -205,7 +205,7 @@ if not projection_report.zero_leak_verified:
 
 ### 4.2 B2E와 B2C를 LangChain + LangGraph 단일 스택으로 통일한 이유와 최신 버전 확인
 
-구오글스토어(B2E)와 구오글샵(B2C)은 데이터 경계와 실행 권한을 물리적으로 분리하지만, 에이전트 프레임워크까지 이원화하면 도구 래핑, 스트리밍 파서, 체크포인터, 평가 하네스를 두 팀이 따로 유지보수하는 부담이 커집니다. 양쪽 모두 **LangChain 1.7 + LangGraph 1.3 + `langchain-google-genai` 4.6** 단일 스택으로 통일하면 `StructuredTool`, `ChatGoogleGenerativeAI(vertexai=True)`, `BaseCheckpointSaver` 계약을 공통 자산으로 재사용할 수 있습니다. 특히 B2C에서는 단순 1노드 래핑이 아니라 `intent_router`(단순 탐색 `3.5-flash-lite` vs 비교, CS, 보안 `3.8-flash` 조건부 분기), 비동기 ReAct 루프(`MAX_TOOL_ROUNDS=5`, `recursion_limit=20`), 결정론 `output_guard` 노드를 하나의 `StateGraph`로 명시적으로 제어할 수 있습니다.
+구오글스토어(B2E)와 구오글샵(B2C)은 데이터 경계와 실행 권한을 물리적으로 분리하지만, 에이전트 프레임워크까지 이원화하면 도구 래핑, 스트리밍 파서, 체크포인터, 평가 하네스를 두 팀이 따로 유지보수하는 부담이 커집니다. 양쪽 모두 **LangChain 1.7 + LangGraph 1.3 + `langchain-google-genai` 4.6** 단일 스택으로 통일하면 `StructuredTool`, `ChatGoogleGenerativeAI(vertexai=True)`, `BaseCheckpointSaver` 계약을 공통 자산으로 재사용할 수 있습니다. 특히 B2C에서는 `intent_router`(단순 탐색 `3.5-flash-lite` vs 비교, CS, 보안 `3.8-flash` 조건부 분기), 비동기 ReAct 루프(`MAX_TOOL_ROUNDS=5`, `recursion_limit=20`), 결정론 `output_guard` 노드를 하나의 `StateGraph`로 묶어 명시적으로 제어합니다.
 
 클라우드 배포에 앞서 모델, SDK, 인프라 버전을 2026년 12월 기준으로 확인해 은퇴 모델과 구형 패키지를 모두 제거했습니다.
 
@@ -216,7 +216,7 @@ if not projection_report.zero_leak_verified:
 | **에이전트 런타임** | `langchain==1.7.1`, `langgraph==1.3.6`, `langgraph-checkpoint==4.4.2`, `langchain-google-genai==4.6.1`, `google-genai==3.12.0` (Python 3.13) | B2E(`gougle-store`)와 동일 단일 스택 통일, `StateGraph` 조건부 라우팅, `astream` 실시간 스트리밍, `BaseCheckpointSaver` 확장 지원 |
 | **운영 저장소, API, UI** | `google-cloud-firestore==2.34.3`, `fastapi==0.168.4`, `react==19.3.1`, `vite==8.4.5` (`node:24-slim`) | 단일 멀티스테이지 컨테이너로 서울 Cloud Run(`min=0, max=2`) 배포 |
 
-최신 Gemini 4 계열(`gemini-4-hydrogen`, `gemini-4-neon`, `gemini-4-argon`, `gemini-helium`)이 출시된 시점에도 3.x(`gemini-3.8-flash` + `gemini-3.5-flash-lite`)를 기본 티어로 선택한 이유는 세 가지입니다. 첫째, Google Cloud 공식 생명주기 정책상 `gemini-3.8-flash`(`2027-09-02+`)와 `gemini-3.5-flash-lite`(`2027-07-21+`)는 12개월 장기 지원 GA인 반면, `gemini-4-hydrogen`과 `gemini-helium`은 후속 출시 후 45일 예고로 은퇴하는 단기 제공(Short-term availability) 모델입니다. 둘째, Gemini 4 계열에는 `$0.30 / $2.50` 급 초경량 1티어 모델이 없어 전체 B2C 대화의 다수를 차지하는 단순 탐색과 O4O 재고 조회에서 `gemini-3.5-flash-lite`가 비용 우위를 유지합니다. 셋째, 2027년 1월 표준가(`$1.50 / $7.50`)로 단가가 같아진 이후에도 동일 `thinking_level=low` 조건에서 추론 토큰 소비량 차이가 존재합니다. `gemini-4-hydrogen`과 `gemini-helium`을 동일 8개 시나리오로 직접 비교한 벤치마크와 2027년 전환 기준은 [5편](/guogleshop/05-redteam-perf/)에서 수치로 확인합니다.
+최신 Gemini 4 계열(`gemini-4-hydrogen`, `gemini-4-neon`, `gemini-4-argon`, `gemini-helium`)이 출시된 시점에도 3.x(`gemini-3.8-flash` + `gemini-3.5-flash-lite`)를 기본 티어로 선택한 이유는 세 가지입니다. 첫째, Google Cloud 공식 생명주기 정책상 `gemini-3.8-flash`(`2027-09-02+`)와 `gemini-3.5-flash-lite`(`2027-07-21+`)는 12개월 장기 지원 GA인 반면, `gemini-4-hydrogen`과 `gemini-helium`은 후속 출시 후 45일 예고로 은퇴하는 단기 제공 모델입니다. 둘째, Gemini 4 계열에는 `$0.30 / $2.50` 급 초경량 1티어 모델이 없어 전체 B2C 대화의 다수를 차지하는 단순 탐색과 O4O 재고 조회에서 `gemini-3.5-flash-lite`가 비용 우위를 유지합니다. 셋째, 2027년 1월 표준가(`$1.50 / $7.50`)로 단가가 같아진 이후에도 동일 `thinking_level=low` 조건에서 추론 토큰 소비량 차이가 존재합니다. `gemini-4-hydrogen`과 `gemini-helium`을 동일 8개 시나리오로 직접 비교한 벤치마크와 2027년 전환 기준은 [5편](/guogleshop/05-redteam-perf/)에서 수치로 확인합니다.
 
 ---
 

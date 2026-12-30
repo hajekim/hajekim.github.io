@@ -18,9 +18,9 @@ series: gouglestyle
 seriesOrder: 3
 ---
 
-Stage 1이 2 ms 안에 추려낸 후보군에는 사용자가 실제로 클릭할 만한 상품도 있지만, 지금 계절과 맞지 않는 아우터나 평소 구매 가격대를 크게 벗어나는 상품도 함께 섞여 있습니다. Stage 2(Ranking)는 이 후보군을 현재 시점 문맥에 맞게 줄 세우고, Stage 3 Decision Model이 기대 마진(`P(click) × margin_rate`)을 계산할 수 있도록 **실제 클릭 확률로 보정된 점수**를 출력합니다.
+Stage 1이 2 ms 안에 추려낸 후보군에는 사용자가 실제로 클릭할 만한 상품도 있지만, 지금 계절과 맞지 않는 아우터나 평소 구매 가격대를 크게 벗어나는 상품도 함께 섞여 있습니다. Stage 2 랭킹은 이 후보군을 현재 시점 문맥에 맞게 줄 세우고, Stage 3 Decision Model이 기대 마진(`P(click) × margin_rate`)을 계산할 수 있도록 **실제 클릭 확률로 보정된 점수**를 출력합니다.
 
-3편에서는 [`style_models/features.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_models/features.py)의 인과 피처 생성 코드와 [`style_models/ranker.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_models/ranker.py)의 LightGBM + Isotonic 확률 보정 구현을 살펴봅니다. 이어서 [`eval/run_exp2_ranking.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/run_exp2_ranking.py)에서 발견해 바로잡은 두 가지 평가 왜곡, Gain `0.0%` 피처 4종 진단, Prior Shift 보정, 그리고 프로덕션 Multi-Task(ESMM)와 Calibration Drift 대응을 정리합니다.
+3편에서는 [`style_models/features.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_models/features.py)의 인과 피처 생성과 [`style_models/ranker.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_models/ranker.py)의 LightGBM + Isotonic 확률 보정 구현, 그리고 [`eval/run_exp2_ranking.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/run_exp2_ranking.py)에서 잡은 평가 왜곡과 프로덕션 Calibration Drift 대응을 정리합니다.
 
 <!--more-->
 
@@ -173,18 +173,18 @@ $$
 
 **`best_iteration=2/6` 조기 종료 원인**
 
-- `T2`(여름, `T1` 이력 기반)에서 학습한 뒤 `T3`(가을, `T1+T2` 누적 이력 기반)로 검증하면서 계절과 사용자 이력 밀도 분포가 동시에 이동(Distribution Shift)했습니다.
+- `T2`(여름, `T1` 이력 기반)에서 학습한 뒤 `T3`(가을, `T1+T2` 누적 이력 기반)로 검증하면서 계절과 사용자 이력 밀도 분포가 동시에 바뀌는 Distribution Shift가 발생했습니다.
 - 트리 반복이 2-6회에서 조기 중단되면서 원시 확률 대역이 좁게 압축되어 Isotonic 보정기의 확률 재매핑 비중이 커졌습니다. 프로덕션에서는 롤링 윈도우 재학습, `T3_es`/`T3_cal` 분리, `min_child_samples`와 L2 정규화 튜닝으로 조기 종료 민감도를 낮춥니다.
 
 **Gain `0.0%` 피처 4종**
 
-- **`brand_affinity` (`0.0%`)**: 12,000 SKU에 4,557개 브랜드가 흩어진 Amazon 리뷰 데이터는 브랜드 팬덤 재구매가 강한 한국 패션 플랫폼과 달리 동일 브랜드 재구매 희소성이 극심해 트리 분기 이득이 나오지 않았습니다.
+- **`brand_affinity` (`0.0%`)**: 12,000 SKU에 4,557개 브랜드가 흩어진 Amazon 리뷰 데이터는 브랜드 팬덤 재구매가 강한 한국 패션 플랫폼과 달리 동일 브랜드 재구매가 매우 희소해 트리 분기 이득이 나오지 않았습니다.
 - **`core_size_ratio`, `size_availability_ratio` (`0.0%`)**: 과거 Amazon 클릭 라벨과 독립적으로 생성한 합성 재고 오버레이이므로 오프라인 클릭 예측에는 기여하지 않고, 실제 효과는 5편 Stage 3 패널티에서 발현됩니다.
 - **`llm_temp_band_fit` (`0.0%`)**: `llm_tags_map=None` 폴백 시 `garment_season`에서 고정 기온대로 결정론 매핑되어 `season_fit(2.5%)` 및 `seoul_temp_c(0.8%)`와 공선성이 발생했습니다.
 
 ### 3.2 Multi-Task(ESMM), Position Bias와 한국 패션 지연 피드백
 
-실제 한국 패션 커머스에서는 자극적인 썸네일로 클릭률은 높고 실제 구매 전환율이 낮거나 반품률(15-30%)이 치솟는 상품이 흔합니다. 프로덕션 Stage 2에서는 **ESMM(Entire Space Multi-Task Model)** 구조로 전체 노출 공간에서 `pCTCVR = pCTR × pCVR`을 공동 학습해 클릭 표본 선택 편향(Sample Selection Bias)을 줄입니다. 또한 학습 시 `slot_position`을 별도 Shallow Tower 피처로 넣었다가 서빙 시 상수로 고정하는 **PAL** (Position-Aware Learning)로 1번 슬롯 편향을 제거합니다. 무료 반품 역물류 비용까지 반영한 최종 기대 순마진은 아래 식으로 확장합니다.
+실제 한국 패션 커머스에서는 자극적인 썸네일로 클릭률은 높고 실제 구매 전환율이 낮거나 반품률(15-30%)이 치솟는 상품이 흔합니다. 프로덕션 Stage 2에서는 **ESMM(Entire Space Multi-Task Model)** 구조로 전체 노출 공간에서 `pCTCVR = pCTR × pCVR`을 공동 학습해 클릭 표본 선택 편향을 줄입니다. 또한 학습 시 `slot_position`을 별도 Shallow Tower 피처로 넣었다가 서빙 시 상수로 고정하는 **PAL** (Position-Aware Learning)로 1번 슬롯 편향을 제거합니다. 무료 반품 역물류 비용까지 반영한 최종 기대 순마진은 아래 식으로 확장합니다.
 
 $$
 E[\text{NetMargin}] = P(\text{click}) \times P(\text{purchase} \mid \text{click}) \times \left[ (1 - P(\text{return} \mid \text{purchase})) \times \text{final\_price} \times \text{margin\_rate} - P(\text{return} \mid \text{purchase}) \times \text{return\_shipping\_cost} \right]
@@ -200,6 +200,6 @@ $$
 | **Streaming (초-분)** | Kafka / Pub/Sub → Redis | `visual_sim_recent`(최근 8개 클릭), 실시간 `core_size_ratio` |
 | **Request-time (실시간)** | 서빙 컨테이너 즉석 계산 | 기상청 단기예보 체감온도 및 강수확률, 쿠폰 적용 `price_ratio_to_user` |
 
-서빙 시점 실제 피처 벡터를 그대로 BigQuery에 적재해 다음 학습에 재사용하는 **Log-and-Wait** 패턴과, Redis 타임아웃 시 결측치 폴백(`visual_sim_recent=0.0`, `u_price=40.0`)의 온/오프라인 동일 코드를 유지하면 Training-Serving Skew를 방지할 수 있습니다. 또한 블랙프라이데이 같은 대형 프로모션에서는 기본 CTR이 2-3배 급등해 `T3` 보정기가 즉시 과소 예측(Calibration Drift)을 일으킵니다. 이를 막기 위해 슬라이스별 **P/O Ratio** (Predicted / Observed Click Ratio, 허용 구간 `0.95-1.05`)를 감시하고, 최근 24시간 로그로 경량 보정기만 시간 단위로 재피팅하는 Fast Recalibration 파이프라인을 둡니다.
+서빙 시점 실제 피처 벡터를 그대로 BigQuery에 적재해 다음 학습에 재사용하는 **Log-and-Wait** 패턴과, Redis 타임아웃 시 결측치 폴백(`visual_sim_recent=0.0`, `u_price=40.0`)의 온/오프라인 동일 코드를 유지하면 Training-Serving Skew를 방지할 수 있습니다. 또한 블랙프라이데이 같은 대형 프로모션에서는 기본 CTR이 2-3배 급등해 `T3` 보정기에서 Calibration Drift로 즉시 과소 예측이 발생합니다. 이를 막기 위해 슬라이스별 **P/O Ratio** (Predicted / Observed Click Ratio, 허용 구간 `0.95-1.05`)를 감시하고, 최근 24시간 로그로 경량 보정기만 시간 단위로 재피팅하는 Fast Recalibration 파이프라인을 둡니다.
 
 다음 4편에서는 Stage 2 랭킹이나 Top-20 리랭킹을 실제 Vertex AI Gemini 모델(`gemini-3.5-flash-lite`, `gemini-3.8-flash`)로 대체했을 때의 정확도, 계절 적합도, 지연, 비용 트레이드오프(Exp 3)와 프로덕션 LLM Ops를 다룹니다.

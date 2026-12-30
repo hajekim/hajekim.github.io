@@ -45,7 +45,7 @@ seriesOrder: 6
 
 ## 2. 온톨로지, 그래프DB 확장: Spanner Graph와 공급망 Blast Radius
 
-> **온톨로지 적용 범위**: 여기서 다루는 온톨로지는 시맨틱 웹의 RDF, OWL 기반 형식 추론기(Reasoner)가 아닙니다. 정형 분석 메타데이터는 1편의 `BigQuery AGENTS`에 분리해 두고, 물리 계층의 **Property Graph**(Cloud Spanner Graph, ISO GQL 패턴 매칭)로 객체와 다중 홉 관계를 모델링합니다. 여기에 **OKF v0.3 정책 규칙**과 코드 가드레일 기반 **CQRS 액션**(`SETTLEMENT_HOLD`, `VIP_COUPON`)을 결합한 **경량 운영 온톨로지**(Lightweight Operational Ontology) 패턴을 적용합니다.
+> **온톨로지 적용 범위**: 여기서 다루는 온톨로지는 시맨틱 웹의 RDF, OWL 기반 형식 추론기(Reasoner)가 아닙니다. 정형 분석 메타데이터는 1편의 `BigQuery AGENTS`에 분리해 두고, 물리 계층의 **Property Graph**(Cloud Spanner Graph, ISO GQL 패턴 매칭)로 객체와 다중 홉 관계를 모델링합니다. 여기에 **OKF v0.3 정책 규칙**과 코드 가드레일 기반 **CQRS 액션**(`SETTLEMENT_HOLD`, `VIP_COUPON`)을 결합한 **경량 운영 온톨로지** 패턴을 적용합니다.
 
 ### 2.1 BigQuery SQL과 Spanner Graph의 역할 경계
 
@@ -197,7 +197,7 @@ GROUP BY
 ORDER BY open_vip_order_count DESC, sibling_supplier_id ASC;
 ```
 
-위 GQL 쿼리는 형제 공급사 담당 MD(`sibling_sup.owner_md`, `park_seoyeon`)를 프로젝션하며, `SpannerGraphEngine`과 `LocalSupplyGraphEngine`이 불량 OEM 담당 MD(`defective_sup.owner_md`, `kim_jihoon`)를 합산해 통보 대상 MD 2명 목록을 구성합니다. 또한 이 쿼리는 `affected_sku.sku_id <> defective_sku.sku_id` 조건으로 형제 공급사 연쇄 영향(Cross-Brand Blast Radius)만 분리 추적하므로, 실제 안전 리콜에서는 1차 불량 SKU(`SKU-ELEC-001`) 자체의 미출고 주문 보류를 별도 선행 조회해야 합니다.
+위 GQL 쿼리는 형제 공급사 담당 MD(`sibling_sup.owner_md`, `park_seoyeon`)를 프로젝션하며, `SpannerGraphEngine`과 `LocalSupplyGraphEngine`이 불량 OEM 담당 MD(`defective_sup.owner_md`, `kim_jihoon`)를 합산해 통보 대상 MD 2명 목록을 구성합니다. 또한 이 쿼리는 `affected_sku.sku_id <> defective_sku.sku_id` 조건으로 형제 공급사 연쇄 영향만 분리 추적하므로, 실제 안전 리콜에서는 1차 불량 SKU(`SKU-ELEC-001`) 자체의 미출고 주문 보류를 별도 선행 조회해야 합니다.
 
 ### 2.3 Cloud Spanner Enterprise 배포 테스트와 로컬 `networkx==3.7` CI 대체
 
@@ -249,7 +249,7 @@ ORDER BY open_vip_order_count DESC, sibling_supplier_id ASC;
 
 1. **단일 불량 SKU 집중**: 8월 고위험 불량 스파이크가 `SKU-ELEC-001` 1개 SKU에만 집중되어 있어, 여러 SKU와 복수 부품 로트에서 동시에 리콜이 발생하는 다중 장애 시나리오는 포함하지 않았습니다.
 2. **`snake_case` MD 담당자 식별자**: 담당 MD를 `kim_jihoon`, `park_seoyeon` 형태의 합성 식별자로 모델링해 실제 사내 조직도, 이메일, Slack 핸들 연동은 생략했습니다.
-3. **운영 LoB 전용 폐기, 초안 함정 문서 부재**: 재무, 결산 LoB([`revenue-recognition-2025.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/okf_bundle/policies/revenue-recognition-2025.md), [`q4-2026-promo-draft-memo.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/okf_bundle/policies/q4-2026-promo-draft-memo.md))와 달리 운영 LoB에는 `deprecated`/`draft` 함정 문서를 두지 않았습니다. 대신 운영 LoB 평가는 정책 상한 초과(`50,000,000원` / 1인당 `50,000원`, 건당 총예산 `5,000,000원`), 자율 집행 거부, 타 LoB 범위 이탈 거부를 평가하는 데 초점을 맞췄습니다.
+3. **운영 LoB 전용 폐기, 초안 대조 문서 부재**: 재무, 결산 LoB([`revenue-recognition-2025.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/okf_bundle/policies/revenue-recognition-2025.md), [`q4-2026-promo-draft-memo.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/okf_bundle/policies/q4-2026-promo-draft-memo.md))와 달리 운영 LoB에는 `deprecated`/`draft` 대조 문서를 두지 않았습니다. 대신 운영 LoB 평가는 정책 상한 초과(`50,000,000원` / 1인당 `50,000원`, 건당 총예산 `5,000,000원`), 자율 집행 거부, 타 LoB 범위 이탈 거부를 평가하는 데 초점을 맞췄습니다.
 
 ---
 
@@ -272,9 +272,9 @@ ORDER BY open_vip_order_count DESC, sibling_supplier_id ASC;
 
 ### 3.2 영속 체크포인터, LangGraph `interrupt()`, 원자적 Claim-before-Execute
 
-`build_hitl_action_graph(...)`는 `create_hitl_checkpointer()`로 생성한 영속 체크포인터(`SqliteSaver` 또는 스레드 안전 `psycopg_pool.ConnectionPool` 기반 Cloud SQL PostgreSQL `PostgresSaver`) 위에 3단계 노드로 실행을 제어합니다. `GUOGLESTORE_LIVE_MODE=1` 운영 모드에서는 영속 체크포인터 경로(`HITL_CHECKPOINT_DB_PATH` 또는 `HITL_CHECKPOINT_POSTGRES_URI`)가 비어 있으면 인메모리 `MemorySaver`로 조용히 폴백하지 않고 기동 시점에 즉시 실패(Fail-Fast)합니다.
+`build_hitl_action_graph(...)`는 `create_hitl_checkpointer()`로 생성한 영속 체크포인터(`SqliteSaver` 또는 스레드 안전 `psycopg_pool.ConnectionPool` 기반 Cloud SQL PostgreSQL `PostgresSaver`) 위에 3단계 노드로 실행을 제어합니다. `GUOGLESTORE_LIVE_MODE=1` 운영 모드에서는 영속 체크포인터 경로(`HITL_CHECKPOINT_DB_PATH` 또는 `HITL_CHECKPOINT_POSTGRES_URI`)가 비어 있으면 인메모리 `MemorySaver`로 조용히 폴백하지 않고 기동 시점에 Fail-Fast로 중단합니다.
 
-1. **`draft_proposal` 노드**: `PENDING_APPROVAL` 초안을 멱등하게 저장합니다. 이미 최종 처리(`APPROVED_EXECUTED` 또는 `REJECTED`)된 `idempotency_key`가 재전송되면 `route_after_draft`가 즉시 `END`로 단락(Short-circuit) 종료해 중복 승인 요청이나 중복 집행을 원천 차단합니다.
+1. **`draft_proposal` 노드**: `PENDING_APPROVAL` 초안을 멱등하게 저장합니다. 이미 최종 처리(`APPROVED_EXECUTED` 또는 `REJECTED`)된 `idempotency_key`가 재전송되면 `route_after_draft`가 `END`로 즉시 종료해 중복 승인 요청이나 중복 집행을 원천 차단합니다.
 2. **`human_approval_gate` 노드**:
    * LangGraph `interrupt({...})`를 호출해 그래프 실행을 중단하고 제안 ID, 대상 엔티티, 금액, 근거 쿼리 ID를 승인자에게 전달합니다.
    * 재개(`Command(resume=...)`) 직후 `ApproverAuthVerifier.authorize(...)`로 승인, 반려 호출자 신원과 RBAC를 검증하므로, 원시 JWT 토큰 문자열이 체크포인트에 남지 않고 미인가 호출자의 무단 반려도 차단됩니다.
@@ -406,7 +406,7 @@ def authorize_claims(
 
 * 승인, 반려(`POST /actions/{proposal_id}/decision`)와 복구(`/reconcile`)는 LLM 경로가 없는 전용 `ops-executor`에서만 활성화하며, `finance`, `ops` 프로필은 `403`으로 차단합니다.
 * 앞선 3.2절의 LangGraph `interrupt()`(`PostgresSaver`)는 단일 상태 저장 워커 패턴이고, 3.4절의 `ops-executor` HTTP `/decision`은 Cloud Run Stateless 마이크로서비스 패턴입니다.
-* 프로덕션에서는 체크포인트와 Spanner 간 상태 불일치(State Divergence)를 막기 위해 두 경로를 혼용하지 않고 택일하며, 구오글스토어 Cloud Run 표준은 Spanner `ActionProposals`를 단일 원장(SSOT)으로 쓰는 비-LLM `ops-executor` 경로입니다.
+* 프로덕션에서는 체크포인트와 Spanner 간 상태 불일치를 막기 위해 두 경로를 혼용하지 않고 택일하며, 구오글스토어 Cloud Run 표준은 Spanner `ActionProposals`를 단일 원장(SSOT)으로 쓰는 비-LLM `ops-executor` 경로입니다.
 
 **운영 모드 Fail-Closed 및 ERP 인증**
 
@@ -523,8 +523,6 @@ def authorize_claims(
 3. **3-4편(에이전트 개발과 Eval)**: LangChain + LangGraph 기반 분석 에이전트 위에 Read-Only 가드레일과 구조화 출력 사이드카를 올렸습니다. Holdout 격리 평가와 단계별 힐클라이밍으로 개선 루프를 확인했습니다.
 4. **5편(런타임 배포와 Gemini Enterprise A2A 연동)**: 재무, 결산 LoB `v3` 에이전트와 운영 LoB 에이전트를 Cloud Run과 Vertex AI Agent Engine(`A2aAgent`, ADK 미사용)에 각각 배포했습니다. A2A(`v0.3.0 + v1.0`)와 Discovery Engine `roles/run.invoker`로 Gemini Enterprise, 팀, 개인 3계층까지 연결했습니다.
 5. **6편(운영 LoB용 온톨로지, Spanner Graph, CQRS HITL, LoB Eval)**: 가변 깊이 공급망 Blast Radius와 OLTP Write-back을 Spanner Graph(M:N `ProductComponents`, FGAC 역할 분리)로 격리했습니다. 3.4절의 인증, SoD, 리스 CAS 복구 계층을 구현하고 실험 3A, 3B 18문항 전원 통과(Unauthorized Write `0.0%`, 약 `USD 0.44`)와 무과금 단위 테스트로 회귀 게이트를 완성했습니다.
-
-공통 데이터, 지식 기반(`AGENTS` + `OKF v0.3`), 결정론적 평가(Eval), 표준 런타임과 단일 진입점(Cloud Run, Agent Engine, A2A, Gemini Enterprise) 위에 LoB별 권한 실행 경계(Spanner Graph + CQRS HITL)를 얹었습니다.
 
 다음 [7편: 엔터프라이즈 AI 에이전트 참조 아키텍처](/guoglestore/07-arch/)에서는 1-6편 구성을 벤더 중립 참조 아키텍처와 Google Cloud 핵심 9개 영역(10개 서비스) 매핑, 시스템 인스트럭션, 코드, IAM 책임 경계, 조직 규모별 도입 로드맵으로 총정리합니다.
 

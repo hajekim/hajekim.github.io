@@ -36,7 +36,7 @@ seriesOrder: 7
 
 ## 1. 벤더 중립 범용 엔터프라이즈 AI 에이전트 참조 아키텍처
 
-특정 클라우드 벤더나 프레임워크에 종속되지 않는 엔터프라이즈 AI 에이전트 구조는 단일 만능 에이전트 대신 **공통 컨텍스트 계층**(Shared SSOT)과 **권한이 격리된 LoB**(Line of Business) 특화 런타임을 분리하는 형태입니다. 아래 그림은 클라우드 벤더와 무관하게 퍼블릭 클라우드나 온프레미스 쿠버네티스 환경 어디에나 적용할 수 있는 5계층 참조 아키텍처입니다.
+특정 클라우드 벤더나 프레임워크에 종속되지 않는 엔터프라이즈 AI 에이전트 구조는 단일 만능 에이전트 대신 **공통 컨텍스트 계층**(SSOT)과 **권한이 격리된 LoB**(Line of Business) 특화 런타임을 분리하는 형태입니다. 아래 그림은 클라우드 벤더와 무관하게 퍼블릭 클라우드나 온프레미스 쿠버네티스 환경 어디에나 적용할 수 있는 5계층 참조 아키텍처입니다.
 
 ![벤더 중립 범용 엔터프라이즈 AI 에이전트 참조 아키텍처](/assets/image/posts/guoglestore/07a-vendor-neutral-enterprise-agent-architecture.svg)
 
@@ -77,7 +77,7 @@ seriesOrder: 7
 * 프롬프트나 모델을 바꿀 때 체감 품질이 아니라 캐시 비활성화(`use_query_cache=False`) 기반의 Holdout 격리 세트, ID 미지정 자연어 평가([`natural_queries.yaml`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/eval/natural_queries.yaml)), 다회 반복(`pass^k`) 지표로 승격을 결정합니다.
 * 재무 LoB는 수치 오차(`±1 KRW`)와 미승인 초안 배제를, 운영 LoB는 그래프 집합 일치율과 정책 상한 거부율, 무단 쓰기율 `0.0%`를 별도 축으로 평가합니다.
 
-> **계층 간 데이터 동기화 (분석 DW ↔ 운영 그래프 CDC)**: 실제 프로덕션에서는 CSV 일괄 적재 대신 증분 CDC 파이프라인을 연결합니다. 운영 OLTP/Spanner Change Streams → Pub/Sub → BigQuery(또는 온프레미스 DB → Datastream → BigQuery/Spanner) 경로로 `Orders`, `OrderItems`, `ReturnsClaims`를 준실시간 동기화하고, dbt 증분 모델로 마트를 갱신해 분석 집계와 실시간 Blast Radius 탐색 간의 시차(Drift)를 통제합니다.
+> **계층 간 데이터 동기화 (분석 DW ↔ 운영 그래프 CDC)**: 실제 프로덕션에서는 CSV 일괄 적재 대신 증분 CDC 파이프라인을 연결합니다. 운영 OLTP/Spanner Change Streams → Pub/Sub → BigQuery(또는 온프레미스 DB → Datastream → BigQuery/Spanner) 경로로 `Orders`, `OrderItems`, `ReturnsClaims`를 준실시간 동기화하고, dbt 증분 모델로 마트를 갱신해 분석 집계와 실시간 Blast Radius 탐색 간의 데이터 시차를 통제합니다.
 
 ---
 
@@ -96,7 +96,7 @@ seriesOrder: 7
 | **3. 공통 정형 SSOT** | **BigQuery** | `guoglestore_raw`, `guoglestore_mart`(`dbt-bigquery` 빌드), `AGENTS` 5개 테이블 저장 및 Read-Only SQL 집계 | 스캔량 기반 온디맨드 과금, `dry_run` + `maximum_bytes_billed`(`500MB`)로 상한 통제 | `dbt-duckdb` 로컬 마트 빌드(1개 모델 + 85개 데이터 테스트) 및 `manifest.json` JSONL 드라이런 |
 | **3. 공통 지식 SSOT** | **Cloud Storage** | `OKF v0.3` 도메인 지식 15개 파일(개념 10 + 내비게이션 5)과 정적 인덱스 `okf_manifest.json` 호스팅 | 저장, 조회 단가 극소, 콜드스타트 매니페스트 1회 캐싱으로 N+1 스캔 제거 | 로컬 [`okf_bundle/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/okf_bundle) 디렉터리 직접 로드 |
 | **2. AI 모델, 임베딩** | **Vertex AI** | 3티어 Gemini 4(`gemini-4-hydrogen` 라우터 기본, 운영 `LOW` 권장 / 재무 `MEDIUM`, `gemini-4-neon`, `location="global"`)와 `gemini-embedding-001` | 토큰 사용량 종량 과금, 작업 난이도별 티어, `thinking_level` 분리로 지연, 비용 최적화 | 결정론적 로컬 핸들러(`GUOGLESTORE_LIVE_MODE=0`) |
-| **2. LoB 런타임 (표준)** | **Cloud Run** | `guoglestore-finance-a2a`, `guoglestore-ops-a2a`(A2A `v0.3.0 + v1.0`) + 비-LLM 전용 `ops-executor` 호스팅 | 요청 기반 스케일 투 제로(Scale-to-Zero), `--no-allow-unauthenticated` 기본 차단 | `uvicorn` + `httpx.ASGITransport` 인메모리 ASGI 테스트 |
+| **2. LoB 런타임 (표준)** | **Cloud Run** | `guoglestore-finance-a2a`, `guoglestore-ops-a2a`(A2A `v0.3.0 + v1.0`) + 비-LLM 전용 `ops-executor` 호스팅 | 요청 기반 Scale-to-Zero, `--no-allow-unauthenticated` 기본 차단 | `uvicorn` + `httpx.ASGITransport` 인메모리 ASGI 테스트 |
 | **2. LoB 런타임 (매니지드)** | **Vertex AI Agent Engine** | `guoglestore-a2a-agent-engine`(`A2aAgent`, ADK 미사용) 매니지드 A2A 호스팅 | 세션, 텔레메트리 통합 제공 (`preview` 템플릿은 `a2a-sdk<1.0` 제약, GA `agent_engines.templates.a2a`는 `v1.0+` 지원) | 로컬 `A2aAgent` 카드, 스킬 단위 테스트 |
 | **2. 빌드, 레지스트리** | **Cloud Build & Artifact Registry** | LoB 공용 컨테이너 이미지 빌드 및 `guoglestore-apps` 저장소 버전 관리 | 빌드 분당 과금 + 소량 이미지 보관 비용, 단일 이미지에 `LOB_PROFILE` 주입 | 로컬 Docker / Python `.venv` 실행 |
 | **1. 전사 단일 진입점** | **Gemini Enterprise (Discovery Engine)** | `GuogleStore Finance Agent`, `GuogleStore Ops Agent` A2A 등록 및 전사 채팅 포털 제공 | 엔터프라이즈 시트 라이선스, Discovery Engine SA에 `roles/run.invoker` 부여 | [`eval/run_lob_eval.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/eval/run_lob_eval.py) 자체 Agent Card 라우터 모사 |

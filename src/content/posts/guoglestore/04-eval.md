@@ -104,7 +104,7 @@ FROM cust CROSS JOIN rev
 
 ### 2.1 Dev(5) 20건 테스트 결과와 `v1`, `v2` 비단조 회귀의 원인
 
-1편의 구매확정일(`raw_order_items.confirmed_at`) 3-CTE 귀속과 `NUMERIC '1.1'` 반올림 계약을 적용하고 BigQuery 쿼리 캐시를 끈(`use_query_cache=False`, `total_cache_hits=0`) 상태에서 Dev(5) 20건 배포 테스트를 실행했습니다. 버전별 정확도와 거버넌스, 궤적 통과율은 다음과 같습니다.
+테스트에는 1편의 구매확정일(`raw_order_items.confirmed_at`) 3-CTE 귀속과 `NUMERIC '1.1'` 반올림 계약을 적용했고 BigQuery 쿼리 캐시는 껐습니다(`use_query_cache=False`, `total_cache_hits=0`). 버전별 정확도와 거버넌스, 궤적 통과율은 다음과 같습니다.
 
 | 버전 | 단계별 변경 개입 | Dev Overall | Tier 1 SQL | Tier 1 Any SQL | Tier 2 Sidecar | Gov | 1st-Try SQL | Step<=10 |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -350,7 +350,9 @@ excluded_policies[1]: "policies/q4-2026-promo-draft-memo.md (draft, unverified, 
 
 ## 5. 요약 및 다음 글
 
-4편에서는 2계층 결정론적 평가 파이프라인과 `gemini-4-hydrogen` 80건(실제 72회 실행, 412호출, `USD 6.71`) 평가 데이터로 `v1`, `v2`(`60%`) 후행 진단 SQL 회귀 원인을 `tier1_any_sql_match`(`100%`)로 분리했습니다. 이어 선주입 정렬과 프롬프트 프로토콜 교정(`v3`)으로 Dev `100% (5/5)`(`1.0` SQL, 실제 스캔량 `-69%`), Holdout `pass@1`, `pass^3` `66.7%` → `100.0%`를 확인했습니다. 4모드 Ablation에서는 `combined`가 `before_raw`(`75.0%`) 대비 `100% (8/8)`, `1st-Try SQL 75%`, 실제 스캔량 `-63%`를 기록했고, ID 미지정 자연어 5문항(실험 2B)에서도 `100% (5/5)` 통과와 실제 스캔량 `-64%`, 지연 `-49%`(입력 토큰 `+69%`)를 확인했습니다.
+4편에서는 2계층 결정론적 평가 파이프라인과 `gemini-4-hydrogen` 80건(실제 72회 실행, 412호출, `USD 6.71`) 평가 데이터로 `v1`, `v2`(`60%`)의 후행 진단 SQL 회귀 원인을 `tier1_any_sql_match`(`100%`)로 분리했습니다. 이어 선주입 정렬과 프롬프트 프로토콜 교정(`v3`)으로 Dev `100% (5/5)`(`1.0` SQL, 실제 스캔량 `-69%`), Holdout `pass@1`, `pass^3` `66.7%` → `100.0%`를 확인했습니다.
+
+4모드 Ablation에서도 `combined`가 `before_raw`(`75.0%`) 대비 `100% (8/8)`(`1st-Try SQL 75%`, 실제 스캔량 `-63%`)를 기록했습니다. ID 미지정 자연어 5문항(실험 2B) 역시 `100% (5/5)` 통과와 함께 실제 스캔량 `-64%`, 지연 `-49%`(입력 토큰 `+69%`) 결과를 남겼습니다.
 
 5편과 6편에서는 Read-Only `v3` 에이전트를 프로덕션 배포와 운영 LoB 실행 계층으로 확장합니다.
 

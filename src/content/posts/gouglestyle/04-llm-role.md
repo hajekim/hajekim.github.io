@@ -153,7 +153,7 @@ Exp 3의 지연과 비용 곡선을 보면 홈 피드 전체 트래픽(100%)의 
 
 홈 피드 진입처럼 50 ms 이내 응답이 필수인 구간은 Stage 1-3 ML 및 Decision Model로 즉시 응답합니다. 대신 사용자가 [구오글샵 B2C 쇼핑 에이전트](/guogleshop/01-projection/)에서 "3월 서울 간절기 출근룩으로 네이비 슬랙스에 어울리는 아우터 골라 줘"처럼 자연어 TPO 조건이나 **보완재 코디 질문**을 입력한 고의도 트래픽에만 LLM을 조건부 호출합니다.
 
-Visual 벡터 검색은 "네이비 슬랙스와 비슷한 또 다른 네이비 슬랙스(대체재, Substitute)"를 잘 찾지만, "네이비 슬랙스와 어울리는 베이지 트렌치코트(보완재, Complementary)"를 고르는 데는 약합니다. Stage 1-2에서 아우터 카테고리 후보 20개를 추려 넘기고, Stage 4 LLM이 컬러 조화와 TPO 문맥을 해석해 리랭킹하는 분업이 효과적입니다.
+Visual 벡터 검색은 "네이비 슬랙스와 비슷한 또 다른 네이비 슬랙스(대체재)"를 잘 찾지만, "네이비 슬랙스와 어울리는 베이지 트렌치코트(보완재)"를 고르는 데는 약합니다. Stage 1-2에서 아우터 카테고리 후보 20개를 추려 넘기고, Stage 4 LLM이 컬러 조화와 TPO 문맥을 해석해 리랭킹하는 분업이 효과적입니다.
 
 | 트래픽 비중 (월 100만 요청 기준) | `gemini-3.5-flash-lite` 월 비용 | `gemini-3.8-flash` 월 비용 (2027 단가) | 홈 피드 체감 지연 영향 |
 | :--- | :---: | :---: | :--- |
@@ -179,7 +179,7 @@ Stage 3에서 최종 Top-10 상품 목록이 확정된 뒤 상품 카드만 먼�
 
 ### 3.1 Structured Output과 온라인 Hard Timeout, Circuit Breaker 분리
 
-`response_mime_type="application/json"`은 유연하지만 최상위 배열 드리프트가 발생하므로, 프로덕션에서는 `response_schema` (**Constrained Decoding**)로 JSON 스키마를 강제하고 `valid_ids` allowlist를 이중 적용합니다. 또한 `fashion_llm.py`의 선형 백오프 재시도(`1.5초`, `3.0초`)는 오프라인 벤치마크용입니다. 온라인 코디 경로에서는 p95가 `4.3초`에 달하는 `gemini-3.8-flash`를 동기 경로에서 제외하고, `gemini-3.5-flash-lite` 단일 모델에 재시도 없는 **Hard Timeout(`2,000-2,500 ms`, 사유 생성 분리 시 `1,500 ms`) + Circuit Breaker**를 둡니다. 블랙프라이데이 같은 트래픽 급증 시 `429 Resource Exhausted`나 지연 스파이크가 터지면 즉시 Stage 3 ML 슬레이트로 폴백합니다.
+`response_mime_type="application/json"`은 유연하지만 최상위 배열 드리프트가 발생하므로, 프로덕션에서는 `response_schema` 기반 **Constrained Decoding**으로 JSON 스키마를 강제하고 `valid_ids` allowlist를 이중 적용합니다. 또한 `fashion_llm.py`의 선형 백오프 재시도(`1.5초`, `3.0초`)는 오프라인 벤치마크용입니다. 온라인 코디 경로에서는 p95가 `4.3초`에 달하는 `gemini-3.8-flash`를 동기 경로에서 제외하고, `gemini-3.5-flash-lite` 단일 모델에 재시도 없는 **Hard Timeout(`2,000-2,500 ms`, 사유 생성 분리 시 `1,500 ms`) + Circuit Breaker**를 둡니다. 블랙프라이데이 같은 트래픽 급증 시 `429 Resource Exhausted`나 지연 스파이크가 터지면 즉시 Stage 3 ML 슬레이트로 폴백합니다.
 
 ### 3.2 비용 절감 레버: Batch API, PDP 캐싱과 한국어 출력 토큰 통제
 
@@ -191,4 +191,4 @@ Stage 3에서 최종 Top-10 상품 목록이 확정된 뒤 상품 카드만 먼�
 
 8월 역시즌 패딩이나 2월 선오픈 봄 아우터가 활발한 한국 패션 플랫폼에서는 **홈 피드**(전환율과 역시즌 특가 포함, LightGBM + Decision)와 **오늘 뭐 입지, 대화형 코디**(계절 적합도 우선, LLM 리랭킹)의 최적화 목표를 분리합니다. 또한 비동기 추천 사유에서 LLM이 메타데이터에 없는 소재("캐시미어 100%"), 할인율("30% 특가"), 배송 조건("당일 발송")을 지어내면 CS 클레임과 표시광고법 위반으로 이어집니다. 입력 메타데이터 외 속성 언급 금지 지시와 출력 단계의 수치, 금칙어 정규식 필터(위반 시 정적 템플릿 대체)를 함께 둡니다.
 
-다음 5편에서는 Stage 2의 보정 확률 `P(click)`을 받아 마진, 계절성, 브랜드 다양성, 신상품 탐색, 주력 사이즈 결품 패널티를 동시에 최적화하는 **Stage 3 Decision Model**을 다룹니다. LinUCB와 Thompson Sampling, 3-Pass Slate Optimizer의 수식과 코드, Exp 4 600세션 시뮬레이션, 그리고 Counterfactual Evaluation(IPS/DR)과 온라인 A/B 가드레일을 살펴봅니다.
+다음 5편에서는 Stage 2의 보정 확률 `P(click)`을 입력받아 마진, 계절성, 브랜드 다양성, 신상품 탐색을 함께 최적화하는 Stage 3 Decision Model(LinUCB, Thompson Sampling, 3-Pass 슬레이트)과 반사실 평가(OPE), 온라인 A/B 가드레일을 다룹니다.

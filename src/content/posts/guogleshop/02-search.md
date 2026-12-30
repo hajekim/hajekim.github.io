@@ -23,7 +23,7 @@ seriesOrder: 2
 
 B2C 쇼핑 에이전트의 추천 품질은 LLM보다 **상품 검색 계층**에 먼저 좌우됩니다. 고객이 "5만원 이하 집들이 선물"을 물었을 때 69,000원짜리 냄비나 품절 상품이 검색 결과로 넘어오면, 아무리 뛰어난 모델이라도 잘못된 추천 카드를 띄우거나 없는 재고를 팔게 됩니다. 반대로 고객이 `SKU-ELEC-005`처럼 정확한 모델 코드만 입력했는데 의미 벡터가 비슷한 다른 청소기를 반환하면 쇼핑몰 기본 검색보다도 못한 경험이 됩니다.
 
-2편에서는 [`shop_core/search.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_core/search.py)와 [`shop_core/repository.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_core/repository.py)에 구현한 **한국어 리테일 Hybrid RRF 검색 엔진**을 살펴봅니다. 서울 Cloud Firestore에서 24개 한국어 리테일 질의로 수행한 **4방식 검색 Ablation 테스트 결과**, Firestore N+1 옵션 조회 병목을 `IN` 배치 조회로 제거해 Warm 캐시 기준 p50 지연을 `524.6ms`까지 단축한 최적화 과정, 그리고 **AI 상품 비교 카드**(`comparison_card`)와 실구매 후기 요약 UX를 함께 정리합니다.
+이번 2편에서는 [`shop_core/search.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_core/search.py)와 [`shop_core/repository.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_core/repository.py)에 구현한 한국어 리테일 Hybrid RRF 검색 엔진을 다룹니다. 서울 Cloud Firestore에서 24개 한국어 리테일 질의로 비교한 4방식 검색 Ablation 결과와 Firestore N+1 옵션 조회를 `IN` 배치 조회로 바꿔 Warm 캐시 p50을 `524.6ms`까지 줄인 과정, 그리고 AI 상품 비교 카드(`comparison_card`)와 실구매 후기 요약 UX를 차례로 살펴봅니다.
 
 <!--more-->
 
@@ -37,7 +37,7 @@ B2C 쇼핑 에이전트의 추천 품질은 LLM보다 **상품 검색 계층**�
 2. **필터 없는 벡터 검색(`vector_only`)의 하드 제약 위반**: 코사인 유사도만으로 상위 4개를 뽑으면 예산 상한(`list_price_krw <= 50,000`), 카테고리(`category_l1`), 선물포장 가능 여부(`gift_wrapping_available`), 그리고 O4O 매장 재고(`offline_seongsu > 0`)를 무시합니다. 성수점에서 이미 품절된 `SKU-BTY-003`을 "성수점 픽업 가능" 후보 1위로 돌려주는 잘못된 안내로 이어집니다.
 3. **Pre-filter 벡터 검색(`prefilter_vector`)의 순수 SKU, 품번 표류**: Firestore 복합 벡터 인덱스로 예산, 카테고리 위반을 `0.0%`로 막아도, 고객이 한글 수식어 없이 `SKU-ELEC-005`나 `SKU-LIV-005`처럼 알파벳, 숫자 식별자만 입력하면 임베딩 공간에서 같은 카테고리의 다른 상품과 구별하지 못합니다.
 
-결국 한국어 리테일 검색은 **Firestore 복합 벡터 인덱스**(Pre-filter 768d)가 의미, 증상 질의와 하드 제약을 책임지고, **한국어 렉시컬 BM25-lite, 동의어, 정확 SKU 엔진**이 품번, 모델명, 복합어를 고정한 뒤, 두 순위를 **Reciprocal Rank Fusion**(RRF)으로 합치는 구조가 적합합니다.
+결국 한국어 리테일 검색은 **Firestore 복합 벡터 인덱스**(Pre-filter 768d)가 의미, 증상 질의와 하드 제약을 책임지고, **한국어 렉시컬 BM25-lite, 동의어, 정확 SKU 엔진**이 품번, 모델명, 복합어를 고정한 뒤, 두 순위를 **Reciprocal Rank Fusion**(RRF)으로 합치는 구조가 안정적인 편입니다.
 
 ---
 
@@ -109,7 +109,7 @@ Cloud Firestore 벡터 검색은 `find_nearest()`와 `where()` 조건을 함께 
 * Firestore `Vector(768)` 객체는 기본 JSON 직렬화가 불가하며 그대로 실리면 문서당 약 6KB의 불필요한 페이로드가 발생합니다.
 * `_hydrate_firestore_product()`와 `_get_cached_catalog_docs()`는 조회 직후 `doc.pop("embedding_768", None)`을 실행해 메모리와 네트워크 오버헤드를 제거합니다.
 
-> **규모 전환 및 캐시 지연(Staleness) 주의**: `FirestoreCommerceRepository._get_cached_catalog_docs()`는 60 SKU 카탈로그 메타데이터를 60초 TTL로 인메모리 캐싱해 렉시컬 BM25-lite를 로컬에서 즉시 계산합니다. 따라서 긴급 리콜(`is_recalled=True`)이나 가격 변경이 검색 결과에는 최대 60초 늦게 반영될 수 있습니다(장바구니 담기와 체크아웃은 Firestore 원장을 직접 재조회해 즉시 차단하지만, 검색 단에서도 즉시 반영이 필요하면 리콜 Pub/Sub 이벤트 수신 시 캐시 무효화를 병행합니다). 상품 수가 1만 건 이상으로 커지는 실서비스 카탈로그에서는 인메모리 풀스캔 대신 **AI Commerce Search**(구 Vertex AI Search for Commerce)나 **Vertex AI Vector Search 2.0**(내장 하이브리드 Sparse + Dense) 또는 전용 OpenSearch/Elasticsearch로 렉시컬 분기를 분리하는 편이 적합합니다. 이 전환 기준은 6편 통합 참조 아키텍처에서 구체적으로 다룹니다.
+> **규모 전환 및 캐시 반영 지연 주의**: `FirestoreCommerceRepository._get_cached_catalog_docs()`는 60 SKU 카탈로그 메타데이터를 60초 TTL로 인메모리 캐싱해 렉시컬 BM25-lite를 로컬에서 즉시 계산합니다. 따라서 긴급 리콜(`is_recalled=True`)이나 가격 변경이 검색 결과에는 최대 60초 늦게 반영될 수 있습니다(장바구니 담기와 체크아웃은 Firestore 원장을 직접 재조회해 즉시 차단하지만, 검색 단에서도 즉시 반영이 필요하면 리콜 Pub/Sub 이벤트 수신 시 캐시 무효화를 병행합니다). 상품 수가 1만 건 이상으로 커지는 실서비스 카탈로그에서는 인메모리 풀스캔 대신 **AI Commerce Search**(구 Vertex AI Search for Commerce)나 **Vertex AI Vector Search 2.0**(내장 하이브리드 Sparse + Dense) 또는 전용 OpenSearch/Elasticsearch로 렉시컬 분기를 분리하는 편이 적합합니다. 이 전환 기준은 6편 통합 참조 아키텍처에서 구체적으로 다룹니다.
 
 ---
 
@@ -230,9 +230,9 @@ return {
 
 ---
 
-## 6. 2편 핵심 정리 및 다음 편 예고
+## 6. 정리
 
-1. **하드 제약은 DB 선필터(`category_l1`, `list_price_krw`)와 배치 재고, 선물포장 후필터 게이트에서 결정론적으로 차단**하는 구조가 필요하며, 순수 `vector_only`는 리테일 예산, 재고 위반(`9.4%` / `2.1%`)으로 프로덕션에 사용할 수 없습니다.
+1. **하드 제약은 DB 선필터(`category_l1`, `list_price_krw`)와 배치 재고, 선물포장 후필터 게이트에서 결정론적으로 차단**하는 구조가 필요하며, 순수 `vector_only`는 리테일 예산, 재고 위반(`9.4%` / `2.1%`)으로 프로덕션에 그대로 쓰기는 어려운 편입니다.
 2. **Pre-filter 768d 벡터 + 한국어 BM25-lite, 동의어, 정확 SKU RRF**는 추가 지연 `9.1ms`(Warm 기준)만으로 순수 SKU 누락(`25.0%` → `100.0%`)과 의미 패러프레이즈 누락을 모두 해소해 Recall@4 `100.0%`, MRR `0.951`을 달성했습니다.
 3. **모델 교체보다 데이터 접근 패턴 개선의 지연 단축 폭이 큽니다.** Firestore N+1 옵션 조회를 `IN` 배치 조회로 바꾸고 `genai.Client`, 쿼리 임베딩 LRU 캐시를 붙이자 Warm 검색 p50이 `524.6ms`, 캐시 임베딩 지연이 `0.049ms`까지 단축되었습니다.
 

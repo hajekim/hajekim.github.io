@@ -24,7 +24,7 @@ seriesOrder: 6
 
 로컬 SQLite와 테스트 코드에서 100% 통과한 쇼핑 에이전트라도 실제 퍼블릭 클라우드 리전(서울 `asia-northeast3`)에 컨테이너를 올리고 나면 전혀 다른 문제들이 튀어나옵니다. 글로벌 Vertex AI 추론 엔드포인트와 서울 리전 임베딩 엔드포인트의 리전 불일치, Cloud Run 앞단 프록시의 SSE 버퍼링, 4종 복합 벡터 인덱스의 `CREATING` 상태, 그리고 데모용 자가 승인 API나 기본 시크릿이 프로덕션에 그대로 열려 있는 실수가 대표적입니다.
 
-마지막 6편에서는 [`Dockerfile`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/Dockerfile)과 [`eval/run_b2c_live_eval.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/run_b2c_live_eval.py)를 기준으로 **서울 Cloud Run(`$0 Idle`) + Firestore 배포 런북**, **18항목 E2E 보안, 커머스, SSE 검증 결과**, **프로덕션 전환 시 실서비스 매니지드 구성으로 교체하는 경계 항목**, 그리고 앞서 완성한 **구오글스토어**(B2E 7편)와 **구오글샵**(B2C 6편)을 LangChain + LangGraph 단일 스택으로 묶은 **엔터프라이즈 리테일 AI 통합 참조 아키텍처**를 정리합니다.
+마지막 6편에서는 [`Dockerfile`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/Dockerfile)과 [`eval/run_b2c_live_eval.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/run_b2c_live_eval.py)를 기준으로 서울 Cloud Run(`$0 Idle`)과 Firestore 배포 런북, 18항목 E2E 보안, 커머스, SSE 검증 결과를 살펴봅니다. 이어서 실서비스 전환 시 매니지드 구성으로 교체할 경계 항목과, 구오글스토어(B2E 7편)와 구오글샵(B2C 6편)을 LangChain + LangGraph 단일 스택으로 묶은 엔터프라이즈 리테일 AI 통합 참조 아키텍처를 정리합니다.
 
 <!--more-->
 
@@ -116,7 +116,7 @@ gcloud run deploy gougle-shop \
 
 ## 3. 프로덕션 전환 체크리스트 (데모 경계와 실서비스 교체 항목)
 
-구오글샵 레포지토리는 로컬/클라우드 실습을 위해 몇 가지 인증, 인프라 지점을 단순화했습니다. 실서비스 전환 시에는 아래 8개 항목을 프로덕션 매니지드 구성으로 교체합니다.
+구오글샵 레포지토리는 단일 컨테이너 구성을 기준으로 몇 가지 인증, 인프라 지점을 단순화해 두었습니다. 실서비스 전환 시에는 아래 8개 항목을 프로덕션 매니지드 구성으로 교체합니다.
 
 | 현재 데모/레포지토리 구현 | 프로덕션 교체 대상 | 교체 이유 |
 | :--- | :--- | :--- |
@@ -156,7 +156,7 @@ gcloud run deploy gougle-shop \
 
 ### 4.2 리테일 AI 조직을 위한 책임 경계 매트릭스
 
-두 시스템을 함께 운영하려면 기술 스택과 별개로 **팀 간 경계 계약**을 명확히 나눕니다.
+두 시스템을 함께 운영하려면 기술 스택과 별개로 **팀 간 책임 경계**도 세 축으로 나뉩니다.
 
 1. **데이터, MD 팀 (B2E 소유)**: BigQuery 원천 카탈로그, 공급사 원가, 정산 보류, 리콜 Blast Radius 온톨로지를 관리하고, Allowlist 프로젝션 스키마와 고객용 OKF 정책 번들의 승인(`verified.at`)을 책임집니다.
 2. **커머스 플랫폼, AI 팀 (B2C 소유)**: Hybrid RRF 검색, Zero-Trust 정산, PG 웹훅 상태 머신, LangGraph 2티어 라우팅, 실시간 SSE, `FirestoreCheckpointSaver`, 그리고 레드팀 Eval, 유닛 이코노믹스 모니터링을 책임집니다. B2E 원천 테이블에 대한 직접 읽기 IAM 권한 자체를 갖지 않습니다.
@@ -166,13 +166,13 @@ gcloud run deploy gougle-shop \
 
 ## 5. 시리즈를 마치며
 
-구오글스토어 B2E 7편과 구오글샵 B2C 6편, 총 13편에 걸쳐 한국 리테일 커머스 도메인에서 AI 에이전트를 프로덕션 수준으로 구축하는 과정을 코드와 통제 실험으로 확인했습니다.
+구오글스토어 B2E 7편과 구오글샵 B2C 6편, 총 13편을 직접 구현하고 테스트해 보니 결국 남는 원칙은 세 가지였습니다.
 
-* **데이터와 권한 경계는 물리 구조와 서버 코드로 강제합니다.** B2E→B2C Allowlist 프로젝션으로 원가, 공급사 등 내부 기밀 필드 300건을 물리 분리하고, 도구 스키마에서 `customer_id`를 제거하자 사회공학 IDOR 공격 성공률이 `5.6%(1/18)`에서 `0.0%`로 떨어졌으며, LangGraph `output_guard` 노드가 최종 유출 차단을 결정론적으로 보강합니다.
-* **정확도와 속도의 병목은 모델 이전에 데이터 접근 패턴과 런타임 제어에 있습니다.** Firestore N+1 조회 제거와 Hybrid RRF로 검색 p50을 절반 이하(`525ms`)로 줄이면서 Recall@4 `100%`를 달성했고, LangGraph 2티어 라우팅 + 실시간 `astream` SSE로 서울 Cloud Run 첫 피드백을 `0.81초-1.27초` 구간까지 단축했습니다.
-* **REST 분리와 조건부 2티어 라우팅으로 B2C 운영 비용을 크게 낮출 수 있습니다.** 전체 커머스 조작의 70%를 결정론 REST로 오프로드하고 `hybrid_router_langgraph`(`3.5-flash-lite` + `3.8-flash low`)를 결합하면 월 100만 인터랙션 규모에서도 2026년 `$1,648/월`(2027년 표준가 `$2,947/월`)로 Pure-LLM 기본 구성 대비 `84.9%` 절감된 단가를 확보합니다. 지연이 더 중요하다면 2티어만 `gemini-helium`으로 교체하는 `hybrid_router_helium`(`$3,494/월`)으로 p50을 `6.0초`까지 단축할 수 있습니다.
+* **데이터와 권한 경계는 물리 구조와 서버 코드로 닫아 두는 편이 안전합니다.** B2E→B2C Allowlist 프로젝션으로 원가, 공급사 등 내부 기밀 필드 300건을 물리 분리하고, 도구 스키마에서 `customer_id`를 빼자 사회공학 IDOR 공격 성공률이 `5.6%(1/18)`에서 `0.0%`로 떨어졌습니다. 마지막 단에서는 LangGraph `output_guard` 노드가 결정론적으로 유출을 한 번 더 막습니다.
+* **정확도와 속도의 병목은 모델보다 데이터 접근 패턴과 런타임 제어에서 먼저 걸립니다.** Firestore N+1 조회 제거와 Hybrid RRF로 검색 p50을 절반 이하(`525ms`)로 줄이면서 Recall@4 `100%`를 맞췄고, LangGraph 2티어 라우팅과 실시간 `astream` SSE를 붙여 서울 Cloud Run 첫 피드백을 `0.81초-1.27초` 구간까지 끌어내렸습니다.
+* **REST 분리와 조건부 2티어 라우팅을 같이 써야 B2C 운영 비용이 현실적인 선에 들어옵니다.** 전체 커머스 조작의 70%를 결정론 REST로 빼고 `hybrid_router_langgraph`(`3.5-flash-lite` + `3.8-flash low`)를 붙이면 월 100만 인터랙션 규모에서도 2026년 `$1,648/월`(2027년 표준가 `$2,947/월`)로 Pure-LLM 기본 구성 대비 `84.9%` 줄어듭니다. 지연이 더 중요하다면 2티어만 `gemini-helium`으로 바꾼 `hybrid_router_helium`(`$3,494/월`)으로 p50을 `6.0초`까지 낮출 수 있습니다.
 
-전체 코드, 통합, 보안, 상태 머신, LangGraph 테스트 스위트, 통제 실험 러너(Dev 12문항 + 사전 동결 Holdout 12문항 힐클라이밍 포함), 그리고 코딩 에이전트용 안내서([`AGENTS.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/AGENTS.md))는 [`github.com/hajekim/blog-labs` (`gougle-shop/`)](https://github.com/hajekim/blog-labs/tree/main/gougle-shop)에 공개되어 있습니다. 로컬 SQLite 모드에서 3분 만에 클론해 직접 실행하고 각 조직의 리테일 요건에 맞게 확장할 수 있습니다.
+전체 코드와 통합, 보안, 상태 머신, LangGraph 테스트 스위트, 통제 실험 러너(Dev 12문항 + 사전 동결 Holdout 12문항 힐클라이밍 포함), 그리고 코딩 에이전트용 안내서([`AGENTS.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/AGENTS.md))는 [`github.com/hajekim/blog-labs` (`gougle-shop/`)](https://github.com/hajekim/blog-labs/tree/main/gougle-shop)에 올려 두었습니다. 로컬 SQLite 모드에서 3분이면 클론해 바로 돌려볼 수 있으니, 각자 리테일 환경에 맞춰 변형해 보시기 바랍니다.
 
 ---
 

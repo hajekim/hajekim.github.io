@@ -59,7 +59,7 @@ isolation.level=read_committed
 
 ### 1.2 BigLake Iceberg 2PC 커밋과 체크포인트 주기 분리
 
-Iceberg Flink 싱크는 체크포인트가 완료될 때마다 새로운 Iceberg 스냅샷과 Parquet 파일을 커밋합니다. 여기서 흔히 저지르는 아키텍처 모순이 **저지연 Hot 경로의 10초 체크포인트를 Iceberg Cold 싱크 잡에 그대로 적용하는 구성**입니다.
+Iceberg Flink 싱크는 체크포인트가 완료될 때마다 새로운 Iceberg 스냅샷과 Parquet 파일을 커밋합니다. 실무에서 자주 생기는 설계 충돌은 **저지연 Hot 경로의 10초 체크포인트를 Iceberg Cold 싱크 잡에 그대로 적용하는 경우**입니다.
 
 **10초 체크포인트 + Iceberg 싱크의 결과**
 
@@ -115,13 +115,13 @@ stream
 **Flink SQL 잡의 상태 유지 배포 (FLIP-190 Compiled Plan)**
 
 * Flink SQL에서는 개발자가 개별 연산자에 `.uid()`를 직접 붙일 수 없어, Flink 버전을 업그레이드할 때 옵티마이저가 실행 계획을 바꾸면 Savepoint 복구가 깨집니다.
-* 프로덕션 Flink SQL 잡은 `COMPILE PLAN '/path/plan.json' FOR INSERT INTO ...`로 실행 토폴로지와 연산자 ID를 JSON에 고정해 Git으로 관리하고, 배포 시 `EXECUTE PLAN '/path/plan.json'`으로 기동해 **동일한 SQL 쿼리의 패치, 마이너 버전 업그레이드**에서 상태 호환성을 유지합니다(필터, 조인, 컬럼 등 SQL 비즈니스 로직 자체를 변경하면 플랜을 재컴파일해야 하며, 연산자 토폴로지가 바뀌면 Savepoint 호환성은 여전히 단절됩니다).
+* 프로덕션 Flink SQL 잡은 `COMPILE PLAN '/path/plan.json' FOR INSERT INTO ...`로 실행 토폴로지와 연산자 ID를 JSON에 고정해 Git으로 관리하고, 배포 시 `EXECUTE PLAN '/path/plan.json'`으로 기동해 **동일한 SQL 쿼리의 패치, 마이너 버전 업그레이드**에서 상태 호환성을 유지합니다. 다만 필터, 조인, 컬럼 등 SQL 비즈니스 로직 자체를 바꾸면 플랜을 재컴파일해야 하며, 연산자 토폴로지가 달라지면 Savepoint 호환성은 여전히 단절됩니다.
 
 ---
 
 ## 3. 3 AM 온콜 런북과 Prometheus 핵심 알람 임계치
 
-### 3.1 "Catch-up 백프레셔 재시작 무한 루프" 5단계 탈출 런북
+### 3.1 Catch-up 백프레셔 재시작 루프 5단계 복구 런북
 
 새벽 3시에 다운스트림 DB 점검이나 네트워크 단절로 Flink 잡이 20분간 멈추면 Kafka에 수천만 건의 Lag이 쌓입니다. 장애가 풀려 잡이 재기동되는 순간 쌓인 Lag을 최대 속도로 빨아들이며 **Catch-up 백프레셔 → 체크포인트 타임아웃 → 잡 재시작 → 다시 Lag 읽기**의 무한 루프에 빠집니다. 다음 5단계로 루프를 끊습니다.
 
@@ -162,7 +162,7 @@ Flink 1.20에서는 **FLIP-306 Checkpoint File Merging**(`execution.checkpointin
 
 ![Google Cloud 기반 Apache Flink 운영 아키텍처](/assets/image/posts/data-engineering/flink-03-google-cloud-gke-flink-arch.svg)
 
-Google Cloud에서 Flink를 안정적으로 운영할 때는 다음 5가지 구성을 표준 패턴으로 둡니다.
+Google Cloud에서 Flink를 안정적으로 운영할 때는 보통 아래 5가지 구성을 기본으로 잡습니다.
 
 1. **이벤트 백본**: `Google Cloud Managed Service for Apache Kafka` 또는 `Datastream` CDC로 이벤트를 수집합니다.
 2. **GKE Local NVMe SSD와 노드풀 선택**: 기본 컨테이너 Overlay FS에 RocksDB를 쓰면 I/O 병목과 `DiskPressure` Eviction이 발생합니다. GKE 노드풀에 Local NVMe SSD 기반 `ephemeral-storage`를 붙이고 `emptyDir` 볼륨을 `state.backend.rocksdb.localdir`로 마운트합니다(영구 디스크 PD 대비 IOPS가 높고 비용이 낮은 대신, 파드 재스케줄링 시 GCS에서 상태를 다시 내려받는 리하이드레이션 시간이 소요됩니다). 대규모 Stateful RocksDB TaskManager에 GKE Spot VM을 쓰면 Preemption 시마다 수십-수백 GiB SST 재다운로드 폭풍이 발생하므로 On-Demand 또는 CUD 노드풀을 쓰고, Spot VM은 Stateless 잡이나 향후 ForSt 환경으로 한정합니다.
@@ -262,14 +262,14 @@ spec:
     state: running
 ```
 
-위 `FlinkDeployment` 전체 매니페스트(`k8s/flink-gke-production.yaml`), Kubernetes HA ConfigMap 권한용 RBAC(`k8s/flink-ha-rbac.yaml`), `flink-gs-fs-hadoop` 플러그인 포함 `Dockerfile`, 그리고 옵트인 GCS 체크포인트 검증 스크립트는 [hajekim/blog-labs/apache-flink-production](https://github.com/hajekim/blog-labs/tree/main/apache-flink-production)에서 바로 내려받을 수 있습니다.
+위 `FlinkDeployment` 전체 매니페스트(`k8s/flink-gke-production.yaml`), Kubernetes HA ConfigMap 권한용 RBAC(`k8s/flink-ha-rbac.yaml`), `flink-gs-fs-hadoop` 플러그인 포함 `Dockerfile`, 그리고 옵트인 GCS 체크포인트 테스트 스크립트는 [hajekim/blog-labs/apache-flink-production](https://github.com/hajekim/blog-labs/tree/main/apache-flink-production)에서 바로 내려받을 수 있습니다.
 
 ```bash
 git clone https://github.com/hajekim/blog-labs.git
 cd blog-labs/apache-flink-production
 uv run pytest -v
 
-# 선택: 로컬 Flink에서 GCS Checkpointing 검증 (ADC 및 flink-gs-fs-hadoop 플러그인 필요)
+# 선택: 로컬 Flink에서 GCS Checkpointing 테스트 (ADC 및 flink-gs-fs-hadoop 플러그인 필요)
 export GOOGLE_CLOUD_PROJECT="[YOUR_PROJECT_ID]"
 uv run python scripts/run_benchmarks.py --scenarios idle --gcs-checkpoint-dir "gs://[YOUR_BUCKET]/flink-ops-lab/checkpoints"
 ```
@@ -286,7 +286,7 @@ uv run python scripts/run_benchmarks.py --scenarios idle --gcs-checkpoint-dir "g
 2. **새로운 병목: 원격 스토리지 API 비용과 Tail Latency**: 로컬 디스크 의존성은 줄지만, 로컬 캐시 미스 시 GCS/S3 GET, PUT, LIST 호출 비용과 Tail Latency가 새 병목이 되므로 `state.backend.forst.cache.*` 계층 튜닝이 필수입니다.
 3. **2.0 Breaking Changes**: Legacy `SourceFunction`/`SinkFunction` 완전 제거, Java 17+ 필수(Java 11 드롭), 기존 1.x Savepoint 호환성 단절 등 마이그레이션 비용이 큽니다.
 
-**현실적 도입 경계**: Flink 2.0.0 시점의 ForSt는 초기 검증 단계였고, 2.1-2.2를 거쳐 2026년 12월 기준 `2.3.x`와 `2.4.0`까지 릴리스되며 SQL 지원 범위가 넓어졌습니다. 다만 상태 크기가 TaskManager당 수십 GiB 이하이고 리스케일링 빈도가 낮다면 검증된 **1.20 LTS + GKE Local SSD** 조합이 여전히 마이그레이션 부담이 적습니다. 수백 GiB-수 TiB 상태에 잦은 오토스케일링이 필요한 신규 Flink SQL 파이프라인부터 2.x ForSt를 파일럿하는 전략이 현실적입니다.
+**도입 판단 기준**: Flink 2.0.0 시점의 ForSt는 초기 검증 단계였고, 2.1-2.2를 거쳐 2026년 12월 기준 `2.3.x`와 `2.4.0`까지 릴리스되며 SQL 지원 범위가 넓어졌습니다. 다만 상태 크기가 TaskManager당 수십 GiB 이하이고 리스케일링 빈도가 낮다면 **1.20 LTS + GKE Local SSD** 조합이 여전히 마이그레이션 부담이 적은 편입니다. 수백 GiB-수 TiB 상태에 잦은 오토스케일링이 필요한 신규 Flink SQL 파이프라인부터 2.x ForSt를 단계적으로 시험해 보는 편이 적절해 보입니다.
 
 | 비교 항목 | EmbeddedRocksDB (Flink 1.20 LTS) | ForSt 분리형 상태 백엔드 (Flink 2.x) |
 | :--- | :--- | :--- |

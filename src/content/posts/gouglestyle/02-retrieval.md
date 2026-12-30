@@ -19,7 +19,7 @@ series: gouglestyle
 seriesOrder: 2
 ---
 
-추천 시스템에서 Stage 1(후보 추출, Retrieval)의 역할은 수만 개에서 수백만 개에 달하는 전체 카탈로그 중 사용자와 관련 있을 법한 상위 수백 개(기본 `top_k=200`, 채널당 `per_channel_k=250`)를 수 ms 안에 골라내는 것입니다. Stage 1에서 탈락한 상품은 뒤따르는 정교한 LightGBM 랭커나 Decision Model이 아무리 뛰어나도 사용자 화면에 노출될 수 없습니다.
+추천 시스템에서 Stage 1(후보 추출)의 역할은 수만 개에서 수백만 개에 달하는 전체 카탈로그 중 사용자와 관련 있을 법한 상위 수백 개(기본 `top_k=200`, 채널당 `per_channel_k=250`)를 수 ms 안에 골라내는 것입니다. Stage 1에서 탈락한 상품은 뒤따르는 정교한 LightGBM 랭커나 Decision Model이 아무리 뛰어나도 사용자 화면에 노출될 수 없습니다.
 
 구오글스타일 Stage 1([`style_models/retrieval.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_models/retrieval.py))은 Popularity, Implicit ALS, OpenCLIP Visual, PyTorch Two-Tower 네 채널을 독립 실행하고 품절 Hard Filter와 Weighted RRF로 후보를 합칩니다. 아래에서 각 채널 구현과 [`eval/run_exp1_retrieval.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/run_exp1_retrieval.py)의 Held-Out T4 2,000명 테스트 결과, 오프라인 대비 온라인 비로그인 인세션 검색 구조, 그리고 한국 패션 실전 과제와 ANN 확장 기준을 살펴봅니다.
 
@@ -76,7 +76,7 @@ class _TwoTowerNet(nn.Module):
         return F.normalize(self.item_mlp(x), dim=-1)
 ```
 
-현재 구현은 표준 InfoNCE를 사용하지만, 대규모 프로덕션 카탈로그에서는 두 가지 보정이 추가로 필요합니다. 첫째, 배치 내 인기 상품이 음성으로 반복 등장해 과도한 페널티를 받는 샘플링 편향을 막기 위해 로짓에서 `log(Q(item))`을 빼는 **LogQ 보정**(Sampling Bias Correction)과 동일 상품 False Negative 마스킹을 적용합니다. 둘째, "블랙 울 코트"와 "네이비 양말"(Easy Negative)이 아니라 "블랙 울 코트"와 "블랙 패딩"(Semi-Hard Negative)을 구분하도록 오프라인 ANN에서 뽑은 Hard Negative를 혼합합니다.
+현재 구현은 표준 InfoNCE를 사용하지만, 대규모 프로덕션 카탈로그에서는 두 가지 보정이 추가로 필요합니다. 첫째, 배치 내 인기 상품이 음성으로 반복 등장해 과도한 페널티를 받는 샘플링 편향을 막기 위해 로짓에서 `log(Q(item))`을 빼는 **LogQ 보정**과 동일 상품 False Negative 마스킹을 적용합니다. 둘째, "블랙 울 코트"와 "네이비 양말"(Easy Negative)이 아니라 "블랙 울 코트"와 "블랙 패딩"(Semi-Hard Negative)을 구분하도록 오프라인 ANN에서 뽑은 Hard Negative를 혼합합니다.
 
 ```python
 # Production LogQ Sampling Bias Correction + In-Batch False Negative Masking
@@ -150,7 +150,7 @@ for ret, weight in self.retrievers:
 1. **희소한 의류 데이터와 Two-Tower 단독(`2.46%`)의 한계**: 77,915명 × 269,828건(사용자당 평균 3.46건)의 희소성에서는 Popularity가 높은 기준선이며, 78k `user_id_emb`가 8 에폭만에 충분히 수렴하기 어렵습니다. 여기에 LogQ 미적용 In-Batch Negative가 인기 상품을 과도하게 억누른 데다, T1 전체 단순 평균 프로필을 써 전체 Recall이 낮았습니다. 반면 인기도 억압 덕분에 신상품 구간(`Cold Recall@50 3.00%`)은 상대적으로 잘 버텼습니다.
 2. **Cold-Start 신상품 복원**: Popularity와 ALS는 시즌 신상품 1,541개에 대해 후보를 한 건도 올리지 못해 `0.00%`로 떨어집니다. 반면 `visual_multimodal`(`3.35%`)과 `two_tower`(`3.00%`)가 신상품 후보를 복원했습니다.
 3. **Multi-Channel Fusion의 트레이드오프**: `Recall@50` 최고치(`7.69%`, ALS 단독 대비 `+56.3%`)를 달성했지만, Warm 채널 RRF 합의 상품에 밀려 `Cold Recall@50`(`2.70%`)은 `visual_multimodal`(`3.35%`) 대비 약 19% 낮고 신상품 상위 순위(`Cold NDCG@10 0.0017`)도 낮습니다. 프로덕션 Stage 1 병합 단계에서는 Cold-Start 전용 슬롯 쿼터를 일부 예약해 Top-50 이탈을 막습니다. 남은 순위 정교화와 브랜드 쏠림(`Max Brand Share@10 23.6-26.5%`)은 3편(Stage 2)과 5편(Stage 3)에서 해결합니다.
-4. **지연과 운영 관측성**: 4개 채널 순차 호출 + RRF 병합 지연은 `p50 1.99 ms`, `p95 2.20 ms`입니다. 프로덕션 Stage 1에서는 단일 Recall 외에도 **채널별 고유 기여율(Unique Contribution Rate)**, **채널 간 Jaccard 중복률**, 그리고 **Funnel Recall Ceiling**(Stage 1 Top-200 밖 상품은 후속 단계에서 복구 불가)을 함께 모니터링합니다.
+4. **지연과 운영 관측성**: 4개 채널 순차 호출 + RRF 병합 지연은 `p50 1.99 ms`, `p95 2.20 ms`입니다. 프로덕션 Stage 1에서는 단일 Recall 외에도 **채널별 고유 기여율**, **채널 간 Jaccard 중복률**, 그리고 **Funnel Recall Ceiling**(Stage 1 Top-200 밖 상품은 후속 단계에서 복구 불가)을 함께 모니터링합니다.
 
 ---
 
@@ -184,10 +184,10 @@ def _in_session_visual_retrieve(self, session_item_ids: list[str], top_k: int = 
 
 1. **옵션, 사이즈 단위 품절("황금 사이즈 깨짐")**: 현재 `in_stock_global`은 SKU 전체 품절만 차단하지만, 실제 온, 오프라인 패션 커머스 현장에서는 인기 상품의 남성 L/XL이나 여성 S/M 등 주력 사이즈만 먼저 빠지는 경우가 흔합니다. 프로덕션에서는 로그인 사용자의 선호 사이즈가 등록된 경우 `size_in_stock_mask` 프리필터를 Stage 1에 적용하고, 미등록 사용자는 Stage 2/3의 `core_size_ratio` 패널티로 처리하는 2단계 방어를 씁니다.
 2. **시즌 드롭과 급상승 트렌드**: SS/FW 드롭, 블랙프라이데이 대형 세일, 인플루언서 착장 바이럴은 정적 T1 누적 인기도로 잡을 수 없습니다. 프로덕션 Stage 1에는 `1시간 / 6시간 / 24시간` 슬라이딩 윈도우 기반 **실시간 Trending 채널**과 **세션 공출현 그래프(Swing, Item2Vec, SASRec)** 채널을 함께 둡니다.
-3. **다중 스타일 취향(Centroid Collapse)**: 한 사용자가 미니멀 출근룩과 스트릿 주말룩을 동시에 소비하면 단일 평균 벡터(`mean(axis=0)`)가 두 스타일의 중간점으로 뭉개집니다. 대형 패션 몰은 **Multi-Interest User Tower** (MIND, ComiRec)로 사용자당 `K=3-4`개 관심 벡터를 뽑아 각각 검색한 뒤 병합합니다.
+3. **다중 스타일 취향과 Centroid Collapse**: 한 사용자가 미니멀 출근룩과 스트릿 주말룩을 동시에 소비하면 단일 평균 벡터(`mean(axis=0)`)가 두 스타일의 중간점으로 뭉개집니다. 대형 패션 몰은 **Multi-Interest User Tower** (MIND, ComiRec)로 사용자당 `K=3-4`개 관심 벡터를 뽑아 각각 검색한 뒤 병합합니다.
 4. **실시간 재고 CDC와 병렬 Fan-out 서빙**: 인기 드롭 품절 시 배치 인덱스 갱신을 기다리면 품절 노출 장애가 생깁니다. 주문 DB CDC(Pub/Sub, Kafka)로 Redis 비트셋이나 Vector Search 2.0 스트리밍 메타데이터를 5초 이내에 갱신합니다. 4개 채널은 비동기 병렬 Fan-out(`asyncio`, gRPC)으로 호출해 전체 지연을 `max(channel_p99) + merge`로 줄이고, `15 ms` 타임아웃을 넘긴 채널은 제외해 Graceful Degradation으로 응답합니다.
 
-### 3.3 Exact 행렬곱에서 근사 최근접 탐색(ANN)으로 넘어가는 시점
+### 3.3 Exact 행렬곱에서 ANN으로 넘어가는 시점
 
 현재 `style_models/retrieval.py`는 12,000 SKU × 512차원(약 24.6 MB) 규모이므로 NumPy Exact 행렬곱(`embeddings @ uvec`)으로 `1.15 ms`에 전수 탐색을 끝냅니다. 카탈로그 규모에 따라 검색 엔진 선택 기준이 달라집니다.
 
@@ -206,4 +206,4 @@ Exp 1에서 `multi_channel_fusion`은 `Recall@50 7.69%`로 가장 넓은 후보�
 1. **RRF 점수는 순위 역수 합입니다.** `sum(weight / (60 + rank))`는 채널 간 스케일 차이를 없애 후보를 합치는 데는 효과적이지만, 원본 코사인 유사도 크기 정보가 사라지고 실제 클릭 확률 `P(click|u, i, ctx)`로 보정되지 않습니다.
 2. **현재 시점 문맥과 개인 선호 제약이 빠져 있습니다.** Stage 1은 1월 겨울과 8월 여름을 구분하지 않고, 사용자의 평소 구매 가격대나 브랜드 친화도, 주력 사이즈 가용 비율도 반영하지 못합니다.
 
-다음 3편에서는 Stage 1이 건져 올린 후보군에 시점 누수를 차단한 19개 피처를 결합해 LightGBM으로 랭킹을 수행합니다. 이어서 Isotonic 확률 보정의 수학적 메커니즘과 Gain `0.0%` 피처 진단, Multi-Task 확장, 그리고 Training-Serving Skew 대응까지 Stage 2 전체 설계를 다룹니다.
+다음 3편에서는 Stage 1 후보군에 시점 누수를 차단한 19개 피처를 결합해 LightGBM 랭킹과 Isotonic 확률 보정을 적용하고, 피처 진단과 Multi-Task 확장, Training-Serving Skew 대응까지 Stage 2 설계를 다룹니다.

@@ -41,7 +41,7 @@ seriesOrder: 1
 
 ### 1.1 재현한 4가지 한국 리테일 마찰
 
-1. **PG 웹훅 중복 적재와 1:N 조인 팬아웃(Fan-out)**: `2026-08-15` 광복절 빅세일 피크 타임에 온라인 자사 앱(`own_app`) 결제 웹훅이 타임아웃 재전송되면서 `raw_orders`에 18개 주문, 24개 중복 행이 쌓였습니다. 중복을 제거하지 않고 `raw_order_items`와 조인하면 주문 총액과 GMV가 정확히 `4,535,000원` 과대계상됩니다.
+1. **PG 웹훅 중복 적재와 1:N 조인 팬아웃**: `2026-08-15` 광복절 빅세일 피크 타임에 온라인 자사 앱(`own_app`) 결제 웹훅이 타임아웃 재전송되면서 `raw_orders`에 18개 주문, 24개 중복 행이 쌓였습니다. 중복을 제거하지 않고 `raw_order_items`와 조인하면 주문 총액과 GMV가 정확히 `4,535,000원` 과대계상됩니다.
 2. **구정책 폐기와 부가가치세법, 사내 관리회계 귀속 시점 분리**:
    * **공급가액 산출 (세법 기준)**: 2025년 구정책(`deprecated`)은 UTC 결제일, VAT 포함 실결제액을 매출로 잡았습니다. 2026년 현행 정책(`stable`, `human-reviewed`)은 자사 부담 쿠폰을 선차감한 뒤 `NUMERIC '1.1'`로 나누고 원 단위 반올림(`ROUND_HALF_AWAY_FROM_ZERO`)을 적용합니다. 부가가치세법 조항 근거와 세부 산식은 3.2절에서 다룹니다.
    * **3축 귀속 시점 (사내 관리회계 기준)**: 주문일(`ordered_at` KST) GMV, 구매확정일(`raw_order_items.confirmed_at` KST) 수익 인식(교차월 83건 포함), 환불완료일(`completed_date`) 반품 차감으로 축을 나눕니다.
@@ -49,7 +49,7 @@ seriesOrder: 1
 3. **미승인 초안 메모의 혼입**: 2026년 Q4 블랙프라이데이 무료반품 확대와 네이버 스마트스토어 플랫폼 쿠폰 회계 변경을 검토하는 내부 메모가 `status: draft` 및 `verified.at < generated.at`(`unverified`) 상태로 저장소에 공존합니다.
 4. **3단계 공급망 계층과 공용 배터리 셀 연쇄 품질 이슈**:
    * 지주회사(`SUP-HOLD-01`) 산하 OEM(`SUP-OEM-01`)의 `SKU-ELEC-001`(에어버즈 프로 2)에서 8월 고위험 불량(`defective`, `claim_severity = 'high'`) 반품 16건이 발생했습니다.
-   * 결함 배터리 셀 로트(`COMP-BATT-L9`)는 형제 자회사(`SUP-SUB-02`)의 `SKU-LIV-001`과 산하 OEM(`SUP-OEM-03`)의 `SKU-LIV-002`에도 탑재됩니다. 두 공용 부품 SKU의 8월(KST) 온라인 미확정(`paid`) VIP 주문 12건(VIP 고객 12명)이 노출되어 있으며, 이 관계는 6편 그래프DB(Blast Radius)에서 추적합니다.
+   * 결함 배터리 셀 로트(`COMP-BATT-L9`)는 형제 자회사(`SUP-SUB-02`)의 `SKU-LIV-001`과 산하 OEM(`SUP-OEM-03`)의 `SKU-LIV-002`에도 탑재됩니다. 두 공용 부품 SKU의 8월(KST) 온라인 미확정(`paid`) VIP 주문 12건(VIP 고객 12명)이 노출되어 있으며, 이 관계는 6편 그래프DB에서 추적합니다.
 
 | 2026년 8월 VAT 원 단위 처리 대안 | 사내 기준 (`ROUND_HALF_AWAY_FROM_ZERO`) 대비 차이 (`대안 - 사내 기준`) | 실무 해석 |
 | :--- | :--- | :--- |
@@ -74,7 +74,7 @@ seriesOrder: 1
 
 **BigQuery `AGENTS` 데이터셋 (정형 계층 SSOT)**
 
-* 물리 테이블, 컬럼 스키마, 테이블 그레인(grain), 기본키, 외래키, 모델 간 DAG 계보, 저카디널리티 enum 목록, 그리고 SQL 위생 규칙(중복 제거, 마트 우선 조회)을 담당합니다.
+* 물리 테이블, 컬럼 스키마, 테이블 그레인, 기본키, 외래키, 모델 간 DAG 계보, 저카디널리티 enum 목록, 그리고 SQL 위생 규칙(중복 제거, 마트 우선 조회)을 담당합니다.
 * 정책 개정 이력이나 장애 상세 서술은 넣지 않습니다.
 
 **Cloud Storage `OKF v0.3` 번들 (비정형 계층 SSOT)**
@@ -126,7 +126,7 @@ seriesOrder: 1
 리테일 SQL에서 가장 흔한 오류는 두 가지입니다. `raw_orders`와 `raw_order_items`를 중복 제거 없이 조인해 주문 금액이 부풀어 오르는 팬아웃 오류와, 교차월 반품을 원 주문월에서 잘못 차감하는 오류입니다. 구오글스토어의 회계 계약은 네 가지 규칙으로 고정했습니다.
 
 1. **선중복제거 후 1:N 조인**:
-   * `raw_orders`는 불변(append-only) PG 웹훅 로그입니다. `raw_order_items`와 조인하기 전에 `QUALIFY ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC, order_event_id DESC) = 1`로 정규 주문 1건만 추립니다.
+   * `raw_orders`는 append-only PG 웹훅 로그입니다. `raw_order_items`와 조인하기 전에 `QUALIFY ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC, order_event_id DESC) = 1`로 정규 주문 1건만 추립니다.
    * 주문 헤더 금액(`gross_order_amount_krw` 등)은 부분취소 전 최초 주문 기준이며 아이템 전체 안분 합계와 일치합니다. 매출, GMV 집계 시에는 반드시 `raw_order_items.item_status` 필터를 적용합니다.
 2. **부가가치세법 제29조 제3, 5항, 제30조(공급가액)와 사내 관리회계 귀속 시점 분리**:
    * **공급가액 산출 (세법 기준)**: 자사 부담 쿠폰(`item_company_coupon_krw`) 선차감과 환입(반품) 차감은 부가가치세법 제29조 제5항 제1, 2호에 따릅니다. 공급가액 역산은 제29조 제3항, 제30조(불분명 시 제29조 제7항 100/110)를 기준으로 `NUMERIC '1.1'`과 사내 반올림(`ROUND_HALF_AWAY_FROM_ZERO`)을 적용합니다.

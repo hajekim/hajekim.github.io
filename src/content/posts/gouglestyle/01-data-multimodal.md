@@ -19,9 +19,9 @@ series: gouglestyle
 seriesOrder: 1
 ---
 
-실제 의류 데이터로 추천 파이프라인을 돌려보면 문서 설계 단계에서 놓치기 쉬운 데이터 구조와 평가 방식의 문제가 먼저 드러납니다. Random 8:2 분할로 학습한 추천 모델은 미래 구매 이력과 인기 편향이 학습 셋에 스며들어 오프라인 지표가 과대평가됩니다. 반대로 실제 패션 커머스 현장에서는 매주 수백 개의 신상품(Cold-Start SKU)이 입고되고, 계절이 바뀔 때마다 여름 반팔에서 겨울 패딩으로 수요가 이동하며, 인기 상품의 주력 사이즈가 수시로 품절됩니다.
+실제 의류 데이터로 추천 파이프라인을 돌려보면 문서 설계 단계에서 놓치기 쉬운 데이터 구조와 평가 방식의 문제가 먼저 드러납니다. Random 8:2 분할로 학습한 추천 모델은 미래 구매 이력과 인기 편향이 학습 셋에 스며들어 오프라인 지표가 과대평가됩니다. 반대로 실제 패션 커머스 현장에서는 매주 수백 개의 Cold-Start 신상품이 입고되고, 계절이 바뀔 때마다 여름 반팔에서 겨울 패딩으로 수요가 이동하며, 인기 상품의 주력 사이즈가 수시로 품절됩니다.
 
-구오글스토어(B2E 7편)와 구오글샵(B2C 6편)에 이어 **구오글스타일(GougleStyle)** 시리즈에서는 같은 리테일 도메인 위에 패션 의류 AI 추천 시스템을 구축하고 테스트합니다. 동반 레포지토리 [`blog-labs/gougle-style`](https://github.com/hajekim/blog-labs/tree/main/gougle-style)을 기준으로 ML 모델(ALS, Two-Tower, LightGBM), Decision Model(Contextual Bandit, 다목적 슬레이트 최적화), 멀티모달 및 LLM 모델, 그리고 실시간 서빙 아키텍처의 역할을 나누어 실험으로 확인합니다. 1편에서는 **4-Window 시계열 분할과 3종 누수 차단**, **한국 패션 도메인 제약 오버레이 구현**, **공개 데이터셋과 한국 패션 실무 간 경계**, 그리고 **OpenCLIP Late Fusion과 Vertex AI Gemini Embedding 2 비교 결과**를 다룹니다.
+구오글스토어(B2E 7편)와 구오글샵(B2C 6편)에 이어 **구오글스타일(GougleStyle)** 시리즈에서는 같은 리테일 도메인 위에 패션 의류 AI 추천 시스템을 구축하고 테스트합니다. 이번 1편에서는 [`blog-labs/gougle-style`](https://github.com/hajekim/blog-labs/tree/main/gougle-style) 코드를 기준으로 4-Window 시계열 분할과 한국 패션 도메인 오버레이, OpenCLIP과 Vertex AI Gemini Embedding 2 멀티모달 임베딩 비교 결과를 정리합니다.
 
 <!--more-->
 
@@ -36,7 +36,7 @@ seriesOrder: 1
 | **시각적 유사성** | 텍스트 제목만으로는 핏, 소재, 실루엣, 컬러 톤 구분 불가 | 오프라인 멀티모달 임베딩 + Stage 1 Visual 벡터 검색 |
 | **뚜렷한 계절성** | 1월 영하 날씨에 여름 린넨 셔츠 노출 시 클릭률, 신뢰도 동시 하락 | 서울 월별 기온표 기반 `season_fit` 피처 + Stage 2/3 반영 |
 | **짧은 수명과 Cold-Start 비중** | 매 시즌 신상품은 클릭, 구매 이력이 0건이라 협업 필터링 후보에서 제외 | Visual/Two-Tower 후보 복원 + Stage 3 Bandit 탐색 쿼터 |
-| **브랜드, 마진, 품절 제약** | 클릭 확률(CTR) 1위 상품만 나열하면 한 브랜드 도배, 저마진 편중, 품절 노출 발생 | Stage 1 품절 Hard Filter + Stage 3 다목적 슬레이트 최적화 |
+| **브랜드, 마진, 품절 제약** | 클릭률(CTR) 1위 상품만 나열하면 한 브랜드 도배, 저마진 편중, 품절 노출 발생 | Stage 1 품절 Hard Filter + Stage 3 다목적 슬레이트 최적화 |
 
 이 네 가지 문제를 단일 모델 하나로 풀려고 하면 모델이 무거워지거나 목표가 충돌합니다. 구오글스타일 파이프라인은 역할을 네 단계로 분리합니다.
 
@@ -150,10 +150,10 @@ def build_item_business_overlay(item_id: str, title: str, category: str, price_u
 | **타임스탬프 시차** | Amazon 리뷰 작성 시점(실제 구매보다 1-4주 지연) | 주문 결제 및 클릭 실시간 이벤트 로그(계절성 노이즈 제거) |
 | **계절 선행 구매와 일교차** | 서울 월평균 기온(`SEOUL_MONTHLY_TEMP_C`) 단일 매핑 | 환절기 2-4주 선행 구매(8월 말 FW 오픈), 봄/가을 10-15°C 일교차 레이어링 수요 |
 | **사이즈 체계와 반품률** | `S/M/L/XL` 일괄 적용 + M/L 보유율(`core_size_ratio`) | 여성 FREE/44-66, 스니커즈 5 mm 단위(`260-275 mm`), 잡화 무사이즈 분기 및 예상 반품률(15-30%) 차감 |
-| **추천 관계 유형** | 유사 상품(Substitute) 중심 추천 + LLM 코디 텍스트 | 상의, 하의, 아우터 조합(Complementary/Outfit) 그래프 및 스냅, 룩북 연계 |
+| **추천 관계 유형** | 유사 상품 중심 추천 + LLM 코디 텍스트 | 상의, 하의, 아우터 조합(Outfit) 그래프 및 스냅, 룩북 연계 |
 | **퍼널 시그널과 프로모션** | `rating >= 3.0` 단일 암묵적 양성 라벨 | 노출 → 클릭 → 체류/스와이프 → 찜 → 장바구니 → 미반품 구매확정 다중 퍼널, 시즌오프/광고(CPC) 블렌딩 |
 
-특히 한국 패션 플랫폼에서는 8월 말부터 겨울 패딩과 FW 아우터 검색이 급증하는 **2-4주 선행 구매(Pre-season)** 패턴이 뚜렷합니다. 프로덕션 환경에서는 정적 월평균 기온표만 쓰지 않고 최근 7일 검색 및 클릭의 계절 급상승 비율을 함께 투입하며, 리뷰 시점이 아닌 장바구니 담기와 결제 완료 이벤트를 학습 타깃으로 사용합니다.
+특히 한국 패션 플랫폼에서는 8월 말부터 겨울 패딩과 FW 아우터 검색이 급증하는 **2-4주 선행 구매** 패턴이 뚜렷합니다. 프로덕션 환경에서는 정적 월평균 기온표만 쓰지 않고 최근 7일 검색 및 클릭의 계절 급상승 비율을 함께 투입하며, 리뷰 시점이 아닌 장바구니 담기와 결제 완료 이벤트를 학습 타깃으로 사용합니다.
 
 ---
 
@@ -161,7 +161,7 @@ def build_item_business_overlay(item_id: str, title: str, category: str, price_u
 
 패션 추천에서 멀티모달 임베딩은 Cold-Start 신상품을 메타데이터와 함께 개인화 복원하는 핵심 신호입니다. 사용자가 최근에 본 코트나 니트 이미지의 평균 벡터로 유사한 실루엣과 컬러의 신상품을 찾아냅니다.
 
-[`style_data/multimodal.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_data/multimodal.py)는 16-스레드 `ThreadPoolExecutor`로 의류 썸네일을 `224x224` JPEG(quality 85, `> 256 B` 유효성 확인)로 캐싱해 `12,000` SKU 중 `11,952`건(커버리지 `99.6%`)을 확보했습니다. 로컬 OpenCLIP(`ViT-B-32/laion2b_s34b_b79k`, 512차원)도 이미지 단독이 아니라 상품 텍스트(`brand`, `title`, `category`, `garment_season`) 벡터와 이미지 벡터를 각각 L2 정규화한 뒤 `0.65 * img + 0.35 * text` **가중합**(Late Fusion)으로 결합합니다. 이미지가 누락된 48건(`0.4%`)은 텍스트 벡터로 자동 폴백합니다.
+[`style_data/multimodal.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_data/multimodal.py)는 16-스레드 `ThreadPoolExecutor`로 의류 썸네일을 `224x224` JPEG(quality 85, `> 256 B` 유효성 확인)로 캐싱해 `12,000` SKU 중 `11,952`건(커버리지 `99.6%`)을 확보했습니다. 로컬 OpenCLIP(`ViT-B-32/laion2b_s34b_b79k`, 512차원)도 이미지 단독이 아니라 상품 텍스트(`brand`, `title`, `category`, `garment_season`) 벡터와 이미지 벡터를 각각 L2 정규화한 뒤 `0.65 * img + 0.35 * text` **Late Fusion**으로 결합합니다. 이미지가 누락된 48건(`0.4%`)은 텍스트 벡터로 자동 폴백합니다.
 
 ```python
 # style_data/multimodal.py: OpenCLIP Late Fusion (0.65 image + 0.35 text) vs Vertex Native Multimodal
@@ -214,7 +214,7 @@ python3 -m style_data.dataset_builder
 python3 -m eval.run_exp1_retrieval   # OpenCLIP 11,952장 자동 인코딩 및 Stage 1 벤치마크
 ```
 
-다음 2편에서는 여기서 구축한 4-Window 데이터셋과 11,952장 실제 의류 멀티모달 임베딩을 바탕으로 Stage 1 4-Channel 후보 추출기(Popularity, Implicit ALS, OpenCLIP Visual, PyTorch Two-Tower)의 코드 구현, Cold-Start Item 및 Cold-Start User(비로그인 인세션) 복원 전략, 그리고 후보 추출 벤치마크(Exp 1) 결과를 분석합니다.
+다음 2편에서는 이 4-Window 데이터셋과 11,952장 멀티모달 임베딩을 바탕으로 Stage 1 4-Channel 후보 추출기 구현과 Cold-Start 복원 벤치마크 결과를 살펴봅니다.
 
 ---
 

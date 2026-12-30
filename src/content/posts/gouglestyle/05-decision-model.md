@@ -19,9 +19,9 @@ series: gouglestyle
 seriesOrder: 5
 ---
 
-정확도가 높고 확률 보정까지 마친 Stage 2 LightGBM 랭커가 있더라도, 클릭 확률(`P(click)`) 1위부터 10위까지를 그대로 화면에 뿌리는 탐욕적(Greedy CTR) 방식은 패션 커머스 운영에서 곧바로 한계에 부딪힙니다. 과거 클릭 데이터가 쌓인 인기 브랜드만 상단을 독점하고, 막 입고된 시즌 Cold-Start 신상품은 클릭 확률 추정치가 낮아 노출 기회가 0%로 고착됩니다. 또한 클릭은 잘 나오지만 마진이 박하거나 주력 사이즈(M, L)가 결품 직전인 상품이 상단을 차지해 실제 수익성과 구매 전환율이 함께 떨어집니다.
+정확도가 높고 확률 보정까지 마친 Stage 2 LightGBM 랭커가 있더라도, 클릭 확률(`P(click)`) 1위부터 10위까지를 그대로 화면에 뿌리는 Greedy CTR 방식은 패션 커머스 운영에서 곧바로 한계에 부딪힙니다. 과거 클릭 데이터가 쌓인 인기 브랜드만 상단을 독점하고, 막 입고된 시즌 Cold-Start 신상품은 클릭 확률 추정치가 낮아 노출 기회가 0%로 고착됩니다. 또한 클릭은 잘 나오지만 마진이 박하거나 주력 사이즈(M, L)가 결품 직전인 상품이 상단을 차지해 실제 수익성과 구매 전환율이 함께 떨어집니다.
 
-5편에서는 **예측**과 **의사결정**을 분리하는 Stage 3 Decision Model([`style_decision/`](https://github.com/hajekim/blog-labs/tree/main/gougle-style/style_decision))의 수식과 구현 코드를 살펴봅니다. 이어서 `Held-Out T4` 600세션 시뮬레이션 결과(Exp 4)와 프로덕션 평가를 위한 **반사실 평가(OPE: DM, IPS, SNIPS, DR)**, **온라인 A/B 가드레일** 설계를 다룹니다.
+5편에서는 예측과 의사결정을 분리하는 Stage 3 Decision Model([`style_decision/`](https://github.com/hajekim/blog-labs/tree/main/gougle-style/style_decision))의 구현 코드와 `Held-Out T4` 600세션 시뮬레이션 결과, 반사실 평가(OPE)와 온라인 A/B 가드레일 설계를 정리합니다.
 
 <!--more-->
 
@@ -79,7 +79,7 @@ class ThompsonSamplingBandit:
         return float(np.dot(sampled_theta, x))
 ```
 
-구현에서 다섯 가지 실무 디테일이 중요합니다.
+구현 시 짚고 넘어갈 다섯 가지 디테일이 있습니다.
 
 1. **`bandit_bonus` 구성 차이**: [`style_decision/simulator.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_decision/simulator.py)에서 `linucb_slate`는 점추정치 `mean`을 버리고 순수 불확실성 보너스($\ge 0$)만 `bandit_bonus`에 넣어 Stage 2 `calibrated_ctr` 이중 반영을 막습니다. 반면 `thompson_slate`는 사후 분포 샘플 점수 $\tilde{\theta}_t^\top x$(음수 가능)를 그대로 넣기 때문에 Exp 4에서는 `v_scale=0.22`를 `alpha=0.40`보다 보수적으로 설정했습니다.
 2. **세션 단위 1회 샘플링**: Linear Thompson Sampling은 **의사결정/세션당 $\tilde{\theta}_t$를 1회만 샘플링**해 전체 후보에 공유해야 합니다. 그래야 후보 간 공분산 상관관계가 유지되고 요청당 불필요한 공분산 분해 비용(45-60회 반복)을 피할 수 있습니다.
@@ -171,7 +171,7 @@ def multi_objective_slate_optimize(
 
 ### 3.1 반합성 PBM Oracle 시뮬레이터 설계
 
-오프라인 정적 로그만으로는 Bandit의 탐색-활용(Explore-Exploit) 루프를 평가할 수 없으므로, [`style_decision/simulator.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_decision/simulator.py)와 [`eval/run_exp4_decision.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/run_exp4_decision.py)에 Position-Based Examination(`1 / log2(rank + 1)`) 기반 **반합성 온라인 Bandit 시뮬레이터**를 구현했습니다. 3편에서 학습, 보정한 누수 없는 LightGBM을 입력으로 연결해 `Held-Out T4` 600세션을 순차 실행했습니다(4개 정책 × 600세션, 총 2,400회 의사결정 전체 소요 시간 `1.86초`, 의사결정당 `< 1 ms`, `min_cold_start_slots=2` 적용).
+오프라인 정적 로그만으로는 Bandit의 탐색-활용 루프를 평가할 수 없으므로, [`style_decision/simulator.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_decision/simulator.py)와 [`eval/run_exp4_decision.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/run_exp4_decision.py)에 Position-Based Examination(`1 / log2(rank + 1)`) 기반 **반합성 온라인 Bandit 시뮬레이터**를 구현했습니다. 3편에서 학습, 보정한 누수 없는 LightGBM을 입력으로 연결해 `Held-Out T4` 600세션을 순차 실행했습니다(4개 정책 × 600세션, 총 2,400회 의사결정 전체 소요 시간 `1.86초`, 의사결정당 `< 1 ms`, `min_cold_start_slots=2` 적용).
 
 - **후보 풀 구성**: 세션당 Stage 1 Fusion Top-45를 가져오되, 신상품 후보가 4개 미만(`cold_in_pool < 4`)이면 재고 있는 Cold-Start 상품을 보충해 최소 4개 신상품 후보를 보장합니다.
 - **Oracle 클릭 확률 수식**:
@@ -193,7 +193,7 @@ def multi_objective_slate_optimize(
 2. **MMR의 한계와 Decision Model의 다목적 개선**: `mmr_diversity`는 `Unique Brands@10` 최고(`9.31`)와 `최대 브랜드 점유율` 최저(`0.155`)를 기록했지만, 시각 다양성만 쫓다가 마진, 계절, 결품을 놓쳐 CTR(`0.4283`)과 Regret(`0.0631`)이 4개 정책 중 가장 나빴습니다. 반면 `linucb_slate`는 세션당 CTR(`0.4350 → 0.4533`, `+4.2%`), 세션당 기대 마진(`0.1435 → 0.1808`, **+26.0%**), `Season-Fit@10`(`0.6752 → 0.9508`, **+0.276**)을 동시에 개선했습니다.
 3. **주력 사이즈 결품 노출 92.7% 감소 및 최저 Regret**: 결품 위험 상품 노출률이 `2.47%`에서 `0.18%`로 줄었고, `thompson_slate`가 가장 낮은 평균 클릭 Regret(`0.0499`)을 기록했습니다.
 
-> **시뮬레이션 해석 한계**: 위 Oracle 수식은 협업 필터링 랭커가 과소평가한 계절 적합도, 주력 사이즈 가용성, 신상품 시각 유사도를 보상에 직접 반영하므로 슬레이트 최적화기에 유리하게 작용합니다. 실제 온라인 A/B 테스트에서는 신상품 20% 쿼터(`min_cold_start_slots=2`)를 강제할 때 단기 탐색 CTR 비용(Exploration Tax)이 발생할 수 있으므로 온라인 가드레일과 함께 쿼터 비중을 점진적으로 조정합니다.
+> **시뮬레이션 해석 한계**: 위 Oracle 수식은 협업 필터링 랭커가 과소평가한 계절 적합도, 주력 사이즈 가용성, 신상품 시각 유사도를 보상에 직접 반영하므로 슬레이트 최적화기에 유리하게 작용합니다. 실제 온라인 A/B 테스트에서는 신상품 20% 쿼터(`min_cold_start_slots=2`)를 강제할 때 단기 Exploration Tax가 발생할 수 있으므로 온라인 가드레일과 함께 쿼터 비중을 점진적으로 조정합니다.
 
 ---
 
@@ -231,4 +231,4 @@ $$
 
 패션 커머스 온라인 A/B 테스트에서는 두 가지 통계 이슈를 추가로 관리합니다. 첫째, Treatment 그룹이 인기 SKU의 마지막 M/L 사이즈를 소진하면 Control 그룹도 품절을 겪는 **재고 경합** (SUTVA 위반)이 발생하므로, 한정 드롭 테스트에서는 단순 사용자 분할 대신 Switchback나 클러스터 분할을 검토합니다. 둘째, CTR은 2-3일이면 유의성에 도달하지만 마진과 반품률은 분산이 크고 7-14일 지연이 있으므로, 실험 전 공변량을 활용하는 **CUPED** 분산 축소와 최소 2주 관측 기간(`5% → 20% → 50%` 단계적 램프업)을 둡니다.
 
-다음 6편에서는 지금까지 구축한 4-Stage 전체를 하나로 묶는 FastAPI 실시간 서빙 계약을 다룹니다. 이어서 Hot SKU 쓰기 경합을 해소한 Memorystore(Redis) + Cloud Firestore + BigQuery 참조 아키텍처, 벤더 중립 멀티클라우드 블루프린트, 그리고 월 100만에서 1억 요청까지 규모별 TCO 매트릭스를 정리합니다.
+다음 6편에서는 4-Stage 전체를 묶는 FastAPI 실시간 서빙 계약과 Memorystore(Redis), Firestore, BigQuery 기반 참조 아키텍처, 규모별 TCO 매트릭스를 정리합니다.

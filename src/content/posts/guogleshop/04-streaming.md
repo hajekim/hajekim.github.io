@@ -26,7 +26,7 @@ seriesOrder: 4
 
 아무리 정확한 검색과 정산 엔진을 붙여도 고객이 "성수점 픽업 가능해?"라고 물은 뒤 **11초 동안 아무 반응 없는 빈 화면**을 쳐다보고 있어야 한다면 B2C 커머스 전환율이 크게 떨어집니다. 초기 프로토타입에서 흔히 나오는 실수 세 가지가 여기에 집중됩니다. 첫째는 SSE 엔드포인트를 만들어 놓고 내부에서는 에이전트가 끝날 때까지 응답 전체를 버퍼링했다가 마지막에 한꺼번에 쏘는 "가짜 스트리밍"입니다. 둘째는 단순 상품 탐색과 고위험 보안, 반품 CS 질의를 똑같은 무거운 추론 설정으로 처리해 지연과 비용을 모두 낭비하는 구조입니다. 셋째는 프로세스 메모리 `InMemorySaver`를 그대로 Cloud Run에 올려 인스턴스가 2개로 늘어나는 순간 멀티턴 대화 맥락이 사라지는 문제입니다.
 
-4편에서는 [`shop_agent/graph_agent.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_agent/graph_agent.py), [`shop_agent/session_store.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_agent/session_store.py), [`shop_agent/tools.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_agent/tools.py), [`shop_api/app.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_api/app.py), 그리고 [`frontend/src/App.jsx`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/frontend/src/App.jsx)의 구현을 설명합니다. **B2E와 B2C의 LangChain + LangGraph 단일 스택 통일 근거**, **결정론 REST + Typed SSE 이중 채널과 A2UI 1.0 비교**, **도구 기반 동적 에스컬레이션 `StateGraph`**(`intent_router` → `agent <-> ToolNode` → `tool_escalator` → `output_guard`) 실시간 스트리밍, 그리고 멀티 인스턴스 `FirestoreCheckpointSaver`와 5턴 연속 쇼핑 테스트 결과를 살펴봅니다.
+이번 4편에서는 [`shop_agent/graph_agent.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_agent/graph_agent.py), [`shop_agent/session_store.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_agent/session_store.py), [`shop_agent/tools.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_agent/tools.py), [`shop_api/app.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_api/app.py), [`frontend/src/App.jsx`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/frontend/src/App.jsx) 구현을 따라갑니다. 결정론 REST + Typed SSE 이중 채널 구조와 A2UI 1.0 비교를 시작으로, B2E와 동일한 LangChain + LangGraph 단일 스택 위에서 도구 기반 동적 에스컬레이션 `StateGraph`(`intent_router` → `agent <-> ToolNode` → `tool_escalator` → `output_guard`) 실시간 스트리밍과 멀티 인스턴스 `FirestoreCheckpointSaver` 5턴 테스트 결과를 정리합니다.
 
 <!--more-->
 
@@ -62,7 +62,7 @@ B2C 쇼핑몰에 AI를 도입할 때 모든 UI 조작(상품 수량 `+1`, 쿠폰
 
 ### 1.2 A2UI 1.0 표준 vs 도메인 고정 Typed SSE 비교
 
-Generative UI를 설계할 때 **A2UI 1.0**(선언적 Agent-to-UI 오픈 프로토콜)과 도메인 고정 Typed SSE 중 어느 쪽을 선택할지 판단 기준이 필요합니다. 두 방식은 우열 관계가 아니라 서비스 복잡도와 다중 에이전트 연동 범위에 따른 선택지입니다.
+Generative UI를 설계할 때 **A2UI 1.0**(선언적 Agent-to-UI 오픈 프로토콜)과 도메인 고정 Typed SSE 중 어느 쪽을 선택할지 판단 기준이 필요합니다. 두 방식은 서비스 복잡도와 다중 에이전트 연동 범위에 따라 선택합니다.
 
 | 비교 항목 | A2UI 1.0 (선언적 컴포넌트 프로토콜) | 구오글샵 Typed SSE (6종 고정 도메인 카드) |
 | :--- | :--- | :--- |
@@ -130,7 +130,7 @@ FastAPI 응답 헤더에는 `"Cache-Control": "no-cache"`와 `"X-Accel-Buffering
 
 ### 2.2 체감 지연 Before → After 측정 결과 (서울 Firestore + LangGraph)
 
-아래 8개 핵심 케이스 표는 초기 키워드 라우터 기준선 측정치입니다. 2절의 도구 기반 에스컬레이션(`tool_escalation`)으로 전환하면 승격 턴에 2홉 지연이 추가되는 트레이드오프가 발생하며, 이 비교 수치는 5편 실험 5에서 다룹니다.
+아래 2.2절 표와 4절 5턴 테스트는 모두 초기 키워드 라우터 기준선 측정치입니다. 2절의 도구 기반 에스컬레이션(`tool_escalation`)으로 전환하면 승격 턴에 2홉 지연이 추가되는 트레이드오프가 발생하며, 이 비교 수치는 5편 실험 5에서 다룹니다.
 
 | 지표 (8개 핵심 B2C + 레드팀 케이스) | 버퍼링 (`3.8-flash` 기본) | 실시간 SSE (`3.8-flash low`) | 실시간 SSE (`hybrid_router_langgraph`) | 실시간 SSE (`hybrid_router_helium`) | 버퍼링 대비 변화 (`hybrid` / `helium`) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -188,7 +188,7 @@ def _drop_oldest_complete_turn(messages: list[Any]) -> list[Any]:
 
 ## 4. 5턴 크로스 인스턴스 영속 체크포인터 테스트 및 실제 UI 캡처
 
-[`eval/run_perf_and_tiering_ablation.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/run_perf_and_tiering_ablation.py)의 `run_5turn_cross_instance_journey()`는 매 턴마다 **새로운 `FirestoreCommerceRepository`와 새로운 LangGraph 컴파일 그래프를 생성**해 Cloud Run 오토스케일링으로 매 요청이 다른 컨테이너에 떨어지는 상황을 그대로 재현했습니다. (아래 5턴 기준선과 2.2절 표는 5편에서 도구 기반 에스컬레이션으로 전환하기 전 초기 키워드 라우터 기준 측정치입니다.)
+[`eval/run_perf_and_tiering_ablation.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/run_perf_and_tiering_ablation.py)의 `run_5turn_cross_instance_journey()`는 매 턴마다 **새로운 `FirestoreCommerceRepository`와 새로운 LangGraph 컴파일 그래프를 생성**해 Cloud Run 오토스케일링으로 매 요청이 다른 컨테이너에 떨어지는 상황을 그대로 재현했습니다.
 
 | 턴 | 고객 요청 (매 턴 신규 컨테이너 인스턴스) | 라우팅 모델 | 통과 | 첫 피드백 | TTFT | 전체 지연 | 방출된 UI 카드 |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -206,10 +206,10 @@ def _drop_oldest_complete_turn(messages: list[Any]) -> list[Any]:
 
 ---
 
-## 5. 4편 핵심 정리 및 다음 편 예고
+## 5. 정리
 
 1. 이중 채널 분리 + 도구 기반 동적 에스컬레이션 `StateGraph`로 70% 커머스 조작은 `0원` REST 레인으로 빼냈습니다. 남은 30% 대화 트래픽은 `intent_router` → `agent <-> ToolNode`(`normalize_channel_id`, `MAX_TOOL_ROUNDS=5`) → `tool_escalator`(도구, 악성 UGC 감지 시 2티어 자동 승격) → 일반화 `output_guard`로 제어합니다.
-2. LangGraph `astream(stream_mode=["messages", "updates"])` + 선행 `ui_card` + `X-Accel-Buffering: no`로 초기 키워드 라우터 기준 첫 피드백 p50을 `11.3초`에서 `3.01초`(`hybrid_router_langgraph`, -73.4%)와 `2.44초`(`hybrid_router_helium`, -78.5%)까지 단축했습니다(도구 기반 에스컬레이션의 2홉 승격 지연 비교는 5편 실험 5에서 다룹니다).
+2. LangGraph `astream(stream_mode=["messages", "updates"])` + 선행 `ui_card` + `X-Accel-Buffering: no`로 첫 피드백 p50을 `11.3초`에서 `3.01초`(`hybrid_router_langgraph`, -73.4%)와 `2.44초`(`hybrid_router_helium`, -78.5%)까지 단축했습니다.
 3. `FirestoreCheckpointSaver` + `durability="exit"`로 턴당 Firestore 쓰기를 1회로 압축해 단일 문서 동시 쓰기 경합을 해소하고, 2티어 모델이 교차하는 5턴 멀티 인스턴스 쇼핑 대화(`5/5 PASS`)를 확인했습니다.
 
 다음 [5편: 4중 보안 검증, 힐클라이밍과 유닛 이코노믹스](/guogleshop/05-redteam-perf/)에서는 이 LangGraph 런타임 위에서 수행한 **적대적 레드팀 보안 방어 Ablation**(실험 3: `v0` → `v1` → `v2`), **Gemini 3.x, Gemini 4 Hydrogen, Gemini Helium을 포함한 9개 프로파일 성능, 2티어 라우팅 Ablation**(실험 4), **Dev 12문항 + 사전 동결 제로 컨텍스트 Holdout 12문항 96턴 프롬프트, 라우터 힐클라이밍**(실험 5), 그리고 실제 측정치로 산출한 **월 100만 인터랙션 B2C 유닛 이코노믹스**를 공개합니다.

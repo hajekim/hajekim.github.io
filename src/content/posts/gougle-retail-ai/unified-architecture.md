@@ -27,7 +27,7 @@ seriesOrder: 7
 
 <!--more-->
 
-세 시리즈의 아키텍처, 신뢰 경계, 크로스 플레인 계약, 13개 클라우드 서비스 매핑, 장애 격리, 신원 연합과 개인정보보호법(PIPA) 거버넌스, 측정한 지연과 비용 수치를 하나의 3-Plane 구조로 묶어 정리합니다. 세 레포의 소스 트리를 복제하지 않고 아키텍처 블루프린트, 실행 가능한 경계 계약(`contracts/`), 단일 매니페스트(`resources/platform_manifest.json`), 최소 권한 Terraform(`infra/terraform/`)만 모은 통합 허브 레포([`blog-labs/gougle-retail-ai`](https://github.com/hajekim/blog-labs/tree/main/gougle-retail-ai))가 기준입니다.
+이 글에서는 경계 계약(`contracts/`)과 단일 매니페스트, 최소 권한 Terraform만 모은 통합 허브 레포([`blog-labs/gougle-retail-ai`](https://github.com/hajekim/blog-labs/tree/main/gougle-retail-ai))를 기준으로 세 시스템을 하나의 3-Plane 구조로 묶는 설계와 측정 수치를 정리합니다.
 
 ---
 
@@ -43,9 +43,9 @@ B2E 분석, B2C 쇼핑 상담, 상품 추천을 하나의 멀티에이전트 허
 | **AI / ML 조합** | `gemini-3.8-flash`, `4-neon`, `4-hydrogen` | `3.5-flash-lite` → `3.8-flash` 2티어 승격 | OpenCLIP, ALS, Two-Tower, LightGBM, LinUCB, 비동기 LLM |
 | **실패 시 피해** | 내부 결산 오류, 무단 ERP 실행 | 원가/공급사 유출, BOLA, 가격 위변조 | 품절/리콜 상품 노출, 브랜드 쏠림, LLM 비용 폭증 |
 
-세 영역을 물리적 런타임과 IAM 서비스 계정 단위로 분리하되, 데이터와 이벤트는 **명시적 계약과 CDC 이벤트 버스**로 연결하는 3-Plane 구조가 운영 안정성과 비용 효율을 동시에 충족합니다.
+세 영역을 물리적 런타임과 IAM 서비스 계정 단위로 분리하되, 데이터와 이벤트는 **명시적 계약과 CDC 이벤트 버스**로 연결하는 3-Plane 구조가 운영 안정성과 비용 균형을 맞추기 적절한 편입니다.
 
-### 벤더 중립 3-Plane 통합 참조 아키텍처
+### 1.1 벤더 중립 3-Plane 통합 참조 아키텍처
 
 ![벤더 중립 3-Plane 리테일 AI 통합 참조 아키텍처](/assets/image/posts/gougle-retail-ai/01-vendor-neutral-unified-retail-ai-arch.svg)
 
@@ -204,7 +204,7 @@ class RecallSyncEvent:
 | 플레인 | 대표 워크로드 | 측정 지연 및 품질 | 측정 비용 및 유닛 이코노믹스 | 근거 레포 |
 | :--- | :--- | :--- | :--- | :--- |
 | **B2E** | 재무 분석 `v3` + 운영 HITL | 재무 Dev `100% (5/5)`, 스캔 바이트 `-83%`, 운영 무단 쓰기 `0.0%` | 72회 실제 LLM 평가 `$7.72`, 운영 18문항 `$0.444` | [`gougle-store`](https://github.com/hajekim/blog-labs/tree/main/gougle-store) |
-| **B2C** | 2티어 SSE 쇼핑 에이전트 `v2` | 서울 Cloud Run 첫 피드백(TTFB) `0.81-1.27초`(탐색/비교), `2.00-2.86초`(리콜/보안), Dev `12/12`, Holdout `10/12 (83.3%)`, 18항목 `18/18 PASS` | Dev `$5.12/1K`턴, Holdout `$6.70/1K`턴(`-55.2%`), 유휴 `$0` | [`gougle-shop`](https://github.com/hajekim/blog-labs/tree/main/gougle-shop) |
+| **B2C** | 2티어 SSE 쇼핑 에이전트 `v2` | 서울 Cloud Run 첫 응답(TTFB) `0.81-1.27초`(탐색/비교), `2.00-2.86초`(리콜/보안), Dev `12/12`, Holdout `10/12 (83.3%)`, 18항목 `18/18 PASS` | Dev `$5.12/1K`턴, Holdout `$6.70/1K`턴(`-55.2%`), 유휴 `$0` | [`gougle-shop`](https://github.com/hajekim/blog-labs/tree/main/gougle-shop) |
 | **RecSys** | 4-Stage 패션 추천 (월 1M req) | Stage 1 `p95 2.20 ms`, 서버리스 하이브리드 `p95 35-65 ms`, NDCG@10 `0.3270`, Test ECE `0.0088` (`1.71배` 개선), 계절 `+0.276` | 서버리스 하이브리드 `$92/월` (`$0` 유휴) vs Pure-LLM `$1,150/월` (`-92%`) | [`gougle-style`](https://github.com/hajekim/blog-labs/tree/main/gougle-style) |
 
 *(참고: B2E 재무 `v3`의 `-83%` 바이트 절감과 `$7.72`는 `gougle-store` 레포의 `gemini-3.8-flash` 실제 LLM 평가 기준이며, B2E 4편과 7편의 `gemini-4-hydrogen` 동결 재측정에서는 `-69%` 바이트 절감, 72회 실행 `$6.71`, Holdout `100%`를 기록했습니다. B2C의 전체 턴 완료 시간은 `2.30-11.15초`입니다.)*
@@ -227,7 +227,7 @@ class RecallSyncEvent:
 | **Vertex AI `429` 쿼터 초과** | B2C / RecSys Stage 4 | B2C는 백오프 재시도 후 결정론 안내 반환, RecSys 비동기 LLM 사유 생성은 큐 재시도(피드 미차단) | 홈 피드 TTFB 영향 `0 ms` |
 | **B2E ERP 웹훅 `ReadTimeout` / 5xx** | B2E Ops Executor | **Fail-Closed**: 60초 실행 리스 유지 + `POST /actions/{id}/reconcile` 수동 대사 전까지 자동 재실행 금지 | 중복 쿠폰 발급 및 이중 정산 보류 차단 |
 
-### 5.2 Identity Federation과 게스트 → 회원 단방향 병합
+### 5.2 신원 연합과 게스트 → 회원 단방향 병합
 
 - **B2E**: Google Workspace SSO + Cloud IAP(ES256 JWKS) + RS256 승인자 JWT로 제안자와 승인자를 분리합니다.
 - **B2C ↔ RecSys 게스트 탐색**: 외부 고객은 Identity Platform(카카오, 네이버, Apple OAuth) 로그인 전까지 서버가 발급한 불투명 게스트 ID(`GUEST-*`)로 탐색합니다.

@@ -22,9 +22,9 @@ series: guoglestore
 seriesOrder: 3
 ---
 
-[1편](/guoglestore/01-bigquery/)과 [2편](/guoglestore/02-okf/)에서 BigQuery `AGENTS` 데이터셋과 Cloud Storage `OKF v0.3` 번들로 데이터, 지식 계층의 SSOT를 구축했습니다. 3편에서는 동반 코드 레포지토리 [`blog-labs/gougle-store`](https://github.com/hajekim/blog-labs/tree/main/gougle-store)의 [`phase2_agent/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/phase2_agent) 구현을 기준으로 두 계층을 호출하는 에이전트 런타임과 도구, 출력 계약을 설계합니다.
+[1편](/guoglestore/01-bigquery/)과 [2편](/guoglestore/02-okf/)에서 BigQuery `AGENTS` 데이터셋과 Cloud Storage `OKF v0.3` 번들로 데이터, 지식 계층의 SSOT를 구축했습니다. 하지만 데이터와 정책 저장소만 정리해 두어서는 프로덕션에서 바로 쓸 수 없습니다. LLM이 임의의 풀스캔 SQL을 날리거나 마트 대신 원천을 중복 조인하고, 자유 텍스트 답변에 감사 근거를 빠뜨리는 문제를 코드와 출력 계약으로 막아야 합니다.
 
-최신 LangChain, LangGraph 스택과 Vertex AI 모델 채택 근거, 싱글, 멀티 오케스트레이션 선택 기준, BigQuery, GCS 도구 가드레일, `v0` Baseline 조립 계약, 로컬 단위 테스트에서 Google Cloud 승격까지의 확인 절차를 다룹니다.
+3편에서는 동반 코드 레포지토리 [`blog-labs/gougle-store`](https://github.com/hajekim/blog-labs/tree/main/gougle-store)의 [`phase2_agent/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/phase2_agent) 구현을 기준으로 두 SSOT 계층을 호출하는 에이전트 런타임과 도구 가드레일, `v0` Baseline 출력 계약을 설계하고 로컬 단위 테스트에서 Google Cloud 승격까지의 확인 절차를 정리합니다.
 
 <!--more-->
 
@@ -32,7 +32,7 @@ seriesOrder: 3
 
 ## 1. 최신 스택과 Vertex AI 모델 채택 근거
 
-에이전트 런타임은 패키지 세대 교체가 빠르기 때문에, 구버전 SDK나 리전 호환성 함정을 피하려면 초기 버전 고정과 호출 엔드포인트 확인이 필수입니다. 구오글스토어 재무, 결산 LoB 에이전트는 2026년 12월 기준 최신 안정 릴리스와 Vertex AI `global` 엔드포인트 API 호출까지 확인해 고정했습니다.
+에이전트 런타임은 패키지 세대 교체가 빠르기 때문에, 구버전 SDK나 리전 호환성 오류를 피하려면 초기 버전 고정과 호출 엔드포인트 확인이 필수입니다. 구오글스토어 재무, 결산 LoB 에이전트는 2026년 12월 기준 최신 안정 릴리스와 Vertex AI `global` 엔드포인트 API 호출까지 확인해 고정했습니다.
 
 ### 1.1 프레임워크, SDK 스택 고정표
 
@@ -69,7 +69,7 @@ seriesOrder: 3
 | `gemini-4-neon` | 상위 균형, 운영 LoB 에이전트 | 배포, 운영 LoB 에이전트 | 5-6편 MD, 품질, VIP CS 운영 LoB(Cloud Run) 배포 모델 (`USD 3.00 / 15.00`), Spanner Graph 탐색, HITL 초안, 실험 3B 테스트 모델 |
 | `gemini-4-carbon` | 최상위 장기 추론 | 비-SLA 연구 전용, 배제 | 고난도 오프라인 감사, 연구 전용 (`USD 4.00 / 20.00`, 높은 지연, 단가로 온라인 리테일 SLA 배제) |
 
-시리즈 전체의 모델 배치는 이 표를 기준으로 합니다. 경량 라우터(`gemini-4-hydrogen`, 실험 3A 기본, 온라인 `LOW` 권장), 재무 분석 워커(`gemini-4-hydrogen` `MEDIUM`), 운영 LoB 에이전트(`gemini-4-neon`) 3계층 조합을 실제 배포와 평가에 적용하고, `gemini-4-carbon`은 온라인 SLA 대상에서 배제했습니다.
+시리즈 전체의 배포와 평가는 이 3티어 기준을 그대로 적용하고, `gemini-4-carbon`은 온라인 SLA 대상에서 배제했습니다.
 
 ---
 
@@ -283,16 +283,16 @@ cd /path/to/gougle-store
 | 보안, 비용 가드레일 | BigQuery IAM Read-Only 역할(`dataViewer` + `jobUser`) 분리, 500MB `maximum_bytes_billed` 활성화 |
 | 엔드포인트, 환경 변수 | Vertex AI `location="global"` 확인, `<PROJECT_ID>`, `<BUCKET>` 환경 변수 주입 |
 
-### 5.3 `v0` Baseline 스모크 관측과 "감으로 프롬프트를 고치면 안 되는 이유"
+### 5.3 `v0` Baseline 스모크 관측에서 드러난 두 가지 한계
 
 환경 변수를 연결해 `v0` Baseline(일반 SQL 도구 + 짧은 프롬프트 힌트)을 실제 BigQuery와 Vertex AI `gemini-4-hydrogen`(`thinking_level="medium"`)에 올려 돌려보면 다음 한계가 바로 드러납니다.
 
 * **과도한 SQL 탐색**: `v0`는 마트 테이블과 원천 스키마를 한 번에 좁히지 못해 복합 질의에서 `run_bigquery_sql`을 4-11회 반복합니다.
-* **후행 진단 SQL(Trailing Diagnostic SQL) 문제**: 정답 쿼리를 이미 실행해 놓고도 확인 차원으로 1행짜리 보조 쿼리를 한 번 더 실행해 감사 로그의 마지막 SQL 결과가 틀어지는 현상이 나타납니다.
+* **후행 진단 SQL 문제**: 정답 쿼리를 이미 실행해 놓고도 확인 차원으로 1행짜리 보조 쿼리를 한 번 더 실행해 감사 로그의 마지막 SQL 결과가 틀어지는 현상이 나타납니다.
 
 ### 5.4 온라인 서비스 전환 시 지연, 토큰 최적화 레버
 
-4편의 오프라인 평가에서는 정확도와 거버넌스 계약을 우선 평가하므로 다중 도구 호출에 수십 초가 걸리는 복합 질의도 허용합니다. 반면 전사 포털이나 대화형 분석 앱에 그대로 올리면 종단 간 지연(End-to-End Latency)과 입력 토큰 비용이 병목이 됩니다. 온라인 프로덕션 전환 시에는 네 가지 레버를 우선순위에 따라 적용합니다.
+4편의 오프라인 평가에서는 정확도와 거버넌스 계약을 우선 평가하므로 다중 도구 호출에 수십 초가 걸리는 복합 질의도 허용합니다. 반면 전사 포털이나 대화형 분석 앱에 그대로 올리면 종단 간 지연과 입력 토큰 비용이 병목이 됩니다. 온라인 프로덕션 전환 시에는 네 가지 레버를 우선순위에 따라 적용합니다.
 
 * **동적 `thinking_level` 분리**: 진입 라우팅과 단순 마트 조회는 `LOW`, 재무 분석 워커는 `MEDIUM`, 복합 운영 추론은 `HIGH`로 분리해 추론 토큰과 지연을 통제
 * **Vertex AI Implicit / Durable Context Caching**: `AGENTS.ROOT` 스킬과 안정(`stable`) OKF 요약을 4,096 토큰 이상 정적 프리픽스로 프롬프트 앞단에 고정해 Implicit, Durable 캐싱(읽기 비용 최대 95% 절감, `USD 0.075 / 1M`) 적용
