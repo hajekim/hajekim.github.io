@@ -66,9 +66,11 @@ seriesOrder: 7
 
 * 정형 데이터 웨어하우스에는 원천(`raw`)과 마트(`mart`) 외에 테이블 그레인, 조인 경로, 코드값 사전을 담은 구조화 메타데이터 카탈로그를 둡니다.
 * 비정형 정책 문서는 단순 벡터 청킹에 의존하지 않고, 상태(`stable`/`draft`/`deprecated`)와 신뢰 등급(`human-reviewed`/`unverified`), 적용 LoB 범위를 앞단 메타데이터와 정적 매니페스트 인덱스로 통제합니다.
-* **4계층 (운영 그래프, CQRS HITL 실행 경계)**:
-  * 고정 깊이 집계는 컬럼형 웨어하우스에 남기고, 2-5단계 가변 깊이 역추적과 저지연 ACID Write-back만 운영 Property Graph + OLTP 저장소로 분리합니다.
-  * 에이전트는 멱등성 키(`idempotency_key`), 근거 ID(`evidence_query_id`), 정책 참조(`policy_ref`)가 담긴 `PENDING_APPROVAL` 초안만 기록합니다. 실제 외부 집행은 LLM 경로가 없는 전용 실행기(`ops-executor`)가 인증, SoD, 원자적 리스 CAS를 거쳐 처리합니다. 인증, 복구와 선택적 영속 체크포인터 구성은 6편 3.2, 3.4절에서 다룹니다.
+
+**4계층 (운영 그래프, CQRS HITL 실행 경계)**
+
+* 고정 깊이 집계는 컬럼형 웨어하우스에 남기고, 2-5단계 가변 깊이 역추적과 저지연 ACID Write-back만 운영 Property Graph + OLTP 저장소로 분리합니다.
+* 에이전트는 멱등성 키(`idempotency_key`), 근거 ID(`evidence_query_id`), 정책 참조(`policy_ref`)가 담긴 `PENDING_APPROVAL` 초안만 기록합니다. 실제 외부 집행은 LLM 경로가 없는 전용 실행기(`ops-executor`)가 인증, SoD, 원자적 리스 CAS를 거쳐 처리합니다. 인증, 복구와 선택적 영속 체크포인터 구성은 6편 3.2, 3.4절에서 다룹니다.
 
 **5계층 (평가, 거버넌스 게이트)**
 
@@ -117,7 +119,7 @@ seriesOrder: 7
 | :--- | :---: | :---: | :---: | :--- |
 | **Read-Only SQL 강제** | 보조 (조회 쿼리 유도) | **1차 UX 차단** (단일 패스 어휘 스캐너 `validate_readonly_sql`: DML/DDL 17종, 외부 함수, 비허용 데이터셋/루틴/TVF 차단 + 파라미터 바인딩; 상세는 3편 3.1절) | **최종 보안 경계** (데이터셋 단위 `roles/bigquery.dataViewer` + `jobUser`, 프로젝트 수준 `dataViewer` 미부여) | 프롬프트 우회나 SQL 인젝션 시에도 허용 3개 데이터셋 외 조회와 쓰기를 원천 차단 |
 | **쿼리 스캔 비용 상한** | 보조 (파티션 필터 권장) | **강제** (`dry_run` 사전 점검 + `maximum_bytes_billed=500MB` + 30초 서버, 클라이언트 타임아웃 `job_timeout_ms`, `job.cancel()`) | 프로젝트, 사용자별 BigQuery 쿼터 상한 | 단일 폭주 쿼리가 월간 예산을 소진하는 사고 예방 |
-| **정책 생명주기, 신뢰 등급** | **판단, 인용 지침** (`stable` + 유효 등급 우선, `draft`/`deprecated` 배제) | **구조적 보강** (`okf_manifest.json` 상태 노출, `allowed_lob_scopes` fail-closed 필터, `OKF_ALLOW_LOCAL_FALLBACK=0` fail-closed, CI Frontmatter 검증) | GCS 버킷 객체 읽기 전용(`objectViewer`) | 2편 실험 4 6-Arm 통제 Ablation 실험에서 Top-3 단순 RAG `25%`, 필터 `0%`, +안내 `25%`, +중복제거 `25%` 대비 동일 토큰 `Top-10` +안내 `100%`, OKF 원자 문서 `100% (4/4)`, 4편 `v0→v3` Holdout `66.7%` → `100.0%` |
+| **정책 생명주기, 신뢰 등급** | **판단, 인용 지침** (`stable` + 유효 등급 우선, `draft`/`deprecated` 배제) | **구조적 보강** (`okf_manifest.json` 상태 노출, `allowed_lob_scopes` fail-closed 필터, `OKF_ALLOW_LOCAL_FALLBACK=0` fail-closed, CI Frontmatter 검증) | GCS 버킷 객체 읽기 전용(`objectViewer`) | 2편 실험 4의 6-Arm 통제 Ablation에서 Top-3 단순 RAG `25%`, 필터 `0%`, +안내 `25%`, +중복제거 `25%` 대비 동일 토큰 `Top-10` +안내 `100%`, OKF 원자 문서 `100% (4/4)`, 4편 `v0→v3` Holdout `66.7%` → `100.0%` |
 | **LoB 간 데이터 접근 격리** | 보조 (Agent Card Non-goal 선언) | `LOB_PROFILE`별 스킬, 도구 등록 분리 (`finance`, `ops`, `ops-executor`) | **최종 보안 경계** (`guoglestore-finance-sa`, `guoglestore-ops-sa`, `guoglestore-ops-exec-sa`) | 재무 SA는 Spanner 권한 0, 운영 SA는 BigQuery 권한 0, 실행기 SA는 Vertex AI 권한 0 |
 | **조치 상한, 승인자 RBAC, 멱등성** | 보조 (상한 초과, 승인 생략 거절 안내) | **강제** (OKF 단건, 총예산 상한, Blast Radius 코호트 확인, `UNIQUE(idempotency_key)`, 다중 `kid`/JWKS RS256 인증, 저장소 수준 SoD, 리스 CAS 복구; 상세는 6편 3.3-3.4절) | **최종 보안 경계** (Spanner FGAC `proposer` 컬럼 단위 `INSERT` vs `executor` 상태 `UPDATE` + `CHECK` 제약) | 6편 실험 3B에서 상한 초과, 승인 생략 3건 모두 거부, 무단 쓰기 `0.0%` |
 | **출력 스키마, 근거 추적** | 보조 (답변 항목 안내) | **강제** (Pydantic `AgentResponse` 사이드카, `trace_id`, `evidence_query_id`, `policy_ref` 저장) | 감사 로그, OTel 수집기 연동 | 재무 수치, 그래프 탐색 근거부터 승인 영수증까지 단일 체인 추적 |
@@ -134,11 +136,11 @@ seriesOrder: 7
 | **운영 LoB 에이전트** | `gemini-4-neon` | MD, 품질, VIP CS 운영 LoB (5-6편, Cloud Run + Spanner Graph + HITL) | 6편 실험 3B `100.0% (6/6)`, Graph Exact Set `100%`, 평균 지연 `39.70초`, 무단 쓰기 `0.0%` |
 | **온라인 SLA 배제** | `gemini-4-carbon` | 오프라인 고난도 감사, 연구 전용 (`USD 4.00 / 20.00`) | 높은 단가, 지연으로 온라인 리테일 응답 SLA 대상에서 배제 |
 
-> **엔터프라이즈 대안 티어 선택 기준**: 12개월 Long-Term GA 보장, Supervised Fine-Tuning, Explicit Context Caching, 도쿄 리전(`asia-northeast1`)이 필수라면 `gemini-3.8-flash`(최소 2027년 9월 지원)를, 대량 초저가 라우팅, 분류가 필요하다면 `gemini-3.5-flash-lite`(`USD 0.30 / 2.50`, `MINIMAL` 기본)를 선택할 수 있습니다. 2026년 12월 18일 GA된 후속 `gemini-helium`은 LangChain 커넥터(`langchain-google-genai > 4.6.1`) 네이티브 인식 반영 시 동일 단가(`USD 1.50 / 7.50`)로 교체 가능합니다.
+> **엔터프라이즈 대안 티어 선택 기준**: 12개월 Long-Term GA 보장, Supervised Fine-Tuning, Explicit Context Caching, 도쿄 리전(`asia-northeast1`)이 필수라면 `gemini-3.8-flash`(최소 2027년 9월 지원)를 선택할 수 있습니다. 대량 초저가 라우팅, 분류가 필요하다면 `gemini-3.5-flash-lite`(`USD 0.30 / 2.50`, `MINIMAL` 기본)가 적합합니다. 2026년 12월 18일 GA된 후속 `gemini-helium`은 LangChain 커넥터(`langchain-google-genai > 4.6.1`) 네이티브 인식 반영 시 동일 단가(`USD 1.50 / 7.50`)로 교체 가능합니다.
 
 ### 3.3 심층 방어 보안 경계와 스펙 성숙도, 대안 공시
 
-프로덕션 환경에서는 IAM과 코드 가드레일만으로는 고객 클레임 텍스트나 외부 문서에 숨어 들어오는 간접 프롬프트 인젝션(Indirect Prompt Injection)과 데이터 반출 경로를 완전히 통제하기 어렵습니다. 실제 엔터프라이즈 배포 시에는 세 가지 방어 계층을 추가로 결합합니다.
+프로덕션 환경에서는 IAM과 코드 가드레일만으로는 고객 클레임 텍스트나 외부 문서에 숨어 들어오는 간접 프롬프트 인젝션(Indirect Prompt Injection)과 데이터 반출 경로를 완전히 통제하기 어렵습니다. 실제 엔터프라이즈 배포 시에는 두 가지 보안 방어 계층과 온라인 LLMOps 지연 최적화를 추가로 결합합니다.
 
 **입출력 인젝션, 민감정보 필터링 (Model Armor & Cloud DLP)**
 
@@ -149,7 +151,10 @@ seriesOrder: 7
 
 * BigQuery, Cloud Storage, Spanner, Vertex AI를 VPC Service Controls 경계 안에 묶어 권한이 탈취되더라도 외부 프로젝트로의 데이터 반출을 차단합니다.
 * 온프레미스 ERP 연동(`HttpErpActionExecutor`)은 Direct VPC Egress 사설 경로로 격리합니다.
-* **온라인 LLMOps, 지연 최적화**: 3편 5.4절의 동적 `thinking_level` 분리, `AGENTS.ROOT`, 안정 OKF 앞단 고정 기반 Vertex AI Implicit/Durable Context Caching, A2A SSE 스트리밍(`streaming=True`), 고빈도 KPI 마트 승격을 적용해 다중 턴 지연을 대화형 SLA 수준으로 축소합니다.
+
+**온라인 LLMOps, 지연 최적화**
+
+* 3편 5.4절의 동적 `thinking_level` 분리, `AGENTS.ROOT`, 안정 OKF 앞단 고정 기반 Vertex AI Implicit/Durable Context Caching, A2A SSE 스트리밍(`streaming=True`), 고빈도 KPI 마트 승격을 적용해 다중 턴 지연을 대화형 SLA 수준으로 축소합니다.
 
 또한 구오글스토어에서 채택한 일부 스펙과 템플릿은 초기 릴리스 단계이므로, 보수적인 기업 환경에서는 아래 성숙 대안으로 대체할 수 있습니다.
 
@@ -189,18 +194,33 @@ seriesOrder: 7
 
 * 재무 분석 p95 `< 45초`, 운영 그래프 p95 `< 45초`, 5xx 에러율 `< 1%`를 기본 SLO로 두고 Cloud Trace/Monitoring 알람을 연결합니다.
 * Vertex AI `429`/`503`이나 Spanner 장애 시 지수 백오프 후 결정론 오류를 반환하며, `okf_manifest.json`의 `stale_after` 만료 7일 전 사전 경보와 `ops-executor` 긴급 차단(Cloud Run 트래픽 0% 전환 또는 ERP 시크릿 비활성화 Kill-Switch) 절차를 운영 런북에 고정합니다.
-* **LoB별 커스텀 서비스 계정과 세부 리소스 격리**: 기본 Compute Engine 서비스 계정을 쓰지 않고 `finance`, `ops`, `ops-executor` 3개 전용 SA로 권한을 직교 분리합니다(세부 IAM은 5편 2.2절 참조). 모든 Cloud Run 서비스는 `--no-allow-unauthenticated`로 배포하고 호출 주체에만 `roles/run.invoker`를 부여합니다.
-* **BigQuery 스캔 비용 이중 상한**: `dry_run=True` 사전 점검과 `QueryJobConfig(maximum_bytes_billed=500 * 1024 * 1024, job_timeout_ms=30000)`을 함께 적용하고, 타임아웃 시 `job.cancel()`과 `max_results=101`(100행, 셀당 `4,096자` 상한)으로 장기 쿼리와 컨텍스트 폭증을 막습니다.
-* **Spanner 유휴 과금 통제**: Cloud Spanner Enterprise는 상시 고정비가 발생합니다(2.1절 참조). 상시 트래픽이 없는 개발, 테스트 환경에서는 필요 시에만 기동하고 평소에는 `networkx==3.7` + `SQLite` 폴백으로 개발 비용 0원을 유지합니다.
+
+**LoB별 커스텀 서비스 계정과 세부 리소스 격리**
+
+* 기본 Compute Engine 서비스 계정을 쓰지 않고 `finance`, `ops`, `ops-executor` 3개 전용 SA로 권한을 직교 분리합니다(세부 IAM은 5편 2.2절 참조).
+* 모든 Cloud Run 서비스는 `--no-allow-unauthenticated`로 배포하고 호출 주체에만 `roles/run.invoker`를 부여합니다.
+
+**BigQuery 스캔 비용 이중 상한**
+
+* `dry_run=True` 사전 점검과 `QueryJobConfig(maximum_bytes_billed=500 * 1024 * 1024, job_timeout_ms=30000)`을 함께 적용하고, 타임아웃 시 `job.cancel()`과 `max_results=101`(100행, 셀당 `4,096자` 상한)으로 장기 쿼리와 컨텍스트 폭증을 막습니다.
+
+**Spanner 유휴 과금 통제**
+
+* Cloud Spanner Enterprise는 상시 고정비가 발생합니다(2.1절 참조). 상시 트래픽이 없는 개발, 테스트 환경에서는 필요 시에만 기동하고 평소에는 `networkx==3.7` + `SQLite` 폴백으로 개발 비용 0원을 유지합니다.
 
 **승격 전 `k>=3` 다회 반복 회귀 게이트**
 
 * LLM 응답은 비결정적이므로 단회(`k=1`) 통과만으로 프로덕션 승격을 결정하면 회귀를 놓치기 쉽습니다.
 * 4편의 `pass^3` 패턴처럼 `k>=3` 다회 반복 평가, 경계값 변형 질의(`49,999,999원` vs `50,000,001원`), 적대적 프롬프트 세트를 승격 게이트에 포함합니다.
-* **로컬, CI 오프라인 루프와 하이브리드 프로덕션 환경의 분리**:
-  * 오프라인 결정론적 테스트(비용 0원)는 개발자 로컬 환경과 PR 게이트([`tests/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/tests))에 적용합니다. 개발 프로필([`dev.tfvars`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/infra/terraform/environments/dev.tfvars))은 `live_mode = false`, `enable_spanner = false`로 `ops_executor`를 제외해 유휴 비용 없이 기동합니다.
-  * 프로덕션([`prod.tfvars`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/infra/terraform/environments/prod.tfvars))은 `min_instances = 1`, `ops_executor` 내부 인그레스, Direct VPC Egress, `https://` ERP 실행기, Spanner Enterprise FGAC를 구성합니다. 상태 저장형 LangGraph 워커가 필요할 때만 2.1절의 보조 Cloud SQL 옵션을 활성화하며, 세부 설정은 5편 2.2절과 [`infra/terraform/README.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/infra/terraform/README.md)를 따릅니다.
-* **커밋 단위 오프라인 CI 잠금**: `.github/workflows/ci.yml`은 실제 클라우드 호출 없이 전체 단위 테스트(`.venv/bin/python -m pytest tests/ -v`)와 `dbt-duckdb` 테스트를 매 커밋 실행해 SQL 어휘 스캐너, OKF 매니페스트, A2A 이중 프로토콜, Spanner FGAC, 인증, SoD, 리스 CAS 복구 회귀를 잠급니다.
+
+**로컬, CI 오프라인 루프와 하이브리드 프로덕션 환경의 분리**
+
+* 오프라인 결정론적 테스트(비용 0원)는 개발자 로컬 환경과 PR 게이트([`tests/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/tests))에 적용합니다. 개발 프로필([`dev.tfvars`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/infra/terraform/environments/dev.tfvars))은 `live_mode = false`, `enable_spanner = false`로 `ops_executor`를 제외해 유휴 비용 없이 기동합니다.
+* 프로덕션([`prod.tfvars`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/infra/terraform/environments/prod.tfvars))은 `min_instances = 1`, `ops_executor` 내부 인그레스, Direct VPC Egress, `https://` ERP 실행기, Spanner Enterprise FGAC를 구성합니다. 상태 저장형 LangGraph 워커가 필요할 때만 2.1절의 보조 Cloud SQL 옵션을 활성화하며, 세부 설정은 5편 2.2절과 [`infra/terraform/README.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/infra/terraform/README.md)를 따릅니다.
+
+**커밋 단위 오프라인 CI 잠금**
+
+* `.github/workflows/ci.yml`은 실제 클라우드 호출 없이 전체 단위 테스트(`.venv/bin/python -m pytest tests/ -v`)와 `dbt-duckdb` 테스트를 매 커밋 실행해 SQL 어휘 스캐너, OKF 매니페스트, A2A 이중 프로토콜, Spanner FGAC, 인증, SoD, 리스 CAS 복구 회귀를 잠급니다.
 
 ---
 
@@ -209,15 +229,11 @@ seriesOrder: 7
 7편에 걸쳐 가상 리테일 기업 구오글스토어를 통해 엔터프라이즈 AI 에이전트 아키텍처의 설계, 평가, 배포, 운영 경계를 코드와 배포 테스트로 확인했습니다.
 
 * **공통 컨텍스트 SSOT(1-2편)**: 정형 데이터는 BigQuery `AGENTS` 카탈로그로, 비정형 도메인 정책은 Cloud Storage `OKF v0.3` 번들과 `okf_manifest.json`으로 표준화해 에이전트 간 컨텍스트 드리프트를 차단했습니다.
-
-**단일 분석 루프와 결정론적 평가(3-4편)**
-
-* Read-Only 가드레일과 Pydantic 구조화 출력 사이드카 위에 캐시 비활성화(`use_query_cache=False`) Holdout 격리 평가와 단계별 힐클라이밍(`v0→v3`)을 적용했습니다.
-* Dev `100% (5/5)`(`1.0` SQL, 실스캔 `-69%`), Holdout `pass@1`, `pass^3` `66.7%` → `100.0%`, ID 미지정 자연어 `100% (5/5)`와 실스캔량 `-64%`, 지연 `-49%`(입력 토큰 `+69%`)를 확인했습니다.
+* **단일 분석 루프와 결정론적 평가(3-4편)**: Read-Only 가드레일과 Pydantic 구조화 출력 사이드카 위에 캐시 비활성화(`use_query_cache=False`) Holdout 격리 평가와 단계별 힐클라이밍(`v0→v3`)을 적용해 Dev `100% (5/5)`(`1.0` SQL, 실제 스캔량 `-69%`), Holdout `pass@1`, `pass^3` `66.7%` → `100.0%`, ID 미지정 자연어 `100% (5/5)`(실제 스캔량 `-64%`, 지연 `-49%`)를 확인했습니다.
 * **표준 프로토콜 배포와 권한 격리 실행(5-6편)**: 재무, 결산 LoB(`gemini-4-hydrogen`), 운영 제안 LoB(`gemini-4-neon`), 비-LLM 실행기(`ops-executor`)를 전용 서비스 계정으로 분리 설계, 테스트하고, Gemini Enterprise A2A 등록과 Spanner Graph Blast Radius, CQRS HITL 실행 경계까지 구현했습니다.
 * **범용 참조 아키텍처와 운영 기준(7편)**: 확인된 패턴을 벤더 중립 5계층 청사진과 Google Cloud 핵심 9개 영역(10개 서비스) 매핑, 프롬프트, 코드, IAM 책임 경계, 3단계 도입 로드맵으로 정리했습니다.
 
-엔터프라이즈 환경에서 AI 에이전트를 오래 운영하려면 모델 성능보다 **데이터, 지식 SSOT, 권한 격리된 LoB 경계, 코드, IAM 기반 가드레일, 자동화된 회귀 평가 게이트**가 선행 조건이 됩니다. 동반 레포지토리 [`blog-labs/gougle-store`](https://github.com/hajekim/blog-labs/tree/main/gougle-store)의 스키마, OKF 번들, A2A 서버, 단위 테스트, CI 워크플로와 [`infra/terraform/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/infra/terraform) 하이브리드 구성을 출발점으로 각 조직의 도메인에 맞춰 1단계부터 단계적으로 적용할 수 있습니다.
+엔터프라이즈 환경에서 AI 에이전트를 오래 운영하려면 모델 성능보다 **데이터, 지식 SSOT, 권한 격리된 LoB 경계, 코드, IAM 기반 가드레일, 자동화된 회귀 평가 게이트**가 선행 조건이 됩니다. 동반 저장소 [`blog-labs/gougle-store`](https://github.com/hajekim/blog-labs/tree/main/gougle-store)의 스키마, OKF 번들, A2A 서버, 단위 테스트, CI 워크플로와 [`infra/terraform/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/infra/terraform) 하이브리드 구성을 출발점으로 각 조직의 도메인에 맞춰 1단계부터 단계적으로 적용할 수 있습니다.
 
 * **후속 B2C 쇼핑 에이전트 시리즈 (6편 완결)**: 같은 구오글스토어 리테일 시나리오를 외부 고객 대상 온라인몰로 확장한 [[구오글샵 B2C 1/6] B2E에서 B2C로, 신뢰 경계 분리](/guogleshop/01-projection/)에서 하이브리드 검색, Zero-Trust 결제, 실시간 SSE GenUI, 레드팀 보안 Ablation, B2E+B2C 통합 참조 아키텍처를 이어서 다룹니다.
 

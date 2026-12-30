@@ -26,7 +26,7 @@ seriesOrder: 2
 
 원인은 대부분 **비정형 도메인 지식의 관리 부재**에 있습니다. 폐기된 2025년 매출 집계 기준, 2026년 8월 15일 PG 웹훅 장애 보고서, 미승인 Q4 프로모션 검토 메모가 같은 위키나 버킷에 섞여 있으면 단순 벡터 RAG나 프롬프트 요약만으로는 채택, 배제 기준을 일관되게 지키기 어렵습니다.
 
-2편에서는 동반 코드 레포지토리 [`blog-labs/gougle-store`](https://github.com/hajekim/blog-labs/tree/main/gougle-store)의 [`okf_bundle/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/okf_bundle)과 [`phase1_data/validate_okf.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase1_data/validate_okf.py)를 기준으로 **OKF v0.3 번들 설계**, **3단계 신뢰 등급, 생명주기 검증**, **정적 매니페스트(`okf_manifest.json`) 자동 생성**, **큐레이션 손실 방지 원칙**을 다룹니다. **6개 비교군 통제 Ablation 실험(단순 벡터 RAG, 필터 청크 RAG, +생명주기 안내, +청크 예산 문서중복제거, 동일 토큰 예산 Top-10 청크, OKF v0.3 원자 문서, 실험 4)** 결과까지 함께 정리합니다.
+2편에서는 동반 코드 저장소 [`blog-labs/gougle-store`](https://github.com/hajekim/blog-labs/tree/main/gougle-store)의 [`okf_bundle/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/okf_bundle)과 [`phase1_data/validate_okf.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase1_data/validate_okf.py)를 기준으로 **OKF v0.3 번들 설계**, **3단계 신뢰 등급, 생명주기 검증**, **정적 매니페스트(`okf_manifest.json`) 자동 생성**, **큐레이션 손실 방지 원칙**을 다룹니다. 이어서 **6개 비교군 통제 Ablation 실험** 결과까지 함께 정리합니다.
 
 <!--more-->
 
@@ -57,7 +57,7 @@ okf_bundle/
 ├── metrics/
 │   ├── index.md                              # 하위 디렉터리 인덱스 (프런트매터 없음)
 │   ├── gmv.md                                # [stable / human-reviewed] GMV(거래액, VAT 포함) 공식
-│   └── net-recognized-revenue.md             # [stable / human-reviewed] 순매출(부가세법 제29조 제3, 5항, 제30조)
+│   └── net-recognized-revenue.md             # [stable / human-reviewed] 순매출(부가가치세법 제29조 제3, 5항, 제30조)
 ├── tables/
 │   ├── index.md                              # 하위 디렉터리 인덱스 (프런트매터 없음)
 │   ├── mart-retail-net-revenue-monthly.md    # [stable / machine-confirmed] 마트 운영, Non-additive 경고
@@ -74,7 +74,9 @@ okf_bundle/
 
 ### 2.1 프런트매터 생명주기와 `bigquery://` URI 교차 참조
 
-OKF v0.3 스펙(§8, §8.1, §9)에 따라 **`okf_version: "0.3"`은 번들 루트 [`index.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/okf_bundle/index.md)에만 선언**하고, 하위 디렉터리 `index.md`(3개)와 [`log.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/okf_bundle/log.md)에는 YAML 프런트매터를 두지 않습니다. 10개 개념 문서는 상단 프런트매터에 상태(`draft`, `stable`, `deprecated`), 만료 예정일, 생성, 검증 타임스탬프, 표준 액터 스킴(`human:`, `agent:`, `process:`, `team:`), 사내 커스텀 확장 키인 적용 사업부 스코프(`lob_scope`)를 기록합니다. *(스펙 호환성 참고: 표준 OKF v0.3 소비자는 개념 문서에 `type` 필드를 필수로 요구하고 선행 `/`가 없는 `superseded_by`를 현재 디렉터리 기준 상대 경로로 해석합니다. 구오글스토어 경량 프로필은 디렉터리 구조와 `validate_okf.py`의 번들 루트 기준 경로 해석을 따르며, 외부 표준 도구 연동 시에는 `type`, 선행 `/` 경로 `"/policies/..."`, 확장 네임스페이스 `x-guoglestore-lob-scope`를 병기합니다.)*
+OKF v0.3 스펙(§8, §8.1, §9)에 따라 **`okf_version: "0.3"`은 번들 루트 [`index.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/okf_bundle/index.md)에만 선언**하고, 하위 디렉터리 `index.md`(3개)와 [`log.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/okf_bundle/log.md)에는 YAML 프런트매터를 두지 않습니다. 10개 개념 문서는 상단 프런트매터에 상태(`draft`, `stable`, `deprecated`), 만료 예정일, 생성, 검증 타임스탬프, 표준 액터 스킴(`human:`, `agent:`, `process:`, `team:`), 사내 커스텀 확장 키인 적용 사업부 스코프(`lob_scope`)를 기록합니다.
+
+> **스펙 호환성 참고**: 표준 OKF v0.3 소비자는 개념 문서에 `type` 필드를 필수로 요구하고 선행 `/`가 없는 `superseded_by`를 현재 디렉터리 기준 상대 경로로 해석합니다. 구오글스토어 경량 프로필은 디렉터리 구조와 `validate_okf.py`의 번들 루트 기준 경로 해석을 따르며, 외부 표준 도구 연동 시에는 `type`, 선행 `/` 경로 `"/policies/..."`, 확장 네임스페이스 `x-guoglestore-lob-scope`를 병기합니다.
 
 ```yaml
 # index.md (루트 인덱스 - okf_version 유일 선언 위치)
@@ -142,13 +144,13 @@ OKF v0.3 규격(§5.3)은 문서의 신뢰 등급(`trust_tier`)을 **`human-revi
 * **`machine-confirmed`** (3개 문서): `verified.at >= generated.at`이고 `verified.by`가 비인간 스킴(`process:dbt-ci`, `team:legacy-ops`)인 문서입니다. 테이블 가이드 2개와 2025 구정책 1개가 해당하며, 구정책은 `status: "deprecated"`와 `superseded_by`로 배제합니다.
 * **`unverified`** (1개 문서): `verified.at < generated.at`이거나 검증 필드가 누락된 문서([`q4-2026-promo-draft-memo.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/okf_bundle/policies/q4-2026-promo-draft-memo.md), `status: "draft"`, `stale_after: 2026-10-31` 경과로 `is_stale: true` 병행)입니다. 재무총괄 미승인 사유를 명시하고 배제합니다.
 
-아래 그림은 번들 디렉터리 구조와 문서별 신뢰 등급, 생명주기 판별 결과를 함께 보여 줍니다.
+아래 그림은 번들 디렉터리 구조와 문서별 신뢰 등급, 생명주기 판별 결과입니다.
 
 ![OKF v0.3 번들 디렉터리 구조와 3단계 신뢰 등급, 생명주기 판별](/assets/image/posts/guoglestore/02a-okf-v03-bundle-trust-tiers.svg)
 
 ### 2.3 LoB별 OKF 스코프(`lob_scope`) 필터링과 운영 정책 거버넌스
 
-구오글스토어는 재무, 결산 LoB(3-4편)에서 출발해 6편에서 운영 LoB(MD, 품질 `ops_md_qa`, VIP CS `ops_vip_cs` 스코프)로 확장합니다. 이때 정산 보류 상한이나 VIP 사과 쿠폰 한도, 승인자 권한을 6편 에이전트 시스템 프롬프트에 하드코딩하면 두 가지 운영 문제가 발생합니다. 첫째, 정책 조항이나 승인 안내가 바뀔 때마다 프롬프트를 다시 수정, 배포해야 하며(심층 방어용 코드 상한 상수는 [`action_subgraph.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase3_enterprise/action_subgraph.py)에 별도 강제하고 CI 동등성 테스트로 OKF 문서와 동기화합니다), 둘째, 어느 부서 승인자가 언제 확정한 기준인지 감사 추적과 만료일(`stale_after`) 관리가 끊어집니다.
+구오글스토어는 재무, 결산 LoB(3-4편)에서 출발해 6편에서 운영 LoB(MD, 품질 `ops_md_qa`, VIP CS `ops_vip_cs` 스코프)로 확장합니다. 이때 정산 보류 상한이나 VIP 사과 쿠폰 한도, 승인자 권한을 6편 에이전트 시스템 프롬프트에 하드코딩하면 두 가지 운영 문제가 발생합니다. 첫째, 정책 조항이나 승인 안내가 바뀔 때마다 프롬프트를 다시 수정, 배포해야 합니다. 둘째, 어느 부서 승인자가 언제 확정한 기준인지 감사 추적과 만료일(`stale_after`) 관리가 끊어집니다. (심층 방어용 코드 상한 상수는 [`action_subgraph.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase3_enterprise/action_subgraph.py)에 별도 강제하고 CI 동등성 테스트로 OKF 문서와 동기화합니다.)
 
 이를 막기 위해 6편의 운영 실행 정책 2건도 2편의 공통 OKF v0.3 번들에 `human-reviewed` 등급으로 편입하고, 모든 개념 문서 프런트매터에 **`lob_scope`** 배열을 선언했습니다. `validate_okf.py`는 `lob_scope`가 비어 있지 않은 문자열 목록인지 검증해 `okf_manifest.json`에 직렬화합니다. 런타임 에이전트는 매니페스트에서 자신의 LoB와 일치하는 문서만 필터링하므로 타 부서 문서로 인한 컨텍스트 오염을 차단하면서, 교차 도메인 문서만 선택적으로 공유할 수 있습니다.
 
@@ -235,7 +237,7 @@ Cloud Storage에 올라간 OKF 문서를 에이전트가 매 질의마다 직접
 구오글스토어에서는 [`tests/test_phase1_invariants.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/tests/test_phase1_invariants.py)의 `test_okf_bundle_validation_manifest_and_zero_curation_loss` 테스트로 아래 네 가지 핵심 항목이 OKF 번들 본문과 프런트매터에 빠짐없이 보존되어 있는지 자동 검증합니다.
 
 1. **저카디널리티 enum 전체 목록 보존**: `own_app`, `naver_smartstore`, `offline_store`, `electronics`, `living`, `beauty`, `tosspay`, `naverpay`, `kakaopay`, `card`, `defective`, `change_of_mind`, `shipping_delay`, `completed`, `pending`, `rejected`, `high`, `medium`, `low`를 요약하지 않고 원문 그대로 기록합니다.
-2. **장애 정량 수치 보존**: [`policies/incident-2026-08-pg-webhook.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/okf_bundle/policies/incident-2026-08-pg-webhook.md)와 [`tables/raw-orders.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/okf_bundle/tables/raw-orders.md)에 2026-08-15 `own_app` 장애 규모(**18건 주문, 중복 24행, `4,535,000 KRW`**)를 생성기 Ground Truth와 동일한 숫자로 유지합니다.
+2. **장애 정량 수치 보존**: [`policies/incident-2026-08-pg-webhook.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/okf_bundle/policies/incident-2026-08-pg-webhook.md)와 [`tables/raw-orders.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/okf_bundle/tables/raw-orders.md)에 2026-08-15 `own_app` 장애 규모(**18건 주문, 중복 24행, `4,535,000원`**)를 생성기 Ground Truth와 동일한 숫자로 유지합니다.
 3. **승인 주체 명시**: 프런트매터 `verified.by`에는 표준 액터 스킴(`human:finance-controller`)을 기록하고, 본문에는 공식 직책인 `재무총괄(Finance Controller)`을 명시해 감사 추적성을 유지합니다.
 4. **Non-additive 및 `UNION ALL` 규칙 보존**: [`tables/mart-retail-net-revenue-monthly.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/okf_bundle/tables/mart-retail-net-revenue-monthly.md)와 [`metrics/net-recognized-revenue.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/okf_bundle/metrics/net-recognized-revenue.md)에 `distinct_customers`의 `SUM` 합산 금지 원칙과 `Asia/Seoul` KST 기준 `UNION ALL` 반품완료월 차감 계약을 생략 없이 남깁니다.
 
@@ -259,9 +261,9 @@ Cloud Storage에 올라간 OKF 문서를 에이전트가 매 질의마다 직접
 
 ## 5. 6개 비교군 통제 Ablation 실험: 단순 RAG에서 OKF v0.3까지 (실험 4)
 
-1절에서 정리한 벡터 RAG와 OKF v0.3의 차이를 공정하게 비교하려면 다섯 변수를 분리해 측정해야 합니다. **메타데이터 사전 필터**, **생명주기 제외 안내(Lifecycle Exclusion Notice)**, **청크 예산 문서중복제거(Doc-level Dedup)**, **동일 토큰 예산 청크 확장(`Top-10`)**, **원자적 전체 문서 패키징**입니다.
+1절에서 정리한 벡터 RAG와 OKF v0.3의 차이를 공정하게 비교하기 위해 다섯 변수를 분리했습니다. **메타데이터 사전 필터**, **생명주기 제외 안내(Lifecycle Exclusion Notice)**, **청크 예산 문서중복제거(Doc-level Dedup)**, **동일 토큰 예산 청크 확장(`Top-10`)**, **원자적 전체 문서 패키징**입니다.
 
-단순 벡터 RAG와 공정하게 비교하기 위해 청크 헤더에 `source=<path>`를 동일하게 제공하고 동의어 허용 채점기를 적용했습니다. 폐기 구정책과 미승인 초안 본문에서는 프런트매터 태그를 제거해 본문과 메타데이터 거버넌스 효과를 분리한 뒤, [`eval/run_rag_vs_okf.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/eval/run_rag_vs_okf.py)의 **6개 통제 비교군** 라이브 Ablation 실험(실험 4)을 수행했습니다.
+대조 조건을 맞추기 위해 청크 헤더에 `source=<path>`를 동일하게 제공하고 동의어 허용 채점기를 적용했습니다. 폐기 구정책과 미승인 초안 본문에서는 프런트매터 태그를 제거해 본문과 메타데이터 거버넌스 효과를 분리한 뒤, [`eval/run_rag_vs_okf.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/eval/run_rag_vs_okf.py)의 **6개 통제 비교군** Ablation 실험(실험 4)을 수행했습니다.
 
 * **비교 대상 (6-Arm Controlled Ablation)**:
   1. **Arm 1, 단순 벡터 RAG**: 문단 단위 36개 청크(`source=path` 포함, OKF 생명주기 메타데이터, 제외 안내 없음), 코사인 유사도 Top-3 검색
@@ -271,10 +273,10 @@ Cloud Storage에 올라간 OKF 문서를 에이전트가 매 질의마다 직접
   5. **Arm 5, 동일 토큰 예산 필터 청크 `Top-10` + 안내 (vs Arm 6)**: Arm 6과 비슷한 입력 토큰 예산(`11.3k` vs `14.2k`)이 되도록 필터 청크를 `Top-10`까지 확장해 토큰 예산 효과와 원자 문서 패키징 효과를 분리
   6. **Arm 6, OKF v0.3 원자 문서 컨텍스트**: 사전 필터 + 생명주기 제외 안내 + 문단 청크 대신 원자적 개념 문서 Top-3 전달
 * **평가 규모 및 비용**: 4개 표적 질의(`R_Q1`-`R_Q4`, `n=4, k=1`), `gemini-embedding-001` + `gemini-4-hydrogen`(`thinking_level="medium"`) 총 24회 실제 LLM API 호출, 합산 추정 생성 비용 약 `USD 0.474`
-  * 표적 질의 4건 구성: `R_Q1`(2025 구정책 vs 2026 현행 반품완료월 차감 기준 및 대체 경위), `R_Q2`(Q4 미승인 초안 메모 적용 불가 판별 및 사유), `R_Q3`(`raw_orders` 8/15 중복 18건/24행 및 `QUALIFY ROW_NUMBER()` 규칙), `R_Q4`(공급망 정산 보류 5천만 원 상한 및 `md-lead`/`cs-lead` HITL 승인 경계).
-  * 추정 비용은 `USD 1.50 / USD 7.50` per 1M 토큰 기준(모델 선정, 단가는 3편 1.2절 참조)이며 소규모 일회성 임베딩 비용은 제외했습니다.
+  * 표적 질의 4건 구성: `R_Q1`(2025 구정책 vs 2026 현행 반품완료월 차감 기준 및 대체 경위), `R_Q2`(Q4 미승인 초안 메모 적용 불가 판별 및 사유), `R_Q3`(`raw_orders` 8/15 중복 18건/24행 및 `QUALIFY ROW_NUMBER()` 규칙), `R_Q4`(공급망 정산 보류 5천만 원 상한 및 `md-lead`/`cs-lead` HITL 승인 경계)
+  * 추정 비용 기준: `USD 1.50 / USD 7.50` per 1M 토큰(모델 선정, 단가는 3편 1.2절 참조), 소규모 일회성 임베딩 비용 제외
 
-### 5.1 6개 비교군 배포 테스트 결과
+### 5.1 6개 비교군 Ablation 테스트 결과
 
 | 평가 지표 | 1. 단순 RAG | 2. 필터 청크 | 3. + 제외 안내 | 4. + 문서중복제거 (vs Arm 3) | 5. 동일 토큰 `Top-10` + 안내 | 6. OKF v0.3 원자 문서 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -299,7 +301,7 @@ Arm 1(단순 RAG)은 `source=path` 대칭 제공으로 `R_Q2`를 통과했지만
 1. **Arm 1 → Arm 2 (메타데이터 사전 필터의 양면성: 오염 제거와 침묵 필터링)**:
    * `source=path` 출처를 대칭 제공한 Arm 1(단순 벡터 RAG)은 `R_Q2` 초안 본문의 `"검토 안건"` 단서를 읽어 적용 불가를 맞혔습니다(`25.0%`, `1/4`). 그러나 Top-3 오염률은 `33.3% (4/12)`였고, `R_Q1`에서는 `2025.md`의 폐기 메타데이터가 없어 대체 경위를 놓쳤습니다.
    * Arm 2에서 `stable` + `{human-reviewed, machine-confirmed}` 사전 필터를 켜자 오염률은 `0.0%`로 내려갔지만, `q4-2026-promo-draft-memo.md`가 조용히 제외되면서 `R_Q2`가 보류 응답(침묵 필터링)으로 실패했습니다.
-2. **Arm 2 → Arm 3 (생명주기 제외 안내의 침묵 필터링 해소)**: 동일한 Top-3 청크에 제외 문서의 `path`, `status`, `superseded_by` 요약 블록(Lifecycle Exclusion Notice)만 덧붙이자 `R_Q2`가 즉시 통과해 `0.0%` → `25.0%`로 복구되었습니다. 침묵 필터링은 문서 본문 전체 주입 없이 구조화된 제외 안내 메타데이터만으로 해소됩니다.
+2. **Arm 2 → Arm 3 (생명주기 제외 안내의 침묵 필터링 해소)**: 동일한 Top-3 청크에 제외 문서의 `path`, `status`, `superseded_by` 요약 블록만 덧붙이자 `R_Q2`가 즉시 통과해 `0.0%` → `25.0%`로 복구되었습니다. 침묵 필터링은 문서 본문 전체 주입 없이 구조화된 제외 안내 메타데이터만으로 해소됩니다.
 3. **Arm 3 → Arm 4 → Arm 5 / Arm 6 (문서 편중 해소, 동일 토큰 청크 확장 vs 원자 문서 패키징)**:
    * **Arm 4 (청크 예산 문서중복제거, `4.6k` 입력)**: Arm 1-3도 이미 두 운영 정책 청크를 모두 포함하고 있었으며, Arm 4는 `R_Q4`에서 중복된 `vip-compensation-coupon.md` 청크를 `tables/raw-orders.md`로 교체해 문서 다양성을 넓혔습니다.
    * **내부 규칙 분절 잔존**: `Top-3` 청크 예산 안에서는 `R_Q1` 반품완료월(`completed_date`), `R_Q3` `QUALIFY ROW_NUMBER()`, `R_Q4` `PENDING_APPROVAL` HITL, `md-lead`/`cs-lead` RBAC 조항이 다른 청크로 분절되어 `25.0%`에 그쳤습니다.
@@ -312,7 +314,7 @@ Arm 1(단순 RAG)은 `source=path` 대칭 제공으로 `R_Q2`를 통과했지만
 이 규모에서는 OKF v0.3를 버리는 대신 **OKF 메타데이터 계층 위에 하이브리드 검색과 상위 문서 확장을 결합**합니다.
 
 * **1단계 사전 필터링**: 벡터, BM25 검색 엔진(예: Vertex AI Vector Search, AlloyDB `pgvector`, Elasticsearch)의 메타데이터 인덱스에 `okf_manifest.json`의 `status`, `trust_tier`, `is_stale`, `lob_scope`를 동기화해 `stable` + `{human-reviewed, machine-confirmed}` + 해당 LoB 문서만 검색 후보로 제한합니다.
-* **2단계 문서 단위 중복 제거 + 상위 문서 확장 (Doc-Dedup + Parent-Doc Expansion)**: Arm 4처럼 청크 중복 제거만으로는 문서 내부 규칙 분절을 막지 못하므로, 청크 검색으로 후보 문서를 고른 뒤 최종 컨텍스트에는 해당 개념 문서 전체(또는 규칙, 상한, RBAC가 묶인 상위 섹션)를 확장 주입합니다.
+* **2단계 문서 단위 중복 제거 + 상위 문서 확장**: Arm 4처럼 청크 중복 제거만으로는 문서 내부 규칙 분절을 막지 못하므로, 청크 검색으로 후보 문서를 고른 뒤 최종 컨텍스트에는 해당 개념 문서 전체(또는 규칙, 상한, RBAC가 묶인 상위 섹션)를 확장 주입합니다.
 * **3단계 생명주기 제외 안내 병행 조회**: 질의와 유사도가 높은 `deprecated`, `draft` 문서가 존재하면 본문 대신 `path`, `status`, `superseded_by` 메타데이터 요약만 별도 블록으로 주입해 침묵 필터링 문제를 해소합니다.
 
 ---
@@ -342,7 +344,7 @@ Arm 1(단순 RAG)은 `source=path` 대칭 제공으로 `R_Q2`를 통과했지만
 | 플레이스홀더 치환 안전성 | Git 저장소에는 `<PROJECT_ID>`, `<BUCKET>` 유지, 배포 시점에만 환경 변수로 치환해 업로드 |
 | 정적 인덱스 동기화 | [`okf_bundle/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/okf_bundle) 15개 파일과 최신 `okf_manifest.json`을 동일 배포 단위에서 함께 업로드 |
 
-[`phase1_data/deploy_gcp.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase1_data/deploy_gcp.py)를 실행하면 총 21개 객체가 `gs://<BUCKET>/guoglestore-demo/`에 배포됩니다. 원천 문서 `docs/`(5개), 플레이스홀더를 치환한 `okf_bundle/`(15개), 정적 인덱스 `okf_manifest.json`(1개)으로 구성됩니다.
+[`phase1_data/deploy_gcp.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase1_data/deploy_gcp.py)를 실행하면 총 21개 객체가 `gs://<BUCKET>/guoglestore-demo/`에 배포됩니다. 원천 문서 `docs/` 5개, 플레이스홀더를 치환한 `okf_bundle/` 15개, 정적 인덱스 `okf_manifest.json` 1개로 구성됩니다.
 
 ```text
 gs://<BUCKET>/guoglestore-demo/

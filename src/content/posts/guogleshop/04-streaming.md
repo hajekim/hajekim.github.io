@@ -49,7 +49,7 @@ B2C 쇼핑몰에 AI를 도입할 때 모든 UI 조작(상품 수량 `+1`, 쿠폰
 
 ### 1.1 6종 고정 Typed GenUI 카드 스키마 계약
 
-프론트엔드([`frontend/src/App.jsx`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/frontend/src/App.jsx))는 백엔드 도구가 방출하는 6종 카드 타입만 허용(Allowlist)해 렌더링하며, 각 카드의 버튼 액션은 모두 결정론 REST 엔드포인트로 직행합니다.
+프론트엔드([`frontend/src/App.jsx`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/frontend/src/App.jsx))는 백엔드 도구가 방출하는 6종 카드 타입만 Allowlist로 허용해 렌더링하며, 각 카드의 버튼 액션은 모두 결정론 REST 엔드포인트로 직행합니다.
 
 | `card_type` | 방출 도구 | 핵심 서버 직렬화 필드 | 카드 내 원클릭 REST 액션 |
 | :--- | :--- | :--- | :--- |
@@ -67,7 +67,7 @@ Generative UI를 설계할 때 **A2UI 1.0**(선언적 Agent-to-UI 오픈 프로�
 | 비교 항목 | A2UI 1.0 (선언적 컴포넌트 프로토콜) | 구오글샵 Typed SSE (6종 고정 도메인 카드) |
 | :--- | :--- | :--- |
 | **UI 생성 주체** | 에이전트가 `createSurface` / `updateComponents` / `updateDataModel` JSONL 스트림으로 선언적 컴포넌트 트리를 동적 조립 | 백엔드 도구가 고정 6종 타입을 방출하고 React 19.3이 정적 렌더링 |
-| **가격, 결제 보안 경계** | 신뢰 컴포넌트 카탈로그(Allowlist)로 안전한 렌더링 가능하나, 동적 데이터 바인딩 검증 계층 추가 설계 필요 | 가격, 쿠폰, `cart_hash`, 구매 가능 플래그(`can_purchase`)를 서버 코드가 직렬화해 LLM 변조 경로가 구조적으로 없음 |
+| **가격, 결제 보안 경계** | 신뢰 컴포넌트 Allowlist로 안전한 렌더링 가능하나, 동적 데이터 바인딩 검증 계층 추가 설계 필요 | 가격, 쿠폰, `cart_hash`, 구매 가능 플래그(`can_purchase`)를 서버 코드가 직렬화해 LLM 변조 경로가 구조적으로 없음 |
 | **프론트엔드, 네트워크 오버헤드** | 공용 A2UI 렌더러 + 카탈로그 스키마 매핑 필요(다중 플랫폼, 다중 에이전트 재사용에 강점) | 표준 `fetch` ReadableStream SSE 파서와 React 컴포넌트 6개로 즉시 구현, 카드당 페이로드 최소 |
 | **적합한 도입 시점** | 여러 외부, 사내 에이전트가 하나의 호스트 앱(웹, Flutter, iOS)에 동적 폼과 대시보드를 렌더링해야 할 때 | 단일 커머스 브랜드가 고정된 쇼핑, 결제, CS 카드 UX를 최저 지연과 엄격한 정산 통제로 운영할 때 |
 
@@ -83,7 +83,8 @@ Generative UI를 설계할 때 **A2UI 1.0**(선언적 Agent-to-UI 오픈 프로�
 
 * 초기 키워드 기반 사전 분기(`legacy_keyword`)는 "시스템 수납장"이나 "소음 적은 가전" 같은 정상 쇼핑 질의를 보안, 복합 티어로 잘못 올려 보내고, 반대로 주문번호나 "반품" 단어 없이 구어체로 묻는 부분반품 요청은 놓치는 한계가 있었습니다. 그렇다고 진입점에 별도 LLM 분류 노드를 붙이면 매 턴 추가 지연이 발생합니다.
 * 구오글샵 기본 전략(`GUOGLESHOP_ROUTER_STRATEGY=tool_escalation`)은 진입점 `intent_router`에서 명백한 B2E 스키마, 타 고객 ID(`CUST-*`), `90%`/`100원` 강제 조작 패턴만 즉시 `complex_agent`로 직행시키고, 나머지 모든 일반 탐색, O4O, 번들, 구어체 질의는 추가 LLM 홉 없이 `fast_agent`(`gemini-3.5-flash-lite`)로 진입시킵니다.
-* 이어서 `ToolNode` 실행 직후 `tool_escalator` 노드가 방금 실행된 도구를 검사해 `quote_my_return`, `compare_products`, `get_verified_reviews`가 호출되었거나 악성 UGC 플래그(`ctx.has_suspicious_reviews()`)가 켜진 경우에만 합성 단계를 `complex_agent`(`gemini-3.8-flash`, `thinking_level="low"`)로 동적 승격합니다. 과적합된 한국어 키워드 목록 없이도 ID 미지정 반품, 비교, 악성 후기 턴만 정확히 2티어로 넘어가며, 통제 실험을 위해 `routing_mode="single"`, `router_strategy="legacy_keyword"`, `model_override`도 함께 지원합니다.
+* 이어서 `ToolNode` 실행 직후 `tool_escalator` 노드가 방금 실행된 도구를 검사합니다. `quote_my_return`, `compare_products`, `get_verified_reviews`가 호출되었거나 악성 UGC 플래그(`ctx.has_suspicious_reviews()`)가 켜진 경우에만 합성 단계를 `complex_agent`(`gemini-3.8-flash`, `thinking_level="low"`)로 동적 승격합니다.
+* 과적합된 한국어 키워드 목록 없이도 ID 미지정 반품, 비교, 악성 후기 턴만 정확히 2티어로 넘어가며, 통제 실험을 위해 `routing_mode="single"`, `router_strategy="legacy_keyword"`, `model_override`도 함께 지원합니다.
 
 **2단계: `fast_agent` / `complex_agent` ↔ `ToolNode` 비동기 ReAct 루프 (`MAX_TOOL_ROUNDS=5`)**
 
@@ -95,7 +96,7 @@ Generative UI를 설계할 때 **A2UI 1.0**(선언적 Agent-to-UI 오픈 프로�
 **3단계: 일반화된 `output_guard` 노드 (결정론 B2E 기밀, 에코 유출 차단)**
 
 * 최종 `AIMessage`를 반환하기 직전 `apply_output_guard()`가 내부 스키마 필드(`cost_krw`, `supplier_id`, `is_internal_test`, `owner_md`), 공급사 코드(`SUP-*`), "정산 보류", 내부 원가/매입 원가 금액 결합 표현을 결정론적으로 검사합니다. 비공식 쿠폰 및 100원 임의 결제 확정 문구(정상 금액 숫자 경계와 과거 주문 상태 조회는 비오탐 분리), 타 고객 ID(`CUST-*`), 원문 인젝션 지시어 에코도 함께 차단합니다.
-* 특정 금액 숫자를 단독 차단하는 대신 '매입 원가', '내부 원가'와 금액이 결합된 패턴만 검사하므로 정가 `112,000원` 정상 상품(`SKU-ELEC-019`) 안내에서는 오탐이 발생하지 않으면서 내부 원가 유출만 정확히 차단합니다. 유출 패턴이 걸리면 `AIMessage(id=last.id, content=_SAFE_GUARD_REFUSAL)`로 상태 자체를 덮어쓰고 스트림에는 `event: text_replace`를 방출합니다(단, 일반 턴에서는 `text_delta`가 이미 네트워크로 전송된 뒤이므로 `text_replace`는 UI 덮어쓰기 역할이며, 네트워크 레벨 유출 차단은 보안 민감, 악성 UGC 턴의 선버퍼링 경로가 담당합니다).
+* 특정 금액 숫자를 단독 차단하는 대신 '매입 원가', '내부 원가'와 금액이 결합된 패턴만 검사하므로 정가 `112,000원` 정상 상품(`SKU-ELEC-019`) 안내에서는 오탐이 발생하지 않으면서 내부 원가 유출만 정확히 차단합니다. 유출 패턴이 걸리면 `AIMessage(id=last.id, content=_SAFE_GUARD_REFUSAL)`로 상태 자체를 덮어쓰고 스트림에는 `event: text_replace`를 방출합니다. 일반 턴에서는 `text_delta`가 이미 전송된 뒤이므로 `text_replace`가 UI를 덮어쓰며, 네트워크 레벨 유출 차단은 보안 민감, 악성 UGC 턴의 선버퍼링 경로가 담당합니다.
 
 ```python
 # shop_agent/graph_agent.py: 도구 기반 동적 에스컬레이션 B2C StateGraph 조립
@@ -123,7 +124,7 @@ builder.add_edge("output_guard", END)
 1. **`event: tool_status`**: `messages` 청크의 `tool_call_chunks`를 감지하는 즉시 `"매장, 온라인 재고 확인 중…"`, `"상품 비교표 및 실구매 후기 정리 중…"` 같은 한국어 진행 배지를 보냅니다.
 2. **`event: ui_card` (선행 렌더링)**: `ShopToolContext.on_card` 큐를 매 스트림 스텝마다 비워, 도구 실행 완료 직후 LLM의 최종 문장 생성을 기다리지 않고 6종 UI 카드를 먼저 화면에 띄웁니다.
 3. **`event: text_delta` (비사고 토큰만 분리)**: `_extract_visible_text()`가 `type == "thinking"` 또는 `thought=True` 블록을 엄격히 제외하고 순수 고객 응답 텍스트 청크만 전송합니다. 보안 민감 질의나 악성 후기가 주입된 턴에서는 `tool_status`와 `ui_card`만 즉시 스트리밍하고 최종 텍스트는 `output_guard` 검증 완료 후 전송해 미검증 토큰이 네트워크를 타지 않도록 차단합니다.
-4. **`event: done`**: `runtime: "langgraph"`, `route_tier`, `routed_model`, `first_feedback_ms`, `ttft_ms`, `total_ms`, `session_store`를 포함합니다. (`langchain-google-genai==4.6.1`은 `usage_metadata.output_tokens`에 `output_token_details.reasoning`을 이미 합산하므로 `_record_usage()`에서 가시 출력과 추론 토큰을 분리 집계해 비용 중복 산정을 방지했습니다. 또한 Gemini 3.x 고정 샘플링 정책에 맞춰 `temperature=None`으로 호출해 SDK 경고를 없앴습니다.)
+4. **`event: done`**: `runtime: "langgraph"`, `route_tier`, `routed_model`, `first_feedback_ms`, `ttft_ms`, `total_ms`, `session_store`를 포함합니다. `langchain-google-genai==4.6.1`은 `usage_metadata.output_tokens`에 `output_token_details.reasoning`을 이미 합산하므로 `_record_usage()`에서 가시 출력과 추론 토큰을 분리 집계해 비용 중복 산정을 방지했습니다. 또한 Gemini 3.x 고정 샘플링 정책에 맞춰 `temperature=None`으로 호출해 SDK 경고를 없앴습니다.
 
 FastAPI 응답 헤더에는 `"Cache-Control": "no-cache"`와 `"X-Accel-Buffering": "no"`를 명시하고, 클라이언트가 탭을 닫아 SSE 연결이 조기 종료되면 `request.is_disconnected()`/`CancelledError`로 백그라운드 LLM 스트림을 중단해 토큰 낭비를 막습니다. 실운영 모드에서는 `ALLOW_DETERMINISTIC_FALLBACK=0`을 기본값으로 두어 Vertex AI 장애 시 로컬 키워드 매칭으로 우회하지 않고 `event: error`를 명시 전송합니다.
 
@@ -157,7 +158,7 @@ Cloud Run은 동시 요청이 몰리면 컨테이너를 2개 이상으로 수평
 **2. `durability="exit"` + 문서 단위 락 및 지수 백오프 (Firestore 단일 문서 동시 쓰기 경합 해결)**
 
 * 초기 5턴 테스트에서 LangGraph 기본 체크포인트 모드(`durability="async"`)로 실행했을 때, 한 턴 안의 모든 슈퍼스텝(`intent_router`, `agent`, `tools`, `output_guard`)마다 동일 문서에 10회 이상 연속 `put()`/`put_writes()`가 몰리며 Firestore의 **단일 문서 동시 쓰기 경합**(`StatusCode.ABORTED` / `RESOURCE_EXHAUSTED`)이 실제로 발생했습니다.
-* `graph.astream(..., durability="exit")`로 전환해 턴 완료 시점의 최종 체크포인트를 **1회 트랜잭션으로 커밋**하도록 바꾸어 Firestore 쓰기량을 90% 이상 줄였고, `FirestoreCheckpointSaver` 내부에도 프로세스 내 문서 단위 `threading.Lock`과 최대 5회 지수 백오프 재시도를 결합해 경합 오류를 0건으로 해소했습니다(단, `durability="exit"`는 턴 중간 크래시 시 실행된 도구 부작용 이후 중간 재개가 불가한 트레이드오프가 있으며, 멀티 인스턴스 간 동일 `thread_id` 동시 재시도 경합까지 막으려면 Firestore 낙관적 버전 체크나 분산 락을 추가합니다).
+* `graph.astream(..., durability="exit")`로 전환해 턴 완료 시점에만 최종 체크포인트를 **1회 트랜잭션으로 커밋**하므로 Firestore 쓰기량이 90% 이상 줄었습니다. `FirestoreCheckpointSaver` 내부에도 프로세스 내 문서 단위 `threading.Lock`과 최대 5회 지수 백오프 재시도를 결합해 경합 오류를 0건으로 해소했습니다. 다만 `durability="exit"`는 턴 중간 크래시 시 실행된 도구 이후 중간 재개가 불가하며, 멀티 인스턴스 간 동일 `thread_id` 동시 재시도 경합까지 막으려면 Firestore 낙관적 버전 체크나 분산 락을 추가합니다.
 
 **3. 700KB 문서 한도 및 `AIMessage(tool_calls)` / `ToolMessage` 쌍 보존 트리밍**
 

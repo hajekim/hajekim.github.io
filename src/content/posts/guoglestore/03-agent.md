@@ -44,14 +44,21 @@ seriesOrder: 3
 
 ### 1.2 기본 모델 `gemini-4-hydrogen`과 `location="global"` 필수 이유
 
-구오글스토어 분석 에이전트의 기본 모델은 Vertex AI `gemini-4-hydrogen`(GA)입니다. 여기서 실무자가 가장 먼저 부딪히는 함정은 리전 엔드포인트와 추론 예산 설정입니다.
+구오글스토어 분석 에이전트의 기본 모델은 Vertex AI `gemini-4-hydrogen`(GA)입니다. 초기 연동 시에는 리전 엔드포인트와 추론 예산 설정을 먼저 맞춰야 합니다.
 
 **`location="global"` 필수**
 
 * 테스트 프로젝트 기준 Gemini 4 세대 모델은 기존처럼 `location="us-central1"`으로 호출하면 `404 Not Found` 오류가 발생합니다.
 * `ChatGoogleGenerativeAI(..., vertexai=True, location="global")`처럼 글로벌 엔드포인트를 지정해야 정상 응답합니다.
-* **`thinking_level="medium"`과 고정 샘플링**: `gemini-4-hydrogen`(Global 정가 백만 토큰당 `USD 1.50 / 7.50`, 기본 `HIGH`)에 `thinking_level="medium"`을 명시해 추론 토큰과 지연을 통제하며, Gemini 4에서 무시되는 `temperature=0` 등 커스텀 샘플링 파라미터는 전달하지 않습니다.
-* **SDK 호환성과 대안 티어 기준**: 현재 고정한 `langchain-google-genai==4.6.1`(2026년 12월 기준 최신)은 `gemini-4-hydrogen`을 네이티브 지원합니다(12월 18일 GA된 후속 `gemini-helium`은 LangChain 커넥터 버전 정규식 반영 후 동일 단가로 전환 가능). 한편 12개월 Long-Term GA 보장, Supervised Fine-Tuning, Explicit Context Caching, 도쿄 리전(`asia-northeast1`)이 필수인 조직은 `gemini-3.8-flash`(최소 2027년 9월 지원, 2027년 1월 1일부터 `USD 1.50 / 7.50`)를, 대량 초저가 분류, 라우팅이 필요한 조직은 `gemini-3.5-flash-lite`(`USD 0.30 / 2.50`, `MINIMAL` 기본)를 선택할 수 있습니다.
+
+**`thinking_level="medium"`과 고정 샘플링**
+
+* `gemini-4-hydrogen`(Global 정가 백만 토큰당 `USD 1.50 / 7.50`, 기본 `HIGH`)에 `thinking_level="medium"`을 명시해 추론 토큰과 지연을 통제하며, Gemini 4에서 무시되는 `temperature=0` 등 커스텀 샘플링 파라미터는 전달하지 않습니다.
+
+**SDK 호환성과 대안 티어 기준**
+
+* 현재 고정한 `langchain-google-genai==4.6.1`(2026년 12월 기준 최신)은 `gemini-4-hydrogen`을 네이티브 지원합니다(12월 18일 GA된 후속 `gemini-helium`은 LangChain 커넥터 버전 정규식 반영 후 동일 단가로 전환 가능).
+* 12개월 Long-Term GA 보장, Supervised Fine-Tuning, Explicit Context Caching, 도쿄 리전(`asia-northeast1`)이 필수인 조직은 `gemini-3.8-flash`(최소 2027년 9월 지원, 2027년 1월 1일부터 `USD 1.50 / 7.50`)를, 대량 초저가 분류, 라우팅이 필요한 조직은 `gemini-3.5-flash-lite`(`USD 0.30 / 2.50`, `MINIMAL` 기본)를 선택할 수 있습니다.
 
 상위 추론이나 경량 라우팅이 필요한 구간은 아래 티어 기준으로 역할을 나눕니다.
 
@@ -76,10 +83,16 @@ seriesOrder: 3
 
 * 도구가 15-20개로 늘어나면 도구 선택 오류와 탐색 턴이 늘어나고 컨텍스트가 비대해집니다.
 * 4편에서는 `AGENTS` 도구 2개 추가 자체보다 OKF 전문 컨텍스트 결합과 탐색 턴 제어 규약이 입력 토큰, 스캔량 상충을 좌우하는 양상을 확인합니다.
-* **상충하는 LoB 목표와 권한 경계**: Read-Only 재무 원장 조회와 쓰기 권한이 필요한 정산 보류, 쿠폰 발행을 한 에이전트와 한 서비스 계정에 묶으면, 프롬프트 인젝션이나 오판 1건의 피해 반경이 전사로 번집니다.
-* **평가, 배포 생명주기 결합**: 재무 마감 정책을 수정할 때마다 MD, CS 운영 기능까지 함께 회귀 테스트하고 재배포해야 합니다.
 
-따라서 구오글스토어는 단순성 우선(Simplicity First)과 LoB 권한 격리를 기준으로 세 패턴의 경계를 구분했습니다. 아래 그림은 세 패턴의 구조와 역할별 모델 선택 기준을 한 장으로 비교합니다.
+**상충하는 LoB 목표와 권한 경계**
+
+* Read-Only 재무 원장 조회와 쓰기 권한이 필요한 정산 보류, 쿠폰 발행을 한 에이전트와 한 서비스 계정에 묶으면, 프롬프트 인젝션이나 오판 1건의 피해 반경이 전사로 번집니다.
+
+**평가, 배포 생명주기 결합**
+
+* 재무 마감 정책을 수정할 때마다 MD, CS 운영 기능까지 함께 회귀 테스트하고 재배포해야 합니다.
+
+따라서 구오글스토어는 단순성 우선과 LoB 권한 격리를 기준으로 세 패턴의 경계를 구분했습니다. 아래 그림은 세 패턴의 구조와 역할별 모델 선택 기준을 한 장으로 비교합니다.
 
 ![싱글 vs 계층형 멀티 vs 스웜 아키텍처 및 역할별 모델 선택 기준](/assets/image/posts/guoglestore/03b-single-multi-swarm-model-matrix.svg)
 
@@ -87,7 +100,7 @@ seriesOrder: 3
 | :--- | :--- | :--- |
 | **싱글 에이전트** | 3-4편 채택 | Read-Only 도구 4-6개 수준에서 단일 루프 컨텍스트 일관성, 저지연 확보, 단계별 힐클라이밍 및 실패 트레이스 원인 추적 용이 |
 | **계층형 멀티 에이전트 (A2A)** | 5-6편 확장 | 재무 LoB(`gemini-4-hydrogen`)와 운영 LoB(`gemini-4-neon`) 별도 서비스, SA 분리 배포, Read Plane과 Write Plane의 CQRS 격리 및 HITL 승인 연계 |
-| **자율 스웜 (Swarm)** | 도메인 배제 | 비결정적 자율 위임으로 회계 감사 추적, 재현성 저하, 정책 충돌 시 무한 루프, 토큰 폭증 및 최종 수치 단일 책임자 부재 |
+| **자율 스웜** | 도메인 배제 | 비결정적 자율 위임으로 회계 감사 추적, 재현성 저하, 정책 충돌 시 무한 루프, 토큰 폭증 및 최종 수치 단일 책임자 부재 |
 
 계층형 멀티 에이전트로 확장할 때도 모든 노드에 최상위 모델을 붙이지 않는 편이 비용과 지연 모두에 유리합니다. 진입 의도 분류에 `gemini-4-hydrogen`(`LOW`), 정형 SQL, OKF 재무 분석 워커에 4편에서 테스트한 `gemini-4-hydrogen`(`MEDIUM`), 다단계 조율과 운영 LoB 추론에 `gemini-4-neon`을 두는 3계층 역할 분리를 기준으로 삼습니다.
 
@@ -97,11 +110,11 @@ seriesOrder: 3
 
 | 설계 축 | 재무, 결산 LoB (3-5편, Read-Only) | MD, 품질, VIP CS 운영 LoB (6편, Graph + Write-Back) |
 | :--- | :--- | :--- |
-| **도구 범위 (Tool Set)** | BigQuery Read-Only SQL + `AGENTS` 카탈로그 + Cloud Storage OKF 번들 (4-6개 고정) | Spanner Graph 양방향 탐색 + Ops OKF 정책 조회 + CQRS Write Plane 초안 도구 (BigQuery 도구 미노출) |
-| **출력 계약 (Output Contract)** | `AgentResponse` (`answer_md`, `structured_rows`, `cited_policies`, `excluded_policies`) | `OpsAgentResponse` (영향 SKU, 공급사, VIP 목록, 근거 ID) + `ActionDraft` (CQRS 초안 저장 엔티티) |
-| **실패 허용 기준 (Failure Tolerance)** | 1원 단위 결정론적 정합성 (`±1 KRW`), 미승인 초안 인용 0건, 감사 재현성 최우선 | 지연 최소화, 연쇄 영향 누락 방지 최우선, 쓰기 오작동은 사람 승인 단계에서 원천 차단 |
-| **가드레일 (Guardrails)** | DML, DDL 사전 차단 + BigQuery IAM `dataViewer`/`jobUser` 격리 + `500MB` 비용 상한 | Read/Write Plane CQRS 분리 + LangGraph `interrupt()` HITL 승인 게이트 + 멱등성 키 검증 |
-| **모델 배치 (Model Placement)** | 단일 분석 루프 `gemini-4-hydrogen` (`MEDIUM`, 진입 라우터 `LOW`) | 운영 LoB 에이전트(Spanner Graph 탐색 + HITL 조치 초안) `gemini-4-neon` |
+| **도구 범위** | BigQuery Read-Only SQL + `AGENTS` 카탈로그 + Cloud Storage OKF 번들 (4-6개 고정) | Spanner Graph 양방향 탐색 + Ops OKF 정책 조회 + CQRS Write Plane 초안 도구 (BigQuery 도구 미노출) |
+| **출력 계약** | `AgentResponse` (`answer_md`, `structured_rows`, `cited_policies`, `excluded_policies`) | `OpsAgentResponse` (영향 SKU, 공급사, VIP 목록, 근거 ID) + `ActionDraft` (CQRS 초안 저장 엔티티) |
+| **실패 허용 기준** | 1원 단위 결정론적 정합성 (`±1 KRW`), 미승인 초안 인용 0건, 감사 재현성 최우선 | 지연 최소화, 연쇄 영향 누락 방지 최우선, 쓰기 오작동은 사람 승인 단계에서 원천 차단 |
+| **가드레일** | DML, DDL 사전 차단 + BigQuery IAM `dataViewer`/`jobUser` 격리 + `500MB` 비용 상한 | Read/Write Plane CQRS 분리 + LangGraph `interrupt()` HITL 승인 게이트 + 멱등성 키 검증 |
+| **모델 배치** | 단일 분석 루프 `gemini-4-hydrogen` (`MEDIUM`, 진입 라우터 `LOW`) | 운영 LoB 에이전트(Spanner Graph 탐색 + HITL 조치 초안) `gemini-4-neon` |
 
 이 분기 기준 덕분에 3-5편의 재무 분석 에이전트는 쓰기 권한이나 승인 상태 머신 없이 단순한 Read-Only 파이프라인으로 유지할 수 있습니다. 반대로 6편의 운영 에이전트는 기존 재무 에이전트에 쓰기 도구를 덧붙이지 않고 별도 서비스 계정과 HITL 그래프로 격리해 확장합니다.
 
@@ -121,7 +134,7 @@ seriesOrder: 3
    * **토큰 분리 및 금지 구문 차단**: 단일 패스 어휘 스캐너로 주석, 문자열, 백틱 식별자를 분리 파싱해 단일 `SELECT`, `WITH` 문만 허용합니다. 17개 DML, DDL 키워드, 다중 세미콜론 쿼리, 외부, 모델, 오브젝트 함수(`EXTERNAL_QUERY`, `ML.*`, `AI.*`, `OBJ.*`), 전역 `INFORMATION_SCHEMA` 참조, 비허용 프로젝트, 데이터셋 루틴 호출(`other.evil.remote_fn(...)`)을 차단합니다.
    * **`FROM` 구문 마스킹과 백틱 경계 분리**: `EXTRACT`, `TRIM`, `SUBSTRING`의 1단계 괄호 `FROM`만 백틱 정규화 전에 마스킹해 중첩 서브쿼리(`SUBSTRING((SELECT ...))`) 우회를 막습니다. 백틱 식별자는 공백으로 분리해 인접 토큰 결합(``TABLE`...` ``)을 차단합니다.
    * **재귀 데이터셋 허용 목록 검사**: 중첩 괄호, 쉼표 조인, TVF `TABLE`, `GRAPH_TABLE(...)`, 도메인 스코프 참조(`domain:project.dataset.table`)까지 재귀 추출해 허용 데이터셋(`guoglestore_raw`, `guoglestore_mart`, 모드 허용 시 `AGENTS`) 외 조회를 막습니다.
-   * **카탈로그 파라미터 바인딩**: `get_agents_skill`은 `ScalarQueryParameter`, `search_agents_catalog`는 `ArrayQueryParameter`를 사용해 SQL 인젝션과 카탈로그 왕복을 함께 줄였습니다.
+   * **카탈로그 파라미터 바인딩**: `get_agents_skill`은 `ScalarQueryParameter`, `search_agents_catalog`는 `ArrayQueryParameter`를 사용해 SQL 인젝션과 카탈로그 왕복을 함께 줄입니다.
 2. **UX 사전 차단 vs 실제 보안 경계의 구분**: 앱 계층의 어휘 스캐너 검증은 LLM이 잘못된 구문을 냈을 때 빠르게 피드백을 돌려주는 1차 방어선입니다. 프로덕션의 최종 보안 경계는 서비스 계정에 허용 3개 데이터셋 단위 `roles/bigquery.dataViewer`와 `roles/bigquery.jobUser`만 부여하는 BigQuery IAM Read-Only 권한 격리와 `maximum_bytes_billed`입니다.
 3. **500MB 비용 상한 (`dry_run` + `maximum_bytes_billed`)**: 실행 전 `dry_run=True`로 예상 스캔량을 먼저 확인해 `500MB`를 초과하면 즉시 거절합니다. 실제 실행 `QueryJobConfig`에도 `maximum_bytes_billed=500 * 1024 * 1024`를 이중 적용합니다.
 4. **30초 서버, 클라이언트 타임아웃, 100행, 4,096자 상한, 캐시 제어 감사 로깅**:
@@ -205,13 +218,13 @@ except GraphRecursionError as exc:
 
 *(프로덕션 장애 복원력 참고: Vertex AI `global` 엔드포인트와 BigQuery 호출에는 `429 Resource Exhausted`, `503`, 일시 네트워크 오류에 대비한 지수 백오프 재시도, 서킷브레이커, 요청당 동시성 세마포어를 적용해 연쇄 타임아웃을 차단합니다.)*
 
-### 4.2 `AgentResponse` 사이드카와 Vertex AI Gemini 스키마 스트리핑 함정
+### 4.2 `AgentResponse` 사이드카와 Vertex AI Gemini 빈 딕셔너리 스트리핑 대응
 
 구오글스토어 에이전트는 `create_agent(..., response_format=ToolStrategy(AgentResponse))`로 마크다운 답변(`answer_md`)과 함께 결정론적 채점용 사이드카 필드를 강제합니다.
 
-여기서 실제 Vertex AI Gemini 실제 연동 중 부딪힌 함정이 있습니다. 처음에 `structured_rows: list[dict[str, Any]]`로 자유형 딕셔너리를 선언하면 빈 `{}` 리스트가 돌아옵니다. Vertex AI Gemini OpenAPI 함수 스키마 변환기가 `additionalProperties`가 없는 빈 객체의 키를 스트리핑하기 때문입니다.
+Vertex AI Gemini 연동 과정에서 확인한 스키마 제약이 하나 있습니다. 처음에 `structured_rows: list[dict[str, Any]]`로 자유형 딕셔너리를 선언하면 빈 `{}` 리스트가 돌아옵니다. Vertex AI Gemini OpenAPI 함수 스키마 변환기가 `additionalProperties`가 없는 빈 객체의 키를 스트리핑하기 때문입니다.
 
-이를 해결하기 위해 아래처럼 `StructuredCell`과 `StructuredRow`를 명시적 Pydantic 모델로 정의해 스키마 계약을 고정했습니다. 다만 최대 100행 SQL 결과를 LLM이 `StructuredCell` JSON으로 그대로 복사(Verbatim Copy)하면 출력 토큰(`$7.50/1M`)과 지연, 복사 오탈자 위험이 커지므로, 이 구조는 20행 이하 소규모 집계와 결정론적 Eval 채점에 한정하고 대량 결과 반환 프로덕션에서는 `BigQueryToolKit.executed_sqls`의 서버 측 결과 아티팩트를 응답에 직접 첨부하는 편이 비용과 정확성 모두 유리합니다.
+이를 해결하기 위해 아래처럼 `StructuredCell`과 `StructuredRow`를 명시적 Pydantic 모델로 정의해 스키마 계약을 고정했습니다. 다만 최대 100행 SQL 결과를 LLM이 `StructuredCell` JSON으로 그대로 복사하면 출력 토큰(`$7.50/1M`)과 지연, 복사 오탈자 위험이 커집니다. 따라서 이 구조는 20행 이하 소규모 집계와 결정론적 Eval 채점에 한정하고, 대량 결과를 반환하는 프로덕션에서는 `BigQueryToolKit.executed_sqls`의 서버 측 결과 아티팩트를 응답에 직접 첨부하는 편이 비용과 정확성 모두 유리합니다.
 
 ```python
 class StructuredCell(BaseModel):
@@ -279,10 +292,10 @@ cd /path/to/gougle-store
 
 ### 5.4 온라인 서비스 전환 시 지연, 토큰 최적화 레버
 
-4편의 오프라인 평가에서는 정확도와 거버넌스 계약을 우선 평가하므로 다중 도구 호출에 수십 초가 걸리는 복합 질의도 허용합니다. 반면 전사 포털이나 대화형 분석 앱에 그대로 올리면 체감 지연(End-to-End Latency)과 입력 토큰 비용이 병목이 됩니다. 온라인 프로덕션 전환 시에는 네 가지 레버를 우선순위에 따라 적용합니다.
+4편의 오프라인 평가에서는 정확도와 거버넌스 계약을 우선 평가하므로 다중 도구 호출에 수십 초가 걸리는 복합 질의도 허용합니다. 반면 전사 포털이나 대화형 분석 앱에 그대로 올리면 종단 간 지연(End-to-End Latency)과 입력 토큰 비용이 병목이 됩니다. 온라인 프로덕션 전환 시에는 네 가지 레버를 우선순위에 따라 적용합니다.
 
 * **동적 `thinking_level` 분리**: 진입 라우팅과 단순 마트 조회는 `LOW`, 재무 분석 워커는 `MEDIUM`, 복합 운영 추론은 `HIGH`로 분리해 추론 토큰과 지연을 통제
-* **Vertex AI Implicit / Durable Context Caching**: Gemini 4는 명시적 캐시 객체(`caches.create`) 대신 정적 프리픽스(4,096 토큰 이상)를 프롬프트 앞단에 고정하는 Implicit, Durable 캐싱으로 읽기 비용을 최대 95%(`USD 0.075 / 1M`) 절감하므로, 매 턴 반복되는 `AGENTS.ROOT` 스킬과 안정(`stable`) OKF 요약을 앞단에 일관 배치
+* **Vertex AI Implicit / Durable Context Caching**: `AGENTS.ROOT` 스킬과 안정(`stable`) OKF 요약을 4,096 토큰 이상 정적 프리픽스로 프롬프트 앞단에 고정해 Implicit, Durable 캐싱(읽기 비용 최대 95% 절감, `USD 0.075 / 1M`) 적용
 * **A2A SSE 스트리밍 및 진행 상태 이벤트**: `AgentCapabilities(streaming=True)`를 활성화하고 BigQuery 쿼리 실행, 정책 확인 단계마다 중간 상태 이벤트를 전송해 첫 토큰 응답(TTFT) 대기 체감 완화
 * **고빈도 KPI 마트, 뷰 확장**: 반복적으로 원천 4중 조인을 유발하는 SKU, 결제수단별 순매출 지표를 dbt 마트로 승격해 평균 도구 호출 횟수와 지연을 단축
 
@@ -294,7 +307,7 @@ cd /path/to/gougle-store
 
 이 시점에서 프롬프트에 주의사항 몇 줄을 더 넣거나 전용 도구를 한꺼번에 얹는 식으로 수정을 시작하는 경우가 흔합니다. 하지만 어떤 변경이 정확도를 올렸고 어떤 변경이 토큰과 지연을 악화시켰는지 측정할 회귀 평가 파이프라인이 없으면, 한 문제를 고치다 다른 문제를 망가뜨리는 비단조 회귀(non-monotonic regression)를 놓치기 쉽습니다.
 
-다음 [4편: Holdout 격리 평가와 프롬프트 힐클라이밍](/guoglestore/04-eval/)에서는 Dev(5)와 사전 동결 Holdout(3) 기반의 2계층 결정론적 평가 파이프라인을 구축합니다. Vertex AI `gemini-4-hydrogen` 80건(라이브 72회 에이전트 실행, 총 412회 LLM API 호출) 평가 데이터로 `v0`에서 `v3`까지의 단계별 힐클라이밍, 4가지 도입 조합 Ablation, ID 미지정 자연어 평가 결과를 공개합니다.
+다음 [4편: Holdout 격리 평가와 프롬프트 힐클라이밍](/guoglestore/04-eval/)에서는 Dev(5)와 사전 동결 Holdout(3) 기반의 2계층 결정론적 평가 파이프라인을 구축합니다. Vertex AI `gemini-4-hydrogen` 80건(실제 72회 에이전트 실행, 총 412회 LLM API 호출) 평가 데이터로 `v0`에서 `v3`까지의 단계별 힐클라이밍, 4가지 도입 조합 Ablation, ID 미지정 자연어 평가 결과를 공개합니다.
 
 ---
 

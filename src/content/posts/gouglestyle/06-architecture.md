@@ -21,7 +21,7 @@ seriesOrder: 6
 
 오프라인 노트북과 배치 스크립트에서 테스트한 추천 모델이라도 온라인 서빙 계층으로 옮기는 순간 전혀 다른 운영 문제가 드러납니다. Stage 1 후보 채널이 중복 호출되어 지연이 두 배로 튀거나, Cold-Start User에게 인기 상품만 반복 노출되거나, Hot SKU에 클릭 피드백이 몰릴 때 문서형 DB 단일 문서 쓰기 한도에서 경합이 발생하는 문제가 대표적입니다.
 
-6편에서는 [`style_api/app.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_api/app.py)의 **실시간 서빙 API 계약과 JSON 입출력, Stage별 지연 분해**, Hot-SKU Bandit 쓰기 병목과 분산 역행렬 병합 문제를 해소한 **Google Cloud 참조 아키텍처**, **벤더 중립 멀티클라우드 블루프린트**, **장애 폴백 및 SLI/SLO**, 그리고 **월 100만에서 1억 요청까지 규모별 TCO 매트릭스**를 정리합니다.
+6편에서는 [`style_api/app.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_api/app.py)의 **실시간 서빙 API 계약과 JSON 입출력, Stage별 지연 분해**를 살펴봅니다. 이어서 Hot-SKU Bandit 쓰기 병목과 분산 역행렬 병합 문제를 해소한 **Google Cloud 참조 아키텍처**, **벤더 중립 멀티클라우드 블루프린트**, **장애 폴백 및 SLI/SLO**, **월 100만에서 1억 요청까지 규모별 TCO 매트릭스**를 정리합니다.
 
 <!--more-->
 
@@ -40,9 +40,9 @@ seriesOrder: 6
 
 ### 1.1 단일 패스 Stage 1 융합, 비로그인 인세션 검색과 피드백 보안 경계
 
-Stage 1은 `als`, `vis`, `tt` 세 기본 채널을 정확히 1회씩만 호출해 결과를 즉시 RRF(Reciprocal Rank Fusion)로 융합하고, 동일한 채널 점수 맵을 Stage 2 피처 조립에 그대로 재사용해 중복 추출을 없앴습니다(비로그인, 무세션 방문자는 각 채널 내부의 인기 상품 폴백을 거쳐 3채널로 동작하고, `session_item_ids`가 들어오면 인세션 시각 채널이 4번째 동적 채널로 합류합니다). 로컬 PoC API는 `top_k=120/채널 → RRF Top-60`으로 동작하며, 대규모 프로덕션 카탈로그(10만+ SKU)에서는 `Top-200`으로 확장합니다.
+Stage 1은 `als`, `vis`, `tt` 세 기본 채널을 정확히 1회씩만 호출해 결과를 즉시 RRF(Reciprocal Rank Fusion)로 융합하고, 동일한 채널 점수 맵을 Stage 2 피처 조립에 그대로 재사용해 중복 추출을 없앴습니다. 비로그인, 무세션 방문자는 각 채널 내부의 인기 상품 폴백을 거쳐 3채널로 동작하며, `session_item_ids`가 들어오면 인세션 시각 채널이 4번째 동적 채널로 합류합니다. 로컬 PoC API는 `top_k=120/채널 → RRF Top-60`으로 동작하며, 대규모 프로덕션 카탈로그(10만+ SKU)에서는 `Top-200`으로 확장합니다.
 
-비로그인 방문자가 `session_item_ids`를 넘기면 `_in_session_visual_retrieve()`가 방금 클릭한 상품들의 기생성 OpenCLIP 평균 벡터로 동적 채널을 만들고(`s1_vis = max(vis_map, session_map)`으로 Stage 2에 주입), 모델 아티팩트가 없는 환경(`ranker=None`)에서는 `1 / (1 + exp(-s1_fusion_score * 20.0))` 시그모이드 폴백으로 무중단 동작합니다.
+비로그인 방문자가 `session_item_ids`를 넘기면 `_in_session_visual_retrieve()`가 방금 클릭한 상품들의 기생성 OpenCLIP 평균 벡터로 동적 채널을 만들어 `s1_vis = max(vis_map, session_map)`으로 Stage 2에 주입합니다. 모델 아티팩트가 없는 환경(`ranker=None`)에서는 `1 / (1 + exp(-s1_fusion_score * 20.0))` 시그모이드 폴백으로 무중단 동작합니다.
 
 ```python
 # style_api/app.py: Single-pass Stage 1 + In-Session Cold-Start User + OPE Propensity
@@ -132,11 +132,12 @@ prop_by_item = {c.item_id: float(exp_u[i] / denom) for i, c in enumerate(cands)}
 
 **Memorystore (Redis)**
 - 고빈도 쓰기가 발생하는 Bandit 충분 통계량($A = I + \sum x x^\top$, $b = \sum r x$)과 비로그인 최근 클릭 세션 벡터를 Direct VPC Egress(별도 VPC Connector VM 비용 없음)로 서브밀리초(`< 2 ms`) 갱신합니다.
-- 각 Cloud Run 인스턴스가 피드백 증분($\Delta A = x x^\top$, $\Delta b = r x$)을 개별 `HINCRBYFLOAT`로 나누어 쓰면 동시 `HGETALL` 읽기 시 비대칭 행렬이 섞이는 Torn Read가 발생할 수 있습니다. 프로덕션에서는 Redis Lua 스크립트나 `MULTI/EXEC`로 대칭 행렬의 상삼각 21개 원소와 `b` 6개 원소를 원자적으로 갱신, 스냅샷 조회하고, 서빙 컨테이너는 6차원 행렬 $A$의 역행렬 $A^{-1}$을 `< 0.01 ms` 만에 재계산합니다. 또한 5편의 Discounted LinUCB($\gamma=0.98$)를 적용할 때는 단일 누적 Hash 대신 일/시간 단위 버킷 Hash에 증분을 쌓고 조회 시 지수 감쇠 가중 합산으로 $A_t, b_t$를 복원합니다.
+- 각 Cloud Run 인스턴스가 피드백 증분($\Delta A = x x^\top$, $\Delta b = r x$)을 개별 `HINCRBYFLOAT`로 나누어 쓰면 동시 `HGETALL` 읽기 시 비대칭 행렬이 섞이는 Torn Read가 발생할 수 있습니다. 프로덕션에서는 Redis Lua 스크립트나 `MULTI/EXEC`로 대칭 행렬의 상삼각 21개 원소와 `b` 6개 원소를 원자적으로 갱신, 스냅샷 조회하고, 서빙 컨테이너는 6차원 행렬 $A$의 역행렬 $A^{-1}$을 `< 0.01 ms` 만에 재계산합니다.
+- 5편의 Discounted LinUCB($\gamma=0.98$)를 적용할 때는 단일 누적 Hash 대신 일/시간 단위 버킷 Hash에 증분을 쌓고 조회 시 지수 감쇠 가중 합산으로 $A_t, b_t$를 복원합니다.
 
 **Cloud Firestore 및 Stage 4 선택적 LLM**
-- **Cloud Firestore**는 읽기 비중이 높은 SKU 실시간 품절 플래그, 주력 사이즈(`M/L`) 가용 비율, 마진 티어, 그리고 Redis Bandit 통계량의 비동기 영속 스냅샷을 보관하며, 타임세일 품절 이벤트는 OMS/WMS → Pub/Sub → Firestore로 5초 이내에 반영해 이중 차단합니다.
-- **Vertex AI Gemini** (Stage 4)는 홈 피드 직렬 경로에서 격리하고 대화형 코디 질의나 PDP 한정 Top-20 리랭킹과 비동기 1줄 사유만 분기하며, `(item_id, month, style_segment)` 키로 Redis에 24시간 캐싱해 호출 비용을 70-85% 절감합니다.
+- **Cloud Firestore**는 읽기 비중이 높은 SKU 실시간 품절 플래그, 주력 사이즈(`M/L`) 가용 비율, 마진 티어, Redis Bandit 통계량의 비동기 영속 스냅샷을 보관합니다. 타임세일 품절 이벤트는 OMS/WMS → Pub/Sub → Firestore로 5초 이내에 반영해 이중 차단합니다.
+- **Vertex AI Gemini** (Stage 4)는 홈 피드 직렬 경로에서 격리하고 대화형 코디 질의나 PDP 한정 Top-20 리랭킹과 비동기 1줄 사유만 분기합니다. `(item_id, month, style_segment)` 키로 Redis에 24시간 캐싱해 호출 비용을 70-85% 절감합니다.
 
 ### 2.1 Graceful Degradation, SLI/SLO와 카나리 배포
 

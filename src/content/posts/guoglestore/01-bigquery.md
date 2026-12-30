@@ -27,7 +27,7 @@ seriesOrder: 1
 
 이번 7편 시리즈에서는 한국 온, 오프라인 통합 리테일 커머스 **구오글스토어**(GuogleStore)를 가상 시나리오로 삼습니다. 정형, 비정형 데이터 설계부터 LangChain + LangGraph 에이전트 개발, 평가(Eval)와 프롬프트 힐클라이밍, Cloud Run, Gemini Enterprise A2A 배포, 온톨로지, 그래프DB, CQRS HITL 확장, 참조 아키텍처 총정리까지 한 흐름으로 다룹니다.
 
-1편에서는 동반 코드 레포지토리 [`blog-labs/gougle-store`](https://github.com/hajekim/blog-labs/tree/main/gougle-store)의 [`phase1_data/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/phase1_data) 구현을 기준으로 **BigQuery 원천, 마트 스키마**, **한국 리테일 회계, 정합성 계약**, **dbt Agents Schema**(`AGENTS` 5개 테이블) 구성, 그리고 로컬 무과금 테스트에서 Google Cloud 배포까지의 흐름을 정리합니다.
+1편에서는 동반 코드 저장소 [`blog-labs/gougle-store`](https://github.com/hajekim/blog-labs/tree/main/gougle-store)의 [`phase1_data/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/phase1_data) 구현을 기준으로 **BigQuery 원천, 마트 스키마**, **한국 리테일 회계, 정합성 계약**, **dbt Agents Schema**(`AGENTS` 5개 테이블) 구성, 그리고 로컬 무과금 테스트에서 Google Cloud 배포까지의 흐름을 정리합니다.
 
 <!--more-->
 
@@ -42,10 +42,10 @@ seriesOrder: 1
 ### 1.1 재현한 4가지 한국 리테일 마찰
 
 1. **PG 웹훅 중복 적재와 1:N 조인 팬아웃(Fan-out)**: `2026-08-15` 광복절 빅세일 피크 타임에 온라인 자사 앱(`own_app`) 결제 웹훅이 타임아웃 재전송되면서 `raw_orders`에 18개 주문, 24개 중복 행이 쌓였습니다. 중복을 제거하지 않고 `raw_order_items`와 조인하면 주문 총액과 GMV가 정확히 `4,535,000원` 과대계상됩니다.
-2. **구정책 폐기와 부가세법, 사내 관리회계 귀속 시점 분리**:
+2. **구정책 폐기와 부가가치세법, 사내 관리회계 귀속 시점 분리**:
    * **공급가액 산출 (세법 기준)**: 2025년 구정책(`deprecated`)은 UTC 결제일, VAT 포함 실결제액을 매출로 잡았습니다. 2026년 현행 정책(`stable`, `human-reviewed`)은 자사 부담 쿠폰을 선차감한 뒤 `NUMERIC '1.1'`로 나누고 원 단위 반올림(`ROUND_HALF_AWAY_FROM_ZERO`)을 적용합니다. 부가가치세법 조항 근거와 세부 산식은 3.2절에서 다룹니다.
    * **3축 귀속 시점 (사내 관리회계 기준)**: 주문일(`ordered_at` KST) GMV, 구매확정일(`raw_order_items.confirmed_at` KST) 수익 인식(교차월 83건 포함), 환불완료일(`completed_date`) 반품 차감으로 축을 나눕니다.
-   * **법정 K-IFRS 1115 경계**: 법정 재무제표 결산 시에는 월말 배송완료, 인도 기준 통제 이전(문단 31, 38) 컷오프 조정과 기말 반품충당부채(Refund Liability), 반품회수자산(Right-of-Return Asset, 단 결함 리콜 반품은 회수가치 `0원`, 폐기 손실 처리)을 별도 추정, 계상해야 함을 정책 문서에 명시했습니다. 실운영 OMS에서는 고객 현금 환불액과 플랫폼 쿠폰 정산 보전 회수액도 별도 컬럼으로 분리 관리합니다.
+   * **법정 K-IFRS 1115 경계**: 법정 재무제표 결산 시에는 월말 배송완료, 인도 기준 통제 이전(문단 31, 38) 컷오프 조정과 기말 반품충당부채(Refund Liability), 반품회수자산(Right-of-Return Asset)을 별도 추정, 계상하도록 정책 문서에 명시했습니다(결함 리콜 반품은 회수가치 `0원`, 폐기 손실 처리). 실운영 OMS에서는 고객 현금 환불액과 플랫폼 쿠폰 정산 보전 회수액도 별도 컬럼으로 분리 관리합니다.
 3. **미승인 초안 메모의 혼입**: 2026년 Q4 블랙프라이데이 무료반품 확대와 네이버 스마트스토어 플랫폼 쿠폰 회계 변경을 검토하는 내부 메모가 `status: draft` 및 `verified.at < generated.at`(`unverified`) 상태로 저장소에 공존합니다.
 4. **3단계 공급망 계층과 공용 배터리 셀 연쇄 품질 이슈**:
    * 지주회사(`SUP-HOLD-01`) 산하 OEM(`SUP-OEM-01`)의 `SKU-ELEC-001`(에어버즈 프로 2)에서 8월 고위험 불량(`defective`, `claim_severity = 'high'`) 반품 16건이 발생했습니다.
@@ -60,7 +60,7 @@ seriesOrder: 1
 
 ### 1.2 공통 데이터 기반과 LoB별 특화 에이전트 설계 축
 
-실제 기업 환경에서는 하나의 만능 에이전트에 재무 결산, 공급망 품질 추적, 정산 보류, 쿠폰 발행까지 모두 몰아넣지 않습니다. 구오글스토어는 **전사 공통 데이터, 지식 기반**(1-2편)을 먼저 구축한 뒤, 그 위에 올라가는 에이전트를 **LoB(Line of Business) 페르소나별**로 분리 설계하고 **Gemini Enterprise + A2A**를 단일 진입점(Front Door)으로 묶습니다.
+실제 기업 환경에서는 하나의 만능 에이전트에 재무 결산, 공급망 품질 추적, 정산 보류, 쿠폰 발행까지 모두 몰아넣지 않습니다. 구오글스토어는 **전사 공통 데이터, 지식 기반**(1-2편)을 먼저 구축한 뒤, 그 위에 올라가는 에이전트를 **LoB(Line of Business) 페르소나별**로 분리 설계하고 **Gemini Enterprise + A2A**를 단일 진입점으로 묶습니다.
 
 | 계층 / LoB 페르소나 | 핵심 업무와 우선 가치 | 에이전트 설계, 권한, 평가 방향 | 시리즈 범위 |
 | :--- | :--- | :--- | :---: |
@@ -82,7 +82,7 @@ seriesOrder: 1
 * 2026 현행 정책, 2025 폐기 정책(`superseded_by`), 8월 장애 사후보고서, 미승인 Q4 초안의 생명주기와 3단계 신뢰 등급을 담당합니다.
 * 컬럼 전체 목록을 복제하지 않고 `bigquery://<PROJECT_ID>/...` URI로 물리 테이블만 교차 참조합니다.
 
-아래 그림은 두 계층의 책임 경계와 교차 참조 방향을 보여 줍니다.
+아래 그림은 두 계층의 책임 경계와 교차 참조 방향입니다.
 
 ![구오글스토어 이중 컨텍스트 아키텍처와 SSOT 책임 경계](/assets/image/posts/guoglestore/01a-guoglestore-data-architecture.svg)
 
@@ -97,7 +97,7 @@ seriesOrder: 1
 | 정형 메타데이터 규격 | `dbt-labs/agents_schema` (`v0.0.11`) | 대문자 `AGENTS` 5개 테이블 규격, BigQuery 네이티브 `JSON`, `ARRAY<STRING>` 매핑 지원 |
 | 비정형 지식 규격 | [OKF v0.3](https://openknowledgeformat.com/) (`okf.md` 스펙 기준) | `okf_version: "0.3"`, `status` 생명주기, `verified.at >= generated.at` 기반 결정론적 신뢰 판별 |
 | 데이터 웨어하우스 SDK | `google-cloud-bigquery==3.47.2` | 네이티브 `JSON` 적재(`load_table_from_json`), `maximum_bytes_billed` 비용 가드레일 지원 |
-| 변환, 카탈로그 생태계 | `dbt-core==1.12.8`, `dbt-duckdb==1.12.0`, `dbt-bigquery==1.12.5` | [`dbt_project/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/dbt_project) 마트 SQL 빌드(1개 모델 + 85개 데이터 테스트) 및 `target/manifest.json` 자동 파싱 (로컬은 `dbt-duckdb`, 라이브는 격리 환경 `dbt-bigquery`) |
+| 변환, 카탈로그 생태계 | `dbt-core==1.12.8`, `dbt-duckdb==1.12.0`, `dbt-bigquery==1.12.5` | [`dbt_project/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/dbt_project) 마트 SQL 빌드(1개 모델 + 85개 데이터 테스트) 및 `target/manifest.json` 자동 파싱 (로컬은 `dbt-duckdb`, BigQuery 배포는 격리 환경 `dbt-bigquery`) |
 | 스토리지, 검증 런타임 | `google-cloud-storage==3.18.2`, `pydantic==2.14.4` | OKF 번들 및 `okf_manifest.json` 배포, 3편 구조화 출력 사이드카 기반 |
 
 ---
@@ -123,7 +123,7 @@ seriesOrder: 1
 
 ### 3.2 팬아웃 방지, 부가가치세법, 사내 인식 시점 분리, `UNION ALL` 반품 귀속
 
-리테일 SQL에서 가장 흔한 오류는 두 가지입니다. `raw_orders`와 `raw_order_items`를 중복 제거 없이 조인해 주문 금액이 부풀어 오르는 팬아웃(Fan-out) 오류와, 교차월 반품을 원 주문월에서 잘못 차감하는 오류입니다. 구오글스토어의 회계 계약은 네 가지 규칙으로 고정했습니다.
+리테일 SQL에서 가장 흔한 오류는 두 가지입니다. `raw_orders`와 `raw_order_items`를 중복 제거 없이 조인해 주문 금액이 부풀어 오르는 팬아웃 오류와, 교차월 반품을 원 주문월에서 잘못 차감하는 오류입니다. 구오글스토어의 회계 계약은 네 가지 규칙으로 고정했습니다.
 
 1. **선중복제거 후 1:N 조인**:
    * `raw_orders`는 불변(append-only) PG 웹훅 로그입니다. `raw_order_items`와 조인하기 전에 `QUALIFY ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC, order_event_id DESC) = 1`로 정규 주문 1건만 추립니다.
@@ -135,9 +135,9 @@ seriesOrder: 1
    * **구매확정월 인식 매출(공급가액, `confirmed_at` KST 기준)**: `item_status IN ('confirmed', 'returned') AND confirmed_at IS NOT NULL` 라인에 `(item_gross_krw - item_company_coupon_krw) / NUMERIC '1.1'` 반올림을 적용합니다. 플랫폼 부담 쿠폰(`item_platform_coupon_krw`)은 네이버 스마트스토어 정산 보전액으로 보아 차감하지 않습니다.
    * **반품완료월 차감 매출(공급가액, `completed_date` 월 기준)**: `refund_status = 'completed'`(`pending`, `rejected` 제외) 대상에 `refund_amount_krw / NUMERIC '1.1'` 반올림을 적용합니다. `refund_amount_krw`(`item_gross_krw - item_company_coupon_krw`)는 판매자 귀속 매출 취소액이며 `naver_smartstore` 반품 시 플랫폼 쿠폰 보전분 회수액까지 포함합니다.
 3. **3-CTE `UNION ALL` 기반 월 순매출 합산**: 주문월 GMV(`ordered_at`), 구매확정월 인식 매출(`confirmed_at`), 반품완료월 차감(`completed_date`) CTE를 `(revenue_month, channel_id, category_l1)`로 각각 집계한 뒤 `UNION ALL`과 `GROUP BY`로 합산합니다. 교차월 구매확정(83건)과 교차월 반품이 공존하므로 단일 월 `GROUP BY`나 `LEFT JOIN` 차감은 월별 귀속을 깨뜨립니다.
-4. **Non-additive `distinct_customers` 규칙**: 마트의 `distinct_customers`는 구매확정월(`confirmed_at` KST) CTE의 구매확정 고객 수(`COUNT(DISTINCT customer_id)`)로만 산출하고 GMV, 반품 CTE에서는 `NULL`로 둡니다. 동일 고객이 같은 달에 여러 채널이나 카테고리에서 구매할 수 있으므로, 전사 순고객 수나 ARPU를 구할 때 `SUM(distinct_customers)`로 합산하면 중복 집계되므로 원천 테이블에서 재집계합니다.
+4. **Non-additive `distinct_customers` 규칙**: 마트의 `distinct_customers`는 구매확정월(`confirmed_at` KST) CTE의 구매확정 고객 수(`COUNT(DISTINCT customer_id)`)로만 산출하고 GMV, 반품 CTE에서는 `NULL`로 둡니다. 동일 고객이 같은 달에 여러 채널이나 카테고리에서 구매할 수 있습니다. 전사 순고객 수나 ARPU를 구할 때 `SUM(distinct_customers)`로 합산하면 중복 집계되므로 원천 테이블에서 재집계합니다.
 
-아래 그림은 GMV와 순매출 산출 경로, 그리고 `UNION ALL` 반품 귀속 흐름을 보여 줍니다.
+아래 그림은 GMV와 순매출 산출 경로, 그리고 `UNION ALL` 반품 귀속 흐름입니다.
 
 ![한국 부가가치세법 기반 GMV vs 순매출 산출 및 UNION ALL 귀속 흐름](/assets/image/posts/guoglestore/01b-korean-retail-vat-union-flow.svg)
 
@@ -236,10 +236,15 @@ ORDER BY 1;
 
 * `2026-08-15` PG 중복 웹훅 24행은 결제 당일(`2026-08-15` KST, `order_status = 'paid'`)에 기록되고 최종 확정 이벤트 1행만 후행 `confirmed`로 적재됩니다.
 * 전체 주문에서 `updated_at >= MAX(item.confirmed_at)` 및 `updated_at <= 2026-09-30 22:00 KST`를 강제해 시간 역전과 컷오프 이탈을 0건으로 유지합니다.
-* **리콜 출고 보류 및 환불 마감 정합성**:
-  * 8월 말 미확정(`paid`) 12건은 형제 공용 부품 SKU(`SKU-LIV-001`, `SKU-LIV-002`)의 온라인 출고 보류 코호트로 한정해 리콜 기간(`2026-08-25`-`08-31`) 온라인 출고 누출을 `0건`으로 차단했습니다.
-  * 1-8월 비리콜 미처리 반품은 전자상거래법 제17조 제3항(판매자 귀책 청약철회 거절 금지)을 지켜 단순 변심(`change_of_mind`) 건만 `rejected`로 종결했습니다. 이에 따라 `pending` 반품은 8월 고위험 배터리 결함 검수 대기 5건과 9월 말 컷오프 직전 접수 4건(총 9건)으로만 남습니다.
-* **UTC-KST 월 경계 주문**: `2026-08-31T16:30:00Z`(`2026-09-01 01:30 KST`) 같은 월 경계 주문 9건을 명시적으로 포함해 UTC로 집계할 경우 오차가 드러나도록 구성했습니다.
+
+**리콜 출고 보류 및 환불 마감 정합성**
+
+* 8월 말 미확정(`paid`) 12건은 형제 공용 부품 SKU(`SKU-LIV-001`, `SKU-LIV-002`)의 온라인 출고 보류 코호트로 한정해 리콜 기간(`2026-08-25`-`08-31`) 온라인 출고 누출을 `0건`으로 차단했습니다.
+* 1-8월 비리콜 미처리 반품은 전자상거래법 제17조 제3항(판매자 귀책 청약철회 거절 금지)을 지켜 단순 변심(`change_of_mind`) 건만 `rejected`로 종결했습니다. 이에 따라 `pending` 반품은 8월 고위험 배터리 결함 검수 대기 5건과 9월 말 컷오프 직전 접수 4건(총 9건)으로만 남습니다.
+
+**UTC-KST 월 경계 주문**
+
+* `2026-08-31T16:30:00Z`(`2026-09-01 01:30 KST`) 같은 월 경계 주문 9건을 명시적으로 포함해 UTC로 집계할 경우 오차가 드러나도록 구성했습니다.
 
 > **합성 데이터 단순화 고지 (`SEED = 20260815` 기준)**: 이 데이터셋은 회계, 공급망 시나리오 재현용 합성 표본이므로, 반품 거절률, 구매확정 후 반품 부착, 8월 말 리콜 스냅샷 분리, 결제수단 조합은 실제 리테일 평균 분포보다 단순화했습니다. 실무에서는 전자상거래법상 3영업일 내 선환급 후 제조사 구상권 별도 정산 및 채널별 결제수단 정책을 그대로 적용합니다.
 
@@ -267,7 +272,10 @@ ORDER BY 1;
 
 * 로컬 무과금 테스트는 `[project.optional-dependencies] dbt-local`(`dbt-duckdb==1.12.0`)로 실행합니다.
 * [`macros/sql_dialect.sql`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/dbt_project/macros/sql_dialect.sql) 매크로가 BigQuery(`NUMERIC '1.1'` + `ROUND_HALF_AWAY_FROM_ZERO`)와 DuckDB(`DECIMAL`) 방언 차이를 흡수해 159행, 9개월 전체 `±0 KRW` 일치를 강제합니다.
-* **라이브 `dbt-bigquery` 의존성 격리**: `dbt-bigquery==1.12.5`의 하위 의존성(`google-cloud-aiplatform`)이 `google-genai<3.0.0`을 요구하므로, 메인 에이전트 환경(`google-genai==3.12.0`)과 충돌하지 않도록 `uvx --from dbt-core==1.12.8 --with dbt-bigquery==1.12.5` 격리 환경에서 실행합니다.
+
+**BigQuery 실행용 `dbt-bigquery` 의존성 격리**
+
+* `dbt-bigquery==1.12.5`의 하위 의존성(`google-cloud-aiplatform`)이 `google-genai<3.0.0`을 요구하므로, 메인 에이전트 환경(`google-genai==3.12.0`)과 충돌하지 않도록 `uvx --from dbt-core==1.12.8 --with dbt-bigquery==1.12.5` 격리 환경에서 실행합니다.
 
 **원천 7개 전량 등록**
 
@@ -280,11 +288,11 @@ ORDER BY 1;
 * dbt의 기본 `depends_on`은 `source → mart` 간선 5개만 기록합니다.
 * 원천 테이블 간 6개 외래키를 `sources.yml`의 dbt `relationships` 테스트로 선언해 두면, `dbt test`가 참조 무결성을 실제 검증하는 동시에 `sync_agents_schema.py`가 같은 선언에서 `foreign_key` 간선 6개를 자동 추출해 총 11개 DAG 간선을 유지합니다.
 
-### 4.2 BigQuery 네이티브 `JSON` 적재 함정과 enum, 스킬 작성 원칙
+### 4.2 BigQuery 네이티브 `JSON` 이중 인코딩 방지와 enum, 스킬 작성 원칙
 
-`phase1_data/sync_agents_schema.py`를 BigQuery에 적재하면서 가장 주의해야 하는 함정은 **`meta` 컬럼의 네이티브 `JSON` 이중 인코딩**입니다.
+`phase1_data/sync_agents_schema.py`를 BigQuery에 적재할 때 가장 자주 발생하는 오류는 **`meta` 컬럼의 네이티브 `JSON` 이중 인코딩**입니다.
 
-**함정**
+**원인**
 
 * `bigquery.SchemaField("meta", "JSON")` 테이블에 `client.load_table_from_json(rows, ...)`을 호출할 때 파이썬 딕셔너리를 `json.dumps(meta)`로 변환해 넘기면 안 됩니다.
 * 문자열 리터럴로 저장되어 `JSON_VALUE`로 `owner` 키를 조회할 때 `NULL`이 반환됩니다.
@@ -300,7 +308,7 @@ FROM `<PROJECT_ID>.AGENTS.DBT_MODEL`
 WHERE JSON_VALUE(meta, '$.owner') IS NOT NULL;
 ```
 
-또한 에이전트가 SQL `WHERE` 절에서 대소문자 오류(`'VIP'`, `'Own_App'`)를 내지 않도록 `AGENTS.DBT_COLUMN.description`에 저카디널리티 enum 값을 전부 소문자로 명시했습니다. `AGENTS.ROOT`의 `skill/guoglestore-retail-analyst`에는 KST 타임존, `is_internal_test = FALSE`, `QUALIFY` 중복 제거, 마트 우선 라우팅, Non-additive 경고, 부가세법 공식을 담았습니다.
+또한 에이전트가 SQL `WHERE` 절에서 대소문자 오류(`'VIP'`, `'Own_App'`)를 내지 않도록 `AGENTS.DBT_COLUMN.description`에 저카디널리티 enum 값을 전부 소문자로 명시했습니다. `AGENTS.ROOT`의 `skill/guoglestore-retail-analyst`에는 KST 타임존, `is_internal_test = FALSE`, `QUALIFY` 중복 제거, 마트 우선 라우팅, Non-additive 경고, 부가가치세법 공식을 담았습니다.
 
 실제 `AGENTS.ROOT`에 적재되는 `skill/guoglestore-retail-analyst`(원본 7개 규칙 중 핵심 6항목 요약)는 다음과 같습니다.
 
@@ -374,7 +382,7 @@ WHERE JSON_VALUE(meta, '$.owner') IS NOT NULL;
 
 ### 5.3 3단계: BigQuery 배포 및 클라우드 스모크 테스트 결과
 
-환경 변수를 설정하고 [`phase1_data/deploy_gcp.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase1_data/deploy_gcp.py)를 실행하면 `guoglestore_raw`(7), `guoglestore_mart`(1), `AGENTS`(5)를 일괄 적재한 뒤 클라우드 스모크 테스트까지 자동으로 수행합니다(크로스 리전 조회 오류를 막기 위해 BigQuery 데이터셋 로케이션은 5편 Cloud Run과 동일 리전인 `us-central1` 또는 서울 프로덕션 기준 `asia-northeast3`로 맞춥니다). `--run-dbt` 옵션을 붙이면 마트 CSV 빠른 적재 대신 격리된 `dbt-bigquery`로 `guoglestore_mart`를 직접 빌드합니다.
+환경 변수를 설정하고 [`phase1_data/deploy_gcp.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase1_data/deploy_gcp.py)를 실행하면 `guoglestore_raw`(7), `guoglestore_mart`(1), `AGENTS`(5)를 일괄 적재한 뒤 클라우드 스모크 테스트까지 자동으로 수행합니다. 크로스 리전 조회 오류를 막기 위해 BigQuery 데이터셋 로케이션은 5편 Cloud Run과 동일 리전인 `us-central1`(서울 프로덕션 기준 `asia-northeast3`)로 맞춥니다. `--run-dbt` 옵션을 붙이면 마트 CSV 빠른 적재 대신 격리된 `dbt-bigquery`로 `guoglestore_mart`를 직접 빌드합니다.
 
 ```bash
 export GOOGLE_CLOUD_PROJECT=<PROJECT_ID>

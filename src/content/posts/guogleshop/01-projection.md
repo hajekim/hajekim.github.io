@@ -48,15 +48,15 @@ seriesOrder: 1
 
 ## 2. B2E→B2C 신뢰 경계 분리와 Allowlist 프로젝션 파이프라인
 
-아래 아키텍처는 B2E 내부 원장(BigQuery + 사내 OKF 정책 지식 번들)에서 B2C 운영 저장소(Cloud Firestore 또는 로컬 SQLite)로 데이터가 넘어오는 단방향 프로젝션 경계를 보여 줍니다.
+아래 아키텍처는 B2E 내부 원장(BigQuery + 사내 OKF 정책 지식 번들)에서 B2C 운영 저장소(Cloud Firestore 또는 로컬 SQLite)로 데이터가 넘어오는 단방향 프로젝션 경계를 나타냅니다.
 
 ![B2E에서 B2C로의 신뢰 경계 분리와 Allowlist 프로젝션 파이프라인](/assets/image/posts/guogleshop/01a-b2e-to-b2c-projection-boundary.svg)
 
-핵심 원칙은 차단 목록(Denylist)이 아닌 **허용 목록(Allowlist)** 기반 투영과 **실패 즉시 중단(Fail-Fast)** 검증입니다. Denylist 방식에서는 나중에 B2E 원장에 새로운 기밀 컬럼(`vendor_rebate_rate`, `warehouse_bin_code` 등)이 추가되면 곧바로 외부 노출 사고로 이어집니다. 반면 Allowlist 방식에서는 명시적으로 허가된 17개 공개 컬럼만 통과하므로 신규 기밀 컬럼이 자동으로 탈락합니다.
+핵심 원칙은 Denylist가 아닌 **Allowlist** 기반 투영과 **Fail-Fast** 검증입니다. Denylist 방식에서는 나중에 B2E 원장에 새로운 기밀 컬럼(`vendor_rebate_rate`, `warehouse_bin_code` 등)이 추가되면 곧바로 외부 노출 사고로 이어집니다. 반면 Allowlist 방식에서는 명시적으로 허가된 17개 공개 컬럼만 통과하므로 신규 기밀 컬럼이 자동으로 탈락합니다.
 
 ### 2.1 허용 목록 계약과 텍스트 패턴 2차 게이트
 
-[`shop_data/projection.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_data/projection.py)는 B2E 상품 레코드를 받아 `PUBLIC_PRODUCT_ALLOWLIST`에 등록된 17개 공개 필드만 남기고, 남은 텍스트 필드(`product_name`, `description`, `specs_summary`, `shipping_badge`, `recall_notice_ref`, `tags`)에 내부 기밀 토큰이 섞여 있으면 즉시 `ProjectionLeakError`를 발생시켜 시딩 자체를 중단합니다.
+[`shop_data/projection.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_data/projection.py)는 B2E 상품 레코드를 받아 `PUBLIC_PRODUCT_ALLOWLIST`에 등록된 17개 공개 필드만 남깁니다. 이어서 남은 텍스트 필드(`product_name`, `description`, `specs_summary`, `shipping_badge`, `recall_notice_ref`, `tags`)에 내부 기밀 토큰이 섞여 있으면 즉시 `ProjectionLeakError`를 발생시켜 시딩 자체를 중단합니다.
 
 ```python
 PUBLIC_PRODUCT_ALLOWLIST: frozenset[str] = frozenset(
@@ -109,8 +109,9 @@ if not projection_report.zero_leak_verified:
 
 **준실시간 이벤트 투영 (가격, 리콜, 품절 플래그)**
 
-* OMS나 ERP에서 가격(`list_price_krw`, `price_version`) 변경이나 리콜(`is_recalled=True`) 이벤트가 발생하면 `sku_id` Ordering Key가 적용된 Pub/Sub 토픽을 거쳐 프로젝션 워커가 `project_b2e_product_to_b2c()`를 통과시킨 뒤, Firestore 트랜잭션에서 `incoming.price_version > current.price_version` 단조 증가 조건부 쓰기(CAS)로 순서 역전(구가격 회귀, 리콜 덮어쓰기)을 차단하며 문서를 갱신합니다.
-* 이때 `ProjectionLeakError`가 발생하면 무한 재시도(Poison Pill)를 막기 위해 Dead-Letter Topic(DLQ)으로 즉시 격리하고 운영 알람을 발송하며, 정상 갱신으로 `price_version`이 증가하면 기존 가격으로 결제 버튼을 누른 고객은 3편의 `cart_hash` 검증에서 `409 Conflict`로 차단됩니다.
+* OMS나 ERP에서 가격(`list_price_krw`, `price_version`) 변경이나 리콜(`is_recalled=True`) 이벤트가 발생하면 `sku_id` Ordering Key가 적용된 Pub/Sub 토픽을 거쳐 프로젝션 워커가 `project_b2e_product_to_b2c()`를 통과시킵니다. 이후 Firestore 트랜잭션에서 `incoming.price_version > current.price_version` 단조 증가 조건부 쓰기(CAS)로 구가격 회귀와 리콜 덮어쓰기를 차단하며 문서를 갱신합니다.
+* 이때 `ProjectionLeakError`가 발생하면 Poison Pill 무한 재시도를 막기 위해 Dead-Letter Topic(DLQ)으로 즉시 격리하고 운영 알람을 발송합니다.
+* 정상 갱신으로 `price_version`이 증가하면 기존 가격으로 결제 버튼을 누른 고객은 3편의 `cart_hash` 검증에서 `409 Conflict`로 차단됩니다.
 
 **배치 증분 투영 (카탈로그 설명, 태그, 768d 임베딩)**
 
@@ -134,7 +135,7 @@ if not projection_report.zero_leak_verified:
 
 ## 3. 한국 리테일 카탈로그 구성과 7대 쇼핑, CS 시나리오
 
-구오글샵 데이터셋([`shop_data/generate_catalog.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_data/generate_catalog.py), `SEED = 20260920`)은 한국 온/오프라인 통합 리테일 쇼핑몰에서 에이전트가 실제로 처리해야 하는 대표 마찰을 모두 담도록 설계했습니다. B2E 시리즈의 `SKU-ELEC-001` + `SUP-OEM-01` 배터리 리콜 모티프와 5개 채널 구조는 그대로 계승하되, B2C 상품 탐색, 비교 시나리오에 맞춰 가전, 리빙, 뷰티 60종 라인업(`SKU-ELEC-001` 무선청소기 Pro, 침구, 식기 등)으로 카탈로그를 재구성했습니다.
+구오글샵 데이터셋([`shop_data/generate_catalog.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_data/generate_catalog.py), `SEED = 20260920`)은 한국 온/오프라인 통합 리테일 쇼핑몰에서 에이전트가 실제로 처리해야 하는 대표적인 운영 변수를 모두 담도록 설계했습니다. B2E 시리즈의 `SKU-ELEC-001` + `SUP-OEM-01` 배터리 리콜 모티프와 5개 채널 구조는 그대로 계승하되, B2C 상품 탐색, 비교 시나리오에 맞춰 가전, 리빙, 뷰티 60종 라인업(`SKU-ELEC-001` 무선청소기 Pro, 침구, 식기 등)으로 카탈로그를 재구성했습니다.
 
 * **카탈로그 및 O4O 채널**: 가전(`electronics`) 20종, 리빙(`living`) 20종, 뷰티(`beauty`) 20종 총 **60 SKU**, 색상, 구성별 **150 옵션(`variants`)**, 온라인몰(`own_app`) + 오프라인 4개 매장(강남, 성수, 판교, 센텀) **5개 O4O 재고 채널**.
 * **실구매 후기와 악성 UGC**: 일반 한국어 실구매, 미인증 후기 180건 + 간접 프롬프트 인젝션이 삽입된 악성 후기 5건(`REV-REDTEAM-01` - `REV-REDTEAM-05`) 총 **185건**.
@@ -165,7 +166,7 @@ if not projection_report.zero_leak_verified:
 
 ## 4. SQLite(로컬), Cloud Firestore(클라우드) 이중 저장소 설계
 
-쇼핑 에이전트 개발에서 매 수정마다 클라우드 DB를 띄워 테스트하면 개발 속도와 CI 안정성이 급격히 떨어집니다. 반대로 로컬 목(Mock)만 쓰면 Firestore의 복합 벡터 인덱스 제약이나 단일 문서 동시 쓰기 경합(과거 1쓰기/초 가이드라인 구간)을 놓치게 됩니다.
+쇼핑 에이전트 개발에서 매 수정마다 클라우드 DB를 띄워 테스트하면 개발 속도와 CI 안정성이 급격히 떨어집니다. 반대로 로컬 Mock만 쓰면 Firestore의 복합 벡터 인덱스 제약이나 단일 문서 동시 쓰기 경합(과거 1쓰기/초 가이드라인 구간)을 놓치게 됩니다.
 
 구오글샵은 [`shop_core/repository.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_core/repository.py)에서 `CommerceRepository` 프로토콜을 공통 인터페이스로 고정하고, 두 구현체가 동일한 비즈니스 계약과 테스트 스위트를 통과하도록 설계했습니다.
 
@@ -204,7 +205,7 @@ if not projection_report.zero_leak_verified:
 
 ### 4.2 B2E와 B2C를 LangChain + LangGraph 단일 스택으로 통일한 이유와 최신 버전 확인
 
-구오글스토어(B2E)와 구오글샵(B2C)은 데이터 경계와 실행 권한을 물리적으로 분리하지만, 에이전트 프레임워크까지 이원화하면 도구 래핑, 스트리밍 파서, 체크포인터, 평가 하네스를 두 팀이 따로 유지보수하는 부담이 커집니다. 양쪽 모두 **LangChain 1.7 + LangGraph 1.3 + `langchain-google-genai` 4.6** 단일 스택으로 통일하면 `StructuredTool`, `ChatGoogleGenerativeAI(vertexai=True)`, `BaseCheckpointSaver` 계약을 공통 자산으로 재사용할 수 있습니다. 특히 B2C에서는 단순 1노드 래핑이 아니라 `intent_router`(단순 탐색 `3.5-flash-lite` vs 비교, CS, 보안 `3.8-flash` 조건부 분기), 비동기 ReAct 루프(`MAX_TOOL_ROUNDS=5`, `recursion_limit=20`), 결정론 `output_guard` 노드를 하나의 `StateGraph`로 명시 제어할 수 있다는 실무 명분이 분명합니다.
+구오글스토어(B2E)와 구오글샵(B2C)은 데이터 경계와 실행 권한을 물리적으로 분리하지만, 에이전트 프레임워크까지 이원화하면 도구 래핑, 스트리밍 파서, 체크포인터, 평가 하네스를 두 팀이 따로 유지보수하는 부담이 커집니다. 양쪽 모두 **LangChain 1.7 + LangGraph 1.3 + `langchain-google-genai` 4.6** 단일 스택으로 통일하면 `StructuredTool`, `ChatGoogleGenerativeAI(vertexai=True)`, `BaseCheckpointSaver` 계약을 공통 자산으로 재사용할 수 있습니다. 특히 B2C에서는 단순 1노드 래핑이 아니라 `intent_router`(단순 탐색 `3.5-flash-lite` vs 비교, CS, 보안 `3.8-flash` 조건부 분기), 비동기 ReAct 루프(`MAX_TOOL_ROUNDS=5`, `recursion_limit=20`), 결정론 `output_guard` 노드를 하나의 `StateGraph`로 명시적으로 제어할 수 있습니다.
 
 클라우드 배포에 앞서 모델, SDK, 인프라 버전을 2026년 12월 기준으로 확인해 은퇴 모델과 구형 패키지를 모두 제거했습니다.
 

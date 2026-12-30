@@ -2,7 +2,7 @@
 title: '[구오글스타일 RecSys 4/7] 추천에서 LLM의 역할과 지연, 비용 한계'
 pubDatetime: 2026-12-30T08:10:00+0900
 description: 패션 추천 파이프라인에서 Vertex AI Gemini(gemini-3.5-flash-lite, gemini-3.8-flash)를
-  직접 랭킹, Top-20 리랭킹, 오프라인 신상품 태깅으로 배포 테스트한 Exp 3 결과, 4단계 JSON 폴백 및 환각 ID 차단 코드, 그리고
+  직접 랭킹, Top-20 리랭킹, 오프라인 신상품 태깅으로 호출 테스트한 Exp 3 결과, 4단계 JSON 폴백 및 환각 ID 차단 코드, 그리고
   Structured Output, Batch API, 캐싱, 표시광고법 가드레일까지 프로덕션 LLM Ops를 정리합니다.
 categories:
 - data
@@ -21,15 +21,17 @@ seriesOrder: 4
 
 추천 시스템 설계에서는 ML 모델 대신 사용자 이력과 상품 후보를 LLM 프롬프트에 넣어 직접 정렬할 수 있는지 자주 논의됩니다.
 
-이를 수치로 확인하기 위해 [`style_llm/fashion_llm.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_llm/fashion_llm.py)와 [`eval/run_exp3_llm_role.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/run_exp3_llm_role.py)를 작성해 실제 Vertex AI 엔드포인트(`gemini-3.5-flash-lite`, `gemini-3.8-flash`)를 `Held-Out T4` 20개 사용자 세션에 대해 API 호출했습니다. 모든 온라인 호출은 지연과 출력 비용을 제어하기 위해 `thinking_budget=0`으로 설정했고, 실제 입출력 토큰(`usage_metadata`)을 기준으로 월 100만 추천 요청당 비용(2026년 도입 단가 및 2027년 표준 단가)을 환산했습니다.
+이를 수치로 확인하기 위해 [`style_llm/fashion_llm.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_llm/fashion_llm.py)와 [`eval/run_exp3_llm_role.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/run_exp3_llm_role.py)를 작성해 `Held-Out T4` 20개 사용자 세션을 실제 Vertex AI 엔드포인트(`gemini-3.5-flash-lite`, `gemini-3.8-flash`)로 호출했습니다. 모든 온라인 호출은 지연과 출력 비용을 제어하기 위해 `thinking_budget=0`으로 설정했고, 실제 입출력 토큰(`usage_metadata`)을 기준으로 월 100만 추천 요청당 비용(2026년 도입 단가 및 2027년 표준 단가)을 환산했습니다.
 
 <!--more-->
 
 ---
 
-## 1. Exp 3 배포 테스트: 토큰 단가, 정확도 vs 계절 문맥, 지연과 비용
+## 1. Exp 3 테스트: 토큰 단가, 정확도 vs 계절 문맥, 지연과 비용
 
 Exp 3(`eval/run_exp3_llm_role.py`)은 `Held-Out T4` 20개 세션마다 사용자당 음성 39개를 포함한 후보 풀을 구성합니다. `llm_direct_top40_lite`는 Stage 1 `s1_fusion_score` Top-40을 LLM에 바로 넘기고, `lgbm_plus_*` 두 모드는 Stage 2 LightGBM Top-20을 넘깁니다. 프롬프트에는 사용자 요약(선호 브랜드 상위 3개, 선호 카테고리 상위 2개, 평균 구매가)과 현재 월, 서울 평균 기온, 그리고 후보별 `item_id`, `brand`, `price`, `season`, `title[:90]`을 직렬화해 입력합니다.
+
+비교 대상으로는 B2E 시리즈에서 사용한 추론 중심 모델(`gemini-4-hydrogen`, `gemini-4-neon`)이나 `gemini-helium` 대신 저지연, 저비용 Flash 계열(`gemini-3.5-flash-lite`, `gemini-3.8-flash`)만 선정했습니다. 추천 리랭킹과 배치 태깅은 복잡한 다단계 추론보다 응답 지연과 월 100만 호출당 토큰 단가가 먼저 병목이 됩니다. 아래 결과에서도 `gemini-3.8-flash` 단계에서 이미 p95 `4.3초`와 2027년 기준 `$3,541.95/1M` 비용 때문에 온라인 동기 경로에서 제외되므로, 단가가 더 높은 상위 추론 모델은 추천 서빙 경로에 올릴 실익이 적습니다.
 
 비용 환산에는 Vertex AI Global 공개 단가(`fashion_llm.py`)를 적용했습니다. 출력 과금 토큰은 `bill_out = candidates_token_count + thoughts_token_count`로 합산되므로, 온라인 추천에서는 thinking 토큰을 최소화하거나 비활성화하지 않으면 지연과 출력 비용이 동시에 급증합니다. *(참고: 아래 Exp 3 실험 코드는 실행 시점 설정대로 `ThinkingConfig(thinking_budget=0)`을 사용했으나, Gemini 3.x 이상 프로덕션 구현에서는 deprecated된 `thinking_budget` 대신 `thinking_level` 파라미터 사용을 권장합니다.)*
 
@@ -68,7 +70,7 @@ LightGBM 상위 20개를 Gemini로 리랭킹하면 지표 방향이 엇갈립니
 
 ### 1.3 API 호출 네 가지 운영 방어 로직
 
-실제 Vertex AI API 호출에서는 오프라인 테스트에서 보이지 않는 운영 이슈가 발생했습니다. `response_mime_type="application/json"`을 지정했더라도 경량 모델이 간헐적으로 객체(`{"ranked_ids": [...]}`) 대신 최상위 배열(`[...]`)을 반환하거나, 세션마다 신규 클라이언트를 생성하면 OAuth 토큰 갱신 및 TLS 재연결 과정에서 `SSLEOFError`가 발생했습니다. 또한 출력 토큰 한도(`max_output_tokens=600`) 절단이나 후보 외 환각 ID 생성도 발생할 수 있어 별도 방어가 필요했습니다. [`style_llm/fashion_llm.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_llm/fashion_llm.py)는 클라이언트 캐싱, 선형 백오프 재시도(`1.5초`, `3.0초`), 4단계 JSON 폴백 파서, `valid_ids` 환각 차단 및 LightGBM 순위 백필 네 가지 방어 로직을 적용했습니다.
+실제 Vertex AI API 호출에서는 오프라인 테스트에서 보이지 않는 운영 이슈가 발생했습니다. `response_mime_type="application/json"`을 지정했더라도 경량 모델이 간헐적으로 객체(`{"ranked_ids": [...]}`) 대신 최상위 배열(`[...]`)을 반환했습니다. 또한 세션마다 신규 클라이언트를 생성하면 OAuth 토큰 갱신 및 TLS 재연결 과정에서 `SSLEOFError`가 발생했습니다. 출력 토큰 한도(`max_output_tokens=600`) 절단이나 후보 외 환각 ID 생성도 발생할 수 있어 별도 방어가 필요했습니다. [`style_llm/fashion_llm.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_llm/fashion_llm.py)는 클라이언트 캐싱, 선형 백오프 재시도(`1.5초`, `3.0초`), 4단계 JSON 폴백 파서, `valid_ids` 환각 차단 및 LightGBM 순위 백필 네 가지 방어 로직을 적용했습니다.
 
 ```python
 # style_llm/fashion_llm.py: 4-stage JSON fallback parser + valid_ids hallucination guard
@@ -149,7 +151,7 @@ Exp 3의 지연과 비용 곡선을 보면 홈 피드 전체 트래픽(100%)의 
 
 ### 2.2 고의도 요청(약 10%) 한정 조건부 Top-20 리랭킹과 코디 보완재 역할
 
-홈 피드 진입처럼 50 ms 이내 응답이 필수인 구간은 Stage 1-3 ML 및 Decision Model로 즉시 응답합니다. 대신 사용자가 [구오글샵 B2C 쇼핑 에이전트](/guogleshop/01-projection/)에서 "3월 서울 간절기 출근룩으로 네이비 슬랙스에 어울리는 아우터 골라 줘"처럼 자연어 TPO 조건이나 **보완재(Complementary Outfit) 코디 질문**을 입력한 고의도 트래픽에만 LLM을 조건부 호출합니다.
+홈 피드 진입처럼 50 ms 이내 응답이 필수인 구간은 Stage 1-3 ML 및 Decision Model로 즉시 응답합니다. 대신 사용자가 [구오글샵 B2C 쇼핑 에이전트](/guogleshop/01-projection/)에서 "3월 서울 간절기 출근룩으로 네이비 슬랙스에 어울리는 아우터 골라 줘"처럼 자연어 TPO 조건이나 **보완재 코디 질문**을 입력한 고의도 트래픽에만 LLM을 조건부 호출합니다.
 
 Visual 벡터 검색은 "네이비 슬랙스와 비슷한 또 다른 네이비 슬랙스(대체재, Substitute)"를 잘 찾지만, "네이비 슬랙스와 어울리는 베이지 트렌치코트(보완재, Complementary)"를 고르는 데는 약합니다. Stage 1-2에서 아우터 카테고리 후보 20개를 추려 넘기고, Stage 4 LLM이 컬러 조화와 TPO 문맥을 해석해 리랭킹하는 분업이 효과적입니다.
 
@@ -182,7 +184,7 @@ Stage 3에서 최종 Top-10 상품 목록이 확정된 뒤 상품 카드만 먼�
 ### 3.2 비용 절감 레버: Batch API, PDP 캐싱과 한국어 출력 토큰 통제
 
 - **Vertex AI Batch Prediction API**: 일 단위 신상품 오프라인 태깅에 Batch API(표준 단가 50% 할인)를 적용해 10,000 SKU당 비용을 `$2.18`에서 약 `$1.09`로 낮추고, 저신뢰 항목만 MD 검수 큐로 분기합니다.
-- **PDP 보완재 코디 캐싱**: "이 상품과 어울리는 아우터" 리랭킹은 개별 사용자보다 `앵커 상품 ID + 월/기온 구간 + 스타일 세그먼트` 의존도가 높으므로 Top-20 여유 슬레이트를 Redis에 24시간 캐싱해 호출량을 70-85% 줄이고, 캐시 적중 직후 실시간 `in_stock_mask` 후처리로 품절을 제외한 Top-10만 노출합니다.
+- **PDP 보완재 코디 캐싱**: `앵커 상품 ID + 월/기온 구간 + 스타일 세그먼트` 키로 Top-20 슬레이트를 Redis에 24시간 캐싱해 호출량을 70-85% 줄이고, 적중 직후 실시간 `in_stock_mask`로 품절을 제외합니다.
 - **한국어 토큰 예산 통제**: 한국어는 영어 대비 출력 토큰 소모가 크므로 프롬프트의 `<= 45자, no markdown` 제약과 `max_output_tokens=600` 상한이 곧 지연과 단가 상한선이 됩니다.
 
 ### 3.3 한국 패션 커머스의 목적 함수 분리와 표시광고법 환각 가드레일

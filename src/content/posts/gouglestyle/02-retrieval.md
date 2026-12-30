@@ -33,7 +33,7 @@ seriesOrder: 2
 
 ![Stage 1 4-Channel 후보 추출 아키텍처 및 Exp 1 벤치마크 결과](/assets/image/posts/gouglestyle/02a-stage1-multichannel-retrieval.svg)
 
-구오글스타일 Stage 1은 `T1` 기간(`269,828`건 인터랙션) 데이터로만 학습하고 동결한 네 개 채널을 각각 호출해 재고 필터(`in_stock_mask`)를 통과한 후보(`per_channel_k=250`)를 모은 뒤, Weighted RRF(Reciprocal Rank Fusion, `rrf_k=60`)로 융합합니다. Exp 1에서는 `popularity=1.0`, `implicit_als=0.9`, `visual_multimodal=0.95`, `two_tower=0.7` 가중치를 적용했습니다.
+구오글스타일 Stage 1의 네 개 채널은 `T1` 기간(`269,828`건 인터랙션) 데이터로만 학습한 뒤 동결합니다. 추론 시 각 채널에서 재고 필터(`in_stock_mask`)를 통과한 후보(`per_channel_k=250`)를 모으고, Weighted RRF(Reciprocal Rank Fusion, `rrf_k=60`)로 융합합니다. Exp 1에서는 `popularity=1.0`, `implicit_als=0.9`, `visual_multimodal=0.95`, `two_tower=0.7` 가중치를 적용했습니다.
 
 **Popularity (인기도 기준선)**
 - `T1` 기간 내 누적 구매가 많은 상위 인기 상품을 `log1p(count)` 기준으로 반환합니다.
@@ -90,7 +90,7 @@ loss = F.cross_entropy(corrected_logits, labels)
 
 ### 1.2 선행 품절 Hard Stockout Filter와 Weighted RRF(`k=60`) 구현
 
-패션 추천에서 품절 상품은 Soft Penalty으로 두지 않고 후보군 진입 단계에서 100% 차단합니다. 핵심은 **RRF 융합 이후가 아니라 각 채널의 `_top_k_from_scores()` 내부에서 먼저 차단**하는 순서입니다. 융합 이후에 품절을 빼면 품절 SKU가 채널별 Top-250 슬롯을 먼저 잠식해 유효 후보 풀이 줄어들기 때문입니다. 또한 전체 정렬 `O(N log N)` 대신 `np.argpartition`으로 `O(N + k log k)` 부분 분할을 수행하고, `sc > -1e8` 가드로 품절 마스킹 항목이 절대 반환되지 않게 막습니다.
+패션 추천에서 품절 상품은 Soft Penalty로 두지 않고 후보군 진입 단계에서 100% 차단합니다. 핵심은 **RRF 융합 이후가 아니라 각 채널의 `_top_k_from_scores()` 내부에서 먼저 차단**하는 순서입니다. 융합 이후에 품절을 빼면 품절 SKU가 채널별 Top-250 슬롯을 먼저 잠식해 유효 후보 풀이 줄어들기 때문입니다. 또한 전체 정렬 `O(N log N)` 대신 `np.argpartition`으로 `O(N + k log k)` 부분 분할을 수행하고, `sc > -1e8` 가드로 품절 마스킹 항목이 절대 반환되지 않게 막습니다.
 
 ```python
 def _top_k_from_scores(
@@ -145,11 +145,11 @@ for ret, weight in self.retrievers:
 | `two_tower` | 1.27% | 2.46% | 0.0042 | **3.00%** | 0.0057 | 26.0% | 0.16 / 0.20 ms |
 | `multi_channel_fusion` | 4.16% | **7.69%** | 0.0152 | **2.70%** | 0.0017 | 23.6% | 1.99 / 2.20 ms |
 
-테스트 결과는 단일 채널의 사각지대와 융합의 트레이드오프를 분명하게 보여 줍니다.
+테스트 결과를 보면 채널별 사각지대와 융합의 트레이드오프가 드러납니다.
 
-1. **희소한 의류 데이터와 Two-Tower 단독(`2.46%`)의 한계**: 77,915명 × 269,828건(사용자당 평균 3.46건)의 희소성에서 Popularity는 높은 기준선이며, 78k `user_id_emb`가 8 에폭만에 충분히 수렴하기 어렵습니다. 또한 LogQ 미적용 In-Batch Negative가 인기 상품을 과도하게 억누르고, Visual 채널과 달리 최근 10개 시간 감쇠 대신 T1 전체 단순 평균 프로필을 썼기 때문에 전체 Recall이 낮았습니다. 반면 인기도 억압 효과 덕분에 신상품 구간(`Cold Recall@50 3.00%`)은 상대적으로 잘 버텼습니다.
+1. **희소한 의류 데이터와 Two-Tower 단독(`2.46%`)의 한계**: 77,915명 × 269,828건(사용자당 평균 3.46건)의 희소성에서는 Popularity가 높은 기준선이며, 78k `user_id_emb`가 8 에폭만에 충분히 수렴하기 어렵습니다. 여기에 LogQ 미적용 In-Batch Negative가 인기 상품을 과도하게 억누른 데다, T1 전체 단순 평균 프로필을 써 전체 Recall이 낮았습니다. 반면 인기도 억압 덕분에 신상품 구간(`Cold Recall@50 3.00%`)은 상대적으로 잘 버텼습니다.
 2. **Cold-Start 신상품 복원**: Popularity와 ALS는 시즌 신상품 1,541개에 대해 후보를 한 건도 올리지 못해 `0.00%`로 떨어집니다. 반면 `visual_multimodal`(`3.35%`)과 `two_tower`(`3.00%`)가 신상품 후보를 복원했습니다.
-3. **Multi-Channel Fusion의 트레이드오프**: `Recall@50` 최고치(`7.69%`, ALS 단독 대비 `+56.3%`)를 달성했지만, Warm 채널 RRF 합의 상품에 밀려 `Cold Recall@50`(`2.70%`)은 `visual_multimodal`(`3.35%`) 대비 약 19% 낮고 신상품 상위 순위(`Cold NDCG@10 0.0017`)도 낮습니다. 프로덕션 Stage 1 병합 단계에서는 Cold-Start 전용 슬롯 쿼터를 일부 예약해 Top-50 이탈을 막고, 남은 순위 정교화와 브랜드 쏠림(`Max Brand Share@10 23.6-26.5%`) 두 과제를 3편(Stage 2)과 5편(Stage 3)에서 해결합니다.
+3. **Multi-Channel Fusion의 트레이드오프**: `Recall@50` 최고치(`7.69%`, ALS 단독 대비 `+56.3%`)를 달성했지만, Warm 채널 RRF 합의 상품에 밀려 `Cold Recall@50`(`2.70%`)은 `visual_multimodal`(`3.35%`) 대비 약 19% 낮고 신상품 상위 순위(`Cold NDCG@10 0.0017`)도 낮습니다. 프로덕션 Stage 1 병합 단계에서는 Cold-Start 전용 슬롯 쿼터를 일부 예약해 Top-50 이탈을 막습니다. 남은 순위 정교화와 브랜드 쏠림(`Max Brand Share@10 23.6-26.5%`)은 3편(Stage 2)과 5편(Stage 3)에서 해결합니다.
 4. **지연과 운영 관측성**: 4개 채널 순차 호출 + RRF 병합 지연은 `p50 1.99 ms`, `p95 2.20 ms`입니다. 프로덕션 Stage 1에서는 단일 Recall 외에도 **채널별 고유 기여율(Unique Contribution Rate)**, **채널 간 Jaccard 중복률**, 그리고 **Funnel Recall Ceiling**(Stage 1 Top-200 밖 상품은 후속 단계에서 복구 불가)을 함께 모니터링합니다.
 
 ---
@@ -158,7 +158,7 @@ for ret, weight in self.retrievers:
 
 ### 3.1 오프라인 4채널 vs 온라인 서빙(인세션 Cold-Start User)과 3중 폴백 편향
 
-오프라인 Exp 1(`run_exp1_retrieval.py`)과 온라인 FastAPI 서빙([`style_api/app.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_api/app.py))은 채널 구성이 다릅니다. 온라인 서빙은 명시적 `popularity` 채널을 빼고 `als(1.0)`, `vis(0.9)`, `tt(0.85)` 3개 기본 채널(`top_k=120` → RRF `Top-60`)로 구성하며, 비로그인 신규 방문자가 최근 클릭 상품(`session_item_ids`, 1-10개)을 보내면 `_in_session_visual_retrieve()`가 4번째 동적 채널(`weight=1.1`)로 합류합니다.
+오프라인 Exp 1(`run_exp1_retrieval.py`)과 온라인 FastAPI 서빙([`style_api/app.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_api/app.py))은 채널 구성이 다릅니다. 온라인 서빙은 명시적 `popularity` 채널을 빼고 `als(1.0)`, `vis(0.9)`, `tt(0.85)` 3개 기본 채널(`top_k=120` → RRF `Top-60`)로 구성합니다. 비로그인 신규 방문자가 최근 클릭 상품(`session_item_ids`, 1-10개)을 보내면 `_in_session_visual_retrieve()`가 4번째 동적 채널(`weight=1.1`)로 합류합니다.
 
 ```python
 # style_api/app.py: Anonymous / Cold-Start User in-session visual retrieval
@@ -178,14 +178,14 @@ def _in_session_visual_retrieve(self, session_item_ids: list[str], top_k: int = 
     return [(self.catalog.item_ids[int(i)], float(scores[int(i)])) for i in ranked if scores[int(i)] > -1e8]
 ```
 
-여기서 실제 코드의 미묘한 운영 함정이 하나 드러납니다. `T1` 이력이 없는 Cold-Start User가 들어오면 `als`, `vis`, `tt` 3개 기본 채널이 내부적으로 **모두 `PopularityRetriever`로 폴백**되므로, RRF 안에서 Popularity가 사실상 `1.0 + 0.9 + 0.85 = 2.75`의 가중치를 차지해 `session_recs(1.1)`보다 두 배 이상 강해집니다. 프로덕션에서는 `is_cold_start_user` 분기 시 중복 폴백을 제거해 `popularity` 1회(`0.6`) + `session_recs`(`1.5`) 조합으로 전환해야 인세션 클릭 반응성이 즉시 살아납니다.
+실제 코드에는 Cold-Start User 처리 시 주의할 동작이 하나 있습니다. `T1` 이력이 없는 Cold-Start User가 들어오면 `als`, `vis`, `tt` 3개 기본 채널이 내부적으로 **모두 `PopularityRetriever`로 폴백**됩니다. 그 결과 RRF 안에서 Popularity가 사실상 `1.0 + 0.9 + 0.85 = 2.75`의 가중치를 차지해 `session_recs(1.1)`보다 두 배 이상 강해집니다. 프로덕션에서는 `is_cold_start_user` 분기 시 중복 폴백을 제거해 `popularity` 1회(`0.6`) + `session_recs`(`1.5`) 조합으로 전환해야 인세션 클릭 반응성이 즉시 살아납니다.
 
 ### 3.2 한국 패션 커머스의 Stage 1 실전 과제 네 가지
 
 1. **옵션, 사이즈 단위 품절("황금 사이즈 깨짐")**: 현재 `in_stock_global`은 SKU 전체 품절만 차단하지만, 실제 온, 오프라인 패션 커머스 현장에서는 인기 상품의 남성 L/XL이나 여성 S/M 등 주력 사이즈만 먼저 빠지는 경우가 흔합니다. 프로덕션에서는 로그인 사용자의 선호 사이즈가 등록된 경우 `size_in_stock_mask` 프리필터를 Stage 1에 적용하고, 미등록 사용자는 Stage 2/3의 `core_size_ratio` 패널티로 처리하는 2단계 방어를 씁니다.
 2. **시즌 드롭과 급상승 트렌드**: SS/FW 드롭, 블랙프라이데이 대형 세일, 인플루언서 착장 바이럴은 정적 T1 누적 인기도로 잡을 수 없습니다. 프로덕션 Stage 1에는 `1시간 / 6시간 / 24시간` 슬라이딩 윈도우 기반 **실시간 Trending 채널**과 **세션 공출현 그래프(Swing, Item2Vec, SASRec)** 채널을 함께 둡니다.
 3. **다중 스타일 취향(Centroid Collapse)**: 한 사용자가 미니멀 출근룩과 스트릿 주말룩을 동시에 소비하면 단일 평균 벡터(`mean(axis=0)`)가 두 스타일의 중간점으로 뭉개집니다. 대형 패션 몰은 **Multi-Interest User Tower** (MIND, ComiRec)로 사용자당 `K=3-4`개 관심 벡터를 뽑아 각각 검색한 뒤 병합합니다.
-4. **실시간 재고 CDC와 병렬 Fan-out 서빙**: 인기 드롭 품절 시 배치 인덱스 갱신을 기다리면 품절 노출 장애가 발생하므로, 주문 DB CDC(Pub/Sub, Kafka)로 Redis 비트셋이나 Vector Search 2.0 스트리밍 메타데이터를 5초 이내에 갱신합니다. 또한 4개 채널을 비동기 병렬 Fan-out(`asyncio`, gRPC)으로 호출해 전체 지연을 `max(channel_p99) + merge`로 줄이고, 특정 채널이 `15 ms` 타임아웃을 넘기면 응답이 도착한 채널만으로 RRF를 완성하는 Graceful Degradation을 적용합니다.
+4. **실시간 재고 CDC와 병렬 Fan-out 서빙**: 인기 드롭 품절 시 배치 인덱스 갱신을 기다리면 품절 노출 장애가 생깁니다. 주문 DB CDC(Pub/Sub, Kafka)로 Redis 비트셋이나 Vector Search 2.0 스트리밍 메타데이터를 5초 이내에 갱신합니다. 4개 채널은 비동기 병렬 Fan-out(`asyncio`, gRPC)으로 호출해 전체 지연을 `max(channel_p99) + merge`로 줄이고, `15 ms` 타임아웃을 넘긴 채널은 제외해 Graceful Degradation으로 응답합니다.
 
 ### 3.3 Exact 행렬곱에서 근사 최근접 탐색(ANN)으로 넘어가는 시점
 

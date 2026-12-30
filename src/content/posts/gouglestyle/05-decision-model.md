@@ -21,7 +21,7 @@ seriesOrder: 5
 
 정확도가 높고 확률 보정까지 마친 Stage 2 LightGBM 랭커가 있더라도, 클릭 확률(`P(click)`) 1위부터 10위까지를 그대로 화면에 뿌리는 탐욕적(Greedy CTR) 방식은 패션 커머스 운영에서 곧바로 한계에 부딪힙니다. 과거 클릭 데이터가 쌓인 인기 브랜드만 상단을 독점하고, 막 입고된 시즌 Cold-Start 신상품은 클릭 확률 추정치가 낮아 노출 기회가 0%로 고착됩니다. 또한 클릭은 잘 나오지만 마진이 박하거나 주력 사이즈(M, L)가 결품 직전인 상품이 상단을 차지해 실제 수익성과 구매 전환율이 함께 떨어집니다.
 
-5편에서는 **예측**(Prediction)과 **의사결정**(Decision)을 분리하는 Stage 3 Decision Model([`style_decision/`](https://github.com/hajekim/blog-labs/tree/main/gougle-style/style_decision))의 수식과 구현 코드를 살펴보고, `Held-Out T4` 600세션 시뮬레이션 결과(Exp 4)와 함께 프로덕션 평가를 위한 **반사실 평가(OPE: DM, IPS, SNIPS, DR)** 및 **온라인 A/B 가드레일** 설계를 다룹니다.
+5편에서는 **예측**과 **의사결정**을 분리하는 Stage 3 Decision Model([`style_decision/`](https://github.com/hajekim/blog-labs/tree/main/gougle-style/style_decision))의 수식과 구현 코드를 살펴봅니다. 이어서 `Held-Out T4` 600세션 시뮬레이션 결과(Exp 4)와 프로덕션 평가를 위한 **반사실 평가(OPE: DM, IPS, SNIPS, DR)**, **온라인 A/B 가드레일** 설계를 다룹니다.
 
 <!--more-->
 
@@ -79,11 +79,13 @@ class ThompsonSamplingBandit:
         return float(np.dot(sampled_theta, x))
 ```
 
-구현에서 세 가지 실무 디테일이 중요합니다.
+구현에서 다섯 가지 실무 디테일이 중요합니다.
 
-1. **`linucb_slate` vs `thompson_slate`의 `bandit_bonus`와 세션 단위 샘플링**: [`style_decision/simulator.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_decision/simulator.py)에서 `linucb_slate`는 점추정치 `mean`을 버리고 순수 불확실성 보너스($\ge 0$)만 `bandit_bonus`에 넣어 Stage 2 `calibrated_ctr` 이중 반영을 막습니다. 반면 `thompson_slate`는 사후 분포 샘플 점수 $\tilde{\theta}_t^\top x$(음수 가능)를 그대로 넣기 때문에 Exp 4에서는 `v_scale=0.22`를 `alpha=0.40`보다 보수적으로 설정했습니다. Linear Thompson Sampling은 **의사결정/세션당 $\tilde{\theta}_t$를 1회만 샘플링**해 전체 후보에 공유해야 후보 간 공분산 상관관계가 유지되고 요청당 불필요한 공분산 분해 비용(45-60회 반복)을 피할 수 있습니다.
-2. **공분산 수치 안정성과 Discounted LinUCB**: Sherman-Morrison 갱신을 수만 번 반복하면 부동소수점 비대칭 오차가 누적되므로 `0.5 * (cov + cov.T) + 1e-8 * I`로 양정치성을 보장하고, 장기 운영에서는 `a_mat` 기준 주기적 Cholesky 역행렬 재계산을 수행합니다. 또한 계절 전환기(3월, 9월)에는 과거 시즌 가중치를 감쇠시키는 **Discounted LinUCB**($A_t = \gamma A_{t-1} + x_t x_t^\top$, $b_t = \gamma b_{t-1} + r_t x_t$, $\gamma = 0.98$)로 확장합니다. 감쇠 적용 시에는 일반 Sherman-Morrison을 바로 쓰지 않고 사전 역행렬 스케일링($\gamma^{-1} A_{t-1}^{-1}$)과 정규화 하한($\lambda I$) 유지를 병행하거나 시간 버킷별 통계량 합산 후 역행렬을 재계산합니다.
-3. **지연 피드백 분리**: 클릭은 초 단위로 미니배치(Woodbury 항등식) 갱신하고, 7-14일 지연이 있는 반품률과 마진 가중치는 일/주 단위 오프라인 보정으로 분리 운영합니다.
+1. **`bandit_bonus` 구성 차이**: [`style_decision/simulator.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_decision/simulator.py)에서 `linucb_slate`는 점추정치 `mean`을 버리고 순수 불확실성 보너스($\ge 0$)만 `bandit_bonus`에 넣어 Stage 2 `calibrated_ctr` 이중 반영을 막습니다. 반면 `thompson_slate`는 사후 분포 샘플 점수 $\tilde{\theta}_t^\top x$(음수 가능)를 그대로 넣기 때문에 Exp 4에서는 `v_scale=0.22`를 `alpha=0.40`보다 보수적으로 설정했습니다.
+2. **세션 단위 1회 샘플링**: Linear Thompson Sampling은 **의사결정/세션당 $\tilde{\theta}_t$를 1회만 샘플링**해 전체 후보에 공유해야 합니다. 그래야 후보 간 공분산 상관관계가 유지되고 요청당 불필요한 공분산 분해 비용(45-60회 반복)을 피할 수 있습니다.
+3. **공분산 수치 안정성**: Sherman-Morrison 갱신을 수만 번 반복하면 부동소수점 비대칭 오차가 누적되므로 `0.5 * (cov + cov.T) + 1e-8 * I`로 양정치성을 보장합니다. 장기 운영에서는 `a_mat` 기준 주기적 Cholesky 역행렬 재계산을 수행합니다.
+4. **계절 전환기 Discounted LinUCB**: 3월이나 9월처럼 계절이 바뀌는 시기에는 과거 시즌 가중치를 감쇠시키는 **Discounted LinUCB**($A_t = \gamma A_{t-1} + x_t x_t^\top$, $b_t = \gamma b_{t-1} + r_t x_t$, $\gamma = 0.98$)로 확장합니다. 감쇠 적용 시에는 사전 역행렬 스케일링($\gamma^{-1} A_{t-1}^{-1}$)과 정규화 하한($\lambda I$) 유지를 병행하거나 시간 버킷별 통계량 합산 후 역행렬을 재계산합니다.
+5. **지연 피드백 분리**: 클릭은 초 단위로 미니배치(Woodbury 항등식) 갱신하고, 7-14일 지연이 있는 반품률과 마진 가중치는 일/주 단위 오프라인 보정으로 분리 운영합니다.
 
 ---
 
@@ -222,11 +224,11 @@ $$
 
 | 가드레일 항목 | 감시 지표 및 임계치 예시 | 이상 감지 시 조치 |
 | :--- | :--- | :--- |
-| **Exploration Tax (탐색 비용)** | Control 대비 전체 CTR 하락폭 `-2.0%` 이내, 구매 전환율 비열위 | `min_cold_start_slots`를 `2 → 1`로 완화 또는 `alpha` 축소 |
+| **Exploration Tax** | Control 대비 전체 CTR 하락폭 `-2.0%` 이내, 구매 전환율 비열위 | `min_cold_start_slots`를 `2 → 1`로 완화 또는 `alpha` 축소 |
 | **패션 품질 가드레일** | 품절 클릭률 `0.5%` 미만, 주력 사이즈 결품 노출률 `1.0%` 미만, 반품률 상승 `+0.5%p` 이내 | `size_penalty_weight` 상향 및 재고 동기화 지연 점검 |
 | **실험 무결성 (SRM)** | Sample Ratio Mismatch 카이제곱 검정 `p < 0.001` 여부 | 트래픽 해시 분배기 및 봇 필터링 즉시 점검 |
 | **계절 전환기 Concept Drift** | 3월(봄), 9월(가을) 구간 주간 ECE `> 0.02` 또는 `Season-Fit` 클릭률 급변 | Discounted LinUCB($\gamma=0.98$) 적용 및 `T2-T3` 재학습 단축 |
 
-패션 커머스 온라인 A/B 테스트에서는 두 가지 통계 이슈를 추가로 관리합니다. 첫째, Treatment 그룹이 인기 SKU의 마지막 M/L 사이즈를 소진하면 Control 그룹도 품절을 겪는 **재고 경합** (SUTVA 위반)이 발생하므로, 한정 드롭 테스트에서는 단순 사용자 분할 대신 Switchback나 클러스터 분할을 검토합니다. 둘째, CTR은 2-3일이면 유의성에 도달하지만 마진과 반품률은 분산이 크고 7-14일 지연이 있으므로, 실험 전 공변량을 활용하는 **CUPED** 분산 축소와 최소 2주 관측 창(`5% → 20% → 50%` 단계적 램프업)을 둡니다.
+패션 커머스 온라인 A/B 테스트에서는 두 가지 통계 이슈를 추가로 관리합니다. 첫째, Treatment 그룹이 인기 SKU의 마지막 M/L 사이즈를 소진하면 Control 그룹도 품절을 겪는 **재고 경합** (SUTVA 위반)이 발생하므로, 한정 드롭 테스트에서는 단순 사용자 분할 대신 Switchback나 클러스터 분할을 검토합니다. 둘째, CTR은 2-3일이면 유의성에 도달하지만 마진과 반품률은 분산이 크고 7-14일 지연이 있으므로, 실험 전 공변량을 활용하는 **CUPED** 분산 축소와 최소 2주 관측 기간(`5% → 20% → 50%` 단계적 램프업)을 둡니다.
 
 다음 6편에서는 지금까지 구축한 4-Stage 전체를 하나로 묶는 FastAPI 실시간 서빙 계약을 다룹니다. 이어서 Hot SKU 쓰기 경합을 해소한 Memorystore(Redis) + Cloud Firestore + BigQuery 참조 아키텍처, 벤더 중립 멀티클라우드 블루프린트, 그리고 월 100만에서 1억 요청까지 규모별 TCO 매트릭스를 정리합니다.

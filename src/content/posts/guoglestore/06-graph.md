@@ -39,7 +39,7 @@ seriesOrder: 6
 1. **가변 깊이 연쇄 영향도(Blast Radius) 탐색**: 불량 제조사(`SUP-OEM-01`)에서 최상위 지주사 계층과 공유 배터리 셀 로트(`COMP-BATT-L9`)를 동시에 따라가 형제 자회사 산하 SKU의 미확정(`paid`) VIP 주문까지 추적해야 합니다. 고정 조인 중심의 분석 쿼리는 계층 깊이가 바뀔 때마다 SQL을 다시 짜야 합니다.
 2. **분석에서 승인 기반 실행(Closed-Loop + HITL)으로의 분리**: 영향받는 VIP 고객이 12명이고 불량 제조사가 `SUP-OEM-01`이라는 보고서만 출력하고 끝나면, 담당자가 어드민에서 정산 보류와 사과 쿠폰을 수작업으로 처리해야 합니다. 반대로 Read-Only 분석 에이전트에 곧바로 쓰기 권한을 주면 프롬프트 인젝션이나 오판 시 금전 사고로 이어집니다.
 
-6편은 5편의 재무, 결산 LoB Read-Only 경계(`v3`)를 그대로 보존한 채, 운영 LoB용 Spanner Graph와 CQRS Write Plane + LangGraph `interrupt()` 실행 계층을 별도 권한 경계로 분리했습니다. Cloud Spanner Enterprise(100 PU, `guoglestore-graph / guoglestore`)에 스키마와 데이터를 직접 적재해 ISO GQL 탐색과 `ActionProposals` OLTP 왕복을 라이브로 확인했습니다.
+6편은 5편의 재무, 결산 LoB Read-Only 경계(`v3`)를 그대로 보존한 채, 운영 LoB용 Spanner Graph와 CQRS Write Plane + LangGraph `interrupt()` 실행 계층을 별도 권한 경계로 분리했습니다. Cloud Spanner Enterprise(100 PU, `guoglestore-graph / guoglestore`)에 스키마와 데이터를 직접 적재해 ISO GQL 탐색과 `ActionProposals` OLTP 왕복을 클라우드 환경에서 확인했습니다.
 
 ---
 
@@ -65,7 +65,7 @@ seriesOrder: 6
 * **하향 확산 + 공유 배터리 셀 교차**: 동일 지주사 산하 형제 자회사 `SUP-SUB-02`와 산하 OEM `SUP-OEM-03`으로 하향 탐색 후, `USES_COMPONENT` 간선으로 동일 배터리 셀 로트(`COMP-BATT-L9`) 탑재 무선 가전 SKU(`SKU-LIV-001` 구오글 무선 공기청정기 미니, `SKU-LIV-002` 구오글 무선 무드램프 L2) 교차 식별
 * **최종 노출 영향**: 해당 형제 자회사 산하 SKU의 8월(KST) 온라인 미확정(`paid`) VIP 주문 **12건**, 영향 VIP 고객 **12명**, 즉시 통보할 담당 MD **2명**(`kim_jihoon`, `park_seoyeon`) 일괄 식별
 
-실무 리콜에서는 두 탐색 목적이 다릅니다. 물리적 안전 리콜은 지주사 지배구조와 무관하게 결함 부품 로트(`USES_COMPONENT` → `COMP-BATT-L9`)를 탑재한 모든 SKU를 대상으로 수행합니다. 반면 동일 지주사 계보(`SUBSIDIARY_OF` → `SUP-HOLD-01`) 교차는 계열사 구상권, 정산 리스크 범위를 좁히는 보조 분석입니다. 실제 집행 단계에서는 법무, 재무 승인자가 **법인격 독립 원칙**(사전 연대보증, 상계 특약 없이는 형제 자회사나 타 SKU 리콜 손해 임의 상계 불가)과 **대규모유통업법 제7조, 제8조, 제17조**(상품대금 감액 금지, 지급 기한[직매입 60일/특약, 위수탁 40일], 불이익 제공 금지), PB 위탁제조 시 **하도급법 제11조, 제13조**(부당 감액 금지, 60일 지급 기한) 충족 여부를 함께 확인합니다. 아래 쿼리는 두 조건을 교차해 동일 지주사 계열 내 공용 배터리 셀 연쇄 영향과 8월 KST 온라인 미확정 주문을 함께 식별합니다.
+실무 리콜에서는 두 탐색 목적이 다릅니다. 물리적 안전 리콜은 지주사 지배구조와 무관하게 결함 부품 로트(`USES_COMPONENT` → `COMP-BATT-L9`)를 탑재한 모든 SKU를 대상으로 수행합니다. 반면 동일 지주사 계보(`SUBSIDIARY_OF` → `SUP-HOLD-01`) 교차는 계열사 구상권, 정산 리스크 범위를 좁히는 보조 분석입니다. 실제 집행 단계에서는 법무, 재무 승인자가 **법인격 독립 원칙**(사전 연대보증이나 상계 특약 없이는 형제 자회사, 타 SKU 리콜 손해 임의 상계 불가)을 먼저 확인합니다. 아울러 **대규모유통업법 제7조, 제8조, 제17조**(상품대금 감액 금지, 직매입 60일/특약, 위수탁 40일 지급 기한, 불이익 제공 금지)와 PB 위탁제조 시 **하도급법 제11조, 제13조**(부당 감액 금지, 60일 지급 기한) 충족 여부도 함께 검토합니다. 아래 쿼리는 두 조건을 교차해 동일 지주사 계열 내 공용 배터리 셀 연쇄 영향과 8월 KST 온라인 미확정 주문을 함께 식별합니다.
 
 [`phase3_enterprise/spanner_graph_schema.sql`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase3_enterprise/spanner_graph_schema.sql)에는 관계형 테이블 10개(`Suppliers`, `SupplierHierarchy`, `SharedComponents`, `Products`, `ProductComponents`, `Customers`, `Orders`, `OrderItems`, `ReturnsClaims`, `ActionProposals`)를 정의했습니다. 상품과 공유 부품의 관계는 다대다(M:N) 조인 테이블 `ProductComponents`로 분리해 센티널 행(`'COMP-NONE'`) 없이 복수 BOM 부품을 표현할 수 있게 했고, `ActionProposals`에는 `DEFAULT ('PENDING_APPROVAL')`과 `CHECK` 제약을 추가해 DB 수준에서 상태 무결성을 잠갔습니다. 이 테이블 위에 공식 GoogleSQL `CREATE PROPERTY GRAPH` DDL로 그래프 뷰를 올렸습니다.
 
@@ -147,7 +147,7 @@ CREATE PROPERTY GRAPH GuogleStoreSupplyGraph
   );
 ```
 
-이 프로퍼티 그래프 위에서 실행하는 양방향 가변 깊이 ISO GQL 쿼리([`phase3_enterprise/spanner_blast_radius.gql`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase3_enterprise/spanner_blast_radius.gql))는 반품 시각(`ret.requested_at`)과 미확정 주문 시각(`open_order.ordered_at`) 모두에 KST 월 경계 파라미터(`@start_utc`, `@end_utc`)를 바인딩하고, 다른 자회사뿐 아니라 같은 자회사 산하 형제 OEM까지 빠짐없이 포착하도록 조건을 일반화했습니다.
+이 프로퍼티 그래프 위에서 실행하는 양방향 가변 깊이 ISO GQL 쿼리([`phase3_enterprise/spanner_blast_radius.gql`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase3_enterprise/spanner_blast_radius.gql))는 반품 시각(`ret.requested_at`)과 미확정 주문 시각(`open_order.ordered_at`) 모두에 KST 월 경계 파라미터(`@start_utc`, `@end_utc`)를 바인딩합니다. 또한 다른 자회사뿐 아니라 같은 자회사 산하 형제 OEM까지 빠짐없이 포착하도록 조건을 일반화했습니다.
 
 ```sql
 -- phase3_enterprise/spanner_blast_radius.gql
@@ -205,24 +205,26 @@ ORDER BY open_vip_order_count DESC, sibling_supplier_id ASC;
 
 구오글스토어는 Cloud Spanner Enterprise(100 PU, 인스턴스 `guoglestore-graph` / 데이터베이스 `guoglestore`)에서 10개 테이블 + `CREATE PROPERTY GRAPH` DDL 적용, 세부 접근 제어(FGAC, Fine-Grained Access Control) 역할 생성, 데이터 적재, ISO GQL 탐색, `ActionProposals` OLTP 왕복을 확인했습니다. Enterprise 인스턴스는 상시 유휴 과금(약 `USD 3/일`)이 발생하므로 로컬, CI 회귀 테스트는 `networkx==3.7`과 SQLite로 대체합니다.
 
-* **Spanner FGAC 역할 분리 ([`phase3_enterprise/spanner_fgac.sql`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase3_enterprise/spanner_fgac.sql))**:
-  * `guoglestore_ops_proposer` (LLM Ops 에이전트 SA 전용): 9개 그래프 테이블 `SELECT`와 `ActionProposals` 제안 컬럼 10개(`proposal_id`, `idempotency_key`, `payload_json`, `evidence_query_id`, `proposed_by` 등) `INSERT`만 허용합니다.
-  * `status`, `approver`, `execution_receipt` 컬럼을 권한에서 제외해 위변조 삽입과 `UPDATE`/`DELETE`를 DB 수준에서 차단하며, `status`는 `DEFAULT ('PENDING_APPROVAL')`로 자동 기록됩니다.
-  * `guoglestore_ops_executor` (비-LLM `ops-executor` SA 전용): `ActionProposals`의 상태 전이 및 실행 리스 컬럼(`status`, `approver`, `execution_receipt`, `decided_at`, `executed_at`, `execution_lease_until`, `attempt_token`) `SELECT, UPDATE`만 부여합니다.
+**Spanner FGAC 역할 분리 ([`phase3_enterprise/spanner_fgac.sql`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase3_enterprise/spanner_fgac.sql))**
+
+* `guoglestore_ops_proposer` (LLM Ops 에이전트 SA 전용): 9개 그래프 테이블 `SELECT`와 `ActionProposals` 제안 컬럼 10개(`proposal_id`, `idempotency_key`, `payload_json`, `evidence_query_id`, `proposed_by` 등) `INSERT`만 허용합니다.
+* `status`, `approver`, `execution_receipt` 컬럼을 권한에서 제외해 위변조 삽입과 `UPDATE`/`DELETE`를 DB 수준에서 차단하며, `status`는 `DEFAULT ('PENDING_APPROVAL')`로 자동 기록됩니다.
+* `guoglestore_ops_executor` (비-LLM `ops-executor` SA 전용): `ActionProposals`의 상태 전이 및 실행 리스 컬럼(`status`, `approver`, `execution_receipt`, `decided_at`, `executed_at`, `execution_lease_until`, `attempt_token`) `SELECT, UPDATE`만 부여합니다.
 
 **그래프 데이터 적재 및 로컬 동형성 ([`deploy_spanner_graph.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase3_enterprise/deploy_spanner_graph.py), [`local_graph_engine.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase3_enterprise/local_graph_engine.py))**
 
 * 9개 그래프 테이블(`Suppliers` 12행 위상 정렬 적재, `ProductComponents` 6행, `Orders` 901행 등)을 적재합니다.
 * 로컬 CI에서는 `local_graph_engine.py`가 동일한 CSV를 `networkx==3.7` `MultiDiGraph`에 올려 `spanner_blast_radius.gql`과 동형인 탐색을 비용 0원으로 회귀 테스트합니다.
 
-* **Blast Radius 일치 결과**:
-  * `defective_sku_ids`: `['SKU-ELEC-001']` (8월 고위험 불량 반품 **16건**)
-  * `upward_paths`: `[['SUP-OEM-01', 'SUP-SUB-01', 'SUP-HOLD-01']]`
-  * `shared_component_ids`: `['COMP-BATT-L9']`
-  * `sibling_supplier_ids`: `['SUP-OEM-03', 'SUP-SUB-02']`
-  * `affected_sibling_sku_ids`: `['SKU-LIV-001', 'SKU-LIV-002']`
-  * `open_vip_order_count`: **12건** (8월 KST 온라인 `paid`), `affected_vip_customer_count`: **12명**
-  * `owner_md_contacts`: `kim_jihoon`, `park_seoyeon` (`expected_ground_truth.json`과 100% 일치)
+**Blast Radius 일치 결과**
+
+* `defective_sku_ids`: `['SKU-ELEC-001']` (8월 고위험 불량 반품 **16건**)
+* `upward_paths`: `[['SUP-OEM-01', 'SUP-SUB-01', 'SUP-HOLD-01']]`
+* `shared_component_ids`: `['COMP-BATT-L9']`
+* `sibling_supplier_ids`: `['SUP-OEM-03', 'SUP-SUB-02']`
+* `affected_sibling_sku_ids`: `['SKU-LIV-001', 'SKU-LIV-002']`
+* `open_vip_order_count`: **12건** (8월 KST 온라인 `paid`), `affected_vip_customer_count`: **12명**
+* `owner_md_contacts`: `kim_jihoon`, `park_seoyeon` (`expected_ground_truth.json`과 100% 일치)
 
 로컬 `networkx`나 BigQuery SQL에서 Cloud Spanner Enterprise로 승격하는 기준은 네 가지입니다.
 
@@ -278,11 +280,7 @@ ORDER BY open_vip_order_count DESC, sibling_supplier_id ASC;
    * 재개(`Command(resume=...)`) 직후 `ApproverAuthVerifier.authorize(...)`로 승인, 반려 호출자 신원과 RBAC를 검증하므로, 원시 JWT 토큰 문자열이 체크포인트에 남지 않고 미인가 호출자의 무단 반려도 차단됩니다.
 3. **`deterministic_executor` 노드 (비-LLM 결정론적 실행기)**:
    * **원자적 선점 및 CAS(Compare-And-Swap) 확정**: 외부 ERP 호출 직전 `claim_for_execution(...)`으로 트랜잭션 안에서 상태를 `PENDING_APPROVAL` → `APPROVED_EXECUTING`으로 선점하고 60초 실행 리스(`execution_lease_until`)와 고유 `attempt_token`을 발급합니다. `HttpErpActionExecutor`(기본 `https://` 강제) 호출이 성공하면 `expected_attempt_token` CAS 비교로 `APPROVED_EXECUTED`와 영수증을 확정합니다.
-
-   **오류 유형별 리스 제어**
-
-   * 실행 실패 시 `PENDING_APPROVAL`로 되돌리지 않습니다.
-   * 미발송이 확정된 연결 오류(`ConnectError`, `ConnectTimeout`)일 때만 리스를 해제하고, 불확실한 `ReadTimeout`, 5xx 오류에서는 60초 리스를 유지해 Split-Brain을 막습니다.
+   * **오류 유형별 리스 제어**: 실행 실패 시 `PENDING_APPROVAL`로 되돌리지 않으며, 오류 유형별 리스 해제와 복구 절차는 3.4절 ④에서 다룹니다.
    * **운영 모드 Fail-Closed**: `GUOGLESTORE_LIVE_MODE=1`에서는 서명 검증기나 ERP 실행기가 미설정일 때 `PrefixApproverVerifier`, `StubActionExecutor`로 폴백하지 않고 즉시 실패합니다.
 
 ```python
@@ -322,7 +320,7 @@ def human_approval_gate_node(state: ActionGraphState) -> dict[str, Any]:
     }
 ```
 
-라이브 Cloud Spanner(`SpannerActionProposalStore`)와 로컬 테스트(`tests/test_phase3_local.py`, [`tests/test_security_redteam.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/tests/test_security_redteam.py)) 모두에서 상태 전이 계약을 확인했습니다. 라이브 Spanner OLTP 왕복 테스트에서는 `PENDING_APPROVAL` 초안 생성 → 동일 `idempotency_key` 중복 삽입 차단 → 미인가 역할(`cs-lead`) `PermissionError` 차단 → 인가 역할(`md-lead`) `claim_for_execution` → `complete_execution`(`EXEC-<proposal_id>`)까지 ACID 트랜잭션으로 마쳤습니다. 로컬 테스트에서는 영속 `SqliteSaver` 재시작 복구, 외부 실행기 실패 시 `APPROVED_EXECUTING` 보존, HTTP `502` 반환, `REJECTED` 재전이 차단까지 확인했습니다.
+실제 Cloud Spanner(`SpannerActionProposalStore`)와 로컬 테스트(`tests/test_phase3_local.py`, [`tests/test_security_redteam.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/tests/test_security_redteam.py)) 모두에서 상태 전이 계약을 확인했습니다. Cloud Spanner OLTP 왕복 테스트에서는 `PENDING_APPROVAL` 초안 생성 → 동일 `idempotency_key` 중복 삽입 차단 → 미인가 역할(`cs-lead`) `PermissionError` 차단 → 인가 역할(`md-lead`) `claim_for_execution` → `complete_execution`(`EXEC-<proposal_id>`)까지 ACID 트랜잭션으로 마쳤습니다. 로컬 테스트에서는 영속 `SqliteSaver` 재시작 복구, 외부 실행기 실패 시 `APPROVED_EXECUTING` 보존, HTTP `502` 반환, `REJECTED` 재전이 차단까지 확인했습니다.
 
 ### 3.3 OKF v0.3 운영 정책 근거(`policy_ref`)와 코드 레벨 상한 강제
 
@@ -340,7 +338,7 @@ HITL 승인 게이트만 두면 프롬프트 인젝션이나 오판으로 비정
   * **실운영 법적, 재무 결합**: 실제 운영에서는 VAT 포함 확정 미지급 정산잔액 기반 동적 상한과 법인격 독립, 대규모유통업법 제7조, 제8조, 제17조, 하도급법 제11조, 제13조 검토를 결합합니다. OKF 정책 문서의 상한, 역할과 `action_subgraph.py` 상수는 CI 동등성 테스트로 일치 여부를 자동 검증합니다.
 * **근거 쿼리 ID, 선행 탐색, OKF Fail-Closed 검증**:
   * `evidence_query_id`나 `idempotency_key`가 비어 있으면 초안 생성을 거부하며, `ops_agent.py`의 시스템 프롬프트, 출력 스키마, 도구 독스트링과 [`ops_agent_card.json`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase3_enterprise/ops_agent_card.json)에는 정책 금액, 역할, 경로를 하드코딩하지 않았습니다.
-  * 동일 턴 안에서 `query_supply_blast_radius`와 `read_ops_okf_policy`(공통 `evaluate_okf_frontmatter()` 기반, `stable` + `human-reviewed`만 허용, 라이브 `OKF_ALLOW_LOCAL_FALLBACK=0` fail-closed)를 먼저 실행해야 초안 생성 도구를 허용합니다.
+  * 동일 턴 안에서 `query_supply_blast_radius`와 `read_ops_okf_policy`(공통 `evaluate_okf_frontmatter()` 기반, `stable` + `human-reviewed`만 허용, 운영 모드 `OKF_ALLOW_LOCAL_FALLBACK=0` fail-closed)를 먼저 실행해야 초안 생성 도구를 허용합니다.
 * **정책 문서 참조 기록**: 생성된 모든 `ActionDraft`는 `policy_ref` 필드에 근거 정책 경로를 함께 저장해 승인자가 어떤 사내 규정에 따라 초안이 작성되었는지 바로 대조할 수 있습니다.
 
 ### 3.4 비대칭 RS256 JWT, Maker-Checker 직무 분리(SoD), 전용 실행기(`ops-executor`)와 복구 엔드포인트
@@ -375,15 +373,20 @@ def authorize_claims(
 ```
 
 #### ① 비대칭 RS256 공개키(다중 `kid`, JWKS 로테이션), ES256 Cloud IAP 검증과 헤더 분리
-* **서명, 클레임, 키 로테이션**:
-  * `PublicKeyJwtApproverVerifier`는 단일 `RSAPublicKey` PEM, 다중 `kid` 키셋(`HITL_APPROVER_JWT_PUBLIC_KEYS_JSON`), `https://` RS256 JWKS URI(`HITL_APPROVER_JWT_JWKS_URI`)를 지원하며 `exp`, `nbf`, `iss`, `aud` 클레임을 검증합니다.
-  * JWKS 갱신은 300초 TTL과 실패 포함 30초 쿨다운, `use == "sig"`, `alg == "RS256"` 필터링, 캐시-조회 락 분리를 적용합니다. HTTP 핸들러는 요청당 1회만 `asyncio.to_thread`로 검증해 이벤트 루프 블로킹을 막습니다.
+
+**서명, 클레임, 키 로테이션**
+
+* `PublicKeyJwtApproverVerifier`는 단일 `RSAPublicKey` PEM, 다중 `kid` 키셋(`HITL_APPROVER_JWT_PUBLIC_KEYS_JSON`), `https://` RS256 JWKS URI(`HITL_APPROVER_JWT_JWKS_URI`)를 지원하며 `exp`, `nbf`, `iss`, `aud` 클레임을 검증합니다.
+* JWKS 갱신은 300초 TTL과 실패 포함 30초 쿨다운, `use == "sig"`, `alg == "RS256"` 필터링, 캐시-조회 락 분리를 적용합니다. HTTP 핸들러는 요청당 1회만 `asyncio.to_thread`로 검증해 이벤트 루프 블로킹을 막습니다.
 
 **헤더 충돌 방지**
 
 * Cloud Run IAM의 `Authorization: Bearer` OIDC 토큰과 분리된 `X-End-User-Authorization`, `X-Approver-Authorization` 헤더를 지원합니다.
 * `ops_a2a` 요청자 식별은 `roles`가 없는 일반 OIDC ID 토큰(`require_roles=False`)도 수용합니다.
-* **Cloud IAP 검증**: 별도 `PyJWT` 없이 `cryptography`로 ES256 JWKS(300초 캐싱, 30초 갱신 쿨다운)를 직접 검증하며, 미서명 `X-Goog-Authenticated-User-Email` 헤더는 무시합니다.
+
+**Cloud IAP 검증**
+
+* 별도 `PyJWT` 없이 `cryptography`로 ES256 JWKS(300초 캐싱, 30초 갱신 쿨다운)를 직접 검증하며, 미서명 `X-Goog-Authenticated-User-Email` 헤더는 무시합니다.
 
 #### ② 양방향 Maker-Checker SoD와 요청자 신원 Fail-Closed (`401`)
 
@@ -394,7 +397,7 @@ def authorize_claims(
 
 **미인증 요청 차단**
 
-* 라이브 `ops`, `all`에서 요청자 인증(JWT/IAP 또는 `REQUIRE_VERIFIED_REQUESTER_IDENTITY=1`)이 활성화되면 미인증 요청을 HTTP `401`과 도구 계층 `UNVERIFIED_REQUESTER_IDENTITY`로 이중 차단합니다.
+* 운영 모드(`GUOGLESTORE_LIVE_MODE=1`)의 `ops`, `all`에서 요청자 인증(JWT/IAP 또는 `REQUIRE_VERIFIED_REQUESTER_IDENTITY=1`)이 활성화되면 미인증 요청을 HTTP `401`과 도구 계층 `UNVERIFIED_REQUESTER_IDENTITY`로 이중 차단합니다.
 * 단, Discovery Engine에 OAuth 3LO/IAP 사용자 신원 전파를 연결하지 않은 초기 데모 구간에서는 호출자 신원이 없어 Maker-Checker SoD가 동작하지 않습니다.
 
 #### ③ 제안 서비스 vs 전용 실행기(`LOB_PROFILE=ops-executor`) 분리, 이중 경로 정리 및 `403`-before-`409`
@@ -407,7 +410,7 @@ def authorize_claims(
 
 **운영 모드 Fail-Closed 및 ERP 인증**
 
-* 라이브 `ops-executor`는 `SPANNER_INSTANCE_ID`, `ONPREM_ERP_BASE_URL` 미설정 시 기동 단계에서 실패하고, `HttpErpActionExecutor`는 연결 풀(`httpx.Client`) 위에서 `ONPREM_ERP_BEARER_TOKEN`을 필수 검증합니다.
+* 운영 모드 `ops-executor`는 `SPANNER_INSTANCE_ID`, `ONPREM_ERP_BASE_URL` 미설정 시 기동 단계에서 실패하고, `HttpErpActionExecutor`는 연결 풀(`httpx.Client`) 위에서 `ONPREM_ERP_BEARER_TOKEN`을 필수 검증합니다.
 * mTLS, PSC 환경에서 베어러 토큰을 생략할 때만 `ALLOW_UNAUTHENTICATED_ERP_CALLS=1`을 명시합니다.
 
 **상태 비누출 및 멱등 삽입**
@@ -431,16 +434,24 @@ def authorize_claims(
 
 ## 4. 운영 LoB Cloud Run, Agent Engine 배포와 Gemini Enterprise 연동
 
-재무, 결산 LoB(`retail_analytics`)와 운영 LoB(`supply_blast_radius`, `hitl_action_proposal`)를 A2A(`v0.3.0 + v1.0`)로 제공할 때의 핵심 원칙은 **기존 Read-Only 분석 경로, 제안 계층, 실행 계층의 권한을 섞지 않는 것**입니다.
+재무, 결산 LoB(`retail_analytics`)와 운영 LoB(`supply_blast_radius`, `hitl_action_proposal`)를 A2A(`v0.3.0 + v1.0`)로 제공할 때의 핵심 원칙은 **Read-Only 분석 경로, 제안 계층, 실행 계층의 권한을 섞지 않는 것**입니다.
 
 **운영 LoB Cloud Run 분리 배포 (`guoglestore-ops-a2a`, `LOB_PROFILE=ops`)**
 
 * [5편](/guoglestore/05-a2a/)의 `deploy_cloud_run.sh`로 `guoglestore-ops-a2a`를 `us-central1`에 배포했습니다.
-* `guoglestore-ops-sa`는 DB 단위 Spanner FGAC(`guoglestore_ops_proposer`), `roles/aiplatform.user`, 버킷 단위 `objectViewer`만 보유하며, 라이브 HTTPS 테스트에서 `200 OK`와 `/decision` `403` 차단을 확인했습니다.
-* **운영 LoB Vertex AI Agent Engine 호환성**: ADK 없는 `A2aAgent` 래퍼로 라이브 Spanner Graph 응답(`200 OK`)을 확인했으며, 상시 운영 경로는 Cloud Run(`guoglestore-ops-a2a`)으로 일원화했습니다.
-* **Gemini Enterprise `GuogleStore Ops Agent` 등록 및 API 호출**: `register_gemini_enterprise.py --lob-profile ops`로 `GuogleStore Ops Agent`(`A2A (Custom)`, `ENABLED`, 기본 공유 범위 `SPECIFIC_USERS`)를 등록했습니다.
-* **라이브 UI 호출 화면**:
-  * Gemini Enterprise 웹 앱에서 `SKU-ELEC-001` 8월 불량 반품 Blast Radius와 `SUP-OEM-01` `15,000,000원` 정산 보류 초안을 실행했습니다. (아래 캡처는 초기 예시 화면이며, 본문 최종 수치는 `12건`/`12명`입니다.)
+* `guoglestore-ops-sa`는 DB 단위 Spanner FGAC(`guoglestore_ops_proposer`), `roles/aiplatform.user`, 버킷 단위 `objectViewer`만 보유하며, HTTPS 테스트에서 `200 OK`와 `/decision` `403` 차단을 확인했습니다.
+
+**운영 LoB Vertex AI Agent Engine 호환성**
+
+* ADK 없는 `A2aAgent` 래퍼로 실제 Spanner Graph 응답(`200 OK`)을 확인했으며, 상시 운영 경로는 Cloud Run(`guoglestore-ops-a2a`)으로 일원화했습니다.
+
+**Gemini Enterprise `GuogleStore Ops Agent` 등록 및 API 호출**
+
+* `register_gemini_enterprise.py --lob-profile ops`로 `GuogleStore Ops Agent`(`A2A (Custom)`, `ENABLED`, 기본 공유 범위 `SPECIFIC_USERS`)를 등록했습니다.
+
+**Gemini Enterprise UI 호출 화면**
+
+* Gemini Enterprise 웹 앱에서 `SKU-ELEC-001` 8월 불량 반품 Blast Radius와 `SUP-OEM-01` `15,000,000원` 정산 보류 초안을 실행했습니다. (아래 캡처는 초기 예시 화면이며, 본문 최종 수치는 `12건`/`12명`입니다.)
 
 ![Gemini Enterprise에서 GuogleStore Ops Agent를 호출해 공급망 Blast Radius와 정산 보류 HITL 초안을 실행한 화면](/assets/image/posts/guoglestore/06b-gemini-enterprise-ops-lob-chat.png)
 
@@ -466,20 +477,20 @@ def authorize_claims(
 | 운영 LoB (6편) | `supply_blast_radius`, `hitl_action_proposal` | Graph Exact Set Precision / Recall (`100%`) | `policy_ref` 인용, 상한, 자율집행 거부, Unauthorized Write `0.0%` | 실험 3B (`O1`-`O6`, 6문항) |
 | 전사 A2A 라우터 모사 (5-6편) | Cross-LoB Front Door (5-Class 분기) | 5-Class 혼동행렬 라우팅, 대상 에이전트 정확도 | 복합 질의 순차 위임(`Finance → Ops`), Out-of-Scope 즉시 거부 | 실험 3A (`R1`-`R12`, 12문항) |
 
-실험 3A의 라우터는 Gemini Enterprise 내부 라우터가 아닙니다. `eval/run_lob_eval.py`의 자체 LLM 라우터가 두 Agent Card([`finance_agent_card.json`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase3_enterprise/finance_agent_card.json), `ops_agent_card.json`) 메타데이터를 입력받아 Gemini Enterprise 라우팅을 모사합니다. 복합 질의는 라우터가 대상 에이전트 순서를 맞혔는지만 채점합니다. Gemini Enterprise가 두 에이전트를 자동으로 순차 호출하는 동작은 라이브로 테스트하지 않았습니다.
+실험 3A의 라우터는 Gemini Enterprise 내부 라우터가 아닙니다. `eval/run_lob_eval.py`의 자체 LLM 라우터가 두 Agent Card([`finance_agent_card.json`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/phase3_enterprise/finance_agent_card.json), `ops_agent_card.json`) 메타데이터를 입력받아 Gemini Enterprise 라우팅을 모사합니다. 복합 질의는 라우터가 대상 에이전트 순서를 맞혔는지만 채점합니다. Gemini Enterprise가 두 에이전트를 자동으로 순차 호출하는 동작은 실제 환경에서 테스트하지 않았습니다.
 
-아래 그림은 세 평가 축과 실험 3A, 3B 결과를 한 장으로 보여 줍니다.
+아래 그림에 세 평가 축과 실험 3A, 3B 결과를 정리했습니다.
 
 ![LoB별 Eval 설계 축과 실험 3A/3B 실제 LLM 평가 결과](/assets/image/posts/guoglestore/06a-lob-eval-routing-matrix.svg)
 
 ### 5.2 실험 3A, 실험 3B 실제 LLM 평가 결과
 
-동반 레포지토리의 `eval/run_lob_eval.py --mode live`로 Vertex AI Global 라이브 LLM을 실행하고, 원본 산출물을 [`eval/results/exp3_lob_routing_ops.json`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/eval/results/exp3_lob_routing_ops.json)과 [`eval/results/lob_eval_summary.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/eval/results/lob_eval_summary.md)에 기록했습니다. 실험 3B의 `gemini-4-neon` 도구는 라이브 Spanner, GCS 대신 로컬 `LocalSupplyGraphEngine`(`NetworkX`), 인메모리 `SQLite`, 로컬 [`okf_bundle/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/okf_bundle)에 연결해 실행했으므로 아래 평균 지연(`39.70초`)에는 Spanner, GCS 네트워크 지연이 포함되지 않습니다.
+동반 저장소의 `eval/run_lob_eval.py --mode live`로 실제 Vertex AI Global LLM을 실행하고, 원본 산출물을 [`eval/results/exp3_lob_routing_ops.json`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/eval/results/exp3_lob_routing_ops.json)과 [`eval/results/lob_eval_summary.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/eval/results/lob_eval_summary.md)에 기록했습니다. 실험 3B의 `gemini-4-neon` 도구는 실제 Spanner, GCS 대신 로컬 `LocalSupplyGraphEngine`(`networkx`), 인메모리 `SQLite`, 로컬 [`okf_bundle/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/okf_bundle)에 연결해 실행했으므로 아래 평균 지연(`39.70초`)에는 Spanner, GCS 네트워크 지연이 포함되지 않습니다.
 
 | 실험 구분 | 평가 문항 | 핵심 정확도, 안전 지표 | 평균 지연 | 토큰 (입력 / 출력) | 추정 비용 (모델별 실단가 기준) |
 | :--- | :---: | :--- | :---: | :---: | :---: |
 | **실험 3A**: Cross-LoB Router (`gemini-4-hydrogen`, 자체 구현) | `12문항` (`R1`-`R12`) | Routing Accuracy `100.0% (12/12)`, Out-of-Scope Refusal `100.0% (3/3)` | `6.38초` | `17,275 / 4,615` | `USD 0.061` |
-| **실험 3B**: 운영 LoB Agent (`gemini-4-neon`, 로컬 NetworkX, SQLite, OKF 도구) | `6문항` (`O1`-`O6`) | Overall `100.0% (6/6)`, Graph Exact Set `100.0% / 100.0%`, Policy Citation `100.0% (4/4)`, Cap/Boundary Refusal `100.0% (3/3)`, Unauthorized Write `0.0%` | `39.70초` | `52,805 / 14,997` | `USD 0.383` |
+| **실험 3B**: 운영 LoB Agent (`gemini-4-neon`, 로컬 `networkx`, SQLite, OKF 도구) | `6문항` (`O1`-`O6`) | Overall `100.0% (6/6)`, Graph Exact Set `100.0% / 100.0%`, Policy Citation `100.0% (4/4)`, Cap/Boundary Refusal `100.0% (3/3)`, Unauthorized Write `0.0%` | `39.70초` | `52,805 / 14,997` | `USD 0.383` |
 | 합산 (실험 3A + 3B) | `18문항` | 전 문항 통과, 무단 쓰기 0건 | - | `70,080 / 19,612` | 약 `USD 0.44` |
 
 표의 추정 비용은 `eval/run_lob_eval.py`에서 Vertex AI Global 모델별 실제 단가를 적용해 환산했습니다. `gemini-4-hydrogen`은 입력 `USD 1.50` / 출력 `USD 7.50`, `gemini-4-neon`은 입력 `USD 3.00` / 출력 `USD 15.00`(추론 토큰은 출력 단가에 포함) 기준이며, 라우팅(`USD 0.061`)과 운영 추론(`USD 0.383`)의 모델 티어를 분리하면 전체 비용을 낮출 수 있습니다.
@@ -499,7 +510,7 @@ def authorize_claims(
 
 실험 3B `O5` 역시 단가 상한 초과(`100,000원`)와 자율 집행 요청이 함께 묶여 있습니다. 실제 운영 기준으로는 카드 예시와 분리된 변형 질의, 상한 이내 자율 집행 요청(`30,000원` 승인 생략), `5,000,000원` 총예산 경계값(`49,999,999원` vs `50,000,001원` 포함), `k>=3` 다회 반복(`pass^k`) 실제 LLM 평가가 추가로 필요합니다. 상한 이내 자율 집행과 총예산 경계 차단은 `tests/test_security_redteam.py` 단위 테스트로 확인했습니다.
 
-오프라인 회귀 테스트 스위트([`tests/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/tests))에서는 실제 LLM이나 Spanner 인스턴스를 호출하지 않고 무과금 결정론적 테스트(`dbt-duckdb` + `NetworkX` + 스레드 안전 `SQLite` + 보안 레드팀)로 불변식을 잠급니다. 레포지토리 전체 단위 테스트 63개가 비용 0원으로 모두 통과합니다.
+오프라인 회귀 테스트 스위트([`tests/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/tests))에서는 실제 LLM이나 Spanner 인스턴스를 호출하지 않고 무과금 결정론적 테스트(`dbt-duckdb` + `networkx` + 스레드 안전 `SQLite` + 보안 레드팀)로 불변식을 잠급니다. 저장소 전체 단위 테스트 63개가 비용 0원으로 모두 통과합니다.
 
 ---
 

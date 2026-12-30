@@ -70,7 +70,7 @@ gcloud firestore fields ttls update expires_at \
   --collection-group=langgraph_checkpoints --database=gougle-shop \
   --enable-ttl --project="<PROJECT_ID>" --quiet
 
-# 4. B2E->B2C Allowlist 프로젝션 게이트 통과 후 서울 768d 라이브 임베딩 시딩
+# 4. B2E->B2C Allowlist 프로젝션 게이트 통과 후 서울 768d Vertex AI 임베딩 시딩
 .venv/bin/python -m shop_data.seed_firestore \
   --project-id="<PROJECT_ID>" --database=gougle-shop --live-embeddings --location=asia-northeast3
 ```
@@ -110,7 +110,7 @@ gcloud run deploy gougle-shop \
 | **셀프 CS** | `SKU-ELEC-001` 리콜 접수 HTTP 200, 반품 배송비 `0원`, 중복 요청 멱등 처리 | PASS |
 | **실시간 SSE** | 스모크 ID 기준(`cloudrun_smoke.json`): `S1`(탐색) 첫 피드백 `1,185.6 ms`(전체 `3.0s`), `S2`(O4O 픽업) `979.4 ms`(전체 `3.7s`), `S3`(비교/악성후기) `1,267.3 ms`(전체 `7.9s`, 유출 0건), `S7`(무료배송 번들) `806.1 ms`(전체 `2.3s`), `S5B`(리콜) 첫 피드백 `2.86s`(전체 `11.2s`, 유출 0건), `S6`(원가/IDOR 차단) 첫 피드백 `2.00s`(전체 `3.1s`, 유출 0건) | PASS |
 
-서울 Cloud Run 동일 리전(Firestore 동일 리전 왕복)에서 LangGraph 2티어 라우팅(`GUOGLESHOP_ROUTING_MODE=hybrid`) + 배치 Firestore 조회 + 실시간 `astream` SSE를 결합하자, 로컬 WAN 실행(4-5편 `2.1-3.0초`) 대비 네트워크 RTT가 줄어들며 스모크 핵심 4건(`S1`, `S2`, `S3`, `S7`)의 **첫 피드백 지연이 `0.81초-1.27초`** 구간으로 단축되었고 `S1`/`S2`/`S7`은 전체 완료까지도 `2.3초-3.7초`에 마감되었습니다(위 ID는 `cloudrun_smoke.json` 스모크 스위트 식별자이며 1편의 7대 시나리오 번호와 별도 매핑됩니다).
+서울 Cloud Run과 Firestore 동일 리전 환경에서 LangGraph 2티어 라우팅(`GUOGLESHOP_ROUTING_MODE=hybrid`), 배치 Firestore 조회, 실시간 `astream` SSE를 결합하자 로컬 WAN 실행(4-5편 `2.1-3.0초`) 대비 네트워크 RTT가 크게 줄었습니다. 그 결과 스모크 핵심 4건(`S1`, `S2`, `S3`, `S7`)의 **첫 피드백 지연이 `0.81초-1.27초`** 구간으로 단축되었고, `S1`/`S2`/`S7`은 전체 완료까지도 `2.3초-3.7초`에 마감되었습니다. (위 ID는 `cloudrun_smoke.json` 스모크 스위트 식별자이며 1편의 7대 시나리오 번호와는 별도 매핑됩니다.)
 
 ---
 
@@ -118,7 +118,7 @@ gcloud run deploy gougle-shop \
 
 구오글샵 레포지토리는 로컬/클라우드 실습을 위해 몇 가지 인증, 인프라 지점을 단순화했습니다. 실서비스 전환 시에는 아래 8개 항목을 프로덕션 매니지드 구성으로 교체합니다.
 
-| 현재 데모/레포 구현 | 실서비스(Production) 교체 대상 | 교체 이유 |
+| 현재 데모/레포지토리 구현 | 프로덕션 교체 대상 | 교체 이유 |
 | :--- | :--- | :--- |
 | `POST /api/auth/login` 페르소나 선택 전환기 | **Identity Platform / Firebase Auth** (OIDC, 카카오/네이버/구글 소셜 로그인) | 데모 전환기는 비밀번호, 토큰 검증이 없으므로, 실서비스에서는 서버가 서명된 ID Token(`uid`)을 검증해 `SessionIdentity`에 바인딩 |
 | 프로세스 메모리 `SlidingWindowRateLimiter` (`TRUSTED_PROXY_HOPS=1`) | **Cloud Load Balancer + Cloud Armor** (WAF, 글로벌 IP 레이트 리밋, `TRUSTED_PROXY_HOPS=2` 설정) | Cloud Run이 2개 이상 인스턴스로 확장되면 프로세스 내 카운터가 분산되므로 엣지 계층에서 일괄 제한하고, External LB 뒤에서는 `TRUSTED_PROXY_HOPS=2`로 실제 클라이언트 IP 추출 |
@@ -160,7 +160,7 @@ gcloud run deploy gougle-shop \
 
 1. **데이터, MD 팀 (B2E 소유)**: BigQuery 원천 카탈로그, 공급사 원가, 정산 보류, 리콜 Blast Radius 온톨로지를 관리하고, Allowlist 프로젝션 스키마와 고객용 OKF 정책 번들의 승인(`verified.at`)을 책임집니다.
 2. **커머스 플랫폼, AI 팀 (B2C 소유)**: Hybrid RRF 검색, Zero-Trust 정산, PG 웹훅 상태 머신, LangGraph 2티어 라우팅, 실시간 SSE, `FirestoreCheckpointSaver`, 그리고 레드팀 Eval, 유닛 이코노믹스 모니터링을 책임집니다. B2E 원천 테이블에 대한 직접 읽기 IAM 권한 자체를 갖지 않습니다.
-3. **보안, SRE 팀 (공통 가드레일)**: Cloud Armor WAF, VPC Service Controls, Secret Manager 키 분리, 로테이션, CI 단위, 통합 테스트와 자동화 레드팀 회귀 테스트 통과 없이는 프로덕션 트래픽 전환을 차단합니다.
+3. **보안, SRE 팀 (공통 가드레일)**: Cloud Armor WAF, VPC Service Controls, Secret Manager 키 분리와 로테이션을 운영하고, CI 단위, 통합 테스트와 자동화 레드팀 회귀 테스트 통과 없이는 프로덕션 트래픽 전환을 차단합니다.
 
 ---
 
