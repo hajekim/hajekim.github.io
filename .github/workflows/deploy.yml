@@ -4,10 +4,8 @@ on:
   push:
     branches: [master]
   schedule:
-    # 2026-12-26..31 09:00 KST == 00:00 UTC (Autonomous SDLC, Flink Parts 1-2, GougleStyle Parts 1-6)
-    - cron: "0 0 26-31 12 *"
-    # 2027-01-01 09:00 KST == 00:00 UTC (Unified 3-Plane Wrap-Up)
-    - cron: "0 0 1 1 *"
+    # Daily 08:23 KST == 23:23 UTC (off-peak minute to avoid GitHub Actions 00:00 UTC queue delays)
+    - cron: "23 23 * * *"
   workflow_dispatch:
 
 permissions:
