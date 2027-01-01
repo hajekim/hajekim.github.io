@@ -34,7 +34,7 @@ export const SERIES_LIST: SeriesMeta[] = [
     slug: "guoglestore",
     title: "구오글스토어 리테일 AI — B2E, B2C, 추천 모델과 통합 아키텍처",
     description:
-      "가상 리테일 기업 구오글스토어를 무대로 B2E 사내 엔터프라이즈 에이전트(7편), B2C 고객 쇼핑 에이전트(6편), AI 추천 모델(6편), 그리고 세 플레인을 하나로 잇는 통합 아키텍처까지 총 20편.",
+      "가상 리테일 기업 구오글스토어를 무대로 B2E 사내 엔터프라이즈 에이전트(7편), B2C 고객 쇼핑 에이전트(6편), AI 추천 모델(6편), 통합 아키텍처와 운영 검증 확장까지.",
     category: "data",
     parts: [
       {
@@ -56,6 +56,11 @@ export const SERIES_LIST: SeriesMeta[] = [
         label: "Part 4. 통합 아키텍처 (총정리)",
         from: 20,
         to: 20,
+      },
+      {
+        label: "Part 5. 운영 검증 확장",
+        from: 21,
+        to: 21,
       },
     ],
   },

@@ -1,9 +1,11 @@
 ---
-title: 'GougleShop에 Harbor Eval 적용해 보기'
+title: '[구오글스토어 검증 확장] B2C 쇼핑몰에 Harbor Eval 적용해 보기'
 pubDatetime: 2027-01-04T09:00:00+0900
 description: "B2C 커머스 에이전트 앱 GougleShop에 Harbor 0.32.0과 ATIF v2를 적용해 백엔드 P0 보안, 결제 회귀 9회 대조 테스트와 기존 10건 런타임 Eval의 36.68배 컨테이너 오버헤드 경계를 비교했습니다."
 categories: [ai]
 tags: [AI Agent, Eval, Harbor, ATIF, GougleShop, Sandbox, Docker]
+series: guoglestore
+seriesOrder: 21
 ---
 
 > 작성자의 개인적인 기술 견해이며 소속 기업의 공식 입장과 무관합니다.
