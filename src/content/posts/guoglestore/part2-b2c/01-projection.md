@@ -226,7 +226,7 @@ if not projection_report.zero_leak_verified:
 
 ```bash
 git clone https://github.com/hajekim/blog-labs.git
-cd blog-labs/gougle-shop
+cd blog-labs/guoglestore/part2-b2c
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
 

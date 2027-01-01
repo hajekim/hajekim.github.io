@@ -147,7 +147,7 @@ FAILED ../tests/test_canonical.py::test_canonical_jeju_partial_return_surcharge
 
 ```bash
 git clone https://github.com/hajekim/blog-labs.git
-cd blog-labs/gougle-shop-harbor-eval
+cd blog-labs/guoglestore/part5-harbor-eval
 uv sync
 uv run pytest -v
 ```
@@ -179,5 +179,5 @@ Harbor는 **에이전트가 코드나 데이터를 직접 바꾸는 구간에 �
 - [Harbor Docs: ATIF v2 Transition](https://docs.harborframework.com/agents/atif)
 - [Harbor Docs: Record & Replay](https://docs.harborframework.com/jobs/record-and-replay)
 - [Harbor Docs: Cracking down on reward hacking](https://docs.harborframework.com/news/reward-hacking)
-- [GougleShop 원본 저장소 (`hajekim/gougle-shop`)](https://github.com/hajekim/gougle-shop)
+- [GougleShop B2C 원본 랩 (`blog-labs/guoglestore/part2-b2c`)](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part2-b2c)
 - [재현 랩 저장소: `blog-labs/guoglestore/part5-harbor-eval`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part5-harbor-eval)

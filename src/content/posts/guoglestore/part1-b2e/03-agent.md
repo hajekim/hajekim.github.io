@@ -264,7 +264,7 @@ class AgentResponse(BaseModel):
 [`tests/test_phase2_eval.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/tests/test_phase2_eval.py)(12건, `_FakeBQClient`, `_FakeStorageClient`)와 [`tests/test_security_redteam.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/tests/test_security_redteam.py)(11건, 인메모리 테스트 더블)는 클라우드 호출 없이 아래 핵심 계약을 1초 이내에 확인합니다.
 
 ```bash
-cd /path/to/gougle-store
+cd blog-labs/guoglestore/part1-b2e
 .venv/bin/pytest tests/test_phase2_eval.py tests/test_security_redteam.py -v
 ```
 

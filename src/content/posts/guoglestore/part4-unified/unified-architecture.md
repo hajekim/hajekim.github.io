@@ -298,11 +298,11 @@ IAM 프록시(`gcloud run services proxy`, `127.0.0.1:8082` → 서울 Cloud Run
 | **Tier 2: + B2E 재무 & 상시 웜** | Tier 1 + `enable_b2e_finance` + Cloud Run `min-instances=1` + Memorystore Redis 기본형 | `$70-$115` | `$720-$950` (`101-133만원`) | 콜드스타트 제거 + Redis 핫 상태 + BigQuery 스캔 |
 | **Tier 3: 전사 3-Plane 엔터프라이즈** | 4개 플래그 전체 + Cloud Spanner Enterprise 100 PU (서울) + Vector Search 2.0 | `$170-$245` | `$950-$1,350` (`133-189만원`) | Spanner 100 PU (`~$100-$130/월`, 컴퓨트 `~$89.8` + 스토리지, 백업 포함) + 공급망 그래프 및 HITL 포함. 인프라 및 토큰 기준(Gemini Enterprise 사용자당 시트 라이선스 별도) |
 
-로컬 환경에서는 `hajekim/blog-labs`를 클론해 4개 디렉터리(`gougle-store`, `gougle-shop`, `gougle-style`, `gougle-retail-ai`)의 경계 계약과 오프라인 테스트를 바로 실행할 수 있습니다.
+로컬 환경에서는 `hajekim/blog-labs`를 클론해 4개 디렉터리(`guoglestore/part1-b2e`, `part2-b2c`, `part3-recsys`, `part4-unified`)의 경계 계약과 오프라인 테스트를 바로 실행할 수 있습니다.
 
 ```bash
 git clone https://github.com/hajekim/blog-labs.git
-cd blog-labs/gougle-retail-ai
+cd blog-labs/guoglestore/part4-unified
 
 # 1. 통합 매니페스트 및 TB-2/TB-3/리콜 경계 계약 검증 (형제 랩 정합 포함)
 uv run python -m contracts.verify_platform --check-siblings
