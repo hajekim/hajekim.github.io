@@ -4,7 +4,10 @@ on:
   push:
     branches: [master]
   schedule:
-    # Daily 08:23 KST == 23:23 UTC (off-peak minute to avoid GitHub Actions 00:00 UTC queue delays)
+    # Dual off-peak KST crons to survive GitHub Actions schedule drops:
+    # 1) Daily 00:17 KST == 15:17 UTC (publishes new-day posts shortly after KST midnight)
+    - cron: "17 15 * * *"
+    # 2) Daily 08:23 KST == 23:23 UTC (morning backup rebuild)
     - cron: "23 23 * * *"
   workflow_dispatch:
 

@@ -63,7 +63,45 @@ export default defineConfig({
     "/data/2026/12/23/guogleshop-04-b2c-redteam-eval-and-cloudrun-deploy/":
       "/guogleshop/06-architecture/",
     "/ai/2026/02/12/gemini-cli-antigravity-guide/":
-      "/ai/2026/11/20/antigravity-2-web-guide/",
+      "/ai/antigravity-2-web/",
+    "/data/2026/12/18/data-engineering-evolution-edw-to-ontology/":
+      "/data-engineering/01-evolution/",
+    "/data/2026/12/18/data-engineering-deep-dive-iceberg-ontology-duckdb/":
+      "/data-engineering/02-core-layers/",
+    "/data/2026/12/18/data-engineering-roadmap-and-reference-architectures/":
+      "/data-engineering/03-architecture/",
+    "/data/2026/12/18/data-engineering-lightweight-context-okf-agents-schema/":
+      "/data-engineering/04-okf-agents/",
+    "/data/2026/12/27/flink-production-3-failure-modes-break-and-fix/":
+      "/apache-flink/01-failure-modes/",
+    "/data/2026/12/28/flink-production-2-e2e-savepoint-oncall-gke-forst/":
+      "/apache-flink/02-savepoint-gke/",
+    "/security/2026/12/28/third-party-dlp-saas-key-blast-radius/":
+      "/saas-security/01-dlp-blast-radius/",
+    "/security/2026/12/28/enterprise-ai-platform-connector-mcp-oauth-security/":
+      "/saas-security/02-ai-connectors/",
+    "/cloud/2027/01/01/k8s-v138-apiserver-write-throughput-and-gc-ceiling/":
+      "/cloud/k8s-apiserver-gc-ceiling/",
+    "/security/2026/12/31/k8s-control-plane-cve-isolation-and-gke-dns-endpoint/":
+      "/security/k8s-cve-gke-dns/",
+    "/data/2026/12/30/postgres-strict-overcommit-vm-oom-trap/":
+      "/data/postgres-strict-overcommit/",
+    "/ai/2026/12/29/gemini-decisions-api-zero-output-routing/":
+      "/ai/gemini-decisions-api/",
+    "/ai/2026/11/20/antigravity-2-web-guide/":
+      "/ai/antigravity-2-web/",
+    "/ai/2026/06/24/antigravity-login-and-pricing-policy-guide/":
+      "/ai/antigravity-pricing-login/",
+    "/data/2026/06/02/financial-settlement-db-precision-guide/":
+      "/data/db-decimal-precision/",
+    "/ai/2026/03/28/agentic-design-patterns-extension/":
+      "/ai/agentic-design-patterns/",
+    "/data/2021/08/28/post/":
+      "/data/athena-header-skip/",
+    "/dev/2021/03/29/post2/":
+      "/dev/oh-my-zsh-hide-hostname/",
+    "/dev/2021/03/19/post/":
+      "/dev/macos-reinstall-errors/",
   },
   integrations: [
     mdx(),
