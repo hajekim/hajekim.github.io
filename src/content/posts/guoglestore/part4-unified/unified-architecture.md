@@ -16,18 +16,18 @@ tags:
 - Google Cloud
 - Trust Boundary
 - Terraform
-permalink: /guoglestore/unified/unified-architecture/
+permalink: /guoglestore/part4-unified/unified-architecture/
 series: guoglestore
 seriesOrder: 20
 ---
 
-가상의 한국 리테일 기업 구오글을 무대로 세 개의 시리즈를 연재했습니다. 사내 재무, 운영 에이전트([구오글스토어 B2E 7편](https://haje.dev/guoglestore/b2e/01-bigquery/)), 고객 대상 쇼핑 에이전트([구오글샵 B2C 6편](https://haje.dev/guoglestore/b2c/01-projection/)), 멀티스테이지 패션 AI 추천 엔진([구오글스타일 RecSys 1-6편](https://haje.dev/guoglestore/recsys/01-data-multimodal/))에 이 3-Plane 통합 아키텍처까지 총 20편입니다.
+가상의 한국 리테일 기업 구오글을 무대로 세 개의 시리즈를 연재했습니다. 사내 재무, 운영 에이전트([구오글스토어 B2E 7편](https://haje.dev/guoglestore/part1-b2e/01-bigquery/)), 고객 대상 쇼핑 에이전트([구오글샵 B2C 6편](https://haje.dev/guoglestore/part2-b2c/01-projection/)), 멀티스테이지 패션 AI 추천 엔진([구오글스타일 RecSys 1-6편](https://haje.dev/guoglestore/part3-recsys/01-data-multimodal/))에 이 3-Plane 통합 아키텍처까지 총 20편입니다.
 
 세 시스템을 하나의 리테일 조직 안에서 함께 운영하면, 개별 시리즈에서는 따로 떼어 다루었던 **플레인 간 경계와 데이터 계약**이 전면에 드러납니다. 사내 원가와 공급사 정산 정보는 고객 쇼핑몰로 한 글자도 넘어가지 않아야 하고, 마진을 반영하는 추천 엔진은 내부 점수를 계산하되 응답 직전에는 마진 필드를 완전히 걷어내야 합니다. 운영팀이 리콜을 발동하면 B2C 결제 차단과 추천 후보 제거가 수 초 안에 동시에 일어나야 합니다.
 
 <!--more-->
 
-이 글에서는 경계 계약(`contracts/`)과 단일 매니페스트, 최소 권한 Terraform만 모은 통합 허브 레포([`blog-labs/guoglestore/unified`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/unified))를 기준으로 세 시스템을 하나의 3-Plane 구조로 묶는 설계와 측정 수치를 정리합니다.
+이 글에서는 경계 계약(`contracts/`)과 단일 매니페스트, 최소 권한 Terraform만 모은 통합 허브 레포([`blog-labs/guoglestore/part4-unified`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part4-unified))를 기준으로 세 시스템을 하나의 3-Plane 구조로 묶는 설계와 측정 수치를 정리합니다.
 
 ---
 
@@ -72,7 +72,7 @@ B2E 분석, B2C 쇼핑 상담, 상품 추천을 하나의 멀티에이전트 허
 
 ### 2.2 5개 최소 권한 IAM 서비스 계정 분리
 
-통합 Terraform 블루프린트([`infra/terraform/main.tf`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/unified/infra/terraform/main.tf))는 5개 서비스 계정(Plane 1은 레거시 접두사 `guoglestore-*` 유지), 데이터셋, 격리 버킷, 시크릿 단위 IAM, 순서 보장 Pub/Sub 구독을 생성해 크로스 플레인 권한을 원천 배제합니다. 각 앱의 Cloud Run 배포, Spanner FGAC DDL, Memorystore, Vector Search 리소스는 독립 배포 주기를 유지하기 위해 개별 플레인 레포가 소유합니다.
+통합 Terraform 블루프린트([`infra/terraform/main.tf`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part4-unified/infra/terraform/main.tf))는 5개 서비스 계정(Plane 1은 레거시 접두사 `guoglestore-*` 유지), 데이터셋, 격리 버킷, 시크릿 단위 IAM, 순서 보장 Pub/Sub 구독을 생성해 크로스 플레인 권한을 원천 배제합니다. 각 앱의 Cloud Run 배포, Spanner FGAC DDL, Memorystore, Vector Search 리소스는 독립 배포 주기를 유지하기 위해 개별 플레인 레포가 소유합니다.
 
 - `guoglestore-finance-sa`: BigQuery `guoglestore_mart`/`AGENTS` 데이터 뷰어 + `jobUser` + Vertex AI + B2E OKF 버킷 읽기 전용 (Spanner, Firestore, ERP 접근 불가).
 - `guoglestore-ops-sa`: B2E OKF 읽기 전용 + Vertex AI + Spanner FGAC `guoglestore_ops_proposer` (그래프 조회 및 `ActionProposals` 제한적 INSERT).
@@ -84,7 +84,7 @@ B2E 분석, B2C 쇼핑 상담, 상품 추천을 하나의 멀티에이전트 허
 
 ## 3. 세 플레인을 잇는 3가지 크로스 플레인 계약과 CDC 정합성
 
-세 시스템이 실제로 하나의 리테일 플랫폼처럼 동작하려면 플레인 사이를 오가는 데이터 구조와 이벤트 순서가 코드 수준에서 검증되어야 합니다. 통합 허브 레포의 [`contracts/schemas.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/unified/contracts/schemas.py)는 세 가지 계약을 실행 가능한 Python 검증기로 정의합니다.
+세 시스템이 실제로 하나의 리테일 플랫폼처럼 동작하려면 플레인 사이를 오가는 데이터 구조와 이벤트 순서가 코드 수준에서 검증되어야 합니다. 통합 허브 레포의 [`contracts/schemas.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part4-unified/contracts/schemas.py)는 세 가지 계약을 실행 가능한 Python 검증기로 정의합니다.
 
 ### 3.1 흐름 A: B2E 원장 → B2C 공개 카탈로그 프로젝션 (`TB-2`)
 
@@ -203,9 +203,9 @@ class RecallSyncEvent:
 
 | 플레인 | 대표 워크로드 | 측정 지연 및 품질 | 측정 비용 및 유닛 이코노믹스 | 근거 레포 |
 | :--- | :--- | :--- | :--- | :--- |
-| **B2E** | 재무 분석 `v3` + 운영 HITL | 재무 Dev `100% (5/5)`, 스캔 바이트 `-83%`, 운영 무단 쓰기 `0.0%` | 72회 실제 LLM 평가 `$7.72`, 운영 18문항 `$0.444` | [`gougle-store`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/b2e) |
-| **B2C** | 2티어 SSE 쇼핑 에이전트 `v2` | 서울 Cloud Run 첫 응답(TTFB) `0.81-1.27초`(탐색/비교), `2.00-2.86초`(리콜/보안), Dev `12/12`, Holdout `10/12 (83.3%)`, 18항목 `18/18 PASS` | Dev `$5.12/1K`턴, Holdout `$6.70/1K`턴(`-55.2%`), 유휴 `$0` | [`gougle-shop`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/b2c) |
-| **RecSys** | 4-Stage 패션 추천 (월 1M req) | Stage 1 `p95 2.20 ms`, 서버리스 하이브리드 `p95 35-65 ms`, NDCG@10 `0.3270`, Test ECE `0.0088` (`1.71배` 개선), 계절 `+0.276` | 서버리스 하이브리드 `$92/월` (`$0` 유휴) vs Pure-LLM `$1,150/월` (`-92%`) | [`gougle-style`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/recsys) |
+| **B2E** | 재무 분석 `v3` + 운영 HITL | 재무 Dev `100% (5/5)`, 스캔 바이트 `-83%`, 운영 무단 쓰기 `0.0%` | 72회 실제 LLM 평가 `$7.72`, 운영 18문항 `$0.444` | [`gougle-store`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part1-b2e) |
+| **B2C** | 2티어 SSE 쇼핑 에이전트 `v2` | 서울 Cloud Run 첫 응답(TTFB) `0.81-1.27초`(탐색/비교), `2.00-2.86초`(리콜/보안), Dev `12/12`, Holdout `10/12 (83.3%)`, 18항목 `18/18 PASS` | Dev `$5.12/1K`턴, Holdout `$6.70/1K`턴(`-55.2%`), 유휴 `$0` | [`gougle-shop`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part2-b2c) |
+| **RecSys** | 4-Stage 패션 추천 (월 1M req) | Stage 1 `p95 2.20 ms`, 서버리스 하이브리드 `p95 35-65 ms`, NDCG@10 `0.3270`, Test ECE `0.0088` (`1.71배` 개선), 계절 `+0.276` | 서버리스 하이브리드 `$92/월` (`$0` 유휴) vs Pure-LLM `$1,150/월` (`-92%`) | [`gougle-style`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part3-recsys) |
 
 *(참고: B2E 재무 `v3`의 `-83%` 바이트 절감과 `$7.72`는 `gougle-store` 레포의 `gemini-3.8-flash` 실제 LLM 평가 기준이며, B2E 4편과 7편의 `gemini-4-hydrogen` 동결 재측정에서는 `-69%` 바이트 절감, 72회 실행 `$6.71`, Holdout `100%`를 기록했습니다. B2C의 전체 턴 완료 시간은 `2.30-11.15초`입니다.)*
 
@@ -275,7 +275,7 @@ W3C `traceparent` 및 Google Cloud `X-Cloud-Trace-Context` 헤더를 `Cloud Armo
 
 IAM 프록시(`gcloud run services proxy`, `127.0.0.1:8082` → 서울 Cloud Run)로 `POST /api/recommend`를 호출했습니다(`CUST-0001`, 11월 서울 기온 `7.2°C`, 최근 클릭 2건 `session_item_ids`). 웜 상태에서 Stage 1(`2.66 ms`), Stage 2(`2.14 ms`), Stage 3(`1.39 ms`) 합계 `6.19 ms`로 Top-5 슬레이트를 반환했습니다. 응답 헤더에는 `server: Google Frontend`와 `x-cloud-trace-context`가 포함되며, TB-3 계약대로 반환 항목(`items[0]` 포함)에서 `margin_rate`와 `cost_krw`가 제거되고 `tb3_margin_stripped: true`가 기록됩니다.
 
-배포 컨테이너 [`style_api/server.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/style_api/server.py)는 Cloud Run 콜드스타트와 배포 비용을 줄이기 위해 240개 합성 SKU, 80명 사용자, 64차원 결정론 임베딩 픽스처와 `ranker=None` 시그모이드 폴백, Stage 4 LLM 분리 구성으로 서빙했습니다. 전체 12,000 SKU + OpenCLIP 512d + 보정 LightGBM 프로덕션 기준 지연은 4.2절의 `p95 35-65 ms`입니다.
+배포 컨테이너 [`style_api/server.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part3-recsys/style_api/server.py)는 Cloud Run 콜드스타트와 배포 비용을 줄이기 위해 240개 합성 SKU, 80명 사용자, 64차원 결정론 임베딩 픽스처와 `ranker=None` 시그모이드 폴백, Stage 4 LLM 분리 구성으로 서빙했습니다. 전체 12,000 SKU + OpenCLIP 512d + 보정 LightGBM 프로덕션 기준 지연은 4.2절의 `p95 35-65 ms`입니다.
 
 ![서울 Cloud Run gougle-style /api/recommend 200 응답 및 6.19 ms 지연](/assets/image/posts/gougle-retail-ai/06-live-gouglestyle-api.png)
 
@@ -289,7 +289,7 @@ IAM 프록시(`gcloud run services proxy`, `127.0.0.1:8082` → 서울 Cloud Run
 
 ## 7. 단계별 도입 로드맵, 월간 TCO와 통합 허브 레포 실행
 
-세 플레인을 첫날부터 한꺼번에 띄울 필요는 없습니다. 통합 허브 레포의 [`infra/terraform/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/unified/infra/terraform)은 플래그(`enable_b2e_finance`, `enable_b2e_ops_spanner`, `enable_b2c_shop`, `enable_recsys`)로 4단계 점진 도입을 지원합니다. 아래 월간 비용은 **중견 한국 리테일 파일럿 기준(월 B2C 상담 10만 턴, RecSys 100만 요청, B2E 일일 분석)** 추정치이며 환율은 `1,400원/USD` 기준입니다.
+세 플레인을 첫날부터 한꺼번에 띄울 필요는 없습니다. 통합 허브 레포의 [`infra/terraform/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part4-unified/infra/terraform)은 플래그(`enable_b2e_finance`, `enable_b2e_ops_spanner`, `enable_b2c_shop`, `enable_recsys`)로 4단계 점진 도입을 지원합니다. 아래 월간 비용은 **중견 한국 리테일 파일럿 기준(월 B2C 상담 10만 턴, RecSys 100만 요청, B2E 일일 분석)** 추정치이며 환율은 `1,400원/USD` 기준입니다.
 
 | 단계 | 활성화 범위 및 인프라 구성 | 월간 고정(유휴) 하한 | 예상 월간 총 TCO | 비고 |
 | :--- | :--- | :---: | :---: | :--- |
@@ -316,37 +316,37 @@ uv run python -m scripts.bootstrap_workspace status
 
 ## 8. 20편 전체 시리즈 읽기 지도
 
-### Plane 1: 구오글스토어 B2E (7편, [`blog-labs/guoglestore/b2e`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/b2e))
-1. [[구오글스토어 B2E 1/7] 정형 데이터와 Agents Schema 설계](https://haje.dev/guoglestore/b2e/01-bigquery/)
-2. [[구오글스토어 B2E 2/7] 비정형 지식과 OKF v0.3 거버넌스](https://haje.dev/guoglestore/b2e/02-okf/)
-3. [[구오글스토어 B2E 3/7] LangGraph 기반 분석 에이전트 구현](https://haje.dev/guoglestore/b2e/03-agent/)
-4. [[구오글스토어 B2E 4/7] Holdout 격리 평가와 프롬프트 힐클라이밍](https://haje.dev/guoglestore/b2e/04-eval/)
-5. [[구오글스토어 B2E 5/7] Cloud Run 배포와 Gemini Enterprise A2A 연동](https://haje.dev/guoglestore/b2e/05-a2a/)
-6. [[구오글스토어 B2E 6/7] Spanner Graph 추적과 CQRS HITL 실행](https://haje.dev/guoglestore/b2e/06-graph/)
-7. [[구오글스토어 B2E 7/7] 엔터프라이즈 AI 에이전트 참조 아키텍처](https://haje.dev/guoglestore/b2e/07-arch/)
+### Plane 1: 구오글스토어 B2E (7편, [`blog-labs/guoglestore/part1-b2e`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part1-b2e))
+1. [[구오글스토어 B2E 1/7] 정형 데이터와 Agents Schema 설계](https://haje.dev/guoglestore/part1-b2e/01-bigquery/)
+2. [[구오글스토어 B2E 2/7] 비정형 지식과 OKF v0.3 거버넌스](https://haje.dev/guoglestore/part1-b2e/02-okf/)
+3. [[구오글스토어 B2E 3/7] LangGraph 기반 분석 에이전트 구현](https://haje.dev/guoglestore/part1-b2e/03-agent/)
+4. [[구오글스토어 B2E 4/7] Holdout 격리 평가와 프롬프트 힐클라이밍](https://haje.dev/guoglestore/part1-b2e/04-eval/)
+5. [[구오글스토어 B2E 5/7] Cloud Run 배포와 Gemini Enterprise A2A 연동](https://haje.dev/guoglestore/part1-b2e/05-a2a/)
+6. [[구오글스토어 B2E 6/7] Spanner Graph 추적과 CQRS HITL 실행](https://haje.dev/guoglestore/part1-b2e/06-graph/)
+7. [[구오글스토어 B2E 7/7] 엔터프라이즈 AI 에이전트 참조 아키텍처](https://haje.dev/guoglestore/part1-b2e/07-arch/)
 
-### Plane 2: 구오글샵 B2C (6편, [`blog-labs/guoglestore/b2c`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/b2c))
-1. [[구오글샵 B2C 1/6] B2E에서 B2C로, 신뢰 경계 분리](https://haje.dev/guoglestore/b2c/01-projection/)
-2. [[구오글샵 B2C 2/6] 한국어 하이브리드 RRF 검색과 비교 UX](https://haje.dev/guoglestore/b2c/02-search/)
-3. [[구오글샵 B2C 3/6] Zero-Trust 정산과 PG 비동기 상태 머신](https://haje.dev/guoglestore/b2c/03-transactions/)
-4. [[구오글샵 B2C 4/6] 실시간 SSE 스트리밍과 멀티턴 체크포인터](https://haje.dev/guoglestore/b2c/04-streaming/)
-5. [[구오글샵 B2C 5/6] 4중 보안 검증, 힐클라이밍과 유닛 이코노믹스](https://haje.dev/guoglestore/b2c/05-redteam-perf/)
-6. [[구오글샵 B2C 6/6] 서버리스 배포와 B2E+B2C 통합 참조 아키텍처](https://haje.dev/guoglestore/b2c/06-architecture/)
+### Plane 2: 구오글샵 B2C (6편, [`blog-labs/guoglestore/part2-b2c`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part2-b2c))
+1. [[구오글샵 B2C 1/6] B2E에서 B2C로, 신뢰 경계 분리](https://haje.dev/guoglestore/part2-b2c/01-projection/)
+2. [[구오글샵 B2C 2/6] 한국어 하이브리드 RRF 검색과 비교 UX](https://haje.dev/guoglestore/part2-b2c/02-search/)
+3. [[구오글샵 B2C 3/6] Zero-Trust 정산과 PG 비동기 상태 머신](https://haje.dev/guoglestore/part2-b2c/03-transactions/)
+4. [[구오글샵 B2C 4/6] 실시간 SSE 스트리밍과 멀티턴 체크포인터](https://haje.dev/guoglestore/part2-b2c/04-streaming/)
+5. [[구오글샵 B2C 5/6] 4중 보안 검증, 힐클라이밍과 유닛 이코노믹스](https://haje.dev/guoglestore/part2-b2c/05-redteam-perf/)
+6. [[구오글샵 B2C 6/6] 서버리스 배포와 B2E+B2C 통합 참조 아키텍처](https://haje.dev/guoglestore/part2-b2c/06-architecture/)
 
-### Plane 3: 구오글스타일 RecSys 및 3-Plane 통합 (7편, [`blog-labs/guoglestore/recsys`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/recsys))
-1. [[구오글스타일 RecSys 1/7] 패션 추천 데이터셋과 멀티모달 임베딩](https://haje.dev/guoglestore/recsys/01-data-multimodal/)
-2. [[구오글스타일 RecSys 2/7] 4-Channel 후보 추출과 Cold-Start 복원](https://haje.dev/guoglestore/recsys/02-retrieval/)
-3. [[구오글스타일 RecSys 3/7] 컨텍스트 랭킹(LightGBM)과 확률 보정](https://haje.dev/guoglestore/recsys/03-ranking/)
-4. [[구오글스타일 RecSys 4/7] 추천에서 LLM의 역할과 지연, 비용 한계](https://haje.dev/guoglestore/recsys/04-llm-role/)
-5. [[구오글스타일 RecSys 5/7] Decision Model 최적화, OPE와 A/B 가드레일](https://haje.dev/guoglestore/recsys/05-decision-model/)
-6. [[구오글스타일 RecSys 6/7] 실시간 서빙 계약, 참조 아키텍처와 TCO](https://haje.dev/guoglestore/recsys/06-architecture/)
-7. [[구오글스타일 RecSys 7/7] B2E, B2C, 추천 모델을 하나로 잇는 3-Plane 통합 아키텍처](https://haje.dev/guoglestore/unified/unified-architecture/) (현재 글)
+### Plane 3: 구오글스타일 RecSys 및 3-Plane 통합 (7편, [`blog-labs/guoglestore/part3-recsys`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part3-recsys))
+1. [[구오글스타일 RecSys 1/7] 패션 추천 데이터셋과 멀티모달 임베딩](https://haje.dev/guoglestore/part3-recsys/01-data-multimodal/)
+2. [[구오글스타일 RecSys 2/7] 4-Channel 후보 추출과 Cold-Start 복원](https://haje.dev/guoglestore/part3-recsys/02-retrieval/)
+3. [[구오글스타일 RecSys 3/7] 컨텍스트 랭킹(LightGBM)과 확률 보정](https://haje.dev/guoglestore/part3-recsys/03-ranking/)
+4. [[구오글스타일 RecSys 4/7] 추천에서 LLM의 역할과 지연, 비용 한계](https://haje.dev/guoglestore/part3-recsys/04-llm-role/)
+5. [[구오글스타일 RecSys 5/7] Decision Model 최적화, OPE와 A/B 가드레일](https://haje.dev/guoglestore/part3-recsys/05-decision-model/)
+6. [[구오글스타일 RecSys 6/7] 실시간 서빙 계약, 참조 아키텍처와 TCO](https://haje.dev/guoglestore/part3-recsys/06-architecture/)
+7. [[구오글스타일 RecSys 7/7] B2E, B2C, 추천 모델을 하나로 잇는 3-Plane 통합 아키텍처](https://haje.dev/guoglestore/part4-unified/unified-architecture/) (현재 글)
 
 ---
 
 ### 참고 자료
-- **통합 허브 레포 (아키텍처, 경계 계약, Terraform)**: [github.com/hajekim/blog-labs (`gougle-retail-ai/`)](https://github.com/hajekim/blog-labs/tree/main/guoglestore/unified)
-- **신뢰 경계 및 IAM 매트릭스**: [trust-boundaries-and-iam.md](https://github.com/hajekim/blog-labs/blob/main/guoglestore/unified/docs/architecture/trust-boundaries-and-iam.md)
-- **크로스 플레인 연동 계약**: [cross-plane-integration.md](https://github.com/hajekim/blog-labs/blob/main/guoglestore/unified/docs/architecture/cross-plane-integration.md)
-- **13개 서비스 매핑 및 TCO**: [service-mapping-and-tco.md](https://github.com/hajekim/blog-labs/blob/main/guoglestore/unified/docs/architecture/service-mapping-and-tco.md)
+- **통합 허브 레포 (아키텍처, 경계 계약, Terraform)**: [github.com/hajekim/blog-labs (`gougle-retail-ai/`)](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part4-unified)
+- **신뢰 경계 및 IAM 매트릭스**: [trust-boundaries-and-iam.md](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part4-unified/docs/architecture/trust-boundaries-and-iam.md)
+- **크로스 플레인 연동 계약**: [cross-plane-integration.md](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part4-unified/docs/architecture/cross-plane-integration.md)
+- **13개 서비스 매핑 및 TCO**: [service-mapping-and-tco.md](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part4-unified/docs/architecture/service-mapping-and-tco.md)
 - **RecSys 원천 패션 데이터셋**: [Hugging Face `McAuley-Lab/Amazon-Reviews-2023` (`Clothing_Shoes_and_Jewelry`)](https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023)

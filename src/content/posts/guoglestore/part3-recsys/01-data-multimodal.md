@@ -14,14 +14,14 @@ tags:
 - Fashion AI
 - Out-of-Time Evaluation
 - Google Cloud
-permalink: /guoglestore/recsys/01-data-multimodal/
+permalink: /guoglestore/part3-recsys/01-data-multimodal/
 series: guoglestore
 seriesOrder: 14
 ---
 
 실제 의류 데이터로 추천 파이프라인을 돌려보면 문서 설계 단계에서 놓치기 쉬운 데이터 구조와 평가 방식의 문제가 먼저 드러납니다. Random 8:2 분할로 학습한 추천 모델은 미래 구매 이력과 인기 편향이 학습 셋에 스며들어 오프라인 지표가 과대평가됩니다. 반대로 실제 패션 커머스 현장에서는 매주 수백 개의 Cold-Start 신상품이 입고되고, 계절이 바뀔 때마다 여름 반팔에서 겨울 패딩으로 수요가 이동하며, 인기 상품의 주력 사이즈가 수시로 품절됩니다.
 
-구오글스토어(B2E 7편)와 구오글샵(B2C 6편)에 이어 **구오글스타일(GougleStyle)** 시리즈에서는 같은 리테일 도메인 위에 패션 의류 AI 추천 시스템을 구축하고 테스트합니다. 이번 1편에서는 [`blog-labs/guoglestore/recsys`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/recsys) 코드를 기준으로 4-Window 시계열 분할과 한국 패션 도메인 오버레이, OpenCLIP과 Vertex AI Gemini Embedding 2 멀티모달 임베딩 비교 결과를 정리합니다.
+구오글스토어(B2E 7편)와 구오글샵(B2C 6편)에 이어 **구오글스타일(GougleStyle)** 시리즈에서는 같은 리테일 도메인 위에 패션 의류 AI 추천 시스템을 구축하고 테스트합니다. 이번 1편에서는 [`blog-labs/guoglestore/part3-recsys`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part3-recsys) 코드를 기준으로 4-Window 시계열 분할과 한국 패션 도메인 오버레이, OpenCLIP과 Vertex AI Gemini Embedding 2 멀티모달 임베딩 비교 결과를 정리합니다.
 
 <!--more-->
 
@@ -70,7 +70,7 @@ Multi-Stage 추천 시스템에서는 세 가지 Data Leakage를 모두 막아�
 
 ### 2.1 스트리밍 수집, 반복 k-core 프루닝과 Cold-Start 신상품 격리
 
-[`style_data/dataset_builder.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/style_data/dataset_builder.py)는 17 GB 원천 메타데이터 JSONL을 통째로 내려받지 않고 `requests.get(..., stream=True)`로 유효한 상품명과 이미지 URL(`large` → `hi_res` → `thumb` 우선순위)을 가진 상위 `80,000` SKU만 스트리밍 수집합니다. 이어서 5-core 타임스탬프 CSV에서 `rating >= 3.0`, `2019-01-01 UTC` 이후 이력만 남기고 `(user_id, item_id)` 첫 인터랙션 기준으로 중복을 제거합니다. 그다음 3-pass 반복 k-core 프루닝(`min_item_interactions=5`, `min_user_interactions=4`)으로 빈도 상위 `12,000` SKU를 확정합니다. 이 프루닝과 상위 SKU 선별은 시계열 분할 전 전체 기간(`T1-T4`) 기준으로 수행되므로 경미한 Transductive 생존 편향이 남으며, 3절의 경계 조건과 함께 해석합니다.
+[`style_data/dataset_builder.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part3-recsys/style_data/dataset_builder.py)는 17 GB 원천 메타데이터 JSONL을 통째로 내려받지 않고 `requests.get(..., stream=True)`로 유효한 상품명과 이미지 URL(`large` → `hi_res` → `thumb` 우선순위)을 가진 상위 `80,000` SKU만 스트리밍 수집합니다. 이어서 5-core 타임스탬프 CSV에서 `rating >= 3.0`, `2019-01-01 UTC` 이후 이력만 남기고 `(user_id, item_id)` 첫 인터랙션 기준으로 중복을 제거합니다. 그다음 3-pass 반복 k-core 프루닝(`min_item_interactions=5`, `min_user_interactions=4`)으로 빈도 상위 `12,000` SKU를 확정합니다. 이 프루닝과 상위 SKU 선별은 시계열 분할 전 전체 기간(`T1-T4`) 기준으로 수행되므로 경미한 Transductive 생존 편향이 남으며, 3절의 경계 조건과 함께 해석합니다.
 
 신상품 입고 환경을 재현하기 위해 `T4` 구간에 등장하는 `10,200` SKU 중 SHA-256 결정론 해시(`_is_cold_start_item`)로 15%를 샘플링했습니다. 이렇게 선별한 `1,541`개 상품(전체 12,000 SKU의 약 12.8%, T4 기준 15.1%)을 Cold-Start 신상품으로 지정했습니다. 이 1,541개 상품이 `T1`, `T2`, `T3` 구간에 남긴 과거 인터랙션 `59,385`건을 전부 삭제한 뒤 `T4` 평가 구간에만 처음 등장시킵니다.
 
@@ -91,7 +91,7 @@ df = df[~((df["window"].isin(["T1", "T2", "T3"])) & (df["item_id"].isin(cold_ite
 
 ### 2.2 한국 패션 도메인 제약 오버레이 구현
 
-공개 리뷰 데이터셋에는 한국 기온 기반 계절 적합도, 사이즈별 재고, 상품 마진율 컬럼이 없습니다. [`style_data/overlays.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/style_data/overlays.py)는 실제 상품 제목, 카테고리, 가격대(결측 시 기본값 `$39.99`)와 `item_id` SHA-256 해시를 조합해 세 가지 결정론적 도메인 오버레이를 산출합니다.
+공개 리뷰 데이터셋에는 한국 기온 기반 계절 적합도, 사이즈별 재고, 상품 마진율 컬럼이 없습니다. [`style_data/overlays.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part3-recsys/style_data/overlays.py)는 실제 상품 제목, 카테고리, 가격대(결측 시 기본값 `$39.99`)와 `item_id` SHA-256 해시를 조합해 세 가지 결정론적 도메인 오버레이를 산출합니다.
 
 ```python
 def compute_season_fit_score(garment_season: str, month: int) -> float:
@@ -161,7 +161,7 @@ def build_item_business_overlay(item_id: str, title: str, category: str, price_u
 
 패션 추천에서 멀티모달 임베딩은 Cold-Start 신상품을 메타데이터와 함께 개인화 복원하는 핵심 신호입니다. 사용자가 최근에 본 코트나 니트 이미지의 평균 벡터로 유사한 실루엣과 컬러의 신상품을 찾아냅니다.
 
-[`style_data/multimodal.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/style_data/multimodal.py)는 16-스레드 `ThreadPoolExecutor`로 의류 썸네일을 `224x224` JPEG(quality 85, `> 256 B` 유효성 확인)로 캐싱해 `12,000` SKU 중 `11,952`건(커버리지 `99.6%`)을 확보했습니다. 로컬 OpenCLIP(`ViT-B-32/laion2b_s34b_b79k`, 512차원)도 이미지 단독이 아니라 상품 텍스트(`brand`, `title`, `category`, `garment_season`) 벡터와 이미지 벡터를 각각 L2 정규화한 뒤 `0.65 * img + 0.35 * text` **Late Fusion**으로 결합합니다. 이미지가 누락된 48건(`0.4%`)은 텍스트 벡터로 자동 폴백합니다.
+[`style_data/multimodal.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part3-recsys/style_data/multimodal.py)는 16-스레드 `ThreadPoolExecutor`로 의류 썸네일을 `224x224` JPEG(quality 85, `> 256 B` 유효성 확인)로 캐싱해 `12,000` SKU 중 `11,952`건(커버리지 `99.6%`)을 확보했습니다. 로컬 OpenCLIP(`ViT-B-32/laion2b_s34b_b79k`, 512차원)도 이미지 단독이 아니라 상품 텍스트(`brand`, `title`, `category`, `garment_season`) 벡터와 이미지 벡터를 각각 L2 정규화한 뒤 `0.65 * img + 0.35 * text` **Late Fusion**으로 결합합니다. 이미지가 누락된 48건(`0.4%`)은 텍스트 벡터로 자동 폴백합니다.
 
 ```python
 # style_data/multimodal.py: OpenCLIP Late Fusion (0.65 image + 0.35 text) vs Vertex Native Multimodal
@@ -184,7 +184,7 @@ vec = np.asarray(resp.embeddings[0].values, dtype=np.float32)
 vec = vec / max(float(np.linalg.norm(vec)), 1e-8)
 ```
 
-Apple Silicon MPS(`batch_size=128`)에서 11,952장 전수 인코딩에는 `96.81초`(상품당 상각 평균 `8.1 ms`, 단일 배치 p50 `4.8 ms`)가 걸렸습니다. 이어서 [`eval/run_exp5_cloud_tco.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/eval/run_exp5_cloud_tco.py)로 정상 로드되는 실제 의류 JPEG 60장(시드 42 고정)을 샘플링했습니다. 이 표본으로 코사인 최근접 이웃(k-NN, Top-5, 자기 자신 `-1e9` 마스킹) 정확도를 Vertex AI Gemini Embedding 2(768차원)와 비교했습니다([`eval/results/exp5_cloud_tco.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/eval/results/exp5_cloud_tco.md)). 실험 시점에는 `gemini-embedding-2-preview` 단건 순차 RPC를 사용했으며, 2026년 4월 GA 출시와 11월 `-preview` deprecated 이후 프로덕션에서는 `gemini-embedding-2`를 사용합니다.
+Apple Silicon MPS(`batch_size=128`)에서 11,952장 전수 인코딩에는 `96.81초`(상품당 상각 평균 `8.1 ms`, 단일 배치 p50 `4.8 ms`)가 걸렸습니다. 이어서 [`eval/run_exp5_cloud_tco.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part3-recsys/eval/run_exp5_cloud_tco.py)로 정상 로드되는 실제 의류 JPEG 60장(시드 42 고정)을 샘플링했습니다. 이 표본으로 코사인 최근접 이웃(k-NN, Top-5, 자기 자신 `-1e9` 마스킹) 정확도를 Vertex AI Gemini Embedding 2(768차원)와 비교했습니다([`eval/results/exp5_cloud_tco.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part3-recsys/eval/results/exp5_cloud_tco.md)). 실험 시점에는 `gemini-embedding-2-preview` 단건 순차 RPC를 사용했으며, 2026년 4월 GA 출시와 11월 `-preview` deprecated 이후 프로덕션에서는 `gemini-embedding-2`를 사용합니다.
 
 | 임베딩 엔진 | 결합 방식 및 차원 | 동일 카테고리 P@5 | 동일 계절 P@5 | 동일 브랜드 P@5 | 상품당 인코딩 지연 |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -220,4 +220,4 @@ python3 -m eval.run_exp1_retrieval   # OpenCLIP 11,952장 자동 인코딩 및 S
 
 ### 참고 자료
 - **원천 패션 데이터셋**: [Hugging Face `McAuley-Lab/Amazon-Reviews-2023` (`Clothing_Shoes_and_Jewelry`, 5-core timestamp)](https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023)
-- **데이터 파이프라인 코드**: [`style_data/dataset_builder.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/style_data/dataset_builder.py), [`style_data/overlays.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/style_data/overlays.py)
+- **데이터 파이프라인 코드**: [`style_data/dataset_builder.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part3-recsys/style_data/dataset_builder.py), [`style_data/overlays.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part3-recsys/style_data/overlays.py)

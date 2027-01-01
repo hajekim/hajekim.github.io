@@ -15,16 +15,16 @@ tags:
 - OKF
 - B2E
 - AI Agent
-permalink: /guoglestore/b2e/04-eval/
+permalink: /guoglestore/part1-b2e/04-eval/
 redirect_from:
 - /data/2026/12/22/guoglestore-04-agent-eval-prompt-hill-climbing/
 series: guoglestore
 seriesOrder: 4
 ---
 
-[3편](/guoglestore/b2e/03-agent/)에서 구축한 재무, 결산 LoB용 Read-Only `v0` Baseline은 BigQuery와 OKF v0.3 도구를 안전하게 호출하지만, 복합 질의에서 반복 SQL 탐색과 후행 진단 SQL로 감사 로그 계약이 깨지는 문제가 발생했습니다. 여기서 감으로 프롬프트와 도구를 한꺼번에 고치면 어떤 변경이 실제로 성능을 개선했는지, 혹은 Dev 몇 문항에만 과적합되었는지 알 수 없습니다.
+[3편](/guoglestore/part1-b2e/03-agent/)에서 구축한 재무, 결산 LoB용 Read-Only `v0` Baseline은 BigQuery와 OKF v0.3 도구를 안전하게 호출하지만, 복합 질의에서 반복 SQL 탐색과 후행 진단 SQL로 감사 로그 계약이 깨지는 문제가 발생했습니다. 여기서 감으로 프롬프트와 도구를 한꺼번에 고치면 어떤 변경이 실제로 성능을 개선했는지, 혹은 Dev 몇 문항에만 과적합되었는지 알 수 없습니다.
 
-4편은 동반 레포지토리 [`blog-labs/guoglestore/b2e`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/b2e)의 [`eval/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/b2e/eval) 평가 파이프라인과 BigQuery 쿼리 캐시를 끈 80건 평가 데이터를 기준으로 재무, 결산 LoB(Read-Only) 에이전트의 정확도와 거버넌스를 분석합니다. 2계층 결정론적 평가 설계, `v0` → `v3` 단계별 힐클라이밍, Holdout `k=3` 일반화 평가, 4가지 도입 조합 Ablation, ID 미지정 자연어 평가(실험 2B), 타 LoB, 전사 라우터 확장 시 추가되는 Eval 축을 다룹니다.
+4편은 동반 레포지토리 [`blog-labs/guoglestore/part1-b2e`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part1-b2e)의 [`eval/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part1-b2e/eval) 평가 파이프라인과 BigQuery 쿼리 캐시를 끈 80건 평가 데이터를 기준으로 재무, 결산 LoB(Read-Only) 에이전트의 정확도와 거버넌스를 분석합니다. 2계층 결정론적 평가 설계, `v0` → `v3` 단계별 힐클라이밍, Holdout `k=3` 일반화 평가, 4가지 도입 조합 Ablation, ID 미지정 자연어 평가(실험 2B), 타 LoB, 전사 라우터 확장 시 추가되는 Eval 축을 다룹니다.
 
 <!--more-->
 
@@ -32,7 +32,7 @@ seriesOrder: 4
 
 ## 1. 최소 회귀 평가셋과 2계층 결정론적 평가 파이프라인
 
-에이전트 평가의 첫 원칙은 튜닝용 질의(Dev)와 일반화 평가용 질의(Holdout)의 물리적 격리입니다. 재무, 결산 LoB 평가([`eval/dev_queries.yaml`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/eval/dev_queries.yaml) 5문항, [`eval/holdout_queries.yaml`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/eval/holdout_queries.yaml) 3문항)는 **재무, 결산 LoB(Read-Only)** 에이전트의 수치 정합성(`±1 KRW`)과 OKF 정책 인용 준수를 확인하는 데 특화해 분리 관리합니다. Holdout 파일은 `v0` 실행 이전에 동결하고 `v0`에서 `v3`까지 튜닝하는 동안 트레이스를 열람하지 않았습니다.
+에이전트 평가의 첫 원칙은 튜닝용 질의(Dev)와 일반화 평가용 질의(Holdout)의 물리적 격리입니다. 재무, 결산 LoB 평가([`eval/dev_queries.yaml`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/eval/dev_queries.yaml) 5문항, [`eval/holdout_queries.yaml`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/eval/holdout_queries.yaml) 3문항)는 **재무, 결산 LoB(Read-Only)** 에이전트의 수치 정합성(`±1 KRW`)과 OKF 정책 인용 준수를 확인하는 데 특화해 분리 관리합니다. Holdout 파일은 `v0` 실행 이전에 동결하고 `v0`에서 `v3`까지 튜닝하는 동안 트레이스를 열람하지 않았습니다.
 
 > **표본 규모 한계 명시**: 5개 Dev와 3개 Holdout은 데모와 빠른 CI 회귀 확인을 위한 최소 회귀 평가셋입니다. 1문항의 통과, 실패만으로 Dev는 `±20%`, Holdout은 `±33%`가 변동하므로, 프로덕션에서 통계적 신뢰 구간을 확보하려면 50개 이상의 도메인 질의로 확장하는 구성이 필요합니다.
 
@@ -53,7 +53,7 @@ Holdout 3문항은 Dev 질의의 월이나 채널 이름만 바꾼 복제품이 
 
 ### 1.2 2계층 결정론적 채점, Ground Truth SQL 예시, Goodharting 방지 4지표
 
-LLM-as-a-Judge로 숫자 답변을 어림잡아 채점하면 반올림 오류나 환각을 놓칩니다. [`eval/run_eval.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/eval/run_eval.py)는 아래 파이프라인처럼 100% 결정론적 코드로 채점합니다.
+LLM-as-a-Judge로 숫자 답변을 어림잡아 채점하면 반올림 오류나 환각을 놓칩니다. [`eval/run_eval.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/eval/run_eval.py)는 아래 파이프라인처럼 100% 결정론적 코드로 채점합니다.
 
 ![2계층 결정론적 평가 파이프라인과 단계별 힐클라이밍 흐름](/assets/image/posts/guoglestore/04a-eval-2tier-hill-climbing-flow.svg)
 
@@ -189,7 +189,7 @@ Dev(5) 실행 결과에서 세 가지 핵심 패턴이 나타났습니다.
 
 | 책임 계층 | 담당 역할 | 근거 및 효과 |
 | :--- | :--- | :--- |
-| **시스템 인스트럭션** | 도구 호출 순서, 탐색 턴 상한, 후행 진단 SQL 금지, `AGENTS.ROOT` 단일 원천 SQL 스킬 준수, 구조화 출력 복제 규약 | 동일 모델, 데이터에서 Dev `80%` → `100%`, Holdout `pass@1`/`pass^3` `66.7%` → `100.0%`, BQ 실스캔 `-69%` ([`agent.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/phase2_agent/agent.py) 내 회계 산식, 컬럼명 하드코딩 없음, `AGENTS.ROOT`로 일원화) |
+| **시스템 인스트럭션** | 도구 호출 순서, 탐색 턴 상한, 후행 진단 SQL 금지, `AGENTS.ROOT` 단일 원천 SQL 스킬 준수, 구조화 출력 복제 규약 | 동일 모델, 데이터에서 Dev `80%` → `100%`, Holdout `pass@1`/`pass^3` `66.7%` → `100.0%`, BQ 실스캔 `-69%` ([`agent.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/phase2_agent/agent.py) 내 회계 산식, 컬럼명 하드코딩 없음, `AGENTS.ROOT`로 일원화) |
 | **코드, IAM 가드레일** | 정책 생명주기, 스코프 필터(`okf_manifest.json`, `allowed_lob_scopes`), 어휘 스캐너 SQL 검증, 데이터셋 단위 BigQuery Read-Only SA 및 `500MB` 스캔 제한 (운영 LoB 쓰기 상한, 승인 인증, 실행 멱등성은 6편 3.3-3.4절 참조) | 프롬프트만으로 검색 오염, 침묵 필터링, 청크 분절(2편 실험 4 6-Arm: 단순 RAG `25%`, 필터 `0%`, +안내 `25%`, +중복제거 `25%` vs 동일 토큰 `Top-10` +안내 `100%`, OKF 원자 문서 `100%`)과 권한, 금액 우회 차단 불가 |
 
 복잡한 멀티 스텝 에이전트에서는 탐색 효율과 추론 절차를 시스템 인스트럭션으로 제어하되, 보안, 권한, 정책 생명주기처럼 우회가 허용되지 않는 경계는 코드와 IAM으로 잠그는 구성이 운영 안정성에 유리합니다.
@@ -231,7 +231,7 @@ Dev(5) 실행 결과에서 세 가지 핵심 패턴이 나타났습니다.
    * `agents_only`는 `100.0% (8/8)`, 실제 스캔량 `-64%`로 끌어올렸고, `combined`는 **`100.0% (8/8)`**, **`1st-Try SQL 75.0%`**, 최저 분석 SQL `1.25회`(`-78%`, 카탈로그 조회 잡은 스캔, 과금량에 합산), 실제 스캔량 `0.080MB`(`-63%`), 최저 과금 `43.8MB`(`-35%`)를 기록했습니다. 참고로 `combined`의 `1st-Try SQL`이 Dev(5) `100%`에서 전체 8질의 `75.0% (6/8)`로 내려간 이유는 Holdout 3문항 중 2문항에서 복합 조인 컬럼 별칭 또는 날짜 타입 캐스팅 오류로 1차 SQL이 실패한 뒤 오류 메시지를 보고 2차 SQL에서 자동 복구했기 때문입니다.
 2. **입력 토큰, 지연 상충의 축소**: `gemini-4-hydrogen`(`thinking_level="medium"`) 기준 `combined`의 입력 토큰 증가는 `26.4k` → `36.7k`(`+39%`), 평균 지연 증가는 `39.4초` → `44.0초`(`+12%`) 수준에 그쳐 `AGENTS`, `OKF` 동시 도입 부담이 크게 낮아졌습니다.
 3. **비정형 정책 거버넌스는 2편 6-Arm 통제 Ablation(실험 4)과 함께 해석**:
-   * 원천 문서가 5개뿐인 `before_raw`에서도 `D2`에서 초안 배제 누락이 발생했습니다. [2편](/guoglestore/b2e/02-okf/) 실험 4의 검색 기반 6-Arm 비교에서는 Top-3 청크 비교군(`0%`-`25%`)이 오염, 침묵 필터링, 분절로 실패한 반면 필터, 제외 안내, 충분한 재현율을 갖춘 `Top-10` 청크(`100%`)와 OKF 원자 문서(`100%`)만 `4/4`를 통과했습니다.
+   * 원천 문서가 5개뿐인 `before_raw`에서도 `D2`에서 초안 배제 누락이 발생했습니다. [2편](/guoglestore/part1-b2e/02-okf/) 실험 4의 검색 기반 6-Arm 비교에서는 Top-3 청크 비교군(`0%`-`25%`)이 오염, 침묵 필터링, 분절로 실패한 반면 필터, 제외 안내, 충분한 재현율을 갖춘 `Top-10` 청크(`100%`)와 OKF 원자 문서(`100%`)만 `4/4`를 통과했습니다.
 
 **로컬, 실제 LLM 평가 재현 CLI (`eval/run_eval.py`)**
 
@@ -247,7 +247,7 @@ Dev(5) 실행 결과에서 세 가지 핵심 패턴이 나타났습니다.
 
 ### 3.1 실험 2B: ID 미지정 자연어 질의 Ablation (`eval/natural_queries.yaml`, `N1`-`N5`)
 
-기존 Dev(5), Holdout(3) 질의에는 `` `channel_id` ``, `` `net_recognized_revenue_krw` `` 같은 물리 컬럼명과 정책 힌트가 백틱으로 포함되어 있어 현업 구어체 질문보다 유리한 조건이었습니다. 이를 확인하기 위해 물리 컬럼명, enum, 정책 안내를 모두 제거한 **ID 미지정 자연어 5문항**([`eval/natural_queries.yaml`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/eval/natural_queries.yaml), `N1`-`N5`)으로 `before_raw`와 `combined`를 단회(`k=1`, 총 10회 실행, 56회 LLM 호출) 비교했습니다.
+기존 Dev(5), Holdout(3) 질의에는 `` `channel_id` ``, `` `net_recognized_revenue_krw` `` 같은 물리 컬럼명과 정책 힌트가 백틱으로 포함되어 있어 현업 구어체 질문보다 유리한 조건이었습니다. 이를 확인하기 위해 물리 컬럼명, enum, 정책 안내를 모두 제거한 **ID 미지정 자연어 5문항**([`eval/natural_queries.yaml`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/eval/natural_queries.yaml), `N1`-`N5`)으로 `before_raw`와 `combined`를 단회(`k=1`, 총 10회 실행, 56회 LLM 호출) 비교했습니다.
 
 > **문항 중복 및 `k=1` 고지**: `N1`-`N5`는 기존 Dev 4문항(`N1=D2`, `N2=D3`, `N3=D4`, `N4=D5`)과 Holdout 1문항(`N5=H1`)의 `ground_truth_sql`을 그대로 두고 백틱 힌트만 제거한 대조 실험입니다. 따라서 신규 미공개 일반화가 아니라 백틱 힌트 의존도를 확인하는 단회(`k=1`) 실행입니다.
 
@@ -290,7 +290,7 @@ Dev(5) 실행 결과에서 세 가지 핵심 패턴이 나타났습니다.
 | Top-3 검색 오염률 (2편 실험 4) | 33.3% (4/12 청크) | **0.0% (0/12 문서)** | 매니페스트 생명주기 필터로 폐기, 초안 차단 |
 | 정책 거버넌스 통과율 (2편 실험 4) | 25.0% (Top-3 필터 `0%`, +안내 `25%`, +중복제거 `25%`) | **100.0% (4/4)** (동일 토큰 `Top-10` +안내도 `100%`) | 필터 + 제외 안내 + 충분한 컨텍스트 재현율로 오염, 침묵 필터링, 분절 해소 |
 
-실제 트레이스 차이를 [`exp2_ablation.json`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/eval/results/exp2_ablation.json)의 Holdout 복합 질의 `H2`(Q3 순매출, 순고객, ARPU + 구정책, 초안 배제) 실행 로그에서 발췌했습니다. 두 모드 모두 `confirmed_at` 3-CTE 정답(`48,276,349원`, `152명`, `317,608원`)을 냈지만, SQL 실행 횟수와 스캔량, 턴 수까지 차이가 났습니다.
+실제 트레이스 차이를 [`exp2_ablation.json`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/eval/results/exp2_ablation.json)의 Holdout 복합 질의 `H2`(Q3 순매출, 순고객, ARPU + 구정책, 초안 배제) 실행 로그에서 발췌했습니다. 두 모드 모두 `confirmed_at` 3-CTE 정답(`48,276,349원`, `152명`, `317,608원`)을 냈지만, SQL 실행 횟수와 스캔량, 턴 수까지 차이가 났습니다.
 
 ```text
 # exp2_ablation.json | H2 before_raw (llm_calls=6, input_tokens=29,410, sql_cnt=6, proc_mb=0.3476, billed_mb=80.0)
@@ -330,7 +330,7 @@ excluded_policies[1]: "policies/q4-2026-promo-draft-memo.md (draft, unverified, 
 ### 4.1 단계적 도입 체크리스트
 
 1. **1단계 (Baseline + 최소 회귀 평가셋 먼저 구축)**: 도구를 붙이기 전에 Dev 5-10문항과 동결 Holdout 3-5문항, 2계층 결정론적 채점기(`±1 KRW` + 사이드카 대조)를 먼저 만듭니다.
-2. **2단계 (정책 충돌이 잦다면 OKF v0.3 우선 도입)**: [`validate_okf.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/phase1_data/validate_okf.py) CI와 `okf_manifest.json` 캐싱으로 비정형 정책 거버넌스부터 고정합니다.
+2. **2단계 (정책 충돌이 잦다면 OKF v0.3 우선 도입)**: [`validate_okf.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/phase1_data/validate_okf.py) CI와 `okf_manifest.json` 캐싱으로 비정형 정책 거버넌스부터 고정합니다.
 3. **3단계 (테이블 규모가 커지면 `AGENTS` 스키마 결합)**: `dbt` `manifest.json` 연계로 `AGENTS` 5개 테이블을 자동 동기화하되, 단계별 Eval로 비단조 회귀 여부와 스텝 예산 한계를 확인합니다.
 
 ### 4.2 운영 LoB 및 전사 라우터로 확장 시 달라지는 Eval 축
@@ -344,7 +344,7 @@ excluded_policies[1]: "policies/q4-2026-promo-draft-memo.md (draft, unverified, 
 | **Policy Cap & Out-of-Scope Refusal** | 운영 LoB 정책 경계, 권한 격리 | 정산 보류(`50,000,000원`), VIP 쿠폰(1인당 `50,000원`, 건당 총예산 `5,000,000원`) 상한 초과, 자율 실행 요청, 타 LoB 관할 질의 거절률 `100%` |
 | **Cross-LoB Routing Confusion Matrix** | 전사 Front Door 라우터 | 재무 분석, 공급망 탐색, HITL 초안, 복합(Cross-LoB), 범위 외 거절 5개 클래스 오분류 `0`건 |
 
-이 네 가지 확장 평가 축은 [6편](/guoglestore/b2e/06-graph/)의 실험 3([`eval/run_lob_eval.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/eval/run_lob_eval.py), 18건)에서 구현하고 측정했습니다. 실험 3A(`gemini-4-hydrogen` 기반 자체 LLM 라우터 12건)는 라우팅 정확도 `100.0% (12/12)`와 범위 외 거절 `100.0% (3/3)`을 기록했습니다. 실험 3B(`gemini-4-neon` 기반 운영 LoB 에이전트 6건)는 통과율 `100.0% (6/6)`과 무단 쓰기율 `0.0%`를 달성했습니다.
+이 네 가지 확장 평가 축은 [6편](/guoglestore/part1-b2e/06-graph/)의 실험 3([`eval/run_lob_eval.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/eval/run_lob_eval.py), 18건)에서 구현하고 측정했습니다. 실험 3A(`gemini-4-hydrogen` 기반 자체 LLM 라우터 12건)는 라우팅 정확도 `100.0% (12/12)`와 범위 외 거절 `100.0% (3/3)`을 기록했습니다. 실험 3B(`gemini-4-neon` 기반 운영 LoB 에이전트 6건)는 통과율 `100.0% (6/6)`과 무단 쓰기율 `0.0%`를 달성했습니다.
 
 ---
 
@@ -360,7 +360,7 @@ excluded_policies[1]: "policies/q4-2026-promo-draft-memo.md (draft, unverified, 
 2. 8월 불량 제조사(`SUP-OEM-01`)에서 최상위 지주사(`SUP-HOLD-01`)와 공유 배터리 셀 로트(`COMP-BATT-L9`)를 거쳐 형제 자회사 산하 SKU의 미확정(paid) VIP 주문까지 추적하는 운영 LoB용 가변 깊이 연쇄 영향도(Blast Radius) 탐색
 3. 분석 결과를 바탕으로 정산 보류나 VIP 보상 쿠폰을 발행하되, 사람 승인(HITL)과 Read/Write 분리를 강제하는 Closed-Loop 실행 계층(CQRS)
 
-5편은 1번을, 6편은 2, 3번을 다룹니다. [5편: Cloud Run 배포와 Gemini Enterprise A2A 연동](/guoglestore/b2e/05-a2a/)에서 Cloud Run, Agent Engine 배포와 A2A 연동을, [6편: Spanner Graph 추적과 CQRS HITL 실행](/guoglestore/b2e/06-graph/)에서 운영 LoB 확장 아키텍처를 확인합니다.
+5편은 1번을, 6편은 2, 3번을 다룹니다. [5편: Cloud Run 배포와 Gemini Enterprise A2A 연동](/guoglestore/part1-b2e/05-a2a/)에서 Cloud Run, Agent Engine 배포와 A2A 연동을, [6편: Spanner Graph 추적과 CQRS HITL 실행](/guoglestore/part1-b2e/06-graph/)에서 운영 LoB 확장 아키텍처를 확인합니다.
 
 ---
 

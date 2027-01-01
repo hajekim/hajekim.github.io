@@ -14,14 +14,14 @@ tags:
 - Latency
 - Unit Economics
 - Reranking
-permalink: /guoglestore/recsys/04-llm-role/
+permalink: /guoglestore/part3-recsys/04-llm-role/
 series: guoglestore
 seriesOrder: 17
 ---
 
 추천 시스템 설계에서는 ML 모델 대신 사용자 이력과 상품 후보를 LLM 프롬프트에 넣어 직접 정렬할 수 있는지 자주 논의됩니다.
 
-이를 수치로 확인하기 위해 [`style_llm/fashion_llm.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/style_llm/fashion_llm.py)와 [`eval/run_exp3_llm_role.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/eval/run_exp3_llm_role.py)를 작성해 `Held-Out T4` 20개 사용자 세션을 실제 Vertex AI 엔드포인트(`gemini-3.5-flash-lite`, `gemini-3.8-flash`)로 호출했습니다. 모든 온라인 호출은 지연과 출력 비용을 제어하기 위해 `thinking_budget=0`으로 설정했고, 실제 입출력 토큰(`usage_metadata`)을 기준으로 월 100만 추천 요청당 비용(2026년 도입 단가 및 2027년 표준 단가)을 환산했습니다.
+이를 수치로 확인하기 위해 [`style_llm/fashion_llm.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part3-recsys/style_llm/fashion_llm.py)와 [`eval/run_exp3_llm_role.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part3-recsys/eval/run_exp3_llm_role.py)를 작성해 `Held-Out T4` 20개 사용자 세션을 실제 Vertex AI 엔드포인트(`gemini-3.5-flash-lite`, `gemini-3.8-flash`)로 호출했습니다. 모든 온라인 호출은 지연과 출력 비용을 제어하기 위해 `thinking_budget=0`으로 설정했고, 실제 입출력 토큰(`usage_metadata`)을 기준으로 월 100만 추천 요청당 비용(2026년 도입 단가 및 2027년 표준 단가)을 환산했습니다.
 
 <!--more-->
 
@@ -70,7 +70,7 @@ LightGBM 상위 20개를 Gemini로 리랭킹하면 지표 방향이 엇갈립니
 
 ### 1.3 API 호출 네 가지 운영 방어 로직
 
-실제 Vertex AI API 호출에서는 오프라인 테스트에서 보이지 않는 운영 이슈가 발생했습니다. `response_mime_type="application/json"`을 지정했더라도 경량 모델이 간헐적으로 객체(`{"ranked_ids": [...]}`) 대신 최상위 배열(`[...]`)을 반환했습니다. 또한 세션마다 신규 클라이언트를 생성하면 OAuth 토큰 갱신 및 TLS 재연결 과정에서 `SSLEOFError`가 발생했습니다. 출력 토큰 한도(`max_output_tokens=600`) 절단이나 후보 외 환각 ID 생성도 발생할 수 있어 별도 방어가 필요했습니다. [`style_llm/fashion_llm.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/style_llm/fashion_llm.py)는 클라이언트 캐싱, 선형 백오프 재시도(`1.5초`, `3.0초`), 4단계 JSON 폴백 파서, `valid_ids` 환각 차단 및 LightGBM 순위 백필 네 가지 방어 로직을 적용했습니다.
+실제 Vertex AI API 호출에서는 오프라인 테스트에서 보이지 않는 운영 이슈가 발생했습니다. `response_mime_type="application/json"`을 지정했더라도 경량 모델이 간헐적으로 객체(`{"ranked_ids": [...]}`) 대신 최상위 배열(`[...]`)을 반환했습니다. 또한 세션마다 신규 클라이언트를 생성하면 OAuth 토큰 갱신 및 TLS 재연결 과정에서 `SSLEOFError`가 발생했습니다. 출력 토큰 한도(`max_output_tokens=600`) 절단이나 후보 외 환각 ID 생성도 발생할 수 있어 별도 방어가 필요했습니다. [`style_llm/fashion_llm.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part3-recsys/style_llm/fashion_llm.py)는 클라이언트 캐싱, 선형 백오프 재시도(`1.5초`, `3.0초`), 4단계 JSON 폴백 파서, `valid_ids` 환각 차단 및 LightGBM 순위 백필 네 가지 방어 로직을 적용했습니다.
 
 ```python
 # style_llm/fashion_llm.py: 4-stage JSON fallback parser + valid_ids hallucination guard
@@ -151,7 +151,7 @@ Exp 3의 지연과 비용 곡선을 보면 홈 피드 전체 트래픽(100%)의 
 
 ### 2.2 고의도 요청(약 10%) 한정 조건부 Top-20 리랭킹과 코디 보완재 역할
 
-홈 피드 진입처럼 50 ms 이내 응답이 필수인 구간은 Stage 1-3 ML 및 Decision Model로 즉시 응답합니다. 대신 사용자가 [구오글샵 B2C 쇼핑 에이전트](/guoglestore/b2c/01-projection/)에서 "3월 서울 간절기 출근룩으로 네이비 슬랙스에 어울리는 아우터 골라 줘"처럼 자연어 TPO 조건이나 **보완재 코디 질문**을 입력한 고의도 트래픽에만 LLM을 조건부 호출합니다.
+홈 피드 진입처럼 50 ms 이내 응답이 필수인 구간은 Stage 1-3 ML 및 Decision Model로 즉시 응답합니다. 대신 사용자가 [구오글샵 B2C 쇼핑 에이전트](/guoglestore/part2-b2c/01-projection/)에서 "3월 서울 간절기 출근룩으로 네이비 슬랙스에 어울리는 아우터 골라 줘"처럼 자연어 TPO 조건이나 **보완재 코디 질문**을 입력한 고의도 트래픽에만 LLM을 조건부 호출합니다.
 
 Visual 벡터 검색은 "네이비 슬랙스와 비슷한 또 다른 네이비 슬랙스(대체재)"를 잘 찾지만, "네이비 슬랙스와 어울리는 베이지 트렌치코트(보완재)"를 고르는 데는 약합니다. Stage 1-2에서 아우터 카테고리 후보 20개를 추려 넘기고, Stage 4 LLM이 컬러 조화와 TPO 문맥을 해석해 리랭킹하는 분업이 효과적입니다.
 

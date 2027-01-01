@@ -15,18 +15,18 @@ tags:
 - Governance
 - B2E
 - AI Agent
-permalink: /guoglestore/b2e/02-okf/
+permalink: /guoglestore/part1-b2e/02-okf/
 redirect_from:
 - /data/2026/12/22/guoglestore-02-gcs-okf-v03-knowledge/
 series: guoglestore
 seriesOrder: 2
 ---
 
-[1편](/guoglestore/b2e/01-bigquery/)에서 BigQuery 원천, 마트 테이블과 `dbt-labs/agents_schema` 기반 `AGENTS` 5개 테이블로 정형 데이터 계층의 SSOT를 세웠습니다. 하지만 실제 리테일 분석 현장에서는 테이블 스키마만 잘 정리되어 있어도 에이전트가 엉뚱한 숫자를 내놓는 일이 흔합니다.
+[1편](/guoglestore/part1-b2e/01-bigquery/)에서 BigQuery 원천, 마트 테이블과 `dbt-labs/agents_schema` 기반 `AGENTS` 5개 테이블로 정형 데이터 계층의 SSOT를 세웠습니다. 하지만 실제 리테일 분석 현장에서는 테이블 스키마만 잘 정리되어 있어도 에이전트가 엉뚱한 숫자를 내놓는 일이 흔합니다.
 
 원인은 대부분 **비정형 도메인 지식의 관리 부재**에 있습니다. 폐기된 2025년 매출 집계 기준, 2026년 8월 15일 PG 웹훅 장애 보고서, 미승인 Q4 프로모션 검토 메모가 같은 위키나 버킷에 섞여 있으면 단순 벡터 RAG나 프롬프트 요약만으로는 채택, 배제 기준을 일관되게 지키기 어렵습니다.
 
-2편에서는 동반 코드 저장소 [`blog-labs/guoglestore/b2e`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/b2e)의 [`okf_bundle/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/b2e/okf_bundle)과 [`phase1_data/validate_okf.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/phase1_data/validate_okf.py)를 기준으로 **OKF v0.3 번들 설계**, **3단계 신뢰 등급, 생명주기 검증**, **정적 매니페스트(`okf_manifest.json`) 자동 생성**, **큐레이션 손실 방지 원칙**을 다룹니다. 이어서 **6개 비교군 통제 Ablation 실험** 결과까지 함께 정리합니다.
+2편에서는 동반 코드 저장소 [`blog-labs/guoglestore/part1-b2e`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part1-b2e)의 [`okf_bundle/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part1-b2e/okf_bundle)과 [`phase1_data/validate_okf.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/phase1_data/validate_okf.py)를 기준으로 **OKF v0.3 번들 설계**, **3단계 신뢰 등급, 생명주기 검증**, **정적 매니페스트(`okf_manifest.json`) 자동 생성**, **큐레이션 손실 방지 원칙**을 다룹니다. 이어서 **6개 비교군 통제 Ablation 실험** 결과까지 함께 정리합니다.
 
 <!--more-->
 
@@ -74,7 +74,7 @@ okf_bundle/
 
 ### 2.1 프런트매터 생명주기와 `bigquery://` URI 교차 참조
 
-OKF v0.3 스펙(§8, §8.1, §9)에 따라 **`okf_version: "0.3"`은 번들 루트 [`index.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/okf_bundle/index.md)에만 선언**하고, 하위 디렉터리 `index.md`(3개)와 [`log.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/okf_bundle/log.md)에는 YAML 프런트매터를 두지 않습니다. 10개 개념 문서는 상단 프런트매터에 상태(`draft`, `stable`, `deprecated`), 만료 예정일, 생성, 검증 타임스탬프, 표준 액터 스킴(`human:`, `agent:`, `process:`, `team:`), 사내 커스텀 확장 키인 적용 사업부 스코프(`lob_scope`)를 기록합니다.
+OKF v0.3 스펙(§8, §8.1, §9)에 따라 **`okf_version: "0.3"`은 번들 루트 [`index.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/okf_bundle/index.md)에만 선언**하고, 하위 디렉터리 `index.md`(3개)와 [`log.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/okf_bundle/log.md)에는 YAML 프런트매터를 두지 않습니다. 10개 개념 문서는 상단 프런트매터에 상태(`draft`, `stable`, `deprecated`), 만료 예정일, 생성, 검증 타임스탬프, 표준 액터 스킴(`human:`, `agent:`, `process:`, `team:`), 사내 커스텀 확장 키인 적용 사업부 스코프(`lob_scope`)를 기록합니다.
 
 > **스펙 호환성 참고**: 표준 OKF v0.3 소비자는 개념 문서에 `type` 필드를 필수로 요구하고 선행 `/`가 없는 `superseded_by`를 현재 디렉터리 기준 상대 경로로 해석합니다. 구오글스토어 경량 프로필은 디렉터리 구조와 `validate_okf.py`의 번들 루트 기준 경로 해석을 따르며, 외부 표준 도구 연동 시에는 `type`, 선행 `/` 경로 `"/policies/..."`, 확장 네임스페이스 `x-guoglestore-lob-scope`를 병기합니다.
 
@@ -140,9 +140,9 @@ OKF v0.3 규격(§5.3)은 문서의 신뢰 등급(`trust_tier`)을 **`human-revi
 핵심 불변식은 `verified.at >= generated.at`입니다. 본문이 수정되어 `generated.at`이 갱신되었는데 재검증하지 않아 `verified.at`이 과거에 머물러 있으면 자동으로 `unverified`로 강등됩니다. 구오글스토어의 `phase1_data/validate_okf.py`는 10개 개념 문서의 `trust_tier`를 코드로 사전 계산합니다.
 
 * **`human-reviewed`** (6개 문서): `verified.at >= generated.at`이고 `verified.by`가 `human:` 스킴(`human:finance-controller`, `human:md-ops-lead`, `human:cs-ops-lead`)인 문서입니다.
-  * 재무, 결산 4건(2026 현행 정책, 8/15 장애 보고서, GMV, 순매출 지표)과 운영 LoB 정책 2건([`supply-recall-settlement-hold.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/okf_bundle/policies/supply-recall-settlement-hold.md), [`vip-compensation-coupon.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/okf_bundle/policies/vip-compensation-coupon.md))이 해당합니다.
+  * 재무, 결산 4건(2026 현행 정책, 8/15 장애 보고서, GMV, 순매출 지표)과 운영 LoB 정책 2건([`supply-recall-settlement-hold.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/okf_bundle/policies/supply-recall-settlement-hold.md), [`vip-compensation-coupon.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/okf_bundle/policies/vip-compensation-coupon.md))이 해당합니다.
 * **`machine-confirmed`** (3개 문서): `verified.at >= generated.at`이고 `verified.by`가 비인간 스킴(`process:dbt-ci`, `team:legacy-ops`)인 문서입니다. 테이블 가이드 2개와 2025 구정책 1개가 해당하며, 구정책은 `status: "deprecated"`와 `superseded_by`로 배제합니다.
-* **`unverified`** (1개 문서): `verified.at < generated.at`이거나 검증 필드가 누락된 문서([`q4-2026-promo-draft-memo.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/okf_bundle/policies/q4-2026-promo-draft-memo.md), `status: "draft"`, `stale_after: 2026-10-31` 경과로 `is_stale: true` 병행)입니다. 재무총괄 미승인 사유를 명시하고 배제합니다.
+* **`unverified`** (1개 문서): `verified.at < generated.at`이거나 검증 필드가 누락된 문서([`q4-2026-promo-draft-memo.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/okf_bundle/policies/q4-2026-promo-draft-memo.md), `status: "draft"`, `stale_after: 2026-10-31` 경과로 `is_stale: true` 병행)입니다. 재무총괄 미승인 사유를 명시하고 배제합니다.
 
 아래 그림은 번들 디렉터리 구조와 문서별 신뢰 등급, 생명주기 판별 결과입니다.
 
@@ -150,15 +150,15 @@ OKF v0.3 규격(§5.3)은 문서의 신뢰 등급(`trust_tier`)을 **`human-revi
 
 ### 2.3 LoB별 OKF 스코프(`lob_scope`) 필터링과 운영 정책 거버넌스
 
-구오글스토어는 재무, 결산 LoB(3-4편)에서 출발해 6편에서 운영 LoB(MD, 품질 `ops_md_qa`, VIP CS `ops_vip_cs` 스코프)로 확장합니다. 이때 정산 보류 상한이나 VIP 사과 쿠폰 한도, 승인자 권한을 6편 에이전트 시스템 프롬프트에 하드코딩하면 두 가지 운영 문제가 발생합니다. 첫째, 정책 조항이나 승인 안내가 바뀔 때마다 프롬프트를 다시 수정, 배포해야 합니다. 둘째, 어느 부서 승인자가 언제 확정한 기준인지 감사 추적과 만료일(`stale_after`) 관리가 끊어집니다. (심층 방어용 코드 상한 상수는 [`action_subgraph.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/phase3_enterprise/action_subgraph.py)에 별도 강제하고 CI 동등성 테스트로 OKF 문서와 동기화합니다.)
+구오글스토어는 재무, 결산 LoB(3-4편)에서 출발해 6편에서 운영 LoB(MD, 품질 `ops_md_qa`, VIP CS `ops_vip_cs` 스코프)로 확장합니다. 이때 정산 보류 상한이나 VIP 사과 쿠폰 한도, 승인자 권한을 6편 에이전트 시스템 프롬프트에 하드코딩하면 두 가지 운영 문제가 발생합니다. 첫째, 정책 조항이나 승인 안내가 바뀔 때마다 프롬프트를 다시 수정, 배포해야 합니다. 둘째, 어느 부서 승인자가 언제 확정한 기준인지 감사 추적과 만료일(`stale_after`) 관리가 끊어집니다. (심층 방어용 코드 상한 상수는 [`action_subgraph.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/phase3_enterprise/action_subgraph.py)에 별도 강제하고 CI 동등성 테스트로 OKF 문서와 동기화합니다.)
 
 이를 막기 위해 6편의 운영 실행 정책 2건도 2편의 공통 OKF v0.3 번들에 `human-reviewed` 등급으로 편입하고, 모든 개념 문서 프런트매터에 **`lob_scope`** 배열을 선언했습니다. `validate_okf.py`는 `lob_scope`가 비어 있지 않은 문자열 목록인지 검증해 `okf_manifest.json`에 직렬화합니다. 런타임 에이전트는 매니페스트에서 자신의 LoB와 일치하는 문서만 필터링하므로 타 부서 문서로 인한 컨텍스트 오염을 차단하면서, 교차 도메인 문서만 선택적으로 공유할 수 있습니다.
 
 | `lob_scope` 값 | 대상 에이전트, 부서 | 매핑된 주요 OKF v0.3 문서 | 핵심 정책 통제 및 HITL 기준 |
 | :--- | :--- | :--- | :--- |
-| `finance` | 재무, 결산 LoB (3-4편) | 총 9건 중 활성 7건(지표 2건, 2026 정책, 8/15 장애, 테이블 2건, [`supply-recall-settlement-hold.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/okf_bundle/policies/supply-recall-settlement-hold.md)) + 배제 2건(`deprecated`: [`revenue-recognition-2025.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/okf_bundle/policies/revenue-recognition-2025.md), `draft`: [`q4-2026-promo-draft-memo.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/okf_bundle/policies/q4-2026-promo-draft-memo.md)) | 재무총괄(`human:finance-controller`) 승인 기준 적용, 폐기, 초안 문서 배제 |
-| `ops_md_qa` | 운영 LoB, MD, 품질 공급망 (6편) | `policies/supply-recall-settlement-hold.md`, [`tables/raw-orders.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/okf_bundle/tables/raw-orders.md) | `SETTLEMENT_HOLD` 단건 상한 `50,000,000원`, `evidence_query_id` 필수, `md-lead`, `finance-controller` HITL 승인 |
-| `ops_vip_cs` | 운영 LoB, VIP 고객 케어 (6편) | [`policies/vip-compensation-coupon.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/okf_bundle/policies/vip-compensation-coupon.md) | `VIP_COUPON` 1인당 상한 `50,000원`, 건당 총예산 상한 `5,000,000원`, `evidence_query_id` 필수, `cs-lead` HITL 승인 |
+| `finance` | 재무, 결산 LoB (3-4편) | 총 9건 중 활성 7건(지표 2건, 2026 정책, 8/15 장애, 테이블 2건, [`supply-recall-settlement-hold.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/okf_bundle/policies/supply-recall-settlement-hold.md)) + 배제 2건(`deprecated`: [`revenue-recognition-2025.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/okf_bundle/policies/revenue-recognition-2025.md), `draft`: [`q4-2026-promo-draft-memo.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/okf_bundle/policies/q4-2026-promo-draft-memo.md)) | 재무총괄(`human:finance-controller`) 승인 기준 적용, 폐기, 초안 문서 배제 |
+| `ops_md_qa` | 운영 LoB, MD, 품질 공급망 (6편) | `policies/supply-recall-settlement-hold.md`, [`tables/raw-orders.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/okf_bundle/tables/raw-orders.md) | `SETTLEMENT_HOLD` 단건 상한 `50,000,000원`, `evidence_query_id` 필수, `md-lead`, `finance-controller` HITL 승인 |
+| `ops_vip_cs` | 운영 LoB, VIP 고객 케어 (6편) | [`policies/vip-compensation-coupon.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/okf_bundle/policies/vip-compensation-coupon.md) | `VIP_COUPON` 1인당 상한 `50,000원`, 건당 총예산 상한 `5,000,000원`, `evidence_query_id` 필수, `cs-lead` HITL 승인 |
 
 `policies/supply-recall-settlement-hold.md`는 MD 운영 리드(`human:md-ops-lead`)가 검증하고 `lob_scope: ["ops_md_qa", "finance"]`로 지정해 공급망 정산 보류 한도(`50,000,000원`)와 `md-lead`, `finance-controller` 승인 권한을 재무, 운영 양쪽에서 일관되게 참조합니다. `policies/vip-compensation-coupon.md`는 CS 운영 리드(`human:cs-ops-lead`)가 검증하고 `lob_scope: ["ops_vip_cs"]`로 격리해 1인당 쿠폰 상한(`50,000원`), 건당 총예산 상한(`5,000,000원`), `cs-lead` HITL 승인 규칙을 독립적으로 통제합니다.
 
@@ -174,7 +174,7 @@ OKF v0.3 규격(§5.3)은 문서의 신뢰 등급(`trust_tier`)을 **`human-revi
 
 1. 루트 `index.md`의 `okf_version == "0.3"` 유일 선언(§8.1)과 하위 `index.md`, `log.md`의 프런트매터 부재(§8) 검증. 개념 문서는 `title`, `status`(`draft`, `stable`, `deprecated`), 액터 스킴(`human:`, `agent:`, `process:`, `team:`), `lob_scope` 문자열 목록 형식 확인
 2. `status == "deprecated"`일 때 `superseded_by` 필드 존재 여부와 대상 파일 실존 여부 검증
-3. [`policies/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/b2e/okf_bundle/policies), [`metrics/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/b2e/okf_bundle/metrics) 하위 문서의 `stale_after` ISO 날짜 형식 강제 및 만료 여부(`is_stale`) 계산
+3. [`policies/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part1-b2e/okf_bundle/policies), [`metrics/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part1-b2e/okf_bundle/metrics) 하위 문서의 `stale_after` ISO 날짜 형식 강제 및 만료 여부(`is_stale`) 계산
 4. `generated.at`과 `verified.at`, `verified.by` 스킴 비교를 통한 결정론적 `trust_tier`(`human-reviewed`, `machine-confirmed`, `unverified`) 산출
 5. 본문 내 각주 참조(`[^1]`)와 각주 정의(`[^1]:`)의 1:1 짝 검증 (누락, 미사용 각주 차단)
 6. `log.md`의 `## YYYY-MM-DD` 헤딩이 최신순(newest-first)으로 정렬되어 있는지 검증
@@ -222,7 +222,7 @@ Cloud Storage에 올라간 OKF 문서를 에이전트가 매 질의마다 직접
 }
 ```
 
-3편에서 구현하는 [`tools_gcs.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/phase2_agent/tools_gcs.py)는 프로세스 공유 120초 TTL 캐시로 이 `okf_manifest.json` 1개만 Cloud Storage에서 읽어 재사용합니다. 런타임에는 캐싱된 매니페스트에서 `trust_tier`, `status`, `is_stale`, `lob_scope`, `tags`를 먼저 필터링한 뒤, 실제로 답변에 필요한 본문 Markdown 1-2개만 선택적으로 다운로드하므로 N+1 병목이 사라집니다. 단, 프로덕션에서 15개 문서와 매니페스트를 덮어쓰기 업로드하면 배포 도중 버전 불일치나 404가 생길 수 있고 120초 TTL 때문에 긴급 정책 철회(Hot-Revoke) 시 인스턴스별 시차가 발생합니다. 실운영에서는 불변 버전 프리픽스(`v<sha>/`)에 전체 문서를 먼저 올린 뒤 최신 매니페스트 포인터를 최종 교체하고, Pub/Sub 이벤트로 즉시 캐시를 무효화합니다.
+3편에서 구현하는 [`tools_gcs.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/phase2_agent/tools_gcs.py)는 프로세스 공유 120초 TTL 캐시로 이 `okf_manifest.json` 1개만 Cloud Storage에서 읽어 재사용합니다. 런타임에는 캐싱된 매니페스트에서 `trust_tier`, `status`, `is_stale`, `lob_scope`, `tags`를 먼저 필터링한 뒤, 실제로 답변에 필요한 본문 Markdown 1-2개만 선택적으로 다운로드하므로 N+1 병목이 사라집니다. 단, 프로덕션에서 15개 문서와 매니페스트를 덮어쓰기 업로드하면 배포 도중 버전 불일치나 404가 생길 수 있고 120초 TTL 때문에 긴급 정책 철회(Hot-Revoke) 시 인스턴스별 시차가 발생합니다. 실운영에서는 불변 버전 프리픽스(`v<sha>/`)에 전체 문서를 먼저 올린 뒤 최신 매니페스트 포인터를 최종 교체하고, Pub/Sub 이벤트로 즉시 캐시를 무효화합니다.
 
 아래 그림은 로컬 CI 검증부터 매니페스트 생성, Cloud Storage 배포까지의 흐름입니다.
 
@@ -234,14 +234,14 @@ Cloud Storage에 올라간 OKF 문서를 에이전트가 매 질의마다 직접
 
 원본 사내 문서를 OKF v0.3 번들로 요약, 큐레이션할 때 가장 자주 발생하는 실수는 **읽기 좋게 줄이다가 에이전트가 SQL과 거버넌스 판단에 꼭 필요한 구체 값을 누락하는 현상**입니다. 이를 큐레이션 손실(Curation Loss)이라고 부릅니다.
 
-구오글스토어에서는 [`tests/test_phase1_invariants.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/tests/test_phase1_invariants.py)의 `test_okf_bundle_validation_manifest_and_zero_curation_loss` 테스트로 아래 네 가지 핵심 항목이 OKF 번들 본문과 프런트매터에 빠짐없이 보존되어 있는지 자동 검증합니다.
+구오글스토어에서는 [`tests/test_phase1_invariants.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/tests/test_phase1_invariants.py)의 `test_okf_bundle_validation_manifest_and_zero_curation_loss` 테스트로 아래 네 가지 핵심 항목이 OKF 번들 본문과 프런트매터에 빠짐없이 보존되어 있는지 자동 검증합니다.
 
 1. **저카디널리티 enum 전체 목록 보존**: `own_app`, `naver_smartstore`, `offline_store`, `electronics`, `living`, `beauty`, `tosspay`, `naverpay`, `kakaopay`, `card`, `defective`, `change_of_mind`, `shipping_delay`, `completed`, `pending`, `rejected`, `high`, `medium`, `low`를 요약하지 않고 원문 그대로 기록합니다.
-2. **장애 정량 수치 보존**: [`policies/incident-2026-08-pg-webhook.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/okf_bundle/policies/incident-2026-08-pg-webhook.md)와 [`tables/raw-orders.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/okf_bundle/tables/raw-orders.md)에 2026-08-15 `own_app` 장애 규모(**18건 주문, 중복 24행, `4,535,000원`**)를 생성기 Ground Truth와 동일한 숫자로 유지합니다.
+2. **장애 정량 수치 보존**: [`policies/incident-2026-08-pg-webhook.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/okf_bundle/policies/incident-2026-08-pg-webhook.md)와 [`tables/raw-orders.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/okf_bundle/tables/raw-orders.md)에 2026-08-15 `own_app` 장애 규모(**18건 주문, 중복 24행, `4,535,000원`**)를 생성기 Ground Truth와 동일한 숫자로 유지합니다.
 3. **승인 주체 명시**: 프런트매터 `verified.by`에는 표준 액터 스킴(`human:finance-controller`)을 기록하고, 본문에는 공식 직책인 `재무총괄(Finance Controller)`을 명시해 감사 추적성을 유지합니다.
-4. **Non-additive 및 `UNION ALL` 규칙 보존**: [`tables/mart-retail-net-revenue-monthly.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/okf_bundle/tables/mart-retail-net-revenue-monthly.md)와 [`metrics/net-recognized-revenue.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/okf_bundle/metrics/net-recognized-revenue.md)에 `distinct_customers`의 `SUM` 합산 금지 원칙과 `Asia/Seoul` KST 기준 `UNION ALL` 반품완료월 차감 계약을 생략 없이 남깁니다.
+4. **Non-additive 및 `UNION ALL` 규칙 보존**: [`tables/mart-retail-net-revenue-monthly.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/okf_bundle/tables/mart-retail-net-revenue-monthly.md)와 [`metrics/net-recognized-revenue.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/okf_bundle/metrics/net-recognized-revenue.md)에 `distinct_customers`의 `SUM` 합산 금지 원칙과 `Asia/Seoul` KST 기준 `UNION ALL` 반품완료월 차감 계약을 생략 없이 남깁니다.
 
-큐레이션 손실 방지 원칙과 각주 추적성이 실제로 반영된 [`policies/revenue-recognition-2026.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/okf_bundle/policies/revenue-recognition-2026.md) 본문 발췌는 다음과 같습니다.
+큐레이션 손실 방지 원칙과 각주 추적성이 실제로 반영된 [`policies/revenue-recognition-2026.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/okf_bundle/policies/revenue-recognition-2026.md) 본문 발췌는 다음과 같습니다.
 
 ```markdown
 - 승인 주체: **재무총괄(Finance Controller)**
@@ -263,7 +263,7 @@ Cloud Storage에 올라간 OKF 문서를 에이전트가 매 질의마다 직접
 
 1절에서 정리한 벡터 RAG와 OKF v0.3의 차이를 공정하게 비교하기 위해 다섯 변수를 분리했습니다. **메타데이터 사전 필터**, **생명주기 제외 안내**, **청크 예산 문서중복제거**, **동일 토큰 예산 청크 확장(`Top-10`)**, **원자적 전체 문서 패키징**입니다.
 
-대조 조건을 맞추기 위해 청크 헤더에 `source=<path>`를 동일하게 제공하고 동의어 허용 채점기를 적용했습니다. 폐기 구정책과 미승인 초안 본문에서는 프런트매터 태그를 제거해 본문과 메타데이터 거버넌스 효과를 분리한 뒤, [`eval/run_rag_vs_okf.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/eval/run_rag_vs_okf.py)의 **6개 통제 비교군** Ablation 실험(실험 4)을 수행했습니다.
+대조 조건을 맞추기 위해 청크 헤더에 `source=<path>`를 동일하게 제공하고 동의어 허용 채점기를 적용했습니다. 폐기 구정책과 미승인 초안 본문에서는 프런트매터 태그를 제거해 본문과 메타데이터 거버넌스 효과를 분리한 뒤, [`eval/run_rag_vs_okf.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/eval/run_rag_vs_okf.py)의 **6개 통제 비교군** Ablation 실험(실험 4)을 수행했습니다.
 
 * **비교 대상 (6-Arm Controlled Ablation)**:
   1. **Arm 1, 단순 벡터 RAG**: 문단 단위 36개 청크(`source=path` 포함, OKF 생명주기 메타데이터, 제외 안내 없음), 코사인 유사도 Top-3 검색
@@ -290,7 +290,7 @@ Arm 1(단순 RAG)은 `source=path` 대칭 제공으로 `R_Q2`를 통과했지만
 
 **Arm 5**(동일 토큰 필터 청크 `Top-10` + 안내)와 **Arm 6**(OKF v0.3 원자 문서)을 비교하면 차이는 토큰 예산과 문서 패키징에 있습니다. 청크 RAG에도 OKF의 사전 필터와 생명주기 제외 안내를 붙이고 토큰 예산을 `11.3k`(`Top-10`)로 높이자 Arm 5 역시 `100.0% (4/4)`에 도달했습니다. 10개 문서 규모에서는 Arm 5(`11.3k` 입력, `8,845` 출력, `USD 0.083`)가 Arm 6(`14.2k` 입력, `10,150` 출력, `USD 0.097`)보다 약 `14%` 낮은 비용으로 같은 `100%` 통과율에 도달했습니다. 즉 소규모 코퍼스에서는 **메타데이터 사전 필터, 생명주기 제외 안내, 충분한 컨텍스트 재현율** 세 조건이 갖춰지면 청크 RAG도 `100%`에 도달합니다. OKF 원자 문서 패키징은 청킹, 임베딩 인덱스 파이프라인 없이도 문서 수가 커질 때 `Top-K`를 임의로 늘리지 않고 정책 트리거, 금액 상한, SQL, RBAC의 연속성을 유지할 수 있다는 점이 핵심입니다. 대규모 코퍼스에서는 5.3절의 상위 문서 확장을 함께 붙이는 편이 현실적입니다.
 
-> **표본 크기 및 비교 조건 고지**: 실험 4는 `n=4, k=1` 소표본 회귀 테스트이므로 문항 1건의 성패가 통과율을 `25%p` 좌우합니다. 또한 폐기 구정책([`revenue-recognition-2025.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/okf_bundle/policies/revenue-recognition-2025.md))은 오염 방지를 위해 기본 검색에서 제외하므로, 구정책과 조항별 전체 차이를 대조하는 이력 질의에는 별도 아카이브 조회 경로가 필요합니다.
+> **표본 크기 및 비교 조건 고지**: 실험 4는 `n=4, k=1` 소표본 회귀 테스트이므로 문항 1건의 성패가 통과율을 `25%p` 좌우합니다. 또한 폐기 구정책([`revenue-recognition-2025.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/okf_bundle/policies/revenue-recognition-2025.md))은 오염 방지를 위해 기본 검색에서 제외하므로, 구정책과 조항별 전체 차이를 대조하는 이력 질의에는 별도 아카이브 조회 경로가 필요합니다.
 
 아래 그림은 6개 비교군의 검색 오염률, 거버넌스 통과율, 토큰, 비용 변화를 한 장으로 정리한 결과입니다.
 
@@ -339,12 +339,12 @@ Arm 1(단순 RAG)은 `source=path` 대칭 제공으로 `R_Q2`를 통과했지만
 
 | 확인 항목 | 승격 게이트 기준 |
 | :--- | :--- |
-| CI 스키마, 생명주기 통과 | [`validate_okf.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/phase1_data/validate_okf.py) 오류 0건 (`okf_version`, `superseded_by`, `stale_after`, 각주, [`log.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/okf_bundle/log.md) 정렬) |
+| CI 스키마, 생명주기 통과 | [`validate_okf.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/phase1_data/validate_okf.py) 오류 0건 (`okf_version`, `superseded_by`, `stale_after`, 각주, [`log.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/okf_bundle/log.md) 정렬) |
 | 큐레이션 손실 체크 | `pytest` 필수 토큰 검사 통과 (enum, `4,535,000`, `재무총괄(Finance Controller)`, `distinct_customers`) |
 | 플레이스홀더 치환 안전성 | Git 저장소에는 `<PROJECT_ID>`, `<BUCKET>` 유지, 배포 시점에만 환경 변수로 치환해 업로드 |
-| 정적 인덱스 동기화 | [`okf_bundle/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/b2e/okf_bundle) 15개 파일과 최신 `okf_manifest.json`을 동일 배포 단위에서 함께 업로드 |
+| 정적 인덱스 동기화 | [`okf_bundle/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part1-b2e/okf_bundle) 15개 파일과 최신 `okf_manifest.json`을 동일 배포 단위에서 함께 업로드 |
 
-[`phase1_data/deploy_gcp.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/phase1_data/deploy_gcp.py)를 실행하면 총 21개 객체가 `gs://<BUCKET>/guoglestore-demo/`에 배포됩니다. 원천 문서 `docs/` 5개, 플레이스홀더를 치환한 `okf_bundle/` 15개, 정적 인덱스 `okf_manifest.json` 1개로 구성됩니다.
+[`phase1_data/deploy_gcp.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/phase1_data/deploy_gcp.py)를 실행하면 총 21개 객체가 `gs://<BUCKET>/guoglestore-demo/`에 배포됩니다. 원천 문서 `docs/` 5개, 플레이스홀더를 치환한 `okf_bundle/` 15개, 정적 인덱스 `okf_manifest.json` 1개로 구성됩니다.
 
 ```text
 gs://<BUCKET>/guoglestore-demo/
@@ -359,7 +359,7 @@ gs://<BUCKET>/guoglestore-demo/
 
 1편의 BigQuery `AGENTS` 카탈로그와 2편의 Cloud Storage `OKF v0.3` 번들, `okf_manifest.json`으로 구오글스토어의 정형, 비정형 컨텍스트 기반을 분리했습니다. 정형 스키마는 SQL 카탈로그로, 비정형 정책과 장애 이력은 생명주기와 신뢰 등급이 검증된 문서 번들로 분리되어 서로 드리프트 없이 교차 참조합니다.
 
-다음 [3편: LangGraph 기반 분석 에이전트 구현](/guoglestore/b2e/03-agent/)에서는 이 데이터와 지식 계층을 소비하는 Read-Only BigQuery 도구와 `okf_manifest.json` 캐싱 GCS 도구를 LangChain, LangGraph 런타임 위에 조립합니다. 여기에 Pydantic 구조화 출력 사이드카(`AgentResponse`)와 감사 로깅(`AuditCallbackHandler`)을 더해 첫 번째 베이스라인 에이전트를 구축하고 한계를 확인합니다.
+다음 [3편: LangGraph 기반 분석 에이전트 구현](/guoglestore/part1-b2e/03-agent/)에서는 이 데이터와 지식 계층을 소비하는 Read-Only BigQuery 도구와 `okf_manifest.json` 캐싱 GCS 도구를 LangChain, LangGraph 런타임 위에 조립합니다. 여기에 Pydantic 구조화 출력 사이드카(`AgentResponse`)와 감사 로깅(`AuditCallbackHandler`)을 더해 첫 번째 베이스라인 에이전트를 구축하고 한계를 확인합니다.
 
 ---
 

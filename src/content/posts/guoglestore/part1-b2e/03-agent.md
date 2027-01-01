@@ -15,16 +15,16 @@ tags:
 - Cloud Storage
 - B2E
 - AI Agent
-permalink: /guoglestore/b2e/03-agent/
+permalink: /guoglestore/part1-b2e/03-agent/
 redirect_from:
 - /data/2026/12/22/guoglestore-03-langchain-langgraph-agent-v0/
 series: guoglestore
 seriesOrder: 3
 ---
 
-[1편](/guoglestore/b2e/01-bigquery/)과 [2편](/guoglestore/b2e/02-okf/)에서 BigQuery `AGENTS` 데이터셋과 Cloud Storage `OKF v0.3` 번들로 데이터, 지식 계층의 SSOT를 구축했습니다. 하지만 데이터와 정책 저장소만 정리해 두어서는 프로덕션에서 바로 쓸 수 없습니다. LLM이 임의의 풀스캔 SQL을 날리거나 마트 대신 원천을 중복 조인하고, 자유 텍스트 답변에 감사 근거를 빠뜨리는 문제를 코드와 출력 계약으로 막아야 합니다.
+[1편](/guoglestore/part1-b2e/01-bigquery/)과 [2편](/guoglestore/part1-b2e/02-okf/)에서 BigQuery `AGENTS` 데이터셋과 Cloud Storage `OKF v0.3` 번들로 데이터, 지식 계층의 SSOT를 구축했습니다. 하지만 데이터와 정책 저장소만 정리해 두어서는 프로덕션에서 바로 쓸 수 없습니다. LLM이 임의의 풀스캔 SQL을 날리거나 마트 대신 원천을 중복 조인하고, 자유 텍스트 답변에 감사 근거를 빠뜨리는 문제를 코드와 출력 계약으로 막아야 합니다.
 
-3편에서는 동반 코드 레포지토리 [`blog-labs/guoglestore/b2e`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/b2e)의 [`phase2_agent/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/b2e/phase2_agent) 구현을 기준으로 두 SSOT 계층을 호출하는 에이전트 런타임과 도구 가드레일, `v0` Baseline 출력 계약을 설계하고 로컬 단위 테스트에서 Google Cloud 승격까지의 확인 절차를 정리합니다.
+3편에서는 동반 코드 레포지토리 [`blog-labs/guoglestore/part1-b2e`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part1-b2e)의 [`phase2_agent/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part1-b2e/phase2_agent) 구현을 기준으로 두 SSOT 계층을 호출하는 에이전트 런타임과 도구 가드레일, `v0` Baseline 출력 계약을 설계하고 로컬 단위 테스트에서 Google Cloud 승격까지의 확인 절차를 정리합니다.
 
 <!--more-->
 
@@ -128,7 +128,7 @@ seriesOrder: 3
 
 ### 3.1 BigQuery 도구 계층 (`phase2_agent/tools_bq.py`)
 
-[`phase2_agent/tools_bq.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/phase2_agent/tools_bq.py)의 `BigQueryToolKit`은 `list_bigquery_tables`와 `run_bigquery_sql` 두 기본 도구를 제공합니다(4편의 `v1`부터 전용 `AGENTS` 도구 2개가 추가됩니다). 모든 쿼리는 실행 전 네 가지 가드레일을 거칩니다.
+[`phase2_agent/tools_bq.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/phase2_agent/tools_bq.py)의 `BigQueryToolKit`은 `list_bigquery_tables`와 `run_bigquery_sql` 두 기본 도구를 제공합니다(4편의 `v1`부터 전용 `AGENTS` 도구 2개가 추가됩니다). 모든 쿼리는 실행 전 네 가지 가드레일을 거칩니다.
 
 1. **단일 패스 BigQuery 어휘 스캐너 기반 Read-Only SQL, 데이터셋 검증 (`validate_readonly_sql`)**: 단순 정규식 치환은 주석 내 따옴표(`-- '`, `# '`), 원시 문자열(`r'\''`), 백틱 이스케이프(`` `a\` ` ``) 탈동기화에 취약합니다.
    * **토큰 분리 및 금지 구문 차단**: 단일 패스 어휘 스캐너로 주석, 문자열, 백틱 식별자를 분리 파싱해 단일 `SELECT`, `WITH` 문만 허용합니다. 17개 DML, DDL 키워드, 다중 세미콜론 쿼리, 외부, 모델, 오브젝트 함수(`EXTERNAL_QUERY`, `ML.*`, `AI.*`, `OBJ.*`), 전역 `INFORMATION_SCHEMA` 참조, 비허용 프로젝트, 데이터셋 루틴 호출(`other.evil.remote_fn(...)`)을 차단합니다.
@@ -162,11 +162,11 @@ result_iter = job.result(timeout=self.timeout_seconds, max_results=self.max_rows
 
 ### 3.2 Cloud Storage / OKF 도구 계층 (`phase2_agent/tools_gcs.py`)
 
-[`phase2_agent/tools_gcs.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/phase2_agent/tools_gcs.py)의 `GCSToolKit`은 `enable_okf=True`일 때 `list_okf_bundle`과 `read_okf_concept`를, `enable_okf=False`일 때 원천 문서용 `list_docs`와 `read_doc`를 노출합니다. 핵심 최적화는 두 가지입니다.
+[`phase2_agent/tools_gcs.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/phase2_agent/tools_gcs.py)의 `GCSToolKit`은 `enable_okf=True`일 때 `list_okf_bundle`과 `read_okf_concept`를, `enable_okf=False`일 때 원천 문서용 `list_docs`와 `read_doc`를 노출합니다. 핵심 최적화는 두 가지입니다.
 
 **프로세스 TTL 기반 `okf_manifest.json` 캐싱 (N+1 제거)**
 
-* 2편 CI([`validate_okf.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/phase1_data/validate_okf.py))가 업로드한 정적 인덱스를 프로세스 공유 TTL 캐시(120초)로 재사용해 매 요청, 툴킷 재생성마다 발생하는 N+1 버킷 스캔을 제거합니다.
+* 2편 CI([`validate_okf.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/phase1_data/validate_okf.py))가 업로드한 정적 인덱스를 프로세스 공유 TTL 캐시(120초)로 재사용해 매 요청, 툴킷 재생성마다 발생하는 N+1 버킷 스캔을 제거합니다.
 * 매니페스트가 없을 때만 `_fallback_scan_okf_bundle`로 폴백합니다.
 
 **`trust_tier`, `is_stale`, `lob_scope` 코드 사전 계산 및 격리**
@@ -182,7 +182,7 @@ result_iter = job.result(timeout=self.timeout_seconds, max_results=self.max_rows
 
 ### 4.1 `v0` 시스템 프롬프트와 `create_agent` 조립 코드
 
-`v0` Baseline도 `enable_agents=True`, `enable_okf=True`로 `AGENTS` 데이터셋 안내와 OKF 도구(`list_okf_bundle`, `read_okf_concept`)를 켠 상태에서 조립합니다. 다만 전용 카탈로그 도구(`get_agents_skill`, `search_agents_catalog`)나 LangGraph 선주입 노드 없이 짧은 시스템 프롬프트와 기본 도구만 씁니다. 4편의 `v2`, `v3`에서는 LangGraph `PreloadGraphState`가 `AGENTS.ROOT` 스킬 본문을 `SystemMessage`로 사용자 질문(`HumanMessage`) 앞에 선주입하고 중복 호출을 유발하는 `get_agents_skill` 도구를 도구 목록에서 제외합니다. 아래는 [`phase2_agent/agent.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/phase2_agent/agent.py)에서 `v0` 프롬프트를 생성하고 `create_agent`로 묶는 핵심 구간입니다.
+`v0` Baseline도 `enable_agents=True`, `enable_okf=True`로 `AGENTS` 데이터셋 안내와 OKF 도구(`list_okf_bundle`, `read_okf_concept`)를 켠 상태에서 조립합니다. 다만 전용 카탈로그 도구(`get_agents_skill`, `search_agents_catalog`)나 LangGraph 선주입 노드 없이 짧은 시스템 프롬프트와 기본 도구만 씁니다. 4편의 `v2`, `v3`에서는 LangGraph `PreloadGraphState`가 `AGENTS.ROOT` 스킬 본문을 `SystemMessage`로 사용자 질문(`HumanMessage`) 앞에 선주입하고 중복 호출을 유발하는 `get_agents_skill` 도구를 도구 목록에서 제외합니다. 아래는 [`phase2_agent/agent.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/phase2_agent/agent.py)에서 `v0` 프롬프트를 생성하고 `create_agent`로 묶는 핵심 구간입니다.
 
 ```python
 # phase2_agent/agent.py (v0 시스템 프롬프트, create_agent 조립 및 예외 시 트레이스 보존 호출 패턴)
@@ -261,7 +261,7 @@ class AgentResponse(BaseModel):
 
 ### 5.1 로컬 무과금 단위 테스트 (비용 0 KRW)
 
-[`tests/test_phase2_eval.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/tests/test_phase2_eval.py)(12건, `_FakeBQClient`, `_FakeStorageClient`)와 [`tests/test_security_redteam.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/tests/test_security_redteam.py)(11건, 인메모리 테스트 더블)는 클라우드 호출 없이 아래 핵심 계약을 1초 이내에 확인합니다.
+[`tests/test_phase2_eval.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/tests/test_phase2_eval.py)(12건, `_FakeBQClient`, `_FakeStorageClient`)와 [`tests/test_security_redteam.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/tests/test_security_redteam.py)(11건, 인메모리 테스트 더블)는 클라우드 호출 없이 아래 핵심 계약을 1초 이내에 확인합니다.
 
 ```bash
 cd /path/to/gougle-store
@@ -279,7 +279,7 @@ cd /path/to/gougle-store
 
 | 확인 항목 | Google Cloud 승격 게이트 기준 |
 | :--- | :--- |
-| 로컬 단위 테스트 | `pytest tests/test_phase2_eval.py` 12/12 및 [`test_security_redteam.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/tests/test_security_redteam.py) 11/11 전원 통과 |
+| 로컬 단위 테스트 | `pytest tests/test_phase2_eval.py` 12/12 및 [`test_security_redteam.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/tests/test_security_redteam.py) 11/11 전원 통과 |
 | 보안, 비용 가드레일 | BigQuery IAM Read-Only 역할(`dataViewer` + `jobUser`) 분리, 500MB `maximum_bytes_billed` 활성화 |
 | 엔드포인트, 환경 변수 | Vertex AI `location="global"` 확인, `<PROJECT_ID>`, `<BUCKET>` 환경 변수 주입 |
 
@@ -307,7 +307,7 @@ cd /path/to/gougle-store
 
 이 시점에서 프롬프트에 주의사항 몇 줄을 더 넣거나 전용 도구를 한꺼번에 얹는 식으로 수정을 시작하는 경우가 흔합니다. 하지만 어떤 변경이 정확도를 올렸고 어떤 변경이 토큰과 지연을 악화시켰는지 측정할 회귀 평가 파이프라인이 없으면, 한 문제를 고치다 다른 문제를 망가뜨리는 비단조 회귀(non-monotonic regression)를 놓치기 쉽습니다.
 
-다음 [4편: Holdout 격리 평가와 프롬프트 힐클라이밍](/guoglestore/b2e/04-eval/)에서는 Dev(5)와 사전 동결 Holdout(3) 기반의 2계층 결정론적 평가 파이프라인을 구축합니다. Vertex AI `gemini-4-hydrogen` 80건(실제 72회 에이전트 실행, 총 412회 LLM API 호출) 평가 데이터로 `v0`에서 `v3`까지의 단계별 힐클라이밍, 4가지 도입 조합 Ablation, ID 미지정 자연어 평가 결과를 공개합니다.
+다음 [4편: Holdout 격리 평가와 프롬프트 힐클라이밍](/guoglestore/part1-b2e/04-eval/)에서는 Dev(5)와 사전 동결 Holdout(3) 기반의 2계층 결정론적 평가 파이프라인을 구축합니다. Vertex AI `gemini-4-hydrogen` 80건(실제 72회 에이전트 실행, 총 412회 LLM API 호출) 평가 데이터로 `v0`에서 `v3`까지의 단계별 힐클라이밍, 4가지 도입 조합 Ablation, ID 미지정 자연어 평가 결과를 공개합니다.
 
 ---
 
