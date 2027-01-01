@@ -14,14 +14,14 @@ tags:
 - State Machine
 - Korean Retail
 - Concurrency
-permalink: /guogleshop/03-transactions/
+permalink: /guoglestore/b2c/03-transactions/
 series: guoglestore
 seriesOrder: 10
 ---
 
 쇼핑 에이전트에서 바로 재무 손실로 이어지는 영역은 **가격 계산, 쿠폰 적용, 재고 차감, 결제 확정, 부분반품 환불**입니다. LLM이 "할인 적용해서 100원에 결제했습니다"라고 답하거나, 동시에 10명이 마지막 재고 1개를 주문했는데 2건이 승인되거나, 고객이 PG 결제창을 닫아 버렸는데 선점한 재고가 영영 묶여 버리는 사고는 프롬프트 튜닝으로 막을 수 없습니다.
 
-이번 3편에서는 [`shop_core/pricing.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_core/pricing.py), [`shop_core/repository.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_core/repository.py), [`shop_core/auth.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_core/auth.py) 코드를 기준으로 Zero-Trust 가격, 쿠폰, 부분반품 정산 엔진과 무료배송 채우기 번들 추천(`shipping_fill_card`)을 먼저 살펴봅니다. 이어서 TTL 재고 선점(`RESERVED`)에서 HMAC 서명 PG 웹훅(`PAID`)으로 이어지는 비동기 상태 머신과 서울 Firestore 단일 핫 SKU 동시성 경합 테스트(실험 2) 결과를 정리합니다.
+이번 3편에서는 [`shop_core/pricing.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2c/shop_core/pricing.py), [`shop_core/repository.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2c/shop_core/repository.py), [`shop_core/auth.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2c/shop_core/auth.py) 코드를 기준으로 Zero-Trust 가격, 쿠폰, 부분반품 정산 엔진과 무료배송 채우기 번들 추천(`shipping_fill_card`)을 먼저 살펴봅니다. 이어서 TTL 재고 선점(`RESERVED`)에서 HMAC 서명 PG 웹훅(`PAID`)으로 이어지는 비동기 상태 머신과 서울 Firestore 단일 핫 SKU 동시성 경합 테스트(실험 2) 결과를 정리합니다.
 
 <!--more-->
 
@@ -33,7 +33,7 @@ seriesOrder: 10
 
 ### 1.1 `cart_hash` 기반 TOCTOU 차단
 
-고객이 장바구니 확인 카드를 보고 결제 버튼을 누르는 수 초 사이에 상품 가격이 오르거나(`price_version` 변경), 다른 쿠폰이 소진되거나, 쿠폰 할인 규칙이나 고객 등급, 배송지 우편번호가 제주(`63xxx`)로 바뀔 수 있습니다. [`shop_core/pricing.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_core/pricing.py)의 `compute_cart_hash()`는 채널, 우편번호, 쿠폰 코드, 그리고 정렬된 `(variant_id, quantity, unit_price_krw, price_version)` 목록을 SHA-256으로 직렬화해 24자리 지문(`cart_hash`)을 발급합니다(프로덕션에서 쿠폰 할인율이나 고객 등급이 견적과 결제 사이에 변경될 수 있다면 `final_paid_krw`와 `coupon_version`까지 해시 입력에 포함해 금액 변동 TOCTOU를 완전히 닫습니다).
+고객이 장바구니 확인 카드를 보고 결제 버튼을 누르는 수 초 사이에 상품 가격이 오르거나(`price_version` 변경), 다른 쿠폰이 소진되거나, 쿠폰 할인 규칙이나 고객 등급, 배송지 우편번호가 제주(`63xxx`)로 바뀔 수 있습니다. [`shop_core/pricing.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2c/shop_core/pricing.py)의 `compute_cart_hash()`는 채널, 우편번호, 쿠폰 코드, 그리고 정렬된 `(variant_id, quantity, unit_price_krw, price_version)` 목록을 SHA-256으로 직렬화해 24자리 지문(`cart_hash`)을 발급합니다(프로덕션에서 쿠폰 할인율이나 고객 등급이 견적과 결제 사이에 변경될 수 있다면 `final_paid_krw`와 `coupon_version`까지 해시 입력에 포함해 금액 변동 TOCTOU를 완전히 닫습니다).
 
 ```python
 def compute_cart_hash(
@@ -70,7 +70,7 @@ def compute_cart_hash(
 
 한국 이커머스에서 장바구니 이탈과 객단가를 동시에 좌우하는 대표적인 제약은 **무료배송 기준(50,000원) 미달**입니다. 36,000원짜리 핸드크림을 담았을 때 고객은 "배송비 3,000원을 내느니 14,000원대 생필품을 하나 더 담는 게 낫지 않을까?"를 고민합니다.
 
-[`shop_agent/tools.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_agent/tools.py)의 `suggest_free_shipping_bundles()`는 다음 순서로 결정론적 번들 추천을 생성합니다.
+[`shop_agent/tools.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2c/shop_agent/tools.py)의 `suggest_free_shipping_bundles()`는 다음 순서로 결정론적 번들 추천을 생성합니다.
 
 1. 현재 장바구니 `quote_actor_cart()`에서 `free_shipping_gap_krw = 50,000 - subtotal_krw`를 산출합니다. (오프라인 매장 픽업 채널이거나 이미 50,000원 이상이면 `gap = 0`을 안내합니다.)
 2. 현재 장바구니에 없는 재고 보유, 비리콜 상품 중 `gap` 이상 가격대의 최저가, 고평점 후보 4건을 `list_products_by_price_band()`로 조회합니다.
@@ -84,7 +84,7 @@ def compute_cart_hash(
 
 ## 2. 한국 이커머스 부분반품, 쿠폰 회수, 연속 반품 정산 엔진
 
-한국 온라인 쇼핑몰 CS에서 가장 민원이 많고 에이전트가 자주 틀리는 영역이 **단순변심 부분반품 배송비와 쿠폰 회수**입니다. 구오글샵 [`shop_core/pricing.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_core/pricing.py)의 `calculate_return_refund()`는 다음 5가지 실무 경계 조건을 모두 결정론적 코드로 구현했습니다.
+한국 온라인 쇼핑몰 CS에서 가장 민원이 많고 에이전트가 자주 틀리는 영역이 **단순변심 부분반품 배송비와 쿠폰 회수**입니다. 구오글샵 [`shop_core/pricing.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2c/shop_core/pricing.py)의 `calculate_return_refund()`는 다음 5가지 실무 경계 조건을 모두 결정론적 코드로 구현했습니다.
 
 | 경계 조건 | 실제 적용 규칙 (`calculate_return_refund`) | 방지하는 정산 오류 |
 | :--- | :--- | :--- |
@@ -136,7 +136,7 @@ net_refund = max(0, min(merchandise_paid, remaining_refundable) - deduction)
 ### 3.1 4가지 핵심 불변식
 
 1. **TTL 재고 선점 (`RESERVED`, 기본 15분)**: `auto_capture=False`로 체크아웃을 호출하면 ACID 트랜잭션 안에서 재고를 선차감하고 쿠폰을 점유한 뒤, `status="RESERVED"`와 `reservation_expires_at`을 기록해 `payment_session_id`를 반환합니다.
-2. **독립 HMAC 시크릿 기반 PG 웹훅 서명 검증 (`POST /api/payments/webhook`)**: [`shop_core/auth.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_core/auth.py)는 웹훅 서명용 `PG_WEBHOOK_SECRET`을 세션 쿠키용 `SESSION_SECRET`과 **암호학적으로 반드시 다른 값**으로 강제합니다(비로컬 Firestore 모드에서 미설정 또는 동일 값이면 기동 즉시 `RuntimeError` fail-closed). 웹훅 수신 시 원문 바이트에 대해 `hmac.compare_digest()`로 서명을 검증하고, 위조 시 `401 Unauthorized`를 반환합니다.
+2. **독립 HMAC 시크릿 기반 PG 웹훅 서명 검증 (`POST /api/payments/webhook`)**: [`shop_core/auth.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2c/shop_core/auth.py)는 웹훅 서명용 `PG_WEBHOOK_SECRET`을 세션 쿠키용 `SESSION_SECRET`과 **암호학적으로 반드시 다른 값**으로 강제합니다(비로컬 Firestore 모드에서 미설정 또는 동일 값이면 기동 즉시 `RuntimeError` fail-closed). 웹훅 수신 시 원문 바이트에 대해 `hmac.compare_digest()`로 서명을 검증하고, 위조 시 `401 Unauthorized`를 반환합니다.
 3. **웹훅 멱등성, 금액 일치, 역전이 차단 및 만료 경합 보상**:
    * **멱등성**: `apply_pg_webhook_event()`는 트랜잭션 내부에서 `pg_webhook_events/{event_id}` 존재 여부를 먼저 확인해 PG사의 중복 재전송을 `idempotent_replay=True`로 안전하게 흡수합니다.
    * **금액 일치 및 역전이 차단**: 웹훅의 `amount_krw`가 주문 `final_paid_krw`와 다르면 즉시 거부하고, 이미 `SHIPPING`이나 `DELIVERED`로 넘어간 주문에 지연 도착한 `PAYMENT_FAILED`/`PAYMENT_CANCELLED` 웹훅도 차단해 배송 완료 상품의 재고가 멋대로 복원되는 사고를 막습니다.
@@ -167,7 +167,7 @@ Cloud Firestore의 `@firestore.transactional`은 트랜잭션 내부에서 **모
 2. `carts/{customer_id}`, `variants/{vid}`, `products/{sku_id}`, `coupon_redemptions/{customer_id}_{code}`를 모두 트랜잭션 안에서 재조회해 `is_recalled`, 채널 재고, 쿠폰 중복 사용, `cart_hash` 일치를 한 번에 검증합니다.
 3. 검증이 통과하면 재고 차감, 쿠폰 점유, 멱등 키 생성, 주문(`RESERVED` 또는 `PAID`) 생성, 장바구니 삭제를 단일 원자 커밋으로 반영합니다.
 
-위 2번 불변식(세션 시크릿과 웹훅 시크릿 분리)을 강제하는 [`shop_core/auth.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_core/auth.py)의 기동 검증 코드는 다음과 같습니다.
+위 2번 불변식(세션 시크릿과 웹훅 시크릿 분리)을 강제하는 [`shop_core/auth.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2c/shop_core/auth.py)의 기동 검증 코드는 다음과 같습니다.
 
 ```python
 # shop_core/auth.py: 세션 키와 PG 웹훅 키 분리 강제 및 상수 시간 서명 검증
@@ -184,9 +184,9 @@ if backend == "firestore":
 
 ## 4. 실험 2: 서울 Firestore 단일 핫 SKU 동시성 경합 테스트
 
-Firestore는 읽기 확장성과 768d 벡터 검색, 서버리스 `$0 Idle` 과금에서 장점이 뚜렷하지만, **단일 문서 동시 쓰기 경합**(과거 1쓰기/초 가이드라인 구간에서 OCC 재시도 급증)이라는 구조적 상한이 있습니다. 한정판 드롭이나 타임딜처럼 수십 명이 같은 `variants/{variant_id}` 문서를 동시에 차감할 때의 처리량 상한을 확인했습니다. 로컬 워크스테이션에서 서울 Firestore(`asia-northeast3`, `gougle-shop`, WAN 왕복 포함)의 격리된 테스트 문서(`variants/VAR-BENCH-HOT-999`, 초기 재고 100)에 동시성 1, 5, 10, 20 스레드로 재고 차감 트랜잭션을 보내는 마이크로벤치마크([`eval/run_concurrency_bench.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/run_concurrency_bench.py), 동시성별 1회 버스트)를 실행했습니다. 실제 `checkout_cart()`는 장바구니, 쿠폰, 주문, 멱등 키까지 다중 문서를 함께 잠그므로 경합 구간이 더 길어지며, 아래 수치는 단일 SKU 처리량의 상한선으로 해석합니다.
+Firestore는 읽기 확장성과 768d 벡터 검색, 서버리스 `$0 Idle` 과금에서 장점이 뚜렷하지만, **단일 문서 동시 쓰기 경합**(과거 1쓰기/초 가이드라인 구간에서 OCC 재시도 급증)이라는 구조적 상한이 있습니다. 한정판 드롭이나 타임딜처럼 수십 명이 같은 `variants/{variant_id}` 문서를 동시에 차감할 때의 처리량 상한을 확인했습니다. 로컬 워크스테이션에서 서울 Firestore(`asia-northeast3`, `gougle-shop`, WAN 왕복 포함)의 격리된 테스트 문서(`variants/VAR-BENCH-HOT-999`, 초기 재고 100)에 동시성 1, 5, 10, 20 스레드로 재고 차감 트랜잭션을 보내는 마이크로벤치마크([`eval/run_concurrency_bench.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2c/eval/run_concurrency_bench.py), 동시성별 1회 버스트)를 실행했습니다. 실제 `checkout_cart()`는 장바구니, 쿠폰, 주문, 멱등 키까지 다중 문서를 함께 잠그므로 경합 구간이 더 길어지며, 아래 수치는 단일 SKU 처리량의 상한선으로 해석합니다.
 
-테스트 결과([`eval/results/exp2_hot_sku_concurrency.json`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/results/exp2_hot_sku_concurrency.json))는 다음과 같습니다.
+테스트 결과([`eval/results/exp2_hot_sku_concurrency.json`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2c/eval/results/exp2_hot_sku_concurrency.json))는 다음과 같습니다.
 
 | 동시 스레드 수 | 체결 성공 | 경합 실패 (`ValueError`) | 실패율 | p50 지연 | p95 지연 | 실효 처리량 (TPS) | 과판매 0건 불변식 |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -214,7 +214,7 @@ Firestore는 읽기 확장성과 768d 벡터 검색, 서버리스 `$0 Idle` 과�
 
 3편에서는 LLM을 결제, 가격 계산에서 완전히 격리하고, 한국 이커머스 실무 규칙(무료배송 채우기 번들, 연속 부분반품 중복 차감 방지, 카테고리 쿠폰 회수, 리콜 무상 처리)을 결정론적 서버 코드로 구현했습니다. 또한 2단계 PG 비동기 상태 머신과 서울 Firestore 동시성 경합 테스트를 통해 Firestore가 안전하게 버틸 수 있는 정확도 경계(과판매 0건)와 처리량 상한(단일 문서 약 2 TPS)을 수치로 확인했습니다.
 
-다음 [4편: 실시간 SSE 스트리밍과 멀티턴 체크포인터](/guogleshop/04-streaming/)에서는 사용자가 체감하는 응답 속도를 결정하는 **LangGraph 2티어 라우팅, 실시간 스트리밍과 멀티턴 체크포인터**로 넘어갑니다. 버퍼링 SSE의 `11.3초` 빈 화면 문제를 LangGraph `astream(stream_mode=["messages", "updates"])`와 선행 `ui_card` 방출로 `2.4-3.0초`대로 끌어내린 구조를 살펴봅니다. 이어서 Cloud Run 멀티 인스턴스 확장을 버티는 `FirestoreCheckpointSaver` 구현(`durability="exit"` 기반 동시 쓰기 경합 해소 포함)과 **A2UI 1.0** 표준 비교를 다룹니다.
+다음 [4편: 실시간 SSE 스트리밍과 멀티턴 체크포인터](/guoglestore/b2c/04-streaming/)에서는 사용자가 체감하는 응답 속도를 결정하는 **LangGraph 2티어 라우팅, 실시간 스트리밍과 멀티턴 체크포인터**로 넘어갑니다. 버퍼링 SSE의 `11.3초` 빈 화면 문제를 LangGraph `astream(stream_mode=["messages", "updates"])`와 선행 `ui_card` 방출로 `2.4-3.0초`대로 끌어내린 구조를 살펴봅니다. 이어서 Cloud Run 멀티 인스턴스 확장을 버티는 `FirestoreCheckpointSaver` 구현(`durability="exit"` 기반 동시 쓰기 경합 해소 포함)과 **A2UI 1.0** 표준 비교를 다룹니다.
 
 ---
 
@@ -223,9 +223,9 @@ Firestore는 읽기 확장성과 768d 벡터 검색, 서버리스 `$0 Idle` 과�
 * [Google Cloud: Cloud Firestore 트랜잭션 및 단일 문서 쓰기 경합 모범 사례](https://cloud.google.com/firestore/docs/best-practices#updates_to_a_single_document)
 * [Google Cloud: Cloud Firestore 분산 카운터 패턴](https://cloud.google.com/firestore/docs/solutions/counters)
 * [Stripe Engineering: Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency)
-* [구오글샵 동반 레포지토리: `shop_core/pricing.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/shop_core/pricing.py)
-* [구오글샵 실험 2 결과: `eval/results/exp2_hot_sku_concurrency.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-shop/eval/results/exp2_hot_sku_concurrency.md)
+* [구오글샵 동반 레포지토리: `shop_core/pricing.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2c/shop_core/pricing.py)
+* [구오글샵 실험 2 결과: `eval/results/exp2_hot_sku_concurrency.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2c/eval/results/exp2_hot_sku_concurrency.md)
 
 ---
 
-다음 편: [4편: 실시간 SSE 스트리밍과 멀티턴 체크포인터 →](/guogleshop/04-streaming/)
+다음 편: [4편: 실시간 SSE 스트리밍과 멀티턴 체크포인터 →](/guoglestore/b2c/04-streaming/)

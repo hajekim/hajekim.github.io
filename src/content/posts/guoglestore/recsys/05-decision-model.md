@@ -14,14 +14,14 @@ tags:
 - Thompson Sampling
 - OPE
 - A/B Testing
-permalink: /gouglestyle/05-decision-model/
+permalink: /guoglestore/recsys/05-decision-model/
 series: guoglestore
 seriesOrder: 18
 ---
 
 정확도가 높고 확률 보정까지 마친 Stage 2 LightGBM 랭커가 있더라도, 클릭 확률(`P(click)`) 1위부터 10위까지를 그대로 화면에 뿌리는 Greedy CTR 방식은 패션 커머스 운영에서 곧바로 한계에 부딪힙니다. 과거 클릭 데이터가 쌓인 인기 브랜드만 상단을 독점하고, 막 입고된 시즌 Cold-Start 신상품은 클릭 확률 추정치가 낮아 노출 기회가 0%로 고착됩니다. 또한 클릭은 잘 나오지만 마진이 박하거나 주력 사이즈(M, L)가 결품 직전인 상품이 상단을 차지해 실제 수익성과 구매 전환율이 함께 떨어집니다.
 
-5편에서는 예측과 의사결정을 분리하는 Stage 3 Decision Model([`style_decision/`](https://github.com/hajekim/blog-labs/tree/main/gougle-style/style_decision))의 구현 코드와 `Held-Out T4` 600세션 시뮬레이션 결과, 반사실 평가(OPE)와 온라인 A/B 가드레일 설계를 정리합니다.
+5편에서는 예측과 의사결정을 분리하는 Stage 3 Decision Model([`style_decision/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/recsys/style_decision))의 구현 코드와 `Held-Out T4` 600세션 시뮬레이션 결과, 반사실 평가(OPE)와 온라인 A/B 가드레일 설계를 정리합니다.
 
 <!--more-->
 
@@ -33,7 +33,7 @@ Stage 2 LightGBM은 개별 상품의 클릭 확률 **예측**을 담당합니다
 
 ![Stage 3 Decision Model Bandit, 3-Pass 슬레이트 최적화 및 Exp 4 결과](/assets/image/posts/gouglestyle/05a-decision-model-bandit-and-ope.svg)
 
-상품마다 독립된 Arm을 두는 Disjoint Bandit은 12,000 SKU 규모에서 수렴이 느리고 신상품에 정보를 전이하지 못합니다. [`style_decision/bandit.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_decision/bandit.py)는 6차원 사용자-상품 컨텍스트 벡터 $x \in \mathbb{R}^6$(`calibrated_ctr`, `brand_affinity`, `season_fit`, `visual_sim_recent`, `is_cold_start`, `core_size_ratio`)를 공유하는 **Shared Linear LinUCB**와 **Linear Gaussian Thompson Sampling**을 구현했습니다.
+상품마다 독립된 Arm을 두는 Disjoint Bandit은 12,000 SKU 규모에서 수렴이 느리고 신상품에 정보를 전이하지 못합니다. [`style_decision/bandit.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/style_decision/bandit.py)는 6차원 사용자-상품 컨텍스트 벡터 $x \in \mathbb{R}^6$(`calibrated_ctr`, `brand_affinity`, `season_fit`, `visual_sim_recent`, `is_cold_start`, `core_size_ratio`)를 공유하는 **Shared Linear LinUCB**와 **Linear Gaussian Thompson Sampling**을 구현했습니다.
 
 LinUCB는 공분산 역행렬 $A^{-1}$를 매 클릭 피드백마다 $O(d^3)$ 역행렬 재계산 대신 **Sherman-Morrison 공식**으로 $O(d^2)$ 갱신합니다.
 
@@ -81,7 +81,7 @@ class ThompsonSamplingBandit:
 
 구현 시 짚고 넘어갈 다섯 가지 디테일이 있습니다.
 
-1. **`bandit_bonus` 구성 차이**: [`style_decision/simulator.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_decision/simulator.py)에서 `linucb_slate`는 점추정치 `mean`을 버리고 순수 불확실성 보너스($\ge 0$)만 `bandit_bonus`에 넣어 Stage 2 `calibrated_ctr` 이중 반영을 막습니다. 반면 `thompson_slate`는 사후 분포 샘플 점수 $\tilde{\theta}_t^\top x$(음수 가능)를 그대로 넣기 때문에 Exp 4에서는 `v_scale=0.22`를 `alpha=0.40`보다 보수적으로 설정했습니다.
+1. **`bandit_bonus` 구성 차이**: [`style_decision/simulator.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/style_decision/simulator.py)에서 `linucb_slate`는 점추정치 `mean`을 버리고 순수 불확실성 보너스($\ge 0$)만 `bandit_bonus`에 넣어 Stage 2 `calibrated_ctr` 이중 반영을 막습니다. 반면 `thompson_slate`는 사후 분포 샘플 점수 $\tilde{\theta}_t^\top x$(음수 가능)를 그대로 넣기 때문에 Exp 4에서는 `v_scale=0.22`를 `alpha=0.40`보다 보수적으로 설정했습니다.
 2. **세션 단위 1회 샘플링**: Linear Thompson Sampling은 **의사결정/세션당 $\tilde{\theta}_t$를 1회만 샘플링**해 전체 후보에 공유해야 합니다. 그래야 후보 간 공분산 상관관계가 유지되고 요청당 불필요한 공분산 분해 비용(45-60회 반복)을 피할 수 있습니다.
 3. **공분산 수치 안정성**: Sherman-Morrison 갱신을 수만 번 반복하면 부동소수점 비대칭 오차가 누적되므로 `0.5 * (cov + cov.T) + 1e-8 * I`로 양정치성을 보장합니다. 장기 운영에서는 `a_mat` 기준 주기적 Cholesky 역행렬 재계산을 수행합니다.
 4. **계절 전환기 Discounted LinUCB**: 3월이나 9월처럼 계절이 바뀌는 시기에는 과거 시즌 가중치를 감쇠시키는 **Discounted LinUCB**($A_t = \gamma A_{t-1} + x_t x_t^\top$, $b_t = \gamma b_{t-1} + r_t x_t$, $\gamma = 0.98$)로 확장합니다. 감쇠 적용 시에는 사전 역행렬 스케일링($\gamma^{-1} A_{t-1}^{-1}$)과 정규화 하한($\lambda I$) 유지를 병행하거나 시간 버킷별 통계량 합산 후 역행렬을 재계산합니다.
@@ -91,7 +91,7 @@ class ThompsonSamplingBandit:
 
 ## 2. 다목적 가치 함수, 3-Pass 슬레이트 선택과 한국 패션 현실
 
-[`style_decision/slate_optimizer.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_decision/slate_optimizer.py)의 `multi_objective_slate_optimize()`는 보정된 클릭 확률, 기대 마진, 계절 적합도, Bandit 탐색 보너스, 주력 사이즈 결품 패널티를 합산해 정렬한 뒤 3-Pass 규칙으로 Top-10을 구성합니다.
+[`style_decision/slate_optimizer.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/style_decision/slate_optimizer.py)의 `multi_objective_slate_optimize()`는 보정된 클릭 확률, 기대 마진, 계절 적합도, Bandit 탐색 보너스, 주력 사이즈 결품 패널티를 합산해 정렬한 뒤 3-Pass 규칙으로 Top-10을 구성합니다.
 
 ```python
 # style_decision/slate_optimizer.py: Linear utility + 3-Pass constrained slate selection
@@ -171,7 +171,7 @@ def multi_objective_slate_optimize(
 
 ### 3.1 반합성 PBM Oracle 시뮬레이터 설계
 
-오프라인 정적 로그만으로는 Bandit의 탐색-활용 루프를 평가할 수 없으므로, [`style_decision/simulator.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_decision/simulator.py)와 [`eval/run_exp4_decision.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/run_exp4_decision.py)에 Position-Based Examination(`1 / log2(rank + 1)`) 기반 **반합성 온라인 Bandit 시뮬레이터**를 구현했습니다. 3편에서 학습, 보정한 누수 없는 LightGBM을 입력으로 연결해 `Held-Out T4` 600세션을 순차 실행했습니다(4개 정책 × 600세션, 총 2,400회 의사결정 전체 소요 시간 `1.86초`, 의사결정당 `< 1 ms`, `min_cold_start_slots=2` 적용).
+오프라인 정적 로그만으로는 Bandit의 탐색-활용 루프를 평가할 수 없으므로, [`style_decision/simulator.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/style_decision/simulator.py)와 [`eval/run_exp4_decision.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/eval/run_exp4_decision.py)에 Position-Based Examination(`1 / log2(rank + 1)`) 기반 **반합성 온라인 Bandit 시뮬레이터**를 구현했습니다. 3편에서 학습, 보정한 누수 없는 LightGBM을 입력으로 연결해 `Held-Out T4` 600세션을 순차 실행했습니다(4개 정책 × 600세션, 총 2,400회 의사결정 전체 소요 시간 `1.86초`, 의사결정당 `< 1 ms`, `min_cold_start_slots=2` 적용).
 
 - **후보 풀 구성**: 세션당 Stage 1 Fusion Top-45를 가져오되, 신상품 후보가 4개 미만(`cold_in_pool < 4`)이면 재고 있는 Cold-Start 상품을 보충해 최소 4개 신상품 후보를 보장합니다.
 - **Oracle 클릭 확률 수식**:

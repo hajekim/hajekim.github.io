@@ -13,14 +13,14 @@ tags:
 - Isotonic Regression
 - Feature Engineering
 - ECE
-permalink: /gouglestyle/03-ranking/
+permalink: /guoglestore/recsys/03-ranking/
 series: guoglestore
 seriesOrder: 16
 ---
 
 Stage 1이 2 ms 안에 추려낸 후보군에는 사용자가 실제로 클릭할 만한 상품도 있지만, 지금 계절과 맞지 않는 아우터나 평소 구매 가격대를 크게 벗어나는 상품도 함께 섞여 있습니다. Stage 2 랭킹은 이 후보군을 현재 시점 문맥에 맞게 줄 세우고, Stage 3 Decision Model이 기대 마진(`P(click) × margin_rate`)을 계산할 수 있도록 **실제 클릭 확률로 보정된 점수**를 출력합니다.
 
-3편에서는 [`style_models/features.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_models/features.py)의 인과 피처 생성과 [`style_models/ranker.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_models/ranker.py)의 LightGBM + Isotonic 확률 보정 구현, 그리고 [`eval/run_exp2_ranking.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/run_exp2_ranking.py)에서 잡은 평가 왜곡과 프로덕션 Calibration Drift 대응을 정리합니다.
+3편에서는 [`style_models/features.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/style_models/features.py)의 인과 피처 생성과 [`style_models/ranker.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/style_models/ranker.py)의 LightGBM + Isotonic 확률 보정 구현, 그리고 [`eval/run_exp2_ranking.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/eval/run_exp2_ranking.py)에서 잡은 평가 왜곡과 프로덕션 Calibration Drift 대응을 정리합니다.
 
 <!--more-->
 
@@ -58,7 +58,7 @@ for row in history_df.sort_values("timestamp_ms").itertuples(index=False):
 
 ### 1.1 Pointwise Binary LogLoss + Isotonic 선택 근거와 GBDT vs Deep Ranking
 
-[`style_models/ranker.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_models/ranker.py)는 Pairwise/Listwise 손실(`LGBMRanker`, LambdaRank) 대신 **Pointwise Binary LogLoss** (`LGBMClassifier`)로 학습한 뒤 `T3` 검증 구간에서 `IsotonicRegression`으로 확률을 보정합니다.
+[`style_models/ranker.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/style_models/ranker.py)는 Pairwise/Listwise 손실(`LGBMRanker`, LambdaRank) 대신 **Pointwise Binary LogLoss** (`LGBMClassifier`)로 학습한 뒤 `T3` 검증 구간에서 `IsotonicRegression`으로 확률을 보정합니다.
 
 ```python
 # style_models/ranker.py: Pointwise Binary LogLoss + T3 Isotonic Calibration
@@ -88,7 +88,7 @@ self.calibrator.fit(raw_va_prob, y_va)
 오프라인 랭킹 실험에서는 코드가 오류 없이 끝나더라도 수치에 착시가 생기는 문제가 발생합니다.
 
 #### 1) Negative Sampling 점수 절단과 Prior Shift 복원
-초기 실험에서는 Stage 1 Top-100 딕셔너리에 없는 랜덤 음성 샘플의 Stage 1 점수를 `0.0`으로 채웠습니다. 그 결과 LightGBM이 "점수가 0이 아니면 양성"이라는 지름길을 학습해 `s1_fusion_score` 중요도가 `89%`까지 쏠리고 `NDCG@10`이 비현실적으로 치솟았습니다. 이를 바로잡기 위해 [`eval/run_exp2_ranking.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/run_exp2_ranking.py)는 `fusion.recommend(uid, top_k=60)`에서 Hard Negative 50%와 재고 풀에서 Random Negative 50%(T2/T3 사용자당 30개, T4 35개)를 뽑습니다. 이어서 모든 `(user, item)` 쌍에 대해 `score_pair()` 연속 점수와 선형 결합 `s1_fusion_score = 0.40 * s_als + 0.35 * s_vis + 0.25 * s_tt`를 계산합니다. 이때 2편의 RRF(순위 역수 합)와 달리 랜덤 음성 샘플까지 빠짐없이 연속 점수를 산출하기 위해 선형 결합을 사용했으나, 채널별 스케일이 비정규화된 상태이므로 프로덕션에서는 채널별 z-score, 분위수 정규화나 RRF 순위 피처를 함께 투입하는 편이 안정적입니다.
+초기 실험에서는 Stage 1 Top-100 딕셔너리에 없는 랜덤 음성 샘플의 Stage 1 점수를 `0.0`으로 채웠습니다. 그 결과 LightGBM이 "점수가 0이 아니면 양성"이라는 지름길을 학습해 `s1_fusion_score` 중요도가 `89%`까지 쏠리고 `NDCG@10`이 비현실적으로 치솟았습니다. 이를 바로잡기 위해 [`eval/run_exp2_ranking.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/eval/run_exp2_ranking.py)는 `fusion.recommend(uid, top_k=60)`에서 Hard Negative 50%와 재고 풀에서 Random Negative 50%(T2/T3 사용자당 30개, T4 35개)를 뽑습니다. 이어서 모든 `(user, item)` 쌍에 대해 `score_pair()` 연속 점수와 선형 결합 `s1_fusion_score = 0.40 * s_als + 0.35 * s_vis + 0.25 * s_tt`를 계산합니다. 이때 2편의 RRF(순위 역수 합)와 달리 랜덤 음성 샘플까지 빠짐없이 연속 점수를 산출하기 위해 선형 결합을 사용했으나, 채널별 스케일이 비정규화된 상태이므로 프로덕션에서는 채널별 z-score, 분위수 정규화나 RRF 순위 피처를 함께 투입하는 편이 안정적입니다.
 
 또한 음성을 다운샘플링(음성 유지 비율 $w \in (0, 1]$, 예: `0.2`)하면 학습 셋의 양성 비율이 약 `4.8%`로 실제 노출 CTR(`0.5-2.0%`)보다 높아집니다. 프로덕션에서 기대 마진을 과대추정하지 않으려면 서빙 시점에 아래 **Log-Odds Prior Correction**으로 실제 노출 분포 확률을 복원합니다.
 
@@ -115,7 +115,7 @@ grp_s = grp.sort_values(["score", "tiebreak"], ascending=[False, False])
 
 ## 2. Exp 2 벤치마크 결과: 랭킹 리프트와 ECE 확률 보정
 
-아래 차트와 표는 두 가지 평가 왜곡을 모두 제거한 뒤 `Held-Out T4`(`36,752`행, 1,000명 사용자)에서 5개 모델을 동일 조건으로 비교한 결과입니다([`eval/results/exp2_ranking.json`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/results/exp2_ranking.json)).
+아래 차트와 표는 두 가지 평가 왜곡을 모두 제거한 뒤 `Held-Out T4`(`36,752`행, 1,000명 사용자)에서 5개 모델을 동일 조건으로 비교한 결과입니다([`eval/results/exp2_ranking.json`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/eval/results/exp2_ranking.json)).
 
 ![Stage 2 LightGBM 컨텍스트 랭킹 및 Isotonic 확률 보정 결과](/assets/image/posts/gouglestyle/03a-stage2-lgbm-calibration-features.svg)
 
@@ -132,7 +132,7 @@ grp_s = grp.sort_values(["score", "tiebreak"], ascending=[False, False])
 
 ### 2.1 Isotonic 확률 보정, ECE 수식과 LogLoss 트레이드오프
 
-[`eval/metrics.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/metrics.py)는 예측 확률을 $M=10$개 균등 구간으로 나누어 Expected Calibration Error(ECE)를 계산합니다.
+[`eval/metrics.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/eval/metrics.py)는 예측 확률을 $M=10$개 균등 구간으로 나누어 Expected Calibration Error(ECE)를 계산합니다.
 
 $$
 \text{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{N} \left| \text{acc}(B_m) - \text{conf}(B_m) \right|
@@ -169,7 +169,7 @@ $$
 
 ### 3.1 `best_iteration=6`과 Gain `0.0%` 피처 4종 진단
 
-[`eval/results/exp2_ranking.json`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/results/exp2_ranking.json)을 자세히 보면 `lgbm_context`는 `best_iteration=6`(`lgbm_basic`은 2)에서 조기 종료되었고, 19개 피처 중 4개(`brand_affinity`, `core_size_ratio`, `size_availability_ratio`, `llm_temp_band_fit`)의 Gain은 `0.0%`였습니다.
+[`eval/results/exp2_ranking.json`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/eval/results/exp2_ranking.json)을 자세히 보면 `lgbm_context`는 `best_iteration=6`(`lgbm_basic`은 2)에서 조기 종료되었고, 19개 피처 중 4개(`brand_affinity`, `core_size_ratio`, `size_availability_ratio`, `llm_temp_band_fit`)의 Gain은 `0.0%`였습니다.
 
 **`best_iteration=2/6` 조기 종료 원인**
 

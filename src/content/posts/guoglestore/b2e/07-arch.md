@@ -19,14 +19,14 @@ tags:
 - IAM
 - B2E
 - AI Agent
-permalink: /guoglestore/07-arch/
+permalink: /guoglestore/b2e/07-arch/
 redirect_from:
 - /data/2026/12/22/guoglestore-07-reference-architecture-google-cloud/
 series: guoglestore
 seriesOrder: 7
 ---
 
-[1편](/guoglestore/01-bigquery/)부터 [6편](/guoglestore/06-graph/)까지 가상 리테일 기업 구오글스토어(GuogleStore)를 대상으로 정형 데이터 카탈로그, 비정형 지식 거버넌스, Read-Only 분석 에이전트, 평가, 힐클라이밍, A2A 기반 멀티 LoB 배포, 운영 Property Graph와 사람 승인(HITL, Human-in-the-Loop) 실행 경계를 코드와 배포 테스트로 확인했습니다. 개별 구성 요소는 Google Cloud 서비스 기준으로 구현했지만, 계층별 책임과 권한 경계는 다른 클라우드나 온프레미스 환경에도 같은 구조로 적용할 수 있습니다.
+[1편](/guoglestore/b2e/01-bigquery/)부터 [6편](/guoglestore/b2e/06-graph/)까지 가상 리테일 기업 구오글스토어(GuogleStore)를 대상으로 정형 데이터 카탈로그, 비정형 지식 거버넌스, Read-Only 분석 에이전트, 평가, 힐클라이밍, A2A 기반 멀티 LoB 배포, 운영 Property Graph와 사람 승인(HITL, Human-in-the-Loop) 실행 경계를 코드와 배포 테스트로 확인했습니다. 개별 구성 요소는 Google Cloud 서비스 기준으로 구현했지만, 계층별 책임과 권한 경계는 다른 클라우드나 온프레미스 환경에도 같은 구조로 적용할 수 있습니다.
 
 7편에서는 구오글스토어 아키텍처를 벤더 중립 5계층 참조 모델로 추상화한 뒤, 이를 Google Cloud 핵심 9개 영역(10개 서비스)에 매핑한 구성을 정리합니다. 시스템 인스트럭션, 애플리케이션 코드, IAM 간 책임 경계 매트릭스, 3티어 모델 배치 기준, 조직 규모별 도입 로드맵과 운영, 비용 체크리스트도 함께 제시합니다.
 
@@ -74,7 +74,7 @@ seriesOrder: 7
 
 **5계층 (평가, 거버넌스 게이트)**
 
-* 프롬프트나 모델을 바꿀 때 체감 품질이 아니라 캐시 비활성화(`use_query_cache=False`) 기반의 Holdout 격리 세트, ID 미지정 자연어 평가([`natural_queries.yaml`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/eval/natural_queries.yaml)), 다회 반복(`pass^k`) 지표로 승격을 결정합니다.
+* 프롬프트나 모델을 바꿀 때 체감 품질이 아니라 캐시 비활성화(`use_query_cache=False`) 기반의 Holdout 격리 세트, ID 미지정 자연어 평가([`natural_queries.yaml`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/eval/natural_queries.yaml)), 다회 반복(`pass^k`) 지표로 승격을 결정합니다.
 * 재무 LoB는 수치 오차(`±1 KRW`)와 미승인 초안 배제를, 운영 LoB는 그래프 집합 일치율과 정책 상한 거부율, 무단 쓰기율 `0.0%`를 별도 축으로 평가합니다.
 
 > **계층 간 데이터 동기화 (분석 DW ↔ 운영 그래프 CDC)**: 실제 프로덕션에서는 CSV 일괄 적재 대신 증분 CDC 파이프라인을 연결합니다. 운영 OLTP/Spanner Change Streams → Pub/Sub → BigQuery(또는 온프레미스 DB → Datastream → BigQuery/Spanner) 경로로 `Orders`, `OrderItems`, `ReturnsClaims`를 준실시간 동기화하고, dbt 증분 모델로 마트를 갱신해 분석 집계와 실시간 Blast Radius 탐색 간의 데이터 시차를 통제합니다.
@@ -94,17 +94,17 @@ seriesOrder: 7
 | 계층 | Google Cloud 서비스 | 구오글스토어 역할 | 과금, 운영 특성 | 로컬 대안 |
 | :--- | :--- | :--- | :--- | :--- |
 | **3. 공통 정형 SSOT** | **BigQuery** | `guoglestore_raw`, `guoglestore_mart`(`dbt-bigquery` 빌드), `AGENTS` 5개 테이블 저장 및 Read-Only SQL 집계 | 스캔량 기반 온디맨드 과금, `dry_run` + `maximum_bytes_billed`(`500MB`)로 상한 통제 | `dbt-duckdb` 로컬 마트 빌드(1개 모델 + 85개 데이터 테스트) 및 `manifest.json` JSONL 드라이런 |
-| **3. 공통 지식 SSOT** | **Cloud Storage** | `OKF v0.3` 도메인 지식 15개 파일(개념 10 + 내비게이션 5)과 정적 인덱스 `okf_manifest.json` 호스팅 | 저장, 조회 단가 극소, 콜드스타트 매니페스트 1회 캐싱으로 N+1 스캔 제거 | 로컬 [`okf_bundle/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/okf_bundle) 디렉터리 직접 로드 |
+| **3. 공통 지식 SSOT** | **Cloud Storage** | `OKF v0.3` 도메인 지식 15개 파일(개념 10 + 내비게이션 5)과 정적 인덱스 `okf_manifest.json` 호스팅 | 저장, 조회 단가 극소, 콜드스타트 매니페스트 1회 캐싱으로 N+1 스캔 제거 | 로컬 [`okf_bundle/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/b2e/okf_bundle) 디렉터리 직접 로드 |
 | **2. AI 모델, 임베딩** | **Vertex AI** | 3티어 Gemini 4(`gemini-4-hydrogen` 라우터 기본, 운영 `LOW` 권장 / 재무 `MEDIUM`, `gemini-4-neon`, `location="global"`)와 `gemini-embedding-001` | 토큰 사용량 종량 과금, 작업 난이도별 티어, `thinking_level` 분리로 지연, 비용 최적화 | 결정론적 로컬 핸들러(`GUOGLESTORE_LIVE_MODE=0`) |
 | **2. LoB 런타임 (표준)** | **Cloud Run** | `guoglestore-finance-a2a`, `guoglestore-ops-a2a`(A2A `v0.3.0 + v1.0`) + 비-LLM 전용 `ops-executor` 호스팅 | 요청 기반 Scale-to-Zero, `--no-allow-unauthenticated` 기본 차단 | `uvicorn` + `httpx.ASGITransport` 인메모리 ASGI 테스트 |
 | **2. LoB 런타임 (매니지드)** | **Vertex AI Agent Engine** | `guoglestore-a2a-agent-engine`(`A2aAgent`, ADK 미사용) 매니지드 A2A 호스팅 | 세션, 텔레메트리 통합 제공 (`preview` 템플릿은 `a2a-sdk<1.0` 제약, GA `agent_engines.templates.a2a`는 `v1.0+` 지원) | 로컬 `A2aAgent` 카드, 스킬 단위 테스트 |
 | **2. 빌드, 레지스트리** | **Cloud Build & Artifact Registry** | LoB 공용 컨테이너 이미지 빌드 및 `guoglestore-apps` 저장소 버전 관리 | 빌드 분당 과금 + 소량 이미지 보관 비용, 단일 이미지에 `LOB_PROFILE` 주입 | 로컬 Docker / Python `.venv` 실행 |
-| **1. 전사 단일 진입점** | **Gemini Enterprise (Discovery Engine)** | `GuogleStore Finance Agent`, `GuogleStore Ops Agent` A2A 등록 및 전사 채팅 포털 제공 | 엔터프라이즈 시트 라이선스, Discovery Engine SA에 `roles/run.invoker` 부여 | [`eval/run_lob_eval.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/eval/run_lob_eval.py) 자체 Agent Card 라우터 모사 |
+| **1. 전사 단일 진입점** | **Gemini Enterprise (Discovery Engine)** | `GuogleStore Finance Agent`, `GuogleStore Ops Agent` A2A 등록 및 전사 채팅 포털 제공 | 엔터프라이즈 시트 라이선스, Discovery Engine SA에 `roles/run.invoker` 부여 | [`eval/run_lob_eval.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/eval/run_lob_eval.py) 자체 Agent Card 라우터 모사 |
 | **4. 운영 그래프, CQRS** | **Cloud Spanner Enterprise** | Spanner Graph(`CREATE PROPERTY GRAPH`, ISO GQL) 양방향 Blast Radius + `ActionProposals` OLTP 저장 | 100 PU 기준 상시 유휴 과금 발생(약 `USD 3/일`), 고가용성 ACID 트랜잭션 지원 | `networkx==3.7` 인메모리 그래프 + 스레드 안전 `SQLite` |
 | **전 계층 보안, 권한** | **Cloud IAM** | `guoglestore-finance-sa`(데이터셋 BQ, 버킷 GCS), `guoglestore-ops-sa`(Spanner FGAC `proposer`, 버킷 OKF), `guoglestore-ops-exec-sa`(`executor` 전용) 직교 격리 | 별도 과금 없음, 프로젝트 수준 데이터 뷰어, Spanner 유저 제거로 피해 반경 최소화 | JWT RBAC, Maker-Checker, 스코프 단위 테스트 |
 
 > **보조 프로덕션 인프라 매핑 및 조직 확장 경계**:
-> * [`infra/terraform/main.tf`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/infra/terraform/main.tf)는 위 핵심 9개 영역 외에 **Secret Manager**(ERP 토큰, RS256 공개키, DB URI), **Cloud IAP**(선택적 ES256 사용자 신원 검증), 선택적 **Cloud SQL PG16 + Auth Proxy v2**(상태 저장형 LangGraph `interrupt()` 워커용, `enable_cloud_sql = false` 기본)를 보조 인프라로 연결합니다.
+> * [`infra/terraform/main.tf`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/infra/terraform/main.tf)는 위 핵심 9개 영역 외에 **Secret Manager**(ERP 토큰, RS256 공개키, DB URI), **Cloud IAP**(선택적 ES256 사용자 신원 검증), 선택적 **Cloud SQL PG16 + Auth Proxy v2**(상태 저장형 LangGraph `interrupt()` 워커용, `enable_cloud_sql = false` 기본)를 보조 인프라로 연결합니다.
 > * 사용자별 OAuth 2.0 3LO, BigQuery RLS/CLS, 영속 A2A TaskStore, Slack, 사내 승인 UI, 외부 OTel 수집기는 조직 환경에 맞춰 연결합니다.
 
 ---
@@ -215,8 +215,8 @@ seriesOrder: 7
 
 **로컬, CI 오프라인 루프와 하이브리드 프로덕션 환경의 분리**
 
-* 오프라인 결정론적 테스트(비용 0원)는 개발자 로컬 환경과 PR 게이트([`tests/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/tests))에 적용합니다. 개발 프로필([`dev.tfvars`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/infra/terraform/environments/dev.tfvars))은 `live_mode = false`, `enable_spanner = false`로 `ops_executor`를 제외해 유휴 비용 없이 기동합니다.
-* 프로덕션([`prod.tfvars`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/infra/terraform/environments/prod.tfvars))은 `min_instances = 1`, `ops_executor` 내부 인그레스, Direct VPC Egress, `https://` ERP 실행기, Spanner Enterprise FGAC를 구성합니다. 상태 저장형 LangGraph 워커가 필요할 때만 2.1절의 보조 Cloud SQL 옵션을 활성화하며, 세부 설정은 5편 2.2절과 [`infra/terraform/README.md`](https://github.com/hajekim/blog-labs/blob/main/gougle-store/infra/terraform/README.md)를 따릅니다.
+* 오프라인 결정론적 테스트(비용 0원)는 개발자 로컬 환경과 PR 게이트([`tests/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/b2e/tests))에 적용합니다. 개발 프로필([`dev.tfvars`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/infra/terraform/environments/dev.tfvars))은 `live_mode = false`, `enable_spanner = false`로 `ops_executor`를 제외해 유휴 비용 없이 기동합니다.
+* 프로덕션([`prod.tfvars`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/infra/terraform/environments/prod.tfvars))은 `min_instances = 1`, `ops_executor` 내부 인그레스, Direct VPC Egress, `https://` ERP 실행기, Spanner Enterprise FGAC를 구성합니다. 상태 저장형 LangGraph 워커가 필요할 때만 2.1절의 보조 Cloud SQL 옵션을 활성화하며, 세부 설정은 5편 2.2절과 [`infra/terraform/README.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/b2e/infra/terraform/README.md)를 따릅니다.
 
 **커밋 단위 오프라인 CI 잠금**
 
@@ -233,9 +233,9 @@ seriesOrder: 7
 * **표준 프로토콜 배포와 권한 격리 실행(5-6편)**: 재무, 결산 LoB(`gemini-4-hydrogen`), 운영 제안 LoB(`gemini-4-neon`), 비-LLM 실행기(`ops-executor`)를 전용 서비스 계정으로 분리 설계, 테스트하고, Gemini Enterprise A2A 등록과 Spanner Graph Blast Radius, CQRS HITL 실행 경계까지 구현했습니다.
 * **범용 참조 아키텍처와 운영 기준(7편)**: 확인된 패턴을 벤더 중립 5계층 청사진과 Google Cloud 핵심 9개 영역(10개 서비스) 매핑, 프롬프트, 코드, IAM 책임 경계, 3단계 도입 로드맵으로 정리했습니다.
 
-엔터프라이즈 환경에서 AI 에이전트를 오래 운영하려면 모델 성능보다 **데이터, 지식 SSOT, 권한 격리된 LoB 경계, 코드, IAM 기반 가드레일, 자동화된 회귀 평가 게이트**가 선행 조건이 됩니다. 동반 저장소 [`blog-labs/gougle-store`](https://github.com/hajekim/blog-labs/tree/main/gougle-store)의 스키마, OKF 번들, A2A 서버, 단위 테스트, CI 워크플로와 [`infra/terraform/`](https://github.com/hajekim/blog-labs/tree/main/gougle-store/infra/terraform) 하이브리드 구성을 출발점으로 각 조직의 도메인에 맞춰 1단계부터 단계적으로 적용할 수 있습니다.
+엔터프라이즈 환경에서 AI 에이전트를 오래 운영하려면 모델 성능보다 **데이터, 지식 SSOT, 권한 격리된 LoB 경계, 코드, IAM 기반 가드레일, 자동화된 회귀 평가 게이트**가 선행 조건이 됩니다. 동반 저장소 [`blog-labs/guoglestore/b2e`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/b2e)의 스키마, OKF 번들, A2A 서버, 단위 테스트, CI 워크플로와 [`infra/terraform/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/b2e/infra/terraform) 하이브리드 구성을 출발점으로 각 조직의 도메인에 맞춰 1단계부터 단계적으로 적용할 수 있습니다.
 
-* **후속 B2C 쇼핑 에이전트 시리즈 (6편 완결)**: 같은 구오글스토어 리테일 시나리오를 외부 고객 대상 온라인몰로 확장한 [[구오글샵 B2C 1/6] B2E에서 B2C로, 신뢰 경계 분리](/guogleshop/01-projection/)에서 하이브리드 검색, Zero-Trust 결제, 실시간 SSE GenUI, 레드팀 보안 Ablation, B2E+B2C 통합 참조 아키텍처를 이어서 다룹니다.
+* **후속 B2C 쇼핑 에이전트 시리즈 (6편 완결)**: 같은 구오글스토어 리테일 시나리오를 외부 고객 대상 온라인몰로 확장한 [[구오글샵 B2C 1/6] B2E에서 B2C로, 신뢰 경계 분리](/guoglestore/b2c/01-projection/)에서 하이브리드 검색, Zero-Trust 결제, 실시간 SSE GenUI, 레드팀 보안 Ablation, B2E+B2C 통합 참조 아키텍처를 이어서 다룹니다.
 
 ---
 

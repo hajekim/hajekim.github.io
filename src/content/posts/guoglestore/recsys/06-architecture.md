@@ -14,14 +14,14 @@ tags:
 - Firestore
 - Reference Architecture
 - TCO
-permalink: /gouglestyle/06-architecture/
+permalink: /guoglestore/recsys/06-architecture/
 series: guoglestore
 seriesOrder: 19
 ---
 
 오프라인 노트북과 배치 스크립트에서 테스트한 추천 모델이라도 온라인 서빙 계층으로 옮기는 순간 전혀 다른 운영 문제가 드러납니다. Stage 1 후보 채널이 중복 호출되어 지연이 두 배로 튀거나, Cold-Start User에게 인기 상품만 반복 노출되거나, Hot SKU에 클릭 피드백이 몰릴 때 문서형 DB 단일 문서 쓰기 한도에서 경합이 발생하는 문제가 대표적입니다.
 
-6편에서는 [`style_api/app.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_api/app.py)의 실시간 서빙 계약과 지연 분해를 시작으로, 분산 Bandit 쓰기 병목을 분리한 Google Cloud 및 멀티클라우드 참조 아키텍처와 규모별 TCO를 정리합니다.
+6편에서는 [`style_api/app.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/style_api/app.py)의 실시간 서빙 계약과 지연 분해를 시작으로, 분산 Bandit 쓰기 병목을 분리한 Google Cloud 및 멀티클라우드 참조 아키텍처와 규모별 TCO를 정리합니다.
 
 <!--more-->
 
@@ -29,7 +29,7 @@ seriesOrder: 19
 
 ## 1. FastAPI 실시간 서빙 계약과 Stage별 지연 분해
 
-[`style_api/app.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_api/app.py)는 Stage 1(Multi-Channel Retrieval) → Stage 2(Calibrated LightGBM) → Stage 3(LinUCB + 3-Pass Slate)를 단일 서빙 번들(`StyleRecService`)로 묶어 네 개의 엔드포인트를 제공합니다.
+[`style_api/app.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/style_api/app.py)는 Stage 1(Multi-Channel Retrieval) → Stage 2(Calibrated LightGBM) → Stage 3(LinUCB + 3-Pass Slate)를 단일 서빙 번들(`StyleRecService`)로 묶어 네 개의 엔드포인트를 제공합니다.
 
 | 엔드포인트 | 메서드 | 핵심 입력 | 핵심 응답 및 역할 |
 | :--- | :---: | :--- | :--- |
@@ -113,7 +113,7 @@ prop_by_item = {c.item_id: float(exp_u[i] / denom) for i, c in enumerate(cands)}
 
 ## 2. Google Cloud 참조 아키텍처와 분산 Bandit 상태 분리
 
-앞선 1편부터 5편까지의 오프라인 멀티모달 임베딩, 4-Stage 온라인 추천 파이프라인, 그리고 [구오글샵 B2C 쇼핑 에이전트](/guogleshop/06-architecture/) 연동을 Google Cloud 서비스에 매핑한 참조 아키텍처입니다. 1편(Exp 5)에서 확인한 `gemini-embedding-2`(실험 당시 `-preview`)의 단건 인코딩 지연(`659.3 ms`) 때문에 온라인에서는 이미지를 새로 인코딩하지 않고, 신상품 등록 시 오프라인 1회 인코딩한 벡터를 저장해 인세션 평균(`_in_session_visual_retrieve`)으로 재사용합니다.
+앞선 1편부터 5편까지의 오프라인 멀티모달 임베딩, 4-Stage 온라인 추천 파이프라인, 그리고 [구오글샵 B2C 쇼핑 에이전트](/guoglestore/b2c/06-architecture/) 연동을 Google Cloud 서비스에 매핑한 참조 아키텍처입니다. 1편(Exp 5)에서 확인한 `gemini-embedding-2`(실험 당시 `-preview`)의 단건 인코딩 지연(`659.3 ms`) 때문에 온라인에서는 이미지를 새로 인코딩하지 않고, 신상품 등록 시 오프라인 1회 인코딩한 벡터를 저장해 인세션 평균(`_in_session_visual_retrieve`)으로 재사용합니다.
 
 ![Google Cloud 패션 AI 추천 및 Decision Model 참조 아키텍처](/assets/image/posts/gouglestyle/06a-gcp-fashion-recsys-reference-arch.svg)
 
@@ -170,7 +170,7 @@ prop_by_item = {c.item_id: float(exp_u[i] / denom) for i, c in enumerate(cands)}
 
 ### 3.1 월 100만 요청(평균 0.38 QPS) 기준 4종 아키텍처 TCO (Exp 5)
 
-[`eval/run_exp5_cloud_tco.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/run_exp5_cloud_tco.py)는 **10만 SKU, 월 1만 신규 SKU, 월 100만 추천 요청** 가정 하에 네 가지 아키텍처의 Warm p95 지연, Idle Floor, 월 추정 비용을 비교합니다(원화 참고치 `1 USD = 1,400 KRW` 기준).
+[`eval/run_exp5_cloud_tco.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/eval/run_exp5_cloud_tco.py)는 **10만 SKU, 월 1만 신규 SKU, 월 100만 추천 요청** 가정 하에 네 가지 아키텍처의 Warm p95 지연, Idle Floor, 월 추정 비용을 비교합니다(원화 참고치 `1 USD = 1,400 KRW` 기준).
 
 | 아키텍처 구성 | 서빙 p95 (Warm) | Idle Floor | 월 추정 비용 (1M req) | 적합한 운영 규모 |
 | :--- | :---: | :---: | :---: | :--- |
@@ -201,4 +201,4 @@ prop_by_item = {c.item_id: float(exp_u[i] / denom) for i, c in enumerate(cands)}
 - **Decision Model (LinUCB/Thompson Sampling + 3-Pass Slate + OPE)**: 보정된 확률 위에 마진, 계절, 브랜드 다양성, 신상품 탐색(`0% → 19.5%`), 주력 사이즈 결품 패널티를 결합하고 Propensity 로깅과 A/B 가드레일로 안전하게 정책을 개선합니다.
 - **LLM (Vertex AI Gemini)**: 온라인 홈 피드 직렬 경로에서 빠져, 1만 SKU당 `$2.18`(Batch API `$1.09`)의 오프라인 신상품 태깅, 고의도 코디 보완재 리랭킹(`Season-Fit@10 0.8506-0.8996`), 비동기 1줄 추천 사유 생성에 집중합니다.
 
-전체 파이프라인 코드와 5개 실험 재현 스크립트, FastAPI 서빙 테스트는 [`blog-labs/gougle-style`](https://github.com/hajekim/blog-labs/tree/main/gougle-style) 레포지토리에 공개되어 있으며, 로컬 환경에서 과금 없이 바로 테스트해 볼 수 있습니다. 이어지는 [3-Plane 통합 아키텍처 총정리](/gougle-retail-ai/unified-architecture/)에서는 이 추천 엔진을 B2E(구오글스토어) 및 B2C(구오글샵) 에이전트와 하나의 3-Plane 신뢰 경계와 CDC 계약으로 통합하는 전체 아키텍처를 정리합니다.
+전체 파이프라인 코드와 5개 실험 재현 스크립트, FastAPI 서빙 테스트는 [`blog-labs/guoglestore/recsys`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/recsys) 레포지토리에 공개되어 있으며, 로컬 환경에서 과금 없이 바로 테스트해 볼 수 있습니다. 이어지는 [3-Plane 통합 아키텍처 총정리](/guoglestore/unified/unified-architecture/)에서는 이 추천 엔진을 B2E(구오글스토어) 및 B2C(구오글샵) 에이전트와 하나의 3-Plane 신뢰 경계와 CDC 계약으로 통합하는 전체 아키텍처를 정리합니다.

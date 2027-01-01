@@ -14,14 +14,14 @@ tags:
 - OpenCLIP
 - Cold-Start
 - PyTorch
-permalink: /gouglestyle/02-retrieval/
+permalink: /guoglestore/recsys/02-retrieval/
 series: guoglestore
 seriesOrder: 15
 ---
 
 추천 시스템에서 Stage 1(후보 추출)의 역할은 수만 개에서 수백만 개에 달하는 전체 카탈로그 중 사용자와 관련 있을 법한 상위 수백 개(기본 `top_k=200`, 채널당 `per_channel_k=250`)를 수 ms 안에 골라내는 것입니다. Stage 1에서 탈락한 상품은 뒤따르는 정교한 LightGBM 랭커나 Decision Model이 아무리 뛰어나도 사용자 화면에 노출될 수 없습니다.
 
-구오글스타일 Stage 1([`style_models/retrieval.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_models/retrieval.py))은 Popularity, Implicit ALS, OpenCLIP Visual, PyTorch Two-Tower 네 채널을 독립 실행하고 품절 Hard Filter와 Weighted RRF로 후보를 합칩니다. 아래에서 각 채널 구현과 [`eval/run_exp1_retrieval.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/run_exp1_retrieval.py)의 Held-Out T4 2,000명 테스트 결과, 오프라인 대비 온라인 비로그인 인세션 검색 구조, 그리고 한국 패션 실전 과제와 ANN 확장 기준을 살펴봅니다.
+구오글스타일 Stage 1([`style_models/retrieval.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/style_models/retrieval.py))은 Popularity, Implicit ALS, OpenCLIP Visual, PyTorch Two-Tower 네 채널을 독립 실행하고 품절 Hard Filter와 Weighted RRF로 후보를 합칩니다. 아래에서 각 채널 구현과 [`eval/run_exp1_retrieval.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/eval/run_exp1_retrieval.py)의 Held-Out T4 2,000명 테스트 결과, 오프라인 대비 온라인 비로그인 인세션 검색 구조, 그리고 한국 패션 실전 과제와 ANN 확장 기준을 살펴봅니다.
 
 <!--more-->
 
@@ -53,7 +53,7 @@ seriesOrder: 15
 
 ### 1.1 PyTorch Two-Tower 구현, LogQ 보정과 Hard Negative Mining
 
-[`style_models/retrieval.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_models/retrieval.py)의 `_TwoTowerNet`은 사용자와 아이템을 L2 정규화된 64차원 벡터로 투영해 In-Batch Negative Cross-Entropy(InfoNCE) 손실로 학습합니다.
+[`style_models/retrieval.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/style_models/retrieval.py)의 `_TwoTowerNet`은 사용자와 아이템을 L2 정규화된 64차원 벡터로 투영해 In-Batch Negative Cross-Entropy(InfoNCE) 손실로 학습합니다.
 
 ```python
 class _TwoTowerNet(nn.Module):
@@ -135,7 +135,7 @@ for ret, weight in self.retrievers:
 
 ## 2. Exp 1 벤치마크 결과: 전체 Recall, Cold-Start 복원과 브랜드 쏠림
 
-`T1`에서 학습한 4개 채널과 멀티채널 융합(`multi_channel_fusion`)을 미래 시점인 `Held-Out T4` 사용자 `2,000`명 대상으로 `top_k=50` 평가했습니다([`eval/results/exp1_retrieval.json`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/eval/results/exp1_retrieval.json)). 평가 표본은 재고 보유 양성 기준으로 Cold-Start 구매자 `1,000`명과 Warm 전용 구매자 `1,000`명을 50:50 층화 샘플링(`seed=42`)했습니다.
+`T1`에서 학습한 4개 채널과 멀티채널 융합(`multi_channel_fusion`)을 미래 시점인 `Held-Out T4` 사용자 `2,000`명 대상으로 `top_k=50` 평가했습니다([`eval/results/exp1_retrieval.json`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/eval/results/exp1_retrieval.json)). 평가 표본은 재고 보유 양성 기준으로 Cold-Start 구매자 `1,000`명과 Warm 전용 구매자 `1,000`명을 50:50 층화 샘플링(`seed=42`)했습니다.
 
 | Retriever | Recall@20 | Recall@50 | NDCG@10 | Cold Recall@50 | Cold NDCG@10 | Max Brand Share@10 | p50 / p95 지연 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -158,7 +158,7 @@ for ret, weight in self.retrievers:
 
 ### 3.1 오프라인 4채널 vs 온라인 서빙(인세션 Cold-Start User)과 3중 폴백 편향
 
-오프라인 Exp 1(`run_exp1_retrieval.py`)과 온라인 FastAPI 서빙([`style_api/app.py`](https://github.com/hajekim/blog-labs/blob/main/gougle-style/style_api/app.py))은 채널 구성이 다릅니다. 온라인 서빙은 명시적 `popularity` 채널을 빼고 `als(1.0)`, `vis(0.9)`, `tt(0.85)` 3개 기본 채널(`top_k=120` → RRF `Top-60`)로 구성합니다. 비로그인 신규 방문자가 최근 클릭 상품(`session_item_ids`, 1-10개)을 보내면 `_in_session_visual_retrieve()`가 4번째 동적 채널(`weight=1.1`)로 합류합니다.
+오프라인 Exp 1(`run_exp1_retrieval.py`)과 온라인 FastAPI 서빙([`style_api/app.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/recsys/style_api/app.py))은 채널 구성이 다릅니다. 온라인 서빙은 명시적 `popularity` 채널을 빼고 `als(1.0)`, `vis(0.9)`, `tt(0.85)` 3개 기본 채널(`top_k=120` → RRF `Top-60`)로 구성합니다. 비로그인 신규 방문자가 최근 클릭 상품(`session_item_ids`, 1-10개)을 보내면 `_in_session_visual_retrieve()`가 4번째 동적 채널(`weight=1.1`)로 합류합니다.
 
 ```python
 # style_api/app.py: Anonymous / Cold-Start User in-session visual retrieval

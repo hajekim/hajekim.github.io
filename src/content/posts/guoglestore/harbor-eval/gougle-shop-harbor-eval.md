@@ -4,6 +4,7 @@ pubDatetime: 2027-01-04T09:00:00+0900
 description: "B2C 커머스 에이전트 앱 GougleShop에 Harbor 0.32.0과 ATIF v2를 적용해 백엔드 P0 보안, 결제 회귀 9회 대조 테스트와 기존 10건 런타임 Eval의 36.68배 컨테이너 오버헤드 경계를 비교했습니다."
 categories: [ai]
 tags: [AI Agent, Eval, Harbor, ATIF, GougleShop, Sandbox, Docker]
+permalink: /guoglestore/harbor-eval/gougle-shop-harbor-eval/
 series: guoglestore
 seriesOrder: 21
 ---
@@ -138,7 +139,7 @@ FAILED ../tests/test_canonical.py::test_canonical_jeju_partial_return_surcharge
 
 ## 5. 재현 가능한 로컬 랩 실행 방법
 
-트랙 1(3개 P0 Task × 3종 에이전트 = 9회 실행)과 트랙 2(In-Process 3회 vs Harbor Docker 3회) 전체 코드, `ATIF-v2.0` 궤적 10건, `atif diff` 출력, 결과 JSON은 [`blog-labs/gougle-shop-harbor-eval`](https://github.com/hajekim/blog-labs/tree/main/gougle-shop-harbor-eval)에 정리했습니다. 유료 API 키 없이 `$0`으로 실행할 수 있습니다.
+트랙 1(3개 P0 Task × 3종 에이전트 = 9회 실행)과 트랙 2(In-Process 3회 vs Harbor Docker 3회) 전체 코드, `ATIF-v2.0` 궤적 10건, `atif diff` 출력, 결과 JSON은 [`blog-labs/guoglestore/harbor-eval`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/harbor-eval)에 정리했습니다. 유료 API 키 없이 `$0`으로 실행할 수 있습니다.
 
 ### 5.1 Docker 없이 오프라인 검증 (`$0`)
 
@@ -179,4 +180,4 @@ Harbor는 **에이전트가 코드나 데이터를 직접 바꾸는 구간에 �
 - [Harbor Docs: Record & Replay](https://docs.harborframework.com/jobs/record-and-replay)
 - [Harbor Docs: Cracking down on reward hacking](https://docs.harborframework.com/news/reward-hacking)
 - [GougleShop 원본 저장소 (`hajekim/gougle-shop`)](https://github.com/hajekim/gougle-shop)
-- [재현 랩 저장소: `blog-labs/gougle-shop-harbor-eval`](https://github.com/hajekim/blog-labs/tree/main/gougle-shop-harbor-eval)
+- [재현 랩 저장소: `blog-labs/guoglestore/harbor-eval`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/harbor-eval)
