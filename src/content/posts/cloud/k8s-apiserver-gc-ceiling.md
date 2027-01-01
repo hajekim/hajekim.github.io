@@ -1,7 +1,7 @@
 ---
-title: 'kube-apiserver 쓰기 병목과 Go GC 천장'
+title: 'kube-apiserver 쓰기 병목과 Go GC Ceiling'
 pubDatetime: 2027-01-01T09:00:00+0900
-description: '대규모 Kubernetes 클러스터의 컨트롤 플레인 쓰기 병목이 etcd가 아니라 kube-apiserver의 150배 메모리 할당 증폭과 Go GC 6-8 GB/s 천장에 있는 이유를 분석하고, v1.38의 KEP-6404, KEP-6268, KEP-5958 개선과 로컬 Go 벤치마크, 운영 진단 도구를 정리했습니다.'
+description: '대규모 Kubernetes 클러스터의 컨트롤 플레인 쓰기 병목이 etcd가 아니라 kube-apiserver의 150배 메모리 할당 증폭과 Go GC 6-8 GB/s Ceiling에 있는 이유를 분석하고, v1.38의 KEP-6404, KEP-6268, KEP-5958 개선과 로컬 Go 벤치마크, 운영 진단 도구를 정리했습니다.'
 categories:
 - cloud
 tags:
@@ -20,7 +20,7 @@ tags:
 
 하지만 `etcd` 디스크 여유가 충분한 환경에서도 클러스터 규모가 커지면 `kube-apiserver` 쓰기 처리량이 특정 지점에서 급격히 꺾입니다. 2026년 12월 29일 Kubernetes 공식 블로그가 공개한 `v1.38` 확장성 보고서에 따르면, 실제 병목은 `etcd`가 아니라 단일 Pod 상태 패치마다 객체 전체를 디코드, 병합, 검증, 재인코드하며 원본 대비 최대 150배 바이트를 할당하는 `kube-apiserver`의 Go 메모리 할당 구조에 있었습니다.
 
-Go 런타임의 6-8 GB/s GC 할당 천장이 어떻게 컨트롤 플레인의 Sticky Degradation을 유발하는지, `v1.38`의 핵심 KEP 4종이 이를 어떻게 완화하는지, 그리고 `k8s.io/api v0.38.0` 기반 로컬 Go 벤치마크와 진단 CLI로 클러스터 위험 신호를 어떻게 점검하는지 정리했습니다.
+Go 런타임의 6-8 GB/s GC Ceiling이 어떻게 컨트롤 플레인의 Sticky Degradation을 유발하는지, `v1.38`의 핵심 KEP 4종이 이를 어떻게 완화하는지, 그리고 `k8s.io/api v0.38.0` 기반 로컬 Go 벤치마크와 진단 CLI로 클러스터 위험 신호를 어떻게 점검하는지 정리했습니다.
 
 <!--more-->
 
@@ -52,28 +52,28 @@ flowchart LR
     G --> H["Sticky Degradation (3대 폴백 루프)"]
 ```
 
-### Go GC 6-8 GB/s 할당 천장과 수평 확장의 한계
+### Go GC 6-8 GB/s Ceiling과 수평 확장의 한계
 
 Go 런타임은 CPU 코어 수를 늘려도 약 **6-8 GB/s**의 지속 할당 구간에서 가비지 컬렉터 sweep 단계의 원자적 Compare-And-Swap(CAS) 경합 벽에 부딪힙니다.
 
 이 지점에서는 흔히 떠올리는 인프라 튜닝이 근본 해법이 되지 못합니다.
 
-- **`GOGC` 상향 조정**: 힙 메모리를 훨씬 크게 잡는 대가로 일시적 여유만 벌 뿐, 지속 할당률이 천장에 닿으면 동일한 GC 경합이 재발합니다.
+- **`GOGC` 상향 조정**: 힙 메모리를 훨씬 크게 잡는 대가로 일시적 여유만 벌 뿐, 지속 할당률이 Ceiling에 닿으면 동일한 GC 경합이 재발합니다.
 - **`kube-apiserver` 레플리카 증설**: 읽기 트래픽은 분산되지만 모든 `kube-apiserver` 레플리카가 `etcd`를 watch하고 모든 쓰기 이벤트를 각자의 인메모리 watch-cache로 디코드해 복제해야 하므로, 쓰기 QPS 상한 자체는 레플리카 수에 비례해 늘어나지 않습니다.
 
-결국 쓰기 QPS 상한은 `Max QPS ≈ GC 할당 천장(6-8 GB/s) / 쓰기당 할당 바이트` 공식에 묶입니다. 쓰기 처리량을 높이려면 요청당 할당 바이트 자체를 줄여야 합니다.
+결국 쓰기 QPS 상한은 `Max QPS ≈ GC Ceiling(6-8 GB/s) / 쓰기당 할당 바이트` 공식에 묶입니다. 쓰기 처리량을 높이려면 요청당 할당 바이트 자체를 줄여야 합니다.
 
 ---
 
-## 2. 천장에 닿을 때 발생하는 Sticky Degradation과 3대 폴백
+## 2. GC Ceiling에 닿을 때 발생하는 Sticky Degradation과 3대 폴백
 
-할당률이 GC 천장에 가까워지면 Go 런타임 내부의 모든 처리 중인 요청이 느려집니다. 이때 지연이 완만하게 늘지 않고, `kube-apiserver` 내부의 시간 기반 폴백과 충돌 재시도 경로가 연쇄 작동하며 **스스로 부하를 증폭**합니다.
+할당률이 GC Ceiling에 가까워지면 Go 런타임 내부의 모든 처리 중인 요청이 느려집니다. 이때 지연이 완만하게 늘지 않고, `kube-apiserver` 내부의 시간 기반 폴백과 충돌 재시도 경로가 연쇄 작동하며 **스스로 부하를 증폭**합니다.
 
 1. **직접 `etcd` `list` 폴백**: watch-cache가 `etcd` 리비전보다 3초 이상 밀리거나 과거 페이지네이션 스냅샷을 유지하지 못하면, `list` 요청이 캐시를 우회해 `etcd`에서 직접 객체를 읽어 클라이언트 요청마다 역직렬화합니다.
 2. **`GuaranteedUpdate` 낙관적 동시성 충돌 재시도**: watch-cache 지연으로 오래된 리비전을 읽으면 쓰기 트랜잭션이 충돌해 원본 객체를 반복 조회하고 다시 디코드합니다. 정상 쓰기 대비 **2-10배**의 작업과 메모리 할당이 추가로 발생합니다.
 3. **느린 watcher 강제 종료**: 트래픽 버스트나 짧은 GC 정지로 watcher 채널 버퍼가 차면 `kube-apiserver`가 해당 스트림을 강제 종료합니다. 끊긴 클라이언트와 내장 informer는 백오프 없이 즉시 재연결하거나 전체 `re-list`를 시도해 메모리 할당 폭풍을 일으킵니다.
 
-이 세 경로가 겹치면 컨트롤 플레인 처리량이 천장 지점에서 **절반 이하로 급락**하고, 외부 클라이언트 트래픽이 **2-3배 줄어들기 전까지** 정상 상태로 돌아오지 않는 Sticky Degradation 상태에 갇힙니다.
+이 세 경로가 겹치면 컨트롤 플레인 처리량이 Ceiling 지점에서 **절반 이하로 급락**하고, 외부 클라이언트 트래픽이 **2-3배 줄어들기 전까지** 정상 상태로 돌아오지 않는 Sticky Degradation 상태에 갇힙니다.
 
 ---
 
@@ -138,7 +138,7 @@ watch 이벤트 전달 경로의 방어적 `DeepCopy` 제거, 스트리밍 watch
 | `v1.37` | **3,000 QPS** (+67%) | 2,983/s | 8.41 GB/s | 2,724 KiB | 33.4 cores | 29 ms / 97 ms | 874 MB/s |
 | `v1.38` | **4,800 QPS** (+60%) | 4,753/s | 7.77 GB/s | 1,586 KiB | 32.3 cores | **16 ms / 49 ms** | **1,390 MB/s** |
 
-세 릴리스 모두 동일한 약 8 GB/s GC 천장에 부딪히지만, 쓰기당 할당을 4,550 KiB에서 1,627 KiB로 낮춘 결과가 거의 1대1로 반영되어 건강한 쓰기 상한이 `1,800 QPS`에서 `4,800 QPS`로 2.7배 올라갔습니다. 5,000노드 규모 테스트의 총 Pod 리소스 메모리 점유량도 `v1.37`의 `1.5 GB`(10 KB Pod)에서 `v1.38`의 `4.5 GB`(30 KB Pod)로 3배 확장되었습니다.
+세 릴리스 모두 동일한 약 8 GB/s GC Ceiling에 부딪히지만, 쓰기당 할당을 4,550 KiB에서 1,627 KiB로 낮춘 결과가 거의 1대1로 반영되어 건강한 쓰기 상한이 `1,800 QPS`에서 `4,800 QPS`로 2.7배 올라갔습니다. 5,000노드 규모 테스트의 총 Pod 리소스 메모리 점유량도 `v1.37`의 `1.5 GB`(10 KB Pod)에서 `v1.38`의 `4.5 GB`(30 KB Pod)로 3배 확장되었습니다.
 
 이 단계에 도달하자 다음 병목은 `kube-apiserver` 쓰기 처리량이 아니라 `etcd` 백엔드 쿼터(`20 GiB -> 32 GiB` 증설), gzip 압축 기반 클러스터 전역 `list` 지연, 복잡한 Pod affinity 규칙을 평가하는 `kube-scheduler` 메모리 할당으로 이동했습니다.
 
@@ -274,7 +274,7 @@ uv run apiserver-gc-audit /tmp/apiserver_t0.txt /tmp/apiserver_t1.txt --interval
 
 | Prometheus 지표 | 조기 경보 기준 | 의미 및 대응 방향 |
 | :--- | :--- | :--- |
-| `rate(go_memstats_alloc_bytes_total[1m])` | `> 4.0 GB/s` (경고), `> 5.5 GB/s` (위험) | 6-8 GB/s GC sweep 천장 접근. 신규 배치/롤아웃 속도 제한(APF `FlowSchema` 우선순위 분리) 검토 |
+| `rate(go_memstats_alloc_bytes_total[1m])` | `> 4.0 GB/s` (경고), `> 5.5 GB/s` (위험) | 6-8 GB/s GC sweep Ceiling 접근. 신규 배치/롤아웃 속도 제한(APF `FlowSchema` 우선순위 분리) 검토 |
 | `apiserver_watch_cache_consistent_read_total{fallback="true"}` | 0 초과 지속 증가 | watch-cache 3초 지연으로 직접 `etcd` 역직렬화 우회 시작 |
 | `apiserver_watch_cache_read_wait_seconds_bucket{le="3"}` | `+Inf - le="3"` 증가 | 3초 초과 캐시 대기 발생. Sticky Degradation 임박 신호 |
 | `apiserver_terminated_watchers_total` | 급증 | 느린 watcher 강제 종료로 클라이언트 `re-list` 폭풍 위험 (`v1.38`의 `WatchCacheStallResume`로 100배 완화) |
@@ -297,7 +297,7 @@ uv run apiserver-gc-audit /tmp/apiserver_t0.txt /tmp/apiserver_t1.txt --interval
 
 ## 마무리
 
-대규모 클러스터에서 컨트롤 플레인 쓰기 지연이 튀어 오를 때 `etcd` 디스크만 증설하거나 `kube-apiserver` 레플리카만 늘려도 한계가 분명합니다. 핵심은 Go 런타임의 6-8 GB/s GC 할당 천장과 3초 지연 이후 연쇄 작동하는 Sticky Degradation 폴백입니다.
+대규모 클러스터에서 컨트롤 플레인 쓰기 지연이 튀어 오를 때 `etcd` 디스크만 증설하거나 `kube-apiserver` 레플리카만 늘려도 한계가 분명합니다. 핵심은 Go 런타임의 6-8 GB/s GC Ceiling과 3초 지연 이후 연쇄 작동하는 Sticky Degradation 폴백입니다.
 
 `v1.38` 업그레이드는 `ConsistentGetFromCache`, `WatchCacheStallResume`, `WatchList` GA를 통해 별도 설정 없이도 쓰기 상한을 2.7배(`1,800 -> 4,800 QPS`) 끌어올리고 버스트 구간의 급격한 처리량 저하를 막아 줍니다. 업그레이드 이전에도 운영팀은 현재 클러스터의 Pod `managedFields` 비중과 커스텀 컨트롤러의 Protobuf/Watch 사용 여부, 그리고 `go_memstats_alloc_bytes_total` 초당 할당률을 점검해 두는 편이 실질적인 방어선이 됩니다.
 
