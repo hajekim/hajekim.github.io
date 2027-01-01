@@ -1,5 +1,5 @@
 ---
-title: '[구오글스타일 RecSys 2/7] 4-Channel 후보 추출과 Cold-Start 복원'
+title: '[구오글스토어 추천 2/6] 4-Channel 후보 추출과 Cold-Start 복원'
 pubDatetime: 2026-12-29T08:10:00+0900
 description: 패션 추천 Stage 1에서 Popularity, Implicit ALS, OpenCLIP 벡터 검색, PyTorch Two-Tower
   4개 후보 추출 채널의 구현 코드(InfoNCE, LogQ, Weighted RRF, Hard Stockout Filter), 오프라인 대비 온라인
@@ -15,8 +15,8 @@ tags:
 - Cold-Start
 - PyTorch
 permalink: /gouglestyle/02-retrieval/
-series: gouglestyle
-seriesOrder: 2
+series: guoglestore
+seriesOrder: 15
 ---
 
 추천 시스템에서 Stage 1(후보 추출)의 역할은 수만 개에서 수백만 개에 달하는 전체 카탈로그 중 사용자와 관련 있을 법한 상위 수백 개(기본 `top_k=200`, 채널당 `per_channel_k=250`)를 수 ms 안에 골라내는 것입니다. Stage 1에서 탈락한 상품은 뒤따르는 정교한 LightGBM 랭커나 Decision Model이 아무리 뛰어나도 사용자 화면에 노출될 수 없습니다.

@@ -1,5 +1,5 @@
 ---
-title: '[구오글스타일 RecSys 3/7] 컨텍스트 랭킹(LightGBM)과 확률 보정'
+title: '[구오글스토어 추천 3/6] 컨텍스트 랭킹(LightGBM)과 확률 보정'
 pubDatetime: 2026-12-30T08:00:00+0900
 description: 패션 추천 Stage 2에서 시점 누수를 차단한 19개 컨텍스트 피처 코드, LightGBM과 Isotonic 확률 보정(ECE
   0.77451(Stage 1) → 0.01499(비보정) → 0.00877(보정)), Gain 0.0% 피처 진단과 Negative Sampling
@@ -14,8 +14,8 @@ tags:
 - Feature Engineering
 - ECE
 permalink: /gouglestyle/03-ranking/
-series: gouglestyle
-seriesOrder: 3
+series: guoglestore
+seriesOrder: 16
 ---
 
 Stage 1이 2 ms 안에 추려낸 후보군에는 사용자가 실제로 클릭할 만한 상품도 있지만, 지금 계절과 맞지 않는 아우터나 평소 구매 가격대를 크게 벗어나는 상품도 함께 섞여 있습니다. Stage 2 랭킹은 이 후보군을 현재 시점 문맥에 맞게 줄 세우고, Stage 3 Decision Model이 기대 마진(`P(click) × margin_rate`)을 계산할 수 있도록 **실제 클릭 확률로 보정된 점수**를 출력합니다.

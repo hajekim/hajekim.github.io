@@ -1,5 +1,5 @@
 ---
-title: '[구오글스타일 RecSys 7/7] B2E, B2C, 추천 모델을 하나로 잇는 3-Plane 통합 아키텍처'
+title: '[구오글스토어 통합] B2E, B2C, 추천 모델을 하나로 잇는 3-Plane 통합 아키텍처'
 pubDatetime: 2027-01-01T08:00:00+0900
 description: B2E 엔터프라이즈 에이전트(구오글스토어), B2C 쇼핑 에이전트(구오글샵), 4-Stage 패션 추천 엔진(구오글스타일)을
   하나의 3-Plane 아키텍처로 통합할 때 필요한 4대 신뢰 경계, 크로스 플레인 계약, 장애 격리, PIPA 거버넌스, 13개 클라우드 서비스
@@ -17,11 +17,11 @@ tags:
 - Trust Boundary
 - Terraform
 permalink: /gougle-retail-ai/unified-architecture/
-series: gouglestyle
-seriesOrder: 7
+series: guoglestore
+seriesOrder: 20
 ---
 
-가상의 한국 리테일 기업 구오글을 무대로 세 개의 시리즈를 연재했습니다. 사내 재무, 운영 에이전트([구오글스토어 B2E 7편](https://haje.dev/guoglestore/01-bigquery/)), 고객 대상 쇼핑 에이전트([구오글샵 B2C 6편](https://haje.dev/guogleshop/01-projection/)), 멀티스테이지 패션 AI 추천 엔진([구오글스타일 RecSys 1-6편](https://haje.dev/gouglestyle/01-data-multimodal/))에 이 통합 아키텍처(7/7)까지 총 20편입니다.
+가상의 한국 리테일 기업 구오글을 무대로 세 개의 시리즈를 연재했습니다. 사내 재무, 운영 에이전트([구오글스토어 B2E 7편](https://haje.dev/guoglestore/01-bigquery/)), 고객 대상 쇼핑 에이전트([구오글샵 B2C 6편](https://haje.dev/guogleshop/01-projection/)), 멀티스테이지 패션 AI 추천 엔진([구오글스타일 RecSys 1-6편](https://haje.dev/gouglestyle/01-data-multimodal/))에 이 3-Plane 통합 아키텍처까지 총 20편입니다.
 
 세 시스템을 하나의 리테일 조직 안에서 함께 운영하면, 개별 시리즈에서는 따로 떼어 다루었던 **플레인 간 경계와 데이터 계약**이 전면에 드러납니다. 사내 원가와 공급사 정산 정보는 고객 쇼핑몰로 한 글자도 넘어가지 않아야 하고, 마진을 반영하는 추천 엔진은 내부 점수를 계산하되 응답 직전에는 마진 필드를 완전히 걷어내야 합니다. 운영팀이 리콜을 발동하면 B2C 결제 차단과 추천 후보 제거가 수 초 안에 동시에 일어나야 합니다.
 

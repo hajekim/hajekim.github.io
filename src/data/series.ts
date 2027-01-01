@@ -1,20 +1,25 @@
 export const SERIES_SLUGS = [
   "saas-ai-security",
-  "gouglestyle",
+  "guoglestore",
   "apache-flink",
   "cloud-agent-ops",
-  "guogleshop",
-  "guoglestore",
   "data-engineering",
 ] as const;
 
 export type SeriesSlug = (typeof SERIES_SLUGS)[number];
+
+export type SeriesPart = {
+  label: string;
+  from: number;
+  to: number;
+};
 
 export type SeriesMeta = {
   slug: SeriesSlug;
   title: string;
   description: string;
   category: string;
+  parts?: SeriesPart[];
 };
 
 export const SERIES_LIST: SeriesMeta[] = [
@@ -26,11 +31,33 @@ export const SERIES_LIST: SeriesMeta[] = [
     category: "security",
   },
   {
-    slug: "gouglestyle",
-    title: "구오글스타일 RecSys — 패션 추천 엔진과 3-Plane 통합",
+    slug: "guoglestore",
+    title: "구오글스토어 리테일 AI — B2E, B2C, 추천 모델과 통합 아키텍처",
     description:
-      "멀티모달 임베딩, 4-Channel 후보 추출, 컨텍스트 랭킹, LLM 역할 한계, LinUCB/OPE 의사결정 모델, 실시간 서빙과 B2E/B2C 통합 아키텍처까지.",
+      "가상 리테일 기업 구오글스토어를 무대로 B2E 사내 엔터프라이즈 에이전트(7편), B2C 고객 쇼핑 에이전트(6편), AI 추천 모델(6편), 그리고 세 플레인을 하나로 잇는 통합 아키텍처까지 총 20편.",
     category: "data",
+    parts: [
+      {
+        label: "Part 1. B2E 사내 엔터프라이즈 에이전트",
+        from: 1,
+        to: 7,
+      },
+      {
+        label: "Part 2. B2C 고객 쇼핑 에이전트",
+        from: 8,
+        to: 13,
+      },
+      {
+        label: "Part 3. AI 추천 모델",
+        from: 14,
+        to: 19,
+      },
+      {
+        label: "Part 4. 통합 아키텍처 (총정리)",
+        from: 20,
+        to: 20,
+      },
+    ],
   },
   {
     slug: "apache-flink",
@@ -45,20 +72,6 @@ export const SERIES_LIST: SeriesMeta[] = [
     description:
       "CLI, HCL, SQL 중심 운영에서 4계층 Google Cloud 에이전트 운영, 직군별 실무 플레이북, 멀티클라우드 어댑터와 엔터프라이즈 거버넌스까지.",
     category: "ai-engineering",
-  },
-  {
-    slug: "guogleshop",
-    title: "구오글샵 B2C AI 커머스 아키텍처",
-    description:
-      "B2E에서 B2C로 신뢰 경계 분리, 한국어 하이브리드 RRF 검색, Zero-Trust 결제 상태 머신, SSE 스트리밍, 4중 보안 검증과 서버리스 배포.",
-    category: "data",
-  },
-  {
-    slug: "guoglestore",
-    title: "구오글스토어 B2E 엔터프라이즈 AI 에이전트",
-    description:
-      "BigQuery Agents Schema, OKF v0.3 비정형 지식 거버넌스, LangGraph 에이전트, Holdout 평가, A2A 연동, Spanner Graph CQRS/HITL 참조 아키텍처.",
-    category: "data",
   },
   {
     slug: "data-engineering",

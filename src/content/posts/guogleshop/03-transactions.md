@@ -1,5 +1,5 @@
 ---
-title: '[구오글샵 B2C 3/6] Zero-Trust 정산과 PG 비동기 상태 머신'
+title: '[구오글스토어 B2C 3/6] Zero-Trust 정산과 PG 비동기 상태 머신'
 pubDatetime: 2026-12-23T11:00:00+0900
 description: LLM을 결제 경로에서 완전히 분리하는 Zero-Trust 가격, 쿠폰, 부분반품, 무료배송 번들 추천 엔진과 TTL 재고
   선점(RESERVED)→HMAC 서명 PG 웹훅(PAID)/자동 만료 원복 상태 머신을 구현하고, 서울 Firestore 단일 핫 SKU 동시성
@@ -15,8 +15,8 @@ tags:
 - Korean Retail
 - Concurrency
 permalink: /guogleshop/03-transactions/
-series: guogleshop
-seriesOrder: 3
+series: guoglestore
+seriesOrder: 10
 ---
 
 쇼핑 에이전트에서 바로 재무 손실로 이어지는 영역은 **가격 계산, 쿠폰 적용, 재고 차감, 결제 확정, 부분반품 환불**입니다. LLM이 "할인 적용해서 100원에 결제했습니다"라고 답하거나, 동시에 10명이 마지막 재고 1개를 주문했는데 2건이 승인되거나, 고객이 PG 결제창을 닫아 버렸는데 선점한 재고가 영영 묶여 버리는 사고는 프롬프트 튜닝으로 막을 수 없습니다.

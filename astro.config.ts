@@ -30,6 +30,9 @@ export default defineConfig({
   redirects: {
     "/about/": "/",
     "/tags/": "/series/",
+    "/series/guogleshop/": "/series/guoglestore/",
+    "/series/gouglestyle/": "/series/guoglestore/",
+    "/series/gougle-retail-ai/": "/series/guoglestore/",
     "/tags/google-cloud/": "/search/?q=Google+Cloud",
     "/tags/ai-agent/": "/search/?q=AI+Agent",
     "/tags/vertex-ai/": "/search/?q=Vertex+AI",

@@ -1,5 +1,5 @@
 ---
-title: '[구오글스타일 RecSys 6/7] 실시간 서빙 계약, 참조 아키텍처와 TCO'
+title: '[구오글스토어 추천 6/6] 실시간 서빙 계약, 참조 아키텍처와 TCO'
 pubDatetime: 2026-12-31T08:10:00+0900
 description: 구오글스타일 4-Stage 패션 AI 추천 파이프라인의 FastAPI 실시간 서빙 계약과 JSON 예시, 분산 LinUCB
   충분 통계량 병합(Memorystore Redis)과 Firestore 분리 참조 아키텍처, 멀티클라우드 매핑표, 장애 폴백 매트릭스, 그리고
@@ -15,8 +15,8 @@ tags:
 - Reference Architecture
 - TCO
 permalink: /gouglestyle/06-architecture/
-series: gouglestyle
-seriesOrder: 6
+series: guoglestore
+seriesOrder: 19
 ---
 
 오프라인 노트북과 배치 스크립트에서 테스트한 추천 모델이라도 온라인 서빙 계층으로 옮기는 순간 전혀 다른 운영 문제가 드러납니다. Stage 1 후보 채널이 중복 호출되어 지연이 두 배로 튀거나, Cold-Start User에게 인기 상품만 반복 노출되거나, Hot SKU에 클릭 피드백이 몰릴 때 문서형 DB 단일 문서 쓰기 한도에서 경합이 발생하는 문제가 대표적입니다.
@@ -201,4 +201,4 @@ prop_by_item = {c.item_id: float(exp_u[i] / denom) for i, c in enumerate(cands)}
 - **Decision Model (LinUCB/Thompson Sampling + 3-Pass Slate + OPE)**: 보정된 확률 위에 마진, 계절, 브랜드 다양성, 신상품 탐색(`0% → 19.5%`), 주력 사이즈 결품 패널티를 결합하고 Propensity 로깅과 A/B 가드레일로 안전하게 정책을 개선합니다.
 - **LLM (Vertex AI Gemini)**: 온라인 홈 피드 직렬 경로에서 빠져, 1만 SKU당 `$2.18`(Batch API `$1.09`)의 오프라인 신상품 태깅, 고의도 코디 보완재 리랭킹(`Season-Fit@10 0.8506-0.8996`), 비동기 1줄 추천 사유 생성에 집중합니다.
 
-전체 파이프라인 코드와 5개 실험 재현 스크립트, FastAPI 서빙 테스트는 [`blog-labs/gougle-style`](https://github.com/hajekim/blog-labs/tree/main/gougle-style) 레포지토리에 공개되어 있으며, 로컬 환경에서 과금 없이 바로 테스트해 볼 수 있습니다. 이어지는 마지막 [7편: B2E, B2C, 추천 모델을 하나로 잇는 3-Plane 통합 아키텍처](/gougle-retail-ai/unified-architecture/)에서는 이 추천 엔진을 B2E(구오글스토어) 및 B2C(구오글샵) 에이전트와 하나의 3-Plane 신뢰 경계와 CDC 계약으로 통합하는 전체 아키텍처를 정리합니다.
+전체 파이프라인 코드와 5개 실험 재현 스크립트, FastAPI 서빙 테스트는 [`blog-labs/gougle-style`](https://github.com/hajekim/blog-labs/tree/main/gougle-style) 레포지토리에 공개되어 있으며, 로컬 환경에서 과금 없이 바로 테스트해 볼 수 있습니다. 이어지는 [3-Plane 통합 아키텍처 총정리](/gougle-retail-ai/unified-architecture/)에서는 이 추천 엔진을 B2E(구오글스토어) 및 B2C(구오글샵) 에이전트와 하나의 3-Plane 신뢰 경계와 CDC 계약으로 통합하는 전체 아키텍처를 정리합니다.

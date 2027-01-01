@@ -84,33 +84,46 @@ const seriesUrl = series
             {series.posts.map((item, idx) => {
               const isCurrent = item.id === currentPostId;
               const shortTitle = stripSeriesTitlePrefix(item.data.title);
-              const epNum = String(item.data.seriesOrder ?? idx + 1).padStart(
-                2,
-                "0"
-              );
-              return isCurrent ? (
-                <li
-                  aria-current="page"
-                  class="bg-background border-l-ranger-green -mx-2 flex items-baseline gap-2 rounded-lg border-l-[3px] px-2.5 py-1.5 shadow-2xs"
-                >
-                  <span class="text-badge-text shrink-0 font-mono text-xs font-bold">
-                    {epNum}
-                  </span>
-                  <span class="text-accent font-bold">{shortTitle}</span>
-                </li>
-              ) : (
-                <li class="flex items-baseline gap-2 px-1 py-0.5">
-                  <span class="text-muted-foreground shrink-0 font-mono text-xs">
-                    {epNum}
-                  </span>
-                  <a
-                    href={getPostUrl(item.id, item.filePath, locale)}
-                    style={{ viewTransitionName: toTransitionName(item.id) }}
-                    class="text-foreground hover:text-accent inline-block hover:underline"
-                  >
-                    {shortTitle}
-                  </a>
-                </li>
+              const orderNum = item.data.seriesOrder ?? idx + 1;
+              const epNum = String(orderNum).padStart(2, "0");
+              const partStart = series.parts?.find(p => p.from === orderNum);
+              return (
+                <>
+                  {partStart && (
+                    <li
+                      role="presentation"
+                      class="text-muted-foreground border-border mt-2.5 border-t border-dashed pt-2 text-xs font-semibold first:mt-0 first:border-t-0 first:pt-0"
+                    >
+                      {partStart.label}
+                    </li>
+                  )}
+                  {isCurrent ? (
+                    <li
+                      aria-current="page"
+                      class="bg-background border-l-ranger-green -mx-2 flex items-baseline gap-2 rounded-lg border-l-[3px] px-2.5 py-1.5 shadow-2xs"
+                    >
+                      <span class="text-badge-text shrink-0 font-mono text-xs font-bold">
+                        {epNum}
+                      </span>
+                      <span class="text-accent font-bold">{shortTitle}</span>
+                    </li>
+                  ) : (
+                    <li class="flex items-baseline gap-2 px-1 py-0.5">
+                      <span class="text-muted-foreground shrink-0 font-mono text-xs">
+                        {epNum}
+                      </span>
+                      <a
+                        href={getPostUrl(item.id, item.filePath, locale)}
+                        style={{
+                          viewTransitionName: toTransitionName(item.id),
+                        }}
+                        class="text-foreground hover:text-accent inline-block hover:underline"
+                      >
+                        {shortTitle}
+                      </a>
+                    </li>
+                  )}
+                </>
               );
             })}
           </ol>

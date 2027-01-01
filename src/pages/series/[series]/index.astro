@@ -72,40 +72,101 @@ function formatDate(d: Date) {
       </span>
     </div>
 
-    <ol class="max-w-4xl space-y-4">
-      {
-        series.posts.map((post, idx) => (
-          <li>
-            <a
-              href={getPostUrl(post.id, post.filePath, locale)}
-              class="group border-border bg-background hover:border-ranger-green block rounded-xl border p-5 transition-colors"
-            >
-              <div class="flex items-start gap-4">
-                <span class="border-badge-border bg-muted text-badge-text flex size-9 shrink-0 items-center justify-center rounded-lg border font-mono text-sm font-bold">
-                  {String(post.data.seriesOrder ?? idx + 1).padStart(2, "0")}
-                </span>
-                <div class="min-w-0 flex-1">
-                  <div
-                    style={{ viewTransitionName: toTransitionName(post.id) }}
-                    class="text-accent decoration-dashed underline-offset-4 inline-block text-lg leading-snug font-bold group-hover:underline"
-                  >
-                    {stripSeriesTitlePrefix(post.data.title)}
-                  </div>
-                  <p class="text-muted-foreground mt-1 text-xs">
-                    {formatDate(post.data.pubDatetime)}
-                  </p>
-                  {post.data.description && (
-                    <p class="text-foreground mt-2 text-sm leading-relaxed">
-                      {post.data.description}
-                    </p>
-                  )}
+    {
+      series.parts && series.parts.length > 0 ? (
+        <div class="max-w-4xl space-y-10">
+          {series.parts.map(part => {
+            const partPosts = series.posts.filter(p => {
+              const order = p.data.seriesOrder ?? 0;
+              return order >= part.from && order <= part.to;
+            });
+            if (partPosts.length === 0) return null;
+            return (
+              <section>
+                <div class="border-border mb-4 flex items-center justify-between gap-2 border-b pb-2">
+                  <h2 class="text-foreground text-base font-bold sm:text-lg">
+                    {part.label}
+                  </h2>
+                  <span class="text-muted-foreground shrink-0 font-mono text-xs">
+                    {partPosts.length}편
+                  </span>
                 </div>
-              </div>
-            </a>
-          </li>
-        ))
-      }
-    </ol>
+                <ol class="space-y-4">
+                  {partPosts.map((post, idx) => (
+                    <li>
+                      <a
+                        href={getPostUrl(post.id, post.filePath, locale)}
+                        class="group border-border bg-background hover:border-ranger-green block rounded-xl border p-5 transition-colors"
+                      >
+                        <div class="flex items-start gap-4">
+                          <span class="border-badge-border bg-muted text-badge-text flex size-9 shrink-0 items-center justify-center rounded-lg border font-mono text-sm font-bold">
+                            {String(post.data.seriesOrder ?? idx + 1).padStart(
+                              2,
+                              "0"
+                            )}
+                          </span>
+                          <div class="min-w-0 flex-1">
+                            <div
+                              style={{
+                                viewTransitionName: toTransitionName(post.id),
+                              }}
+                              class="text-accent decoration-dashed underline-offset-4 inline-block text-lg leading-snug font-bold group-hover:underline"
+                            >
+                              {stripSeriesTitlePrefix(post.data.title)}
+                            </div>
+                            <p class="text-muted-foreground mt-1 text-xs">
+                              {formatDate(post.data.pubDatetime)}
+                            </p>
+                            {post.data.description && (
+                              <p class="text-foreground mt-2 text-sm leading-relaxed">
+                                {post.data.description}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            );
+          })}
+        </div>
+      ) : (
+        <ol class="max-w-4xl space-y-4">
+          {series.posts.map((post, idx) => (
+            <li>
+              <a
+                href={getPostUrl(post.id, post.filePath, locale)}
+                class="group border-border bg-background hover:border-ranger-green block rounded-xl border p-5 transition-colors"
+              >
+                <div class="flex items-start gap-4">
+                  <span class="border-badge-border bg-muted text-badge-text flex size-9 shrink-0 items-center justify-center rounded-lg border font-mono text-sm font-bold">
+                    {String(post.data.seriesOrder ?? idx + 1).padStart(2, "0")}
+                  </span>
+                  <div class="min-w-0 flex-1">
+                    <div
+                      style={{ viewTransitionName: toTransitionName(post.id) }}
+                      class="text-accent decoration-dashed underline-offset-4 inline-block text-lg leading-snug font-bold group-hover:underline"
+                    >
+                      {stripSeriesTitlePrefix(post.data.title)}
+                    </div>
+                    <p class="text-muted-foreground mt-1 text-xs">
+                      {formatDate(post.data.pubDatetime)}
+                    </p>
+                    {post.data.description && (
+                      <p class="text-foreground mt-2 text-sm leading-relaxed">
+                        {post.data.description}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ol>
+      )
+    }
 
     <div class="mt-8">
       <a

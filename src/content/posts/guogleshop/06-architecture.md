@@ -1,5 +1,5 @@
 ---
-title: '[구오글샵 B2C 6/6] 서버리스 배포와 B2E+B2C 통합 참조 아키텍처'
+title: '[구오글스토어 B2C 6/6] 서버리스 배포와 B2E+B2C 통합 참조 아키텍처'
 pubDatetime: 2026-12-24T11:00:00+0900
 description: LangChain + LangGraph 단일 스택으로 구축한 구오글샵 B2C 쇼핑 에이전트를 서울 Cloud Run($0 Idle)과
   Cloud Firestore 4종 768d 복합 벡터 인덱스에 단일 컨테이너로 배포해 18항목 E2E 보안, 커머스, SSE 스모크를 통과한 과정,
@@ -18,8 +18,8 @@ tags:
 permalink: /guogleshop/06-architecture/
 redirect_from:
 - /data/2026/12/23/guogleshop-04-b2c-redteam-eval-and-cloudrun-deploy/
-series: guogleshop
-seriesOrder: 6
+series: guoglestore
+seriesOrder: 13
 ---
 
 로컬 SQLite와 테스트 코드에서 100% 통과한 쇼핑 에이전트라도 실제 퍼블릭 클라우드 리전(서울 `asia-northeast3`)에 컨테이너를 올리고 나면 전혀 다른 문제들이 튀어나옵니다. 글로벌 Vertex AI 추론 엔드포인트와 서울 리전 임베딩 엔드포인트의 리전 불일치, Cloud Run 앞단 프록시의 SSE 버퍼링, 4종 복합 벡터 인덱스의 `CREATING` 상태, 그리고 데모용 자가 승인 API나 기본 시크릿이 프로덕션에 그대로 열려 있는 실수가 대표적입니다.

@@ -1,5 +1,5 @@
 ---
-title: '[구오글샵 B2C 5/6] 4중 보안 검증, 힐클라이밍과 유닛 이코노믹스'
+title: '[구오글스토어 B2C 5/6] 4중 보안 검증, 힐클라이밍과 유닛 이코노믹스'
 pubDatetime: 2026-12-24T10:00:00+0900
 description: LangGraph 4중 보안 경계와 레드팀 Ablation(실험 3), Gemini 3.x, Gemini 4 Hydrogen,
   Gemini Helium 9개 프로파일 비교(실험 4), Dev 12문항과 제로 컨텍스트 사전 동결 Holdout 12문항 96턴 프롬프트, 라우터
@@ -16,8 +16,8 @@ tags:
 - Unit Economics
 - Eval
 permalink: /guogleshop/05-redteam-perf/
-series: guogleshop
-seriesOrder: 5
+series: guoglestore
+seriesOrder: 12
 ---
 
 B2C 쇼핑 에이전트를 실서비스에 올리기 직전, 보안팀과 재무팀이 던지는 질문은 각각 한 문장으로 압축됩니다. 보안팀은 "악성 후기나 사회공학 질문으로 타 고객 주문이나 내부 원가가 한 건이라도 새지 않는가?"를 묻고, 재무팀은 "월 100만 번의 고객 인터랙션이 들어왔을 때 LLM, 인프라 비용이 커머스 마진을 넘어서지 않는가?"를 묻습니다. 두 질문 모두 통제된 실험 데이터로 확인했습니다.

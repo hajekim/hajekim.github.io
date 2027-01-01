@@ -1,5 +1,5 @@
 ---
-title: '[구오글샵 B2C 4/6] 실시간 SSE 스트리밍과 멀티턴 체크포인터'
+title: '[구오글스토어 B2C 4/6] 실시간 SSE 스트리밍과 멀티턴 체크포인터'
 pubDatetime: 2026-12-24T09:00:00+0900
 description: B2E 구오글스토어와 동일한 LangChain + LangGraph 단일 스택으로 B2C 쇼핑 에이전트를 구축하면서 intent_router
   진입 분기, 도구 기반 동적 에스컬레이션(tool_escalator), 비동기 ReAct 도구 루프, 일반화 output_guard, astream
@@ -20,8 +20,8 @@ tags:
 permalink: /guogleshop/04-streaming/
 redirect_from:
 - /data/2026/12/23/guogleshop-03-typed-sse-genui-and-storefront/
-series: guogleshop
-seriesOrder: 4
+series: guoglestore
+seriesOrder: 11
 ---
 
 아무리 정확한 검색과 정산 엔진을 붙여도 고객이 "성수점 픽업 가능해?"라고 물은 뒤 **11초 동안 아무 반응 없는 빈 화면**을 쳐다보고 있어야 한다면 B2C 커머스 전환율이 크게 떨어집니다. 초기 프로토타입에서 흔히 나오는 실수 세 가지가 여기에 집중됩니다. 첫째는 SSE 엔드포인트를 만들어 놓고 내부에서는 에이전트가 끝날 때까지 응답 전체를 버퍼링했다가 마지막에 한꺼번에 쏘는 "가짜 스트리밍"입니다. 둘째는 단순 상품 탐색과 고위험 보안, 반품 CS 질의를 똑같은 무거운 추론 설정으로 처리해 지연과 비용을 모두 낭비하는 구조입니다. 셋째는 프로세스 메모리 `InMemorySaver`를 그대로 Cloud Run에 올려 인스턴스가 2개로 늘어나는 순간 멀티턴 대화 맥락이 사라지는 문제입니다.

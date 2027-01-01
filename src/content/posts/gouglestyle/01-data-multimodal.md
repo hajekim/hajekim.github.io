@@ -1,5 +1,5 @@
 ---
-title: '[구오글스타일 RecSys 1/7] 패션 추천 데이터셋과 멀티모달 임베딩'
+title: '[구오글스토어 추천 1/6] 패션 추천 데이터셋과 멀티모달 임베딩'
 pubDatetime: 2026-12-29T08:00:00+0900
 description: 구오글스토어(B2E)와 구오글샵(B2C)에 이은 패션 AI 추천 시스템 시리즈 1편으로, 실제 의류 12,000 SKU 기반
   4-Window 시계열 분할과 3종 누수 차단, 한국 계절 및 사이즈 오버레이 코드, 한국 패션 실무 경계, 그리고 OpenCLIP Late Fusion과
@@ -15,8 +15,8 @@ tags:
 - Out-of-Time Evaluation
 - Google Cloud
 permalink: /gouglestyle/01-data-multimodal/
-series: gouglestyle
-seriesOrder: 1
+series: guoglestore
+seriesOrder: 14
 ---
 
 실제 의류 데이터로 추천 파이프라인을 돌려보면 문서 설계 단계에서 놓치기 쉬운 데이터 구조와 평가 방식의 문제가 먼저 드러납니다. Random 8:2 분할로 학습한 추천 모델은 미래 구매 이력과 인기 편향이 학습 셋에 스며들어 오프라인 지표가 과대평가됩니다. 반대로 실제 패션 커머스 현장에서는 매주 수백 개의 Cold-Start 신상품이 입고되고, 계절이 바뀔 때마다 여름 반팔에서 겨울 패딩으로 수요가 이동하며, 인기 상품의 주력 사이즈가 수시로 품절됩니다.

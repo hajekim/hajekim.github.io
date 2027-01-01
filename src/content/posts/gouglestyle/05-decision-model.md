@@ -1,5 +1,5 @@
 ---
-title: '[구오글스타일 RecSys 5/7] Decision Model 최적화, OPE와 A/B 가드레일'
+title: '[구오글스토어 추천 5/6] Decision Model 최적화, OPE와 A/B 가드레일'
 pubDatetime: 2026-12-31T08:00:00+0900
 description: 패션 추천 Stage 3에서 공유 선형 LinUCB(Sherman-Morrison)와 Thompson Sampling 코드,
   3-Pass 다목적 슬레이트 최적화와 MMR 비교, 한국 패션 공헌이익 및 Pass 0 광고 핀닝 현실화, Exp 4 Oracle 수식, 그리고
@@ -15,8 +15,8 @@ tags:
 - OPE
 - A/B Testing
 permalink: /gouglestyle/05-decision-model/
-series: gouglestyle
-seriesOrder: 5
+series: guoglestore
+seriesOrder: 18
 ---
 
 정확도가 높고 확률 보정까지 마친 Stage 2 LightGBM 랭커가 있더라도, 클릭 확률(`P(click)`) 1위부터 10위까지를 그대로 화면에 뿌리는 Greedy CTR 방식은 패션 커머스 운영에서 곧바로 한계에 부딪힙니다. 과거 클릭 데이터가 쌓인 인기 브랜드만 상단을 독점하고, 막 입고된 시즌 Cold-Start 신상품은 클릭 확률 추정치가 낮아 노출 기회가 0%로 고착됩니다. 또한 클릭은 잘 나오지만 마진이 박하거나 주력 사이즈(M, L)가 결품 직전인 상품이 상단을 차지해 실제 수익성과 구매 전환율이 함께 떨어집니다.
