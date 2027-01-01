@@ -211,7 +211,7 @@ B2C 백엔드는 [`shop_core/repository.py`](https://github.com/hajekim/blog-lab
 
 | 구성 요소 | 채택 버전 및 리전 | 확인 사항 |
 | :--- | :--- | :--- |
-| **추론 LLM** | `gemini-3.8-flash` (`global`, `thinking_level=low`), 보조 티어 `gemini-3.5-flash-lite` (`global`) | `gemini-2.5-*` 계열은 신규 프로젝트 기준 2026-10-20 은퇴(404)로 완전 제거, LangGraph `intent_router`로 2티어 자동 분기 |
+| **추론 LLM** | `gemini-3.8-flash` (`global`, `thinking_level=low`), 보조 티어 `gemini-3.5-flash-lite` (`global`) | `gemini-2.5-*` 계열은 신규 프로젝트 기준 2026-10-20 은퇴(404)로 완전 제거, LangGraph `intent_router`로 2단계 자동 분기 |
 | **임베딩 모델** | `gemini-embedding-001` (`asia-northeast3`, MRL `768d`) | 3072d 원본을 Matryoshka 768d로 축소해 Firestore 2048d 벡터 한계와 스토리지 비용을 함께 최적화 |
 | **에이전트 런타임** | `langchain==1.7.1`, `langgraph==1.3.6`, `langgraph-checkpoint==4.4.2`, `langchain-google-genai==4.6.1`, `google-genai==3.12.0` (Python 3.13) | B2E(`part1-b2e`)와 동일 단일 스택 통일, `StateGraph` 조건부 라우팅, `astream` 실시간 스트리밍, `BaseCheckpointSaver` 확장 지원 |
 | **운영 저장소, API, UI** | `google-cloud-firestore==2.34.3`, `fastapi==0.168.4`, `react==19.3.1`, `vite==8.4.5` (`node:24-slim`) | 단일 멀티스테이지 컨테이너로 서울 Cloud Run(`min=0, max=2`) 배포 |

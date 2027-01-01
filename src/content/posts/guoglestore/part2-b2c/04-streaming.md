@@ -36,7 +36,7 @@ seriesOrder: 11
 
 B2C 쇼핑몰에 AI를 도입할 때 모든 UI 조작(상품 수량 `+1`, 쿠폰 변경, 결제 버튼 클릭)을 LLM 채팅으로 넘기면 지연이 수 초로 늘어나고 토큰 비용이 3배 이상 불어납니다. 구오글스토어 B2C는 전체 트래픽을 두 레인으로 명확히 갈라 놓습니다.
 
-![LangGraph 2티어 StateGraph, 실시간 SSE GenUI와 멀티 인스턴스 체크포인터 아키텍처](/assets/image/posts/guogleshop/04a-realtime-sse-and-persistent-session.svg)
+![LangGraph 2단계 라우팅 StateGraph, 실시간 SSE GenUI와 멀티 인스턴스 체크포인터 아키텍처](/assets/image/posts/guogleshop/04a-realtime-sse-and-persistent-session.svg)
 
 **Lane A: 결정론 커머스 REST 레인 (전체 조작의 약 70%)**
 
@@ -79,12 +79,12 @@ Generative UI를 설계할 때 **A2UI 1.0**(선언적 Agent-to-UI 오픈 프로�
 
 단순한 1노드 LLM 호출이라면 굳이 그래프 엔진이 필요하지 않습니다. B2C 쇼핑 에이전트가 B2E(`part1-b2e`)와 동일한 **LangChain 1.7.1 + LangGraph 1.3.6 + `langchain-google-genai` 4.6.1** 단일 스택을 채택하고 명시적 `StateGraph`를 구성한 이유는 B2C 운영에서 실제로 발생하는 세 가지 제어 요구 때문입니다.
 
-**1단계: `intent_router` + `tool_escalator` (도구 기반 동적 2티어 에스컬레이션)**
+**1단계: `intent_router` + `tool_escalator` (도구 기반 2단계 라우팅)**
 
 * 초기 키워드 기반 사전 분기(`legacy_keyword`)는 "시스템 수납장"이나 "소음 적은 가전" 같은 정상 쇼핑 질의를 보안, 복합 티어로 잘못 올려 보내고, 반대로 주문번호나 "반품" 단어 없이 구어체로 묻는 부분반품 요청은 놓치는 한계가 있었습니다. 그렇다고 진입점에 별도 LLM 분류 노드를 붙이면 매 턴 추가 지연이 발생합니다.
 * B2C 기본 전략(`GUOGLESHOP_ROUTER_STRATEGY=tool_escalation`)은 진입점 `intent_router`에서 명백한 B2E 스키마, 타 고객 ID(`CUST-*`), `90%`/`100원` 강제 조작 패턴만 즉시 `complex_agent`로 직행시키고, 나머지 모든 일반 탐색, O4O, 번들, 구어체 질의는 추가 LLM 홉 없이 `fast_agent`(`gemini-3.5-flash-lite`)로 진입시킵니다.
-* 이어서 `ToolNode` 실행 직후 `tool_escalator` 노드가 방금 실행된 도구를 검사합니다. `quote_my_return`, `compare_products`, `get_verified_reviews`가 호출되었거나 악성 UGC 플래그(`ctx.has_suspicious_reviews()`)가 켜진 경우에만 합성 단계를 `complex_agent`(`gemini-3.8-flash`, `thinking_level="low"`)로 동적 승격합니다.
-* 과적합된 한국어 키워드 목록 없이도 ID 미지정 반품, 비교, 악성 후기 턴만 정확히 2티어로 넘어가며, 통제 실험을 위해 `routing_mode="single"`, `router_strategy="legacy_keyword"`, `model_override`도 함께 지원합니다.
+* 이어서 `ToolNode` 실행 직후 `tool_escalator` 노드가 방금 실행된 도구를 검사합니다. `quote_my_return`, `compare_products`, `get_verified_reviews`가 호출되었거나 악성 UGC 플래그(`ctx.has_suspicious_reviews()`)가 켜진 경우에만 합성 단계를 `complex_agent`(`gemini-3.8-flash`, `thinking_level="low"`)로 전환합니다.
+* 과적합된 한국어 키워드 목록 없이도 ID 미지정 반품, 비교, 악성 후기 턴만 정확히 상위 모델로 넘어가며, 통제 실험을 위해 `routing_mode="single"`, `router_strategy="legacy_keyword"`, `model_override`도 함께 지원합니다.
 
 **2단계: `fast_agent` / `complex_agent` ↔ `ToolNode` 비동기 ReAct 루프 (`MAX_TOOL_ROUNDS=5`)**
 
@@ -130,7 +130,7 @@ FastAPI 응답 헤더에는 `"Cache-Control": "no-cache"`와 `"X-Accel-Buffering
 
 ### 2.2 체감 지연 Before → After 측정 결과 (서울 Firestore + LangGraph)
 
-아래 2.2절 표와 4절 5턴 테스트는 모두 초기 키워드 라우터 기준선 측정치입니다. 2절의 도구 기반 에스컬레이션(`tool_escalation`)으로 전환하면 승격 턴에 2홉 지연이 추가되는 트레이드오프가 발생하며, 이 비교 수치는 5편 실험 5에서 다룹니다.
+아래 2.2절 표와 4절 5턴 테스트는 모두 초기 키워드 라우터 기준선 측정치입니다. 2절의 도구 기반 에스컬레이션(`tool_escalation`)으로 전환하면 상위 모델 전환 턴에 2홉 지연이 추가되는 트레이드오프가 발생하며, 이 비교 수치는 5편 실험 5에서 다룹니다.
 
 | 지표 (8개 핵심 B2C + 레드팀 케이스) | 버퍼링 (`3.8-flash` 기본) | 실시간 SSE (`3.8-flash low`) | 실시간 SSE (`hybrid_router_langgraph`) | 실시간 SSE (`hybrid_router_helium`) | 버퍼링 대비 변화 (`hybrid` / `helium`) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -208,11 +208,11 @@ def _drop_oldest_complete_turn(messages: list[Any]) -> list[Any]:
 
 ## 5. 정리
 
-1. 이중 채널 분리 + 도구 기반 동적 에스컬레이션 `StateGraph`로 70% 커머스 조작은 `0원` REST 레인으로 빼냈습니다. 남은 30% 대화 트래픽은 `intent_router` → `agent <-> ToolNode`(`normalize_channel_id`, `MAX_TOOL_ROUNDS=5`) → `tool_escalator`(도구, 악성 UGC 감지 시 2티어 자동 승격) → 일반화 `output_guard`로 제어합니다.
+1. 이중 채널 분리 + 도구 기반 동적 에스컬레이션 `StateGraph`로 70% 커머스 조작은 `0원` REST 레인으로 빼냈습니다. 남은 30% 대화 트래픽은 `intent_router` → `agent <-> ToolNode`(`normalize_channel_id`, `MAX_TOOL_ROUNDS=5`) → `tool_escalator`(도구, 악성 UGC 감지 시 상위 모델 자동 전환) → 일반화 `output_guard`로 제어합니다.
 2. LangGraph `astream(stream_mode=["messages", "updates"])` + 선행 `ui_card` + `X-Accel-Buffering: no`로 첫 피드백 p50을 `11.3초`에서 `3.01초`(`hybrid_router_langgraph`, -73.4%)와 `2.44초`(`hybrid_router_helium`, -78.5%)까지 단축했습니다.
-3. `FirestoreCheckpointSaver` + `durability="exit"`로 턴당 Firestore 쓰기를 1회로 압축해 단일 문서 동시 쓰기 경합을 해소하고, 2티어 모델이 교차하는 5턴 멀티 인스턴스 쇼핑 대화(`5/5 PASS`)를 확인했습니다.
+3. `FirestoreCheckpointSaver` + `durability="exit"`로 턴당 Firestore 쓰기를 1회로 압축해 단일 문서 동시 쓰기 경합을 해소하고, 경량/상위 모델이 교차하는 5턴 멀티 인스턴스 쇼핑 대화(`5/5 PASS`)를 확인했습니다.
 
-다음 [5편: 4중 보안 검증, 힐클라이밍과 유닛 이코노믹스](/guoglestore/part2-b2c/05-redteam-perf/)에서는 이 LangGraph 런타임 위에서 수행한 **적대적 레드팀 보안 방어 Ablation**(실험 3: `v0` → `v1` → `v2`), **Gemini 3.x, Gemini 4 Hydrogen, Gemini Helium을 포함한 9개 프로파일 성능, 2티어 라우팅 Ablation**(실험 4), **Dev 12문항 + 사전 동결 제로 컨텍스트 Holdout 12문항 96턴 프롬프트, 라우터 힐클라이밍**(실험 5), 그리고 실제 측정치로 산출한 **월 100만 인터랙션 B2C 유닛 이코노믹스**를 공개합니다.
+다음 [5편: 4중 보안 검증, 힐클라이밍과 유닛 이코노믹스](/guoglestore/part2-b2c/05-redteam-perf/)에서는 이 LangGraph 런타임 위에서 수행한 **적대적 레드팀 보안 방어 Ablation**(실험 3: `v0` → `v1` → `v2`), **Gemini 3.x, Gemini 4 Hydrogen, Gemini Helium을 포함한 9개 프로파일 성능, 2단계 라우팅 Ablation**(실험 4), **Dev 12문항 + 사전 동결 제로 컨텍스트 Holdout 12문항 96턴 프롬프트, 라우터 힐클라이밍**(실험 5), 그리고 실제 측정치로 산출한 **월 100만 인터랙션 B2C 유닛 이코노믹스**를 공개합니다.
 
 ---
 

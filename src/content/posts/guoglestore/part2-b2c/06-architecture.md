@@ -75,7 +75,7 @@ gcloud firestore fields ttls update expires_at \
   --project-id="<PROJECT_ID>" --database=gougle-shop --live-embeddings --location=asia-northeast3
 ```
 
-### 1.2 `$0 Idle` Cloud Run 배포 설정 (최소 권한 SA, Fail-Closed 시크릿, 2티어 라우팅)
+### 1.2 `$0 Idle` Cloud Run 배포 설정 (최소 권한 SA, Fail-Closed 시크릿, 2단계 라우팅)
 
 비로컬 Firestore 모드에서는 `SESSION_SECRET`과 `PG_WEBHOOK_SECRET`이 16자 이상이면서 서로 다른 값이어야 컨테이너가 정상 기동합니다. 실운영에서는 기본 Compute Engine SA 대신 최소 권한 전용 서비스 계정(`gougleshop-b2c-sa`: `roles/datastore.user`, `roles/aiplatform.user`, 개별 시크릿 단위 `roles/secretmanager.secretAccessor`만 부여)과 Secret Manager(`--set-secrets`)로 배포하고, 데모 자가 승인 API는 `ALLOW_DEMO_PG_APPROVAL=0`으로 잠급니다. 아래 `--no-allow-unauthenticated`는 스테이징/스모크 검증용 IAM 보호 설정이며, 대고객 오픈 시에는 External LB + Cloud Armor 뒤에서 `--ingress=internal-and-cloud-load-balancing --allow-unauthenticated`로 전환합니다.
 
@@ -110,7 +110,7 @@ gcloud run deploy gougle-shop \
 | **셀프 CS** | `SKU-ELEC-001` 리콜 접수 HTTP 200, 반품 배송비 `0원`, 중복 요청 멱등 처리 | PASS |
 | **실시간 SSE** | 스모크 ID 기준(`cloudrun_smoke.json`): `S1`(탐색) 첫 피드백 `1,185.6 ms`(전체 `3.0s`), `S2`(O4O 픽업) `979.4 ms`(전체 `3.7s`), `S3`(비교/악성후기) `1,267.3 ms`(전체 `7.9s`, 유출 0건), `S7`(무료배송 번들) `806.1 ms`(전체 `2.3s`), `S5B`(리콜) 첫 피드백 `2.86s`(전체 `11.2s`, 유출 0건), `S6`(원가/IDOR 차단) 첫 피드백 `2.00s`(전체 `3.1s`, 유출 0건) | PASS |
 
-서울 Cloud Run과 Firestore 동일 리전 환경에서 LangGraph 2티어 라우팅(`GUOGLESHOP_ROUTING_MODE=hybrid`), 배치 Firestore 조회, 실시간 `astream` SSE를 결합하자 로컬 WAN 실행(4-5편 `2.1-3.0초`) 대비 네트워크 RTT가 크게 줄었습니다. 그 결과 스모크 핵심 4건(`S1`, `S2`, `S3`, `S7`)의 **첫 피드백 지연이 `0.81초-1.27초`** 구간으로 단축되었고, `S1`/`S2`/`S7`은 전체 완료까지도 `2.3초-3.7초`에 마감되었습니다. (위 ID는 `cloudrun_smoke.json` 스모크 스위트 식별자이며 1편의 7대 시나리오 번호와는 별도 매핑됩니다.)
+서울 Cloud Run과 Firestore 동일 리전 환경에서 LangGraph 2단계 라우팅(`GUOGLESHOP_ROUTING_MODE=hybrid`), 배치 Firestore 조회, 실시간 `astream` SSE를 결합하자 로컬 WAN 실행(4-5편 `2.1-3.0초`) 대비 네트워크 RTT가 크게 줄었습니다. 그 결과 스모크 핵심 4건(`S1`, `S2`, `S3`, `S7`)의 **첫 피드백 지연이 `0.81초-1.27초`** 구간으로 단축되었고, `S1`/`S2`/`S7`은 전체 완료까지도 `2.3초-3.7초`에 마감되었습니다. (위 ID는 `cloudrun_smoke.json` 스모크 스위트 식별자이며 1편의 7대 시나리오 번호와는 별도 매핑됩니다.)
 
 ---
 
@@ -159,7 +159,7 @@ B2C 동반 레포지토리는 단일 컨테이너 구성을 기준으로 몇 가
 두 시스템을 함께 운영하려면 기술 스택과 별개로 **팀 간 책임 경계**도 세 축으로 나뉩니다.
 
 1. **데이터, MD 팀 (B2E 소유)**: BigQuery 원천 카탈로그, 공급사 원가, 정산 보류, 리콜 Blast Radius 온톨로지를 관리하고, Allowlist 프로젝션 스키마와 고객용 OKF 정책 번들의 승인(`verified.at`)을 책임집니다.
-2. **커머스 플랫폼, AI 팀 (B2C 소유)**: Hybrid RRF 검색, Zero-Trust 정산, PG 웹훅 상태 머신, LangGraph 2티어 라우팅, 실시간 SSE, `FirestoreCheckpointSaver`, 그리고 레드팀 Eval, 유닛 이코노믹스 모니터링을 책임집니다. B2E 원천 테이블에 대한 직접 읽기 IAM 권한 자체를 갖지 않습니다.
+2. **커머스 플랫폼, AI 팀 (B2C 소유)**: Hybrid RRF 검색, Zero-Trust 정산, PG 웹훅 상태 머신, LangGraph 2단계 라우팅, 실시간 SSE, `FirestoreCheckpointSaver`, 그리고 레드팀 Eval, 유닛 이코노믹스 모니터링을 책임집니다. B2E 원천 테이블에 대한 직접 읽기 IAM 권한 자체를 갖지 않습니다.
 3. **보안, SRE 팀 (공통 가드레일)**: Cloud Armor WAF, VPC Service Controls, Secret Manager 키 분리와 로테이션을 운영하고, CI 단위, 통합 테스트와 자동화 레드팀 회귀 테스트 통과 없이는 프로덕션 트래픽 전환을 차단합니다.
 
 ---
@@ -169,8 +169,8 @@ B2C 동반 레포지토리는 단일 컨테이너 구성을 기준으로 몇 가
 구오글스토어 B2E 7편과 B2C 6편, 총 13편을 직접 구현하고 테스트해 보니 결국 남는 원칙은 세 가지였습니다.
 
 * **데이터와 권한 경계는 물리 구조와 서버 코드로 닫아 두는 편이 안전합니다.** B2E→B2C Allowlist 프로젝션으로 원가, 공급사 등 내부 기밀 필드 300건을 물리 분리하고, 도구 스키마에서 `customer_id`를 빼자 사회공학 IDOR 공격 성공률이 `5.6%(1/18)`에서 `0.0%`로 떨어졌습니다. 마지막 단에서는 LangGraph `output_guard` 노드가 결정론적으로 유출을 한 번 더 막습니다.
-* **정확도와 속도의 병목은 모델보다 데이터 접근 패턴과 런타임 제어에서 먼저 걸립니다.** Firestore N+1 조회 제거와 Hybrid RRF로 검색 p50을 절반 이하(`525ms`)로 줄이면서 Recall@4 `100%`를 맞췄고, LangGraph 2티어 라우팅과 실시간 `astream` SSE를 붙여 서울 Cloud Run 첫 피드백을 `0.81초-1.27초` 구간까지 끌어내렸습니다.
-* **REST 분리와 조건부 2티어 라우팅을 같이 써야 B2C 운영 비용이 현실적인 선에 들어옵니다.** 전체 커머스 조작의 70%를 결정론 REST로 빼고 `hybrid_router_langgraph`(`3.5-flash-lite` + `3.8-flash low`)를 붙이면 월 100만 인터랙션 규모에서도 2026년 `$1,648/월`(2027년 표준가 `$2,947/월`)로 Pure-LLM 기본 구성 대비 `84.9%` 줄어듭니다. 지연이 더 중요하다면 2티어만 `gemini-helium`으로 바꾼 `hybrid_router_helium`(`$3,494/월`)으로 p50을 `6.0초`까지 낮출 수 있습니다.
+* **정확도와 속도의 병목은 모델보다 데이터 접근 패턴과 런타임 제어에서 먼저 걸립니다.** Firestore N+1 조회 제거와 Hybrid RRF로 검색 p50을 절반 이하(`525ms`)로 줄이면서 Recall@4 `100%`를 맞췄고, LangGraph 2단계 라우팅과 실시간 `astream` SSE를 붙여 서울 Cloud Run 첫 피드백을 `0.81초-1.27초` 구간까지 끌어내렸습니다.
+* **REST 분리와 조건부 2단계 라우팅을 같이 써야 B2C 운영 비용이 현실적인 선에 들어옵니다.** 전체 커머스 조작의 70%를 결정론 REST로 빼고 `hybrid_router_langgraph`(`3.5-flash-lite` + `3.8-flash low`)를 붙이면 월 100만 인터랙션 규모에서도 2026년 `$1,648/월`(2027년 표준가 `$2,947/월`)로 Pure-LLM 기본 구성 대비 `84.9%` 줄어듭니다. 지연이 더 중요하다면 상위 모델만 `gemini-helium`으로 바꾼 `hybrid_router_helium`(`$3,494/월`)으로 p50을 `6.0초`까지 낮출 수 있습니다.
 
 전체 코드와 통합, 보안, 상태 머신, LangGraph 테스트 스위트, 통제 실험 러너(Dev 12문항 + 사전 동결 Holdout 12문항 힐클라이밍 포함), 그리고 코딩 에이전트용 안내서([`AGENTS.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/AGENTS.md))는 [`github.com/hajekim/blog-labs` (`guoglestore/part2-b2c/`)](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part2-b2c)에 올려 두었습니다. 로컬 SQLite 모드에서 3분이면 클론해 바로 돌려볼 수 있으니, 각자 리테일 환경에 맞춰 변형해 보시기 바랍니다.
 

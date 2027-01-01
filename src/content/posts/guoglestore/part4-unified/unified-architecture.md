@@ -40,7 +40,7 @@ B2E 분석, B2C 쇼핑 상담, 상품 추천을 하나의 멀티에이전트 허
 | **주요 사용자** | 사내 재무, MD, CS 운영 담당자 | 외부 일반 쇼핑몰 고객 | 앱 홈 피드, 상품 상세(PDP), B2C 쇼핑 에이전트 |
 | **목표 지연** | 수 초 (복합 SQL, 그래프 탐색, HITL) | 첫 피드백 `1초` 내외 (SSE 스트리밍) | 서버리스 하이브리드 `p95 35-65 ms` (Stage 1 `2.20 ms`) |
 | **핵심 데이터** | BigQuery 원장/마트, 내부 OKF, Spanner Graph | 17개 공개 필드 프로젝션 Firestore, 고객 OKF | 4-Window 학습 DW, 멀티모달 벡터, Redis 핫 상태 |
-| **AI / ML 조합** | `gemini-3.8-flash`, `4-neon`, `4-hydrogen` | `3.5-flash-lite` → `3.8-flash` 2티어 승격 | OpenCLIP, ALS, Two-Tower, LightGBM, LinUCB, 비동기 LLM |
+| **AI / ML 조합** | `gemini-3.8-flash`, `4-neon`, `4-hydrogen` | `3.5-flash-lite` → `3.8-flash` 2단계 라우팅(경량→상위) | OpenCLIP, ALS, Two-Tower, LightGBM, LinUCB, 비동기 LLM |
 | **실패 시 피해** | 내부 결산 오류, 무단 ERP 실행 | 원가/공급사 유출, BOLA, 가격 위변조 | 품절/리콜 상품 노출, 브랜드 쏠림, LLM 비용 폭증 |
 
 세 영역을 물리적 런타임과 IAM 서비스 계정 단위로 분리하되, 데이터와 이벤트는 **명시적 계약과 CDC 이벤트 버스**로 연결하는 3-Plane 구조가 운영 안정성과 비용 균형을 맞추기 적절한 편입니다.
@@ -204,7 +204,7 @@ class RecallSyncEvent:
 | 플레인 | 대표 워크로드 | 측정 지연 및 품질 | 측정 비용 및 유닛 이코노믹스 | 근거 레포 |
 | :--- | :--- | :--- | :--- | :--- |
 | **B2E** | 재무 분석 `v3` + 운영 HITL | 재무 Dev `100% (5/5)`, 스캔 바이트 `-83%`, 운영 무단 쓰기 `0.0%` | 72회 실제 LLM 평가 `$7.72`, 운영 18문항 `$0.444` | [`part1-b2e`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part1-b2e) |
-| **B2C** | 2티어 SSE 쇼핑 에이전트 `v2` | 서울 Cloud Run 첫 응답(TTFB) `0.81-1.27초`(탐색/비교), `2.00-2.86초`(리콜/보안), Dev `12/12`, Holdout `10/12 (83.3%)`, 18항목 `18/18 PASS` | Dev `$5.12/1K`턴, Holdout `$6.70/1K`턴(`-55.2%`), 유휴 `$0` | [`part2-b2c`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part2-b2c) |
+| **B2C** | 2단계 라우팅 SSE 쇼핑 에이전트 `v2` | 서울 Cloud Run 첫 응답(TTFB) `0.81-1.27초`(탐색/비교), `2.00-2.86초`(리콜/보안), Dev `12/12`, Holdout `10/12 (83.3%)`, 18항목 `18/18 PASS` | Dev `$5.12/1K`턴, Holdout `$6.70/1K`턴(`-55.2%`), 유휴 `$0` | [`part2-b2c`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part2-b2c) |
 | **RecSys** | 4-Stage 패션 추천 (월 1M req) | Stage 1 `p95 2.20 ms`, 서버리스 하이브리드 `p95 35-65 ms`, NDCG@10 `0.3270`, Test ECE `0.0088` (`1.71배` 개선), 계절 `+0.276` | 서버리스 하이브리드 `$92/월` (`$0` 유휴) vs Pure-LLM `$1,150/월` (`-92%`) | [`part3-recsys`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part3-recsys) |
 
 *(참고: B2E 재무 `v3`의 `-83%` 바이트 절감과 `$7.72`는 `part1-b2e` 랩의 `gemini-3.8-flash` 실제 LLM 평가 기준이며, B2E 4편과 7편의 `gemini-4-hydrogen` 동결 재측정에서는 `-69%` 바이트 절감, 72회 실행 `$6.71`, Holdout `100%`를 기록했습니다. B2C의 전체 턴 완료 시간은 `2.30-11.15초`입니다.)*

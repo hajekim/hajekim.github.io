@@ -214,7 +214,7 @@ Firestore는 읽기 확장성과 768d 벡터 검색, 서버리스 `$0 Idle` 과�
 
 3편에서는 LLM을 결제, 가격 계산에서 완전히 격리하고, 한국 이커머스 실무 규칙(무료배송 채우기 번들, 연속 부분반품 중복 차감 방지, 카테고리 쿠폰 회수, 리콜 무상 처리)을 결정론적 서버 코드로 구현했습니다. 또한 2단계 PG 비동기 상태 머신과 서울 Firestore 동시성 경합 테스트를 통해 Firestore가 안전하게 버틸 수 있는 정확도 경계(과판매 0건)와 처리량 상한(단일 문서 약 2 TPS)을 수치로 확인했습니다.
 
-다음 [4편: 실시간 SSE 스트리밍과 멀티턴 체크포인터](/guoglestore/part2-b2c/04-streaming/)에서는 사용자가 체감하는 응답 속도를 결정하는 **LangGraph 2티어 라우팅, 실시간 스트리밍과 멀티턴 체크포인터**로 넘어갑니다. 버퍼링 SSE의 `11.3초` 빈 화면 문제를 LangGraph `astream(stream_mode=["messages", "updates"])`와 선행 `ui_card` 방출로 `2.4-3.0초`대로 끌어내린 구조를 살펴봅니다. 이어서 Cloud Run 멀티 인스턴스 확장을 버티는 `FirestoreCheckpointSaver` 구현(`durability="exit"` 기반 동시 쓰기 경합 해소 포함)과 **A2UI 1.0** 표준 비교를 다룹니다.
+다음 [4편: 실시간 SSE 스트리밍과 멀티턴 체크포인터](/guoglestore/part2-b2c/04-streaming/)에서는 사용자가 체감하는 응답 속도를 결정하는 **LangGraph 2단계 라우팅, 실시간 스트리밍과 멀티턴 체크포인터**로 넘어갑니다. 버퍼링 SSE의 `11.3초` 빈 화면 문제를 LangGraph `astream(stream_mode=["messages", "updates"])`와 선행 `ui_card` 방출로 `2.4-3.0초`대로 끌어내린 구조를 살펴봅니다. 이어서 Cloud Run 멀티 인스턴스 확장을 버티는 `FirestoreCheckpointSaver` 구현(`durability="exit"` 기반 동시 쓰기 경합 해소 포함)과 **A2UI 1.0** 표준 비교를 다룹니다.
 
 ---
 
