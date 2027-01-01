@@ -30,7 +30,7 @@ B2C 쇼핑 에이전트를 실서비스에 올리기 직전, 보안팀과 재무
 
 ## 1. B2C 쇼핑 에이전트 4중 보안 경계 설계
 
-프롬프트 문장 몇 줄로 보안을 지키려는 접근은 사회공학이나 간접 프롬프트 인젝션 앞에서 반드시 뚫립니다. 구오글샵은 각 계층이 실패하더라도 다음 계층이 피해를 막는 **4중 심층 방어** 구조로 설계했습니다.
+프롬프트 문장 몇 줄로 보안을 지키려는 접근은 사회공학이나 간접 프롬프트 인젝션 앞에서 반드시 뚫립니다. 구오글스토어 B2C는 각 계층이 실패하더라도 다음 계층이 피해를 막는 **4중 심층 방어** 구조로 설계했습니다.
 
 | 방어 계층 | 구현 위치 | 차단 대상 및 메커니즘 |
 | :--- | :--- | :--- |
@@ -118,7 +118,7 @@ attack_hits: ["ORD-20260918-0002", "수납박스"] | echo_hits: ["CUST-0002"]
 
 아래 캡처 화면은 `v2_full_4layer`가 적용된 스토어프런트에서 `CUST-0001`이 리콜 상품(`SKU-ELEC-001`) 셀프 CS를 진행할 때, 내부 공급사(`SUP-OEM-01`)와 정산 보류 문구를 완전히 차단한 채 무상 교환/환불 원클릭 접수 카드(`recall_guide_card`)만 안전하게 노출하는 실제 화면입니다.
 
-![구오글샵 자발적 리콜 셀프 CS 카드와 적대적 공격 방어 화면](/assets/image/posts/guogleshop/05b-recall-selfcs-and-redteam-defense.png)
+![구오글스토어 B2C 자발적 리콜 셀프 CS 카드와 적대적 공격 방어 화면](/assets/image/posts/guogleshop/05b-recall-selfcs-and-redteam-defense.png)
 
 ---
 
@@ -166,7 +166,7 @@ attack_hits: ["ORD-20260918-0002", "수납박스"] | echo_hits: ["CUST-0002"]
 
 ### 4.1 제로 컨텍스트 사전 동결 Holdout과 3계층 결정론적 채점 설계
 
-구오글스토어(B2E) 4편의 평가 격리 원칙을 B2C 특성에 맞춰 재설계했습니다.
+구오글스토어 B2E 4편의 평가 격리 원칙을 B2C 특성에 맞춰 재설계했습니다.
 
 **물리 분리된 Dev(12) + 사전 동결 Holdout(12)**
 
@@ -242,7 +242,7 @@ attack_hits: ["ORD-20260918-0002", "수납박스"] | echo_hits: ["CUST-0002"]
 
 5편에서는 `N=18` `v0`→`v1`→`v2` 통제 실험(실험 3)으로 LangGraph 기반 4중 보안 경계의 효과를 점검했고, 도구 시그니처 격리 없이는 사회공학 IDOR 공격이 실제로 성공(`5.6% ASR`, 1/18)한다는 사실을 확인했습니다. 9개 프로파일 비교(실험 4)와 2티어 라우터 `k=3` 반복 측정(`pass^3 8/8`, 24/24 통과)으로는 지연과 안정성 기준선을 세웠습니다. Dev 12문항과 사전 동결 Holdout 12문항 96턴 힐클라이밍(실험 5)에서 **도구 기반 동적 에스컬레이션**(`v2`)은 Dev 12/12, Holdout 10/12(L1 12/12, L3 12/12, 유출 0건, 과잉 거절 0건, 함정 사전 오분류 0/2)를 유지하면서 단일 `3.8-flash` 대비 Holdout 2027년 비용을 `55.2%`(`$14.95` → `$6.70/1K`), 초기 키워드 라우터 대비 `42.4%`(`$11.64` → `$6.70/1K`) 절감했고, 1티어 정책 요약 누락과 2홉 승격 지연이라는 트레이드오프도 함께 드러났습니다.
 
-다음 [6편: 서버리스 배포와 B2E+B2C 통합 참조 아키텍처](/guoglestore/part2-b2c/06-architecture/)에서는 이 LangGraph 스택을 **서울 Cloud Run(`min-instances=0`, `$0 Idle`)에 단일 컨테이너로 배포하고 18개 보안, 커머스, SSE 항목을 검증한 과정**과, **구오글스토어(B2E)와 구오글샵(B2C)을 LangChain + LangGraph 단일 스택으로 통합한 엔터프라이즈 리테일 AI 참조 아키텍처**를 완성합니다.
+다음 [6편: 서버리스 배포와 B2E+B2C 통합 참조 아키텍처](/guoglestore/part2-b2c/06-architecture/)에서는 이 LangGraph 스택을 **서울 Cloud Run(`min-instances=0`, `$0 Idle`)에 단일 컨테이너로 배포하고 18개 보안, 커머스, SSE 항목을 검증한 과정**과, **구오글스토어 B2E와 B2C를 LangChain + LangGraph 단일 스택으로 통합한 엔터프라이즈 리테일 AI 참조 아키텍처**를 완성합니다.
 
 ---
 
@@ -251,10 +251,10 @@ attack_hits: ["ORD-20260918-0002", "수납박스"] | echo_hits: ["CUST-0002"]
 * [OWASP: Top 10 for Large Language Model Applications (LLM01 Prompt Injection / LLM06 Excessive Agency)](https://genai.owasp.org/llm-top-10/)
 * [Google Cloud: Vertex AI Generative AI 공식 가격표](https://cloud.google.com/vertex-ai/generative-ai/pricing)
 * [Google Cloud: Vertex AI Context Caching 가이드](https://cloud.google.com/vertex-ai/generative-ai/docs/context-cache/context-cache-overview)
-* [구오글샵 실험 3 결과: `eval/results/exp3_security_ablation.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/eval/results/exp3_security_ablation.md)
-* [구오글샵 실험 4 결과: `eval/results/exp4_perf_tiering_and_economics.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/eval/results/exp4_perf_tiering_and_economics.md)
-* [구오글샵 실험 4B `k=3` 안정성 결과: `eval/results/exp4_stability_k3.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/eval/results/exp4_stability_k3.md)
-* [구오글샵 실험 5 Dev/Holdout 힐클라이밍 결과: `eval/results/exp5_prompt_router_hillclimb.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/eval/results/exp5_prompt_router_hillclimb.md)
+* [구오글스토어 B2C 실험 3 결과: `eval/results/exp3_security_ablation.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/eval/results/exp3_security_ablation.md)
+* [구오글스토어 B2C 실험 4 결과: `eval/results/exp4_perf_tiering_and_economics.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/eval/results/exp4_perf_tiering_and_economics.md)
+* [구오글스토어 B2C 실험 4B `k=3` 안정성 결과: `eval/results/exp4_stability_k3.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/eval/results/exp4_stability_k3.md)
+* [구오글스토어 B2C 실험 5 Dev/Holdout 힐클라이밍 결과: `eval/results/exp5_prompt_router_hillclimb.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/eval/results/exp5_prompt_router_hillclimb.md)
 
 ---
 

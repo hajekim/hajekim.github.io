@@ -31,7 +31,7 @@ seriesOrder: 17
 
 Exp 3(`eval/run_exp3_llm_role.py`)은 `Held-Out T4` 20개 세션마다 사용자당 음성 39개를 포함한 후보 풀을 구성합니다. `llm_direct_top40_lite`는 Stage 1 `s1_fusion_score` Top-40을 LLM에 바로 넘기고, `lgbm_plus_*` 두 모드는 Stage 2 LightGBM Top-20을 넘깁니다. 프롬프트에는 사용자 요약(선호 브랜드 상위 3개, 선호 카테고리 상위 2개, 평균 구매가)과 현재 월, 서울 평균 기온, 그리고 후보별 `item_id`, `brand`, `price`, `season`, `title[:90]`을 직렬화해 입력합니다.
 
-비교 대상으로는 B2E 시리즈에서 사용한 추론 중심 모델(`gemini-4-hydrogen`, `gemini-4-neon`)이나 `gemini-helium` 대신 저지연, 저비용 Flash 계열(`gemini-3.5-flash-lite`, `gemini-3.8-flash`)만 선정했습니다. 추천 리랭킹과 배치 태깅은 복잡한 다단계 추론보다 응답 지연과 월 100만 호출당 토큰 단가가 먼저 병목이 됩니다. 아래 결과에서도 `gemini-3.8-flash` 단계에서 이미 p95 `4.3초`와 2027년 기준 `$3,541.95/1M` 비용 때문에 온라인 동기 경로에서 제외되므로, 단가가 더 높은 상위 추론 모델은 추천 서빙 경로에 올릴 실익이 적습니다.
+비교 대상으로는 B2E 파트에서 사용한 추론 중심 모델(`gemini-4-hydrogen`, `gemini-4-neon`)이나 `gemini-helium` 대신 저지연, 저비용 Flash 계열(`gemini-3.5-flash-lite`, `gemini-3.8-flash`)만 선정했습니다. 추천 리랭킹과 배치 태깅은 복잡한 다단계 추론보다 응답 지연과 월 100만 호출당 토큰 단가가 먼저 병목이 됩니다. 아래 결과에서도 `gemini-3.8-flash` 단계에서 이미 p95 `4.3초`와 2027년 기준 `$3,541.95/1M` 비용 때문에 온라인 동기 경로에서 제외되므로, 단가가 더 높은 상위 추론 모델은 추천 서빙 경로에 올릴 실익이 적습니다.
 
 비용 환산에는 Vertex AI Global 공개 단가(`fashion_llm.py`)를 적용했습니다. 출력 과금 토큰은 `bill_out = candidates_token_count + thoughts_token_count`로 합산되므로, 온라인 추천에서는 thinking 토큰을 최소화하거나 비활성화하지 않으면 지연과 출력 비용이 동시에 급증합니다. *(참고: 아래 Exp 3 실험 코드는 실행 시점 설정대로 `ThinkingConfig(thinking_budget=0)`을 사용했으나, Gemini 3.x 이상 프로덕션 구현에서는 deprecated된 `thinking_budget` 대신 `thinking_level` 파라미터 사용을 권장합니다.)*
 
@@ -151,7 +151,7 @@ Exp 3의 지연과 비용 곡선을 보면 홈 피드 전체 트래픽(100%)의 
 
 ### 2.2 고의도 요청(약 10%) 한정 조건부 Top-20 리랭킹과 코디 보완재 역할
 
-홈 피드 진입처럼 50 ms 이내 응답이 필수인 구간은 Stage 1-3 ML 및 Decision Model로 즉시 응답합니다. 대신 사용자가 [구오글샵 B2C 쇼핑 에이전트](/guoglestore/part2-b2c/01-projection/)에서 "3월 서울 간절기 출근룩으로 네이비 슬랙스에 어울리는 아우터 골라 줘"처럼 자연어 TPO 조건이나 **보완재 코디 질문**을 입력한 고의도 트래픽에만 LLM을 조건부 호출합니다.
+홈 피드 진입처럼 50 ms 이내 응답이 필수인 구간은 Stage 1-3 ML 및 Decision Model로 즉시 응답합니다. 대신 사용자가 [구오글스토어 B2C 쇼핑 에이전트](/guoglestore/part2-b2c/01-projection/)에서 "3월 서울 간절기 출근룩으로 네이비 슬랙스에 어울리는 아우터 골라 줘"처럼 자연어 TPO 조건이나 **보완재 코디 질문**을 입력한 고의도 트래픽에만 LLM을 조건부 호출합니다.
 
 Visual 벡터 검색은 "네이비 슬랙스와 비슷한 또 다른 네이비 슬랙스(대체재)"를 잘 찾지만, "네이비 슬랙스와 어울리는 베이지 트렌치코트(보완재)"를 고르는 데는 약합니다. Stage 1-2에서 아우터 카테고리 후보 20개를 추려 넘기고, Stage 4 LLM이 컬러 조화와 TPO 문맥을 해석해 리랭킹하는 분업이 효과적입니다.
 

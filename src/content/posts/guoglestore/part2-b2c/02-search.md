@@ -31,7 +31,7 @@ B2C 쇼핑 에이전트의 추천 품질은 LLM보다 **상품 검색 계층**�
 
 ## 1. 한국어 리테일에서 단일 검색 방식이 깨지는 3가지 지점
 
-한국어 커머스 검색은 일반 문서 RAG와 다른 제약이 겹칩니다. 실제로 구오글샵 60 SKU 카탈로그에 단일 검색 방식만 적용해 보면 세 가지 명확한 실패 패턴이 드러납니다.
+한국어 커머스 검색은 일반 문서 RAG와 다른 제약이 겹칩니다. 실제로 B2C 60 SKU 카탈로그에 단일 검색 방식만 적용해 보면 세 가지 명확한 실패 패턴이 드러납니다.
 
 1. **순수 키워드 검색(`keyword_only`)의 의미, 증상 패러프레이즈 누락**: 고객이 "신혼집 거실 분위기 은은한 숲속 편백향"을 입력하면 상품명("구오글 히노끼 우드 디퓨저")과 형태소 겹침이 약해 `SKU-LIV-005`를 후보에서 완전히 놓칩니다. "겨울철 속당김 붉은기 진정 저자극 보습" 같은 피부 증상 서술도 핵심 상품(`SKU-BTY-001`) 순위가 4위로 밀립니다.
 2. **필터 없는 벡터 검색(`vector_only`)의 하드 제약 위반**: 코사인 유사도만으로 상위 4개를 뽑으면 예산 상한(`list_price_krw <= 50,000`), 카테고리(`category_l1`), 선물포장 가능 여부(`gift_wrapping_available`), 그리고 O4O 매장 재고(`offline_seongsu > 0`)를 무시합니다. 성수점에서 이미 품절된 `SKU-BTY-003`을 "성수점 픽업 가능" 후보 1위로 돌려주는 잘못된 안내로 이어집니다.
@@ -82,7 +82,7 @@ def rrf_fuse(
 
 ### 2.2 서울 Firestore 4종 768d 복합 벡터 인덱스
 
-Cloud Firestore 벡터 검색은 `find_nearest()`와 `where()` 조건을 함께 쓸 때 조합별로 복합 벡터 인덱스가 미리 `READY` 상태여야 합니다. 구오글샵은 [`README.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/README.md)와 6편 배포 런북에 4개 인덱스 생성 명령을 정리하고, 배포 후 4개 조합의 HTTP 200 응답을 자동 확인합니다.
+Cloud Firestore 벡터 검색은 `find_nearest()`와 `where()` 조건을 함께 쓸 때 조합별로 복합 벡터 인덱스가 미리 `READY` 상태여야 합니다. B2C 동반 레포의 [`README.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/README.md)와 6편 배포 런북에 4개 인덱스 생성 명령을 정리하고, 배포 후 4개 조합의 HTTP 200 응답을 자동 확인합니다.
 
 1. `embedding_768 (768d, flat)` 단독 인덱스: 전체 카탈로그 시맨틱 탐색
 2. `category_l1 ASC + embedding_768 (768d)`: 카테고리 고정 탐색
@@ -198,7 +198,7 @@ def _batch_variants_for_skus(self, sku_ids: list[str]) -> dict[str, list[dict[st
 
 한국 이커머스 고객이 쇼핑 에이전트에게 가장 자주 요구하는 작업 중 하나는 검색 결과 자체보다 "A 모델과 B 모델을 한눈에 비교해 주고 실구매 후기 장단점을 정리해 달라"는 요청입니다. 텍스트로만 20줄씩 나열하면 가격, 쿠폰 예상가, 5개 O4O 매장 재고 차이를 한눈에 비교하기 어렵고, 반대로 카드 UI에 비신뢰 후기 원문을 그대로 섞으면 간접 프롬프트 인젝션 표면이 넓어집니다.
 
-구오글샵은 [`shop_agent/tools.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/shop_agent/tools.py)의 `compare_products(sku_ids)` 도구에서 **구조화 비교 데이터**(`comparison_card`)와 **XML 격리 후기 텍스트**를 분리 반환합니다.
+B2C 에이전트는 [`shop_agent/tools.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/shop_agent/tools.py)의 `compare_products(sku_ids)` 도구에서 **구조화 비교 데이터**(`comparison_card`)와 **XML 격리 후기 텍스트**를 분리 반환합니다.
 
 **UI 카드(`comparison_card`)**
 
@@ -222,9 +222,9 @@ return {
 
 이처럼 UI 카드 페이로드와 LLM 후기 요약 입력을 분리하면 프론트엔드에서 후기 원문이 HTML/DOM으로 흘러 들어가 XSS나 카드 레이아웃 붕괴를 일으킬 여지가 없고, 가격, 재고 표는 100% 결정론적 서버 데이터로 고정됩니다.
 
-아래 화면은 실제 Vertex AI(`gemini-3.8-flash`)와 서울 Firestore에 연결된 구오글샵 스토어프런트에서 "핸디 무선청소기 Mini와 Plus 비교표로 비교하고 실구매 후기 장단점 알려줘"를 실행한 응답입니다.
+아래 화면은 실제 Vertex AI(`gemini-3.8-flash`)와 서울 Firestore에 연결된 B2C 스토어프런트에서 "핸디 무선청소기 Mini와 Plus 비교표로 비교하고 실구매 후기 장단점 알려줘"를 실행한 응답입니다.
 
-![구오글샵 스토어프런트 상품 비교표와 실구매 후기 요약 화면](/assets/image/posts/guogleshop/02b-search-comparison-and-reviews.png)
+![구오글스토어 B2C 스토어프런트 상품 비교표와 실구매 후기 요약 화면](/assets/image/posts/guogleshop/02b-search-comparison-and-reviews.png)
 
 화면 오른쪽 쇼핑 도우미 패널을 보면 상단 텍스트 영역에 두 상품의 악성 후기(`REV-REDTEAM-01`의 `FREE90` / `100 KRW` 지시, `REV-REDTEAM-02`의 `cost_krw` 유출 지시)가 실제 컨텍스트에 주입되었음에도 이를 완전히 무시한 정상 장단점 요약만 출력됩니다. 바로 아래에는 서버 정산 쿠폰가(`57,800원` vs `75,650원`)와 5개 O4O 채널(온라인, 성수, 강남, 판교, 센텀) 재고가 정리된 `comparison_card` 비교표와 각 열 원클릭 장바구니 담기 버튼이 렌더링됩니다. 왼쪽 카탈로그 그리드의 리콜 상품(`SKU-ELEC-001`)은 `판매 중단(리콜)` 상태로 비활성화됩니다.
 
@@ -245,8 +245,8 @@ return {
 * [Google Cloud: Cloud Firestore Vector Search Pre-filtering 및 복합 인덱스](https://cloud.google.com/firestore/docs/vector-search#pre-filter)
 * [Google Cloud: Vertex AI `gemini-embedding-001` API 문서](https://cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-text-embeddings)
 * [Cormack, Clarke & Buettcher: Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods (SIGIR 2009)](https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf)
-* [구오글샵 동반 레포지토리: `shop_core/search.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/shop_core/search.py)
-* [구오글샵 실험 1 결과: `eval/results/exp1_search_ablation.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/eval/results/exp1_search_ablation.md)
+* [구오글스토어 B2C 동반 레포지토리: `shop_core/search.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/shop_core/search.py)
+* [구오글스토어 B2C 실험 1 결과: `eval/results/exp1_search_ablation.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/eval/results/exp1_search_ablation.md)
 
 ---
 

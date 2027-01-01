@@ -25,7 +25,7 @@ seriesOrder: 1
 
 기업 데이터 웨어하우스 위에 AI 분석 에이전트를 올릴 때 가장 먼저 부딪히는 벽은 LLM 성능이 아니라 **정형 데이터와 메타데이터의 설계 상태**입니다. 원천 테이블에 결제 웹훅 중복이 섞여 있거나, 부가가치세와 쿠폰 차감 규칙이 SQL 바깥의 구두 관행으로만 남아 있으면 어떤 최신 모델을 붙여도 매출 숫자가 틀어집니다.
 
-이번 7편 시리즈에서는 한국 온, 오프라인 통합 리테일 커머스 **구오글스토어**(GuogleStore)를 가상 시나리오로 삼습니다. 정형, 비정형 데이터 설계부터 LangChain + LangGraph 에이전트 개발, 평가(Eval)와 프롬프트 힐클라이밍, Cloud Run, Gemini Enterprise A2A 배포, 온톨로지, 그래프DB, CQRS HITL 확장, 참조 아키텍처 총정리까지 한 흐름으로 다룹니다.
+이번 B2E 파트(7편)에서는 한국 온, 오프라인 통합 리테일 커머스 **구오글스토어**(GuogleStore)를 가상 시나리오로 삼습니다. 정형, 비정형 데이터 설계부터 LangChain + LangGraph 에이전트 개발, 평가(Eval)와 프롬프트 힐클라이밍, Cloud Run, Gemini Enterprise A2A 배포, 온톨로지, 그래프DB, CQRS HITL 확장, 참조 아키텍처 총정리까지 한 흐름으로 다룹니다.
 
 1편에서는 동반 코드 저장소 [`blog-labs/guoglestore/part1-b2e`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part1-b2e)의 [`phase1_data/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part1-b2e/phase1_data) 구현을 기준으로 **BigQuery 원천, 마트 스키마**, **한국 리테일 회계, 정합성 계약**, **dbt Agents Schema**(`AGENTS` 5개 테이블) 구성, 그리고 로컬 무과금 테스트에서 Google Cloud 배포까지의 흐름을 정리합니다.
 
@@ -264,7 +264,7 @@ ORDER BY 1;
 
 ### 4.1 실제 `dbt_project/`와 `manifest.json` 기반 `AGENTS` 자동 동기화
 
-`hajekim/blog-labs` (`gougle-store/`)의 [`dbt_project/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part1-b2e/dbt_project)는 실제 `dbt-core==1.12.8` 프로젝트로 구성했습니다. [`models/sources.yml`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/dbt_project/models/sources.yml)(원천 7개, 57개 컬럼, `not_null`/`unique`/`accepted_values` 및 6개 외래키 `relationships` 테스트)과 [`models/marts/mart_retail_net_revenue_monthly.sql`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/dbt_project/models/marts/mart_retail_net_revenue_monthly.sql)을 `dbt build`로 실행하면 1개 마트 테이블과 85개 데이터 테스트(총 86건)를 통과하고 `target/manifest.json`이 생성됩니다. [`phase1_data/sync_agents_schema.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/phase1_data/sync_agents_schema.py)는 이 `manifest.json`과 스킬 문서([`dbt_project/agents/guoglestore_retail_analyst.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/dbt_project/agents/guoglestore_retail_analyst.md))를 파싱해 `AGENTS` 5개 테이블을 자동 생성합니다.
+`hajekim/blog-labs` (`guoglestore/part1-b2e/`)의 [`dbt_project/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part1-b2e/dbt_project)는 실제 `dbt-core==1.12.8` 프로젝트로 구성했습니다. [`models/sources.yml`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/dbt_project/models/sources.yml)(원천 7개, 57개 컬럼, `not_null`/`unique`/`accepted_values` 및 6개 외래키 `relationships` 테스트)과 [`models/marts/mart_retail_net_revenue_monthly.sql`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/dbt_project/models/marts/mart_retail_net_revenue_monthly.sql)을 `dbt build`로 실행하면 1개 마트 테이블과 85개 데이터 테스트(총 86건)를 통과하고 `target/manifest.json`이 생성됩니다. [`phase1_data/sync_agents_schema.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/phase1_data/sync_agents_schema.py)는 이 `manifest.json`과 스킬 문서([`dbt_project/agents/guoglestore_retail_analyst.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part1-b2e/dbt_project/agents/guoglestore_retail_analyst.md))를 파싱해 `AGENTS` 5개 테이블을 자동 생성합니다.
 
 실무 관점에서 네 가지 설계 포인트를 반영했습니다.
 
@@ -353,7 +353,7 @@ WHERE JSON_VALUE(meta, '$.owner') IS NOT NULL;
 
 ### 5.1 1단계: 로컬 무과금 테스트 (비용 0 KRW)
 
-`hajekim/blog-labs` (`gougle-store/`) 디렉터리에서 아래 명령으로 데이터 생성, `AGENTS` JSONL 드라이런, 회계, 채널, 공급망 불변식 테스트를 클라우드 과금 없이 끝냅니다.
+`hajekim/blog-labs` (`guoglestore/part1-b2e/`) 디렉터리에서 아래 명령으로 데이터 생성, `AGENTS` JSONL 드라이런, 회계, 채널, 공급망 불변식 테스트를 클라우드 과금 없이 끝냅니다.
 
 ```bash
 # 1. 결정론적 CSV, 원천 문서, Ground Truth 생성

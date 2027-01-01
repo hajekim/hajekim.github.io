@@ -1,7 +1,7 @@
 ---
 title: '[구오글스토어 B2C 6/6] 서버리스 배포와 B2E+B2C 통합 참조 아키텍처'
 pubDatetime: 2026-12-24T11:00:00+0900
-description: LangChain + LangGraph 단일 스택으로 구축한 구오글샵 B2C 쇼핑 에이전트를 서울 Cloud Run($0 Idle)과
+description: LangChain + LangGraph 단일 스택으로 구축한 구오글스토어 B2C 쇼핑 에이전트를 서울 Cloud Run($0 Idle)과
   Cloud Firestore 4종 768d 복합 벡터 인덱스에 단일 컨테이너로 배포해 18항목 E2E 보안, 커머스, SSE 스모크를 통과한 과정,
   프로덕션 전환 체크리스트, 그리고 B2E+B2C 통합 리테일 AI 참조 아키텍처를 정리합니다.
 categories:
@@ -24,7 +24,7 @@ seriesOrder: 13
 
 로컬 SQLite와 테스트 코드에서 100% 통과한 쇼핑 에이전트라도 실제 퍼블릭 클라우드 리전(서울 `asia-northeast3`)에 컨테이너를 올리고 나면 전혀 다른 문제들이 튀어나옵니다. 글로벌 Vertex AI 추론 엔드포인트와 서울 리전 임베딩 엔드포인트의 리전 불일치, Cloud Run 앞단 프록시의 SSE 버퍼링, 4종 복합 벡터 인덱스의 `CREATING` 상태, 그리고 데모용 자가 승인 API나 기본 시크릿이 프로덕션에 그대로 열려 있는 실수가 대표적입니다.
 
-마지막 6편에서는 [`Dockerfile`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/Dockerfile)과 [`eval/run_b2c_live_eval.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/eval/run_b2c_live_eval.py)를 기준으로 서울 Cloud Run(`$0 Idle`)과 Firestore 배포 런북, 18항목 E2E 보안, 커머스, SSE 검증 결과를 살펴봅니다. 이어서 실서비스 전환 시 매니지드 구성으로 교체할 경계 항목과, 구오글스토어(B2E 7편)와 구오글샵(B2C 6편)을 LangChain + LangGraph 단일 스택으로 묶은 엔터프라이즈 리테일 AI 통합 참조 아키텍처를 정리합니다.
+마지막 6편에서는 [`Dockerfile`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/Dockerfile)과 [`eval/run_b2c_live_eval.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/eval/run_b2c_live_eval.py)를 기준으로 서울 Cloud Run(`$0 Idle`)과 Firestore 배포 런북, 18항목 E2E 보안, 커머스, SSE 검증 결과를 살펴봅니다. 이어서 실서비스 전환 시 매니지드 구성으로 교체할 경계 항목과, 구오글스토어 B2E(7편)와 B2C(6편)를 LangChain + LangGraph 단일 스택으로 묶은 엔터프라이즈 리테일 AI 통합 참조 아키텍처를 정리합니다.
 
 <!--more-->
 
@@ -32,7 +32,7 @@ seriesOrder: 13
 
 ## 1. 서울 Cloud Run 단일 컨테이너 배포와 Firestore 4종 벡터 인덱스
 
-구오글샵은 [`Dockerfile`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/Dockerfile) 멀티스테이지 빌드로 `node:24-slim` 단계에서 React 19.3 + Vite 8.4 정적 번들(`frontend/dist`)을 컴파일하고, `python:3.13-slim` 런타임 이미지에 비루트 계정(`appuser`, UID `10001`)으로 FastAPI + LangChain 1.7.1 + LangGraph 1.3.6을 패키징합니다. 프론트엔드와 API가 동일 오리진에서 서빙되므로 와일드카드 CORS를 열 필요 없이(`CORS_ALLOW_ORIGINS=""` 기본값) 프리플라이트 지연과 교차 출처 악용 표면을 함께 제거합니다.
+구오글스토어 B2C는 [`Dockerfile`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/Dockerfile) 멀티스테이지 빌드로 `node:24-slim` 단계에서 React 19.3 + Vite 8.4 정적 번들(`frontend/dist`)을 컴파일하고, `python:3.13-slim` 런타임 이미지에 비루트 계정(`appuser`, UID `10001`)으로 FastAPI + LangChain 1.7.1 + LangGraph 1.3.6을 패키징합니다. 프론트엔드와 API가 동일 오리진에서 서빙되므로 와일드카드 CORS를 열 필요 없이(`CORS_ALLOW_ORIGINS=""` 기본값) 프리플라이트 지연과 교차 출처 악용 표면을 함께 제거합니다.
 
 ### 1.1 서울 Firestore 4종 768d 복합 벡터 인덱스 프로비저닝
 
@@ -116,7 +116,7 @@ gcloud run deploy gougle-shop \
 
 ## 3. 프로덕션 전환 체크리스트 (데모 경계와 실서비스 교체 항목)
 
-구오글샵 레포지토리는 단일 컨테이너 구성을 기준으로 몇 가지 인증, 인프라 지점을 단순화해 두었습니다. 실서비스 전환 시에는 아래 8개 항목을 프로덕션 매니지드 구성으로 교체합니다.
+B2C 동반 레포지토리는 단일 컨테이너 구성을 기준으로 몇 가지 인증, 인프라 지점을 단순화해 두었습니다. 실서비스 전환 시에는 아래 8개 항목을 프로덕션 매니지드 구성으로 교체합니다.
 
 | 현재 데모/레포지토리 구현 | 프로덕션 교체 대상 | 교체 이유 |
 | :--- | :--- | :--- |
@@ -131,21 +131,21 @@ gcloud run deploy gougle-shop \
 
 ---
 
-## 4. B2E(구오글스토어) + B2C(구오글샵) 엔터프라이즈 리테일 AI 통합 참조 아키텍처
+## 4. 구오글스토어 B2E + B2C 엔터프라이즈 리테일 AI 통합 참조 아키텍처
 
-[구오글스토어 B2E 7편 시리즈](/guoglestore/part1-b2e/07-arch/)와 구오글샵 B2C 6편 시리즈를 함께 보면, 사내 분석 에이전트와 대고객 쇼핑 에이전트를 **동일한 LangChain + LangGraph 런타임 표준** 위에서 어떻게 **분리하고 비동기로 연동**하는지 전체 구조가 정리됩니다.
+[구오글스토어 B2E 7편](/guoglestore/part1-b2e/07-arch/)과 B2C 6편을 함께 보면, 사내 분석 에이전트와 대고객 쇼핑 에이전트를 **동일한 LangChain + LangGraph 런타임 표준** 위에서 어떻게 **분리하고 비동기로 연동**하는지 전체 구조가 정리됩니다.
 
 아래는 특정 클라우드 벤더에 종속되지 않는 범용 B2E + B2C 통합 구조입니다. AWS, Azure, Google Cloud, 온프레미스 어디에 구축하더라도 공개 엣지(WAF, OIDC), 이중 레인 서버리스 런타임, 비동기 신뢰 경계 브리지, 사내 분석 및 온톨로지 계층의 책임 분리는 동일하게 유지됩니다.
 
 ![벤더 중립 엔터프라이즈 리테일 B2E와 B2C 통합 참조 아키텍처](/assets/image/posts/guogleshop/06b-vendor-neutral-b2e-b2c-retail-arch.svg)
 
-위 범용 구조를 구오글스토어, 구오글샵이 실제 검증한 Google Cloud 관리형 서비스로 1:1 매핑한 참조 아키텍처는 다음과 같습니다.
+위 범용 구조를 구오글스토어 B2E, B2C에서 실제 검증한 Google Cloud 관리형 서비스로 1:1 매핑한 참조 아키텍처는 다음과 같습니다.
 
 ![엔터프라이즈 리테일 B2E와 B2C 통합 참조 아키텍처와 Google Cloud 매핑](/assets/image/posts/guogleshop/06a-unified-b2e-b2c-retail-reference-arch.svg)
 
 ### 4.1 6계층 벤더 중립 구조 및 Google Cloud 매핑
 
-| 아키텍처 계층 | 벤더 중립 역할 | B2C 대고객 (`gougle-shop`) | B2E 사내 분석, 운영 (`gougle-store`) |
+| 아키텍처 계층 | 벤더 중립 역할 | B2C 대고객 (`part2-b2c`) | B2E 사내 분석, 운영 (`part1-b2e`) |
 | :--- | :--- | :--- | :--- |
 | **1. Edge & Identity** | 인증, WAF, 트래픽 격리 | Cloud LB + Cloud Armor + Identity Platform | IAP + VPC Service Controls + Gemini Enterprise |
 | **2. Channel & UX** | 사용자 접점 | React 19.3 Storefront + Typed SSE (6종 카드) / A2UI 1.0 | Gemini Enterprise A2A 단일 진입점 + HITL 승인 UI |
@@ -164,15 +164,15 @@ gcloud run deploy gougle-shop \
 
 ---
 
-## 5. 시리즈를 마치며
+## 5. B2C 파트를 마치며
 
-구오글스토어 B2E 7편과 구오글샵 B2C 6편, 총 13편을 직접 구현하고 테스트해 보니 결국 남는 원칙은 세 가지였습니다.
+구오글스토어 B2E 7편과 B2C 6편, 총 13편을 직접 구현하고 테스트해 보니 결국 남는 원칙은 세 가지였습니다.
 
 * **데이터와 권한 경계는 물리 구조와 서버 코드로 닫아 두는 편이 안전합니다.** B2E→B2C Allowlist 프로젝션으로 원가, 공급사 등 내부 기밀 필드 300건을 물리 분리하고, 도구 스키마에서 `customer_id`를 빼자 사회공학 IDOR 공격 성공률이 `5.6%(1/18)`에서 `0.0%`로 떨어졌습니다. 마지막 단에서는 LangGraph `output_guard` 노드가 결정론적으로 유출을 한 번 더 막습니다.
 * **정확도와 속도의 병목은 모델보다 데이터 접근 패턴과 런타임 제어에서 먼저 걸립니다.** Firestore N+1 조회 제거와 Hybrid RRF로 검색 p50을 절반 이하(`525ms`)로 줄이면서 Recall@4 `100%`를 맞췄고, LangGraph 2티어 라우팅과 실시간 `astream` SSE를 붙여 서울 Cloud Run 첫 피드백을 `0.81초-1.27초` 구간까지 끌어내렸습니다.
 * **REST 분리와 조건부 2티어 라우팅을 같이 써야 B2C 운영 비용이 현실적인 선에 들어옵니다.** 전체 커머스 조작의 70%를 결정론 REST로 빼고 `hybrid_router_langgraph`(`3.5-flash-lite` + `3.8-flash low`)를 붙이면 월 100만 인터랙션 규모에서도 2026년 `$1,648/월`(2027년 표준가 `$2,947/월`)로 Pure-LLM 기본 구성 대비 `84.9%` 줄어듭니다. 지연이 더 중요하다면 2티어만 `gemini-helium`으로 바꾼 `hybrid_router_helium`(`$3,494/월`)으로 p50을 `6.0초`까지 낮출 수 있습니다.
 
-전체 코드와 통합, 보안, 상태 머신, LangGraph 테스트 스위트, 통제 실험 러너(Dev 12문항 + 사전 동결 Holdout 12문항 힐클라이밍 포함), 그리고 코딩 에이전트용 안내서([`AGENTS.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/AGENTS.md))는 [`github.com/hajekim/blog-labs` (`gougle-shop/`)](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part2-b2c)에 올려 두었습니다. 로컬 SQLite 모드에서 3분이면 클론해 바로 돌려볼 수 있으니, 각자 리테일 환경에 맞춰 변형해 보시기 바랍니다.
+전체 코드와 통합, 보안, 상태 머신, LangGraph 테스트 스위트, 통제 실험 러너(Dev 12문항 + 사전 동결 Holdout 12문항 힐클라이밍 포함), 그리고 코딩 에이전트용 안내서([`AGENTS.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/AGENTS.md))는 [`github.com/hajekim/blog-labs` (`guoglestore/part2-b2c/`)](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part2-b2c)에 올려 두었습니다. 로컬 SQLite 모드에서 3분이면 클론해 바로 돌려볼 수 있으니, 각자 리테일 환경에 맞춰 변형해 보시기 바랍니다.
 
 ---
 
@@ -183,8 +183,8 @@ gcloud run deploy gougle-shop \
 * [Google Cloud: AI Commerce Search (구 Vertex AI Search for Commerce)](https://cloud.google.com/solutions/retail-product-discovery)
 * [Google Cloud: Vertex AI Vector Search 2.0 공식 문서](https://cloud.google.com/vertex-ai/docs/vector-search/overview)
 * [구오글스토어 B2E 7편: 엔터프라이즈 AI 에이전트 참조 아키텍처](/guoglestore/part1-b2e/07-arch/)
-* [구오글샵 Cloud Run 18항목 테스트 결과: `eval/results/cloudrun_smoke.json`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/eval/results/cloudrun_smoke.json)
+* [구오글스토어 B2C Cloud Run 18항목 테스트 결과: `eval/results/cloudrun_smoke.json`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/eval/results/cloudrun_smoke.json)
 
 ---
 
-시리즈 처음부터 보기: [1편: B2E에서 B2C로, 신뢰 경계 분리 →](/guoglestore/part2-b2c/01-projection/) | B2E 동반 시리즈: [구오글스토어 1편: 한국 리테일 정형 데이터 설계 및 관리 →](/guoglestore/part1-b2e/01-bigquery/)
+B2C 파트 처음부터 보기: [1편: B2E에서 B2C로, 신뢰 경계 분리 →](/guoglestore/part2-b2c/01-projection/) | B2E 동반 파트: [구오글스토어 B2E 1편: 정형 데이터와 Agents Schema 설계 →](/guoglestore/part1-b2e/01-bigquery/)

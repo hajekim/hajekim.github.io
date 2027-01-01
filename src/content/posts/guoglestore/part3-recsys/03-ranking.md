@@ -78,7 +78,7 @@ raw_va_prob = self.model.predict_proba(x_va)[:, 1]
 self.calibrator.fit(raw_va_prob, y_va)
 ```
 
-| 설계 축 | 구오글스타일 선택 (Pointwise LightGBM + Isotonic) | 대안 (LambdaRank / DCN-v2, DIN) | 선택 기준 |
+| 설계 축 | 구오글스토어 추천 선택 (Pointwise LightGBM + Isotonic) | 대안 (LambdaRank / DCN-v2, DIN) | 선택 기준 |
 | :--- | :--- | :--- | :--- |
 | **손실 함수** | Pointwise Binary LogLoss | Pairwise/Listwise (LambdaRank) | LambdaRank는 임의 실수 스코어를 출력해 `P(click) × margin_rate` 기대 마진 계산에 직접 투입 불가 |
 | **모델 아키텍처** | LightGBM (연속, 집계 피처 19개, CPU 서빙) | Deep Ranking (DCN-v2, DIN, DLRM) | 19개 정형 피처와 CPU 1-10 ms 예산에서는 GBDT가 우위. 1,000만+ 희소 ID와 실시간 클릭 시퀀스 어텐션이 필요할 때 Deep Ranking으로 전환 |

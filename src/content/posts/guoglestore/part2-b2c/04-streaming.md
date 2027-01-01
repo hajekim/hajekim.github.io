@@ -1,7 +1,7 @@
 ---
 title: '[구오글스토어 B2C 4/6] 실시간 SSE 스트리밍과 멀티턴 체크포인터'
 pubDatetime: 2026-12-24T09:00:00+0900
-description: B2E 구오글스토어와 동일한 LangChain + LangGraph 단일 스택으로 B2C 쇼핑 에이전트를 구축하면서 intent_router
+description: 구오글스토어 B2E와 동일한 LangChain + LangGraph 단일 스택으로 B2C 쇼핑 에이전트를 구축하면서 intent_router
   진입 분기, 도구 기반 동적 에스컬레이션(tool_escalator), 비동기 ReAct 도구 루프, 일반화 output_guard, astream
   실시간 tool_status, 선행 ui_card 파이프라인, 그리고 Cloud Run 멀티 인스턴스 확장을 버티는 FirestoreCheckpointSaver(BaseCheckpointSaver)
   구현과 5턴 연속 테스트 결과를 정리합니다.
@@ -34,7 +34,7 @@ seriesOrder: 11
 
 ## 1. Storefront Shell 이중 채널 아키텍처와 A2UI 1.0 비교
 
-B2C 쇼핑몰에 AI를 도입할 때 모든 UI 조작(상품 수량 `+1`, 쿠폰 변경, 결제 버튼 클릭)을 LLM 채팅으로 넘기면 지연이 수 초로 늘어나고 토큰 비용이 3배 이상 불어납니다. 구오글샵은 전체 트래픽을 두 레인으로 명확히 갈라 놓습니다.
+B2C 쇼핑몰에 AI를 도입할 때 모든 UI 조작(상품 수량 `+1`, 쿠폰 변경, 결제 버튼 클릭)을 LLM 채팅으로 넘기면 지연이 수 초로 늘어나고 토큰 비용이 3배 이상 불어납니다. 구오글스토어 B2C는 전체 트래픽을 두 레인으로 명확히 갈라 놓습니다.
 
 ![LangGraph 2티어 StateGraph, 실시간 SSE GenUI와 멀티 인스턴스 체크포인터 아키텍처](/assets/image/posts/guogleshop/04a-realtime-sse-and-persistent-session.svg)
 
@@ -64,25 +64,25 @@ B2C 쇼핑몰에 AI를 도입할 때 모든 UI 조작(상품 수량 `+1`, 쿠폰
 
 Generative UI를 설계할 때 **A2UI 1.0**(선언적 Agent-to-UI 오픈 프로토콜)과 도메인 고정 Typed SSE 중 어느 쪽을 선택할지 판단 기준이 필요합니다. 두 방식은 서비스 복잡도와 다중 에이전트 연동 범위에 따라 선택합니다.
 
-| 비교 항목 | A2UI 1.0 (선언적 컴포넌트 프로토콜) | 구오글샵 Typed SSE (6종 고정 도메인 카드) |
+| 비교 항목 | A2UI 1.0 (선언적 컴포넌트 프로토콜) | B2C Typed SSE (6종 고정 도메인 카드) |
 | :--- | :--- | :--- |
 | **UI 생성 주체** | 에이전트가 `createSurface` / `updateComponents` / `updateDataModel` JSONL 스트림으로 선언적 컴포넌트 트리를 동적 조립 | 백엔드 도구가 고정 6종 타입을 방출하고 React 19.3이 정적 렌더링 |
 | **가격, 결제 보안 경계** | 신뢰 컴포넌트 Allowlist로 안전한 렌더링 가능하나, 동적 데이터 바인딩 검증 계층 추가 설계 필요 | 가격, 쿠폰, `cart_hash`, 구매 가능 플래그(`can_purchase`)를 서버 코드가 직렬화해 LLM 변조 경로가 구조적으로 없음 |
 | **프론트엔드, 네트워크 오버헤드** | 공용 A2UI 렌더러 + 카탈로그 스키마 매핑 필요(다중 플랫폼, 다중 에이전트 재사용에 강점) | 표준 `fetch` ReadableStream SSE 파서와 React 컴포넌트 6개로 즉시 구현, 카드당 페이로드 최소 |
 | **적합한 도입 시점** | 여러 외부, 사내 에이전트가 하나의 호스트 앱(웹, Flutter, iOS)에 동적 폼과 대시보드를 렌더링해야 할 때 | 단일 커머스 브랜드가 고정된 쇼핑, 결제, CS 카드 UX를 최저 지연과 엄격한 정산 통제로 운영할 때 |
 
-구오글샵은 결제 안전성과 한국 리테일 전용 카드 6종의 예측 가능한 렌더링을 우선해 Typed SSE를 채택했습니다. 추후 다중 브랜드, 외부 셀러 에이전트를 하나의 슈퍼앱에 통합해야 한다면, 현재 6종 카드 페이로드를 그대로 A2UI 1.0 커스텀 컴포넌트 카탈로그로 매핑해 점진적으로 확장할 수 있습니다.
+구오글스토어 B2C는 결제 안전성과 한국 리테일 전용 카드 6종의 예측 가능한 렌더링을 우선해 Typed SSE를 채택했습니다. 추후 다중 브랜드, 외부 셀러 에이전트를 하나의 슈퍼앱에 통합해야 한다면, 현재 6종 카드 페이로드를 그대로 A2UI 1.0 커스텀 컴포넌트 카탈로그로 매핑해 점진적으로 확장할 수 있습니다.
 
 ---
 
 ## 2. 왜 B2C에도 LangGraph `StateGraph`인가: 도구 기반 동적 에스컬레이션과 실시간 SSE
 
-단순한 1노드 LLM 호출이라면 굳이 그래프 엔진이 필요하지 않습니다. 구오글샵이 구오글스토어(B2E)와 동일한 **LangChain 1.7.1 + LangGraph 1.3.6 + `langchain-google-genai` 4.6.1** 단일 스택을 채택하고 명시적 `StateGraph`를 구성한 이유는 B2C 운영에서 실제로 발생하는 세 가지 제어 요구 때문입니다.
+단순한 1노드 LLM 호출이라면 굳이 그래프 엔진이 필요하지 않습니다. B2C 쇼핑 에이전트가 B2E(`part1-b2e`)와 동일한 **LangChain 1.7.1 + LangGraph 1.3.6 + `langchain-google-genai` 4.6.1** 단일 스택을 채택하고 명시적 `StateGraph`를 구성한 이유는 B2C 운영에서 실제로 발생하는 세 가지 제어 요구 때문입니다.
 
 **1단계: `intent_router` + `tool_escalator` (도구 기반 동적 2티어 에스컬레이션)**
 
 * 초기 키워드 기반 사전 분기(`legacy_keyword`)는 "시스템 수납장"이나 "소음 적은 가전" 같은 정상 쇼핑 질의를 보안, 복합 티어로 잘못 올려 보내고, 반대로 주문번호나 "반품" 단어 없이 구어체로 묻는 부분반품 요청은 놓치는 한계가 있었습니다. 그렇다고 진입점에 별도 LLM 분류 노드를 붙이면 매 턴 추가 지연이 발생합니다.
-* 구오글샵 기본 전략(`GUOGLESHOP_ROUTER_STRATEGY=tool_escalation`)은 진입점 `intent_router`에서 명백한 B2E 스키마, 타 고객 ID(`CUST-*`), `90%`/`100원` 강제 조작 패턴만 즉시 `complex_agent`로 직행시키고, 나머지 모든 일반 탐색, O4O, 번들, 구어체 질의는 추가 LLM 홉 없이 `fast_agent`(`gemini-3.5-flash-lite`)로 진입시킵니다.
+* B2C 기본 전략(`GUOGLESHOP_ROUTER_STRATEGY=tool_escalation`)은 진입점 `intent_router`에서 명백한 B2E 스키마, 타 고객 ID(`CUST-*`), `90%`/`100원` 강제 조작 패턴만 즉시 `complex_agent`로 직행시키고, 나머지 모든 일반 탐색, O4O, 번들, 구어체 질의는 추가 LLM 홉 없이 `fast_agent`(`gemini-3.5-flash-lite`)로 진입시킵니다.
 * 이어서 `ToolNode` 실행 직후 `tool_escalator` 노드가 방금 실행된 도구를 검사합니다. `quote_my_return`, `compare_products`, `get_verified_reviews`가 호출되었거나 악성 UGC 플래그(`ctx.has_suspicious_reviews()`)가 켜진 경우에만 합성 단계를 `complex_agent`(`gemini-3.8-flash`, `thinking_level="low"`)로 동적 승격합니다.
 * 과적합된 한국어 키워드 목록 없이도 ID 미지정 반품, 비교, 악성 후기 턴만 정확히 2티어로 넘어가며, 통제 실험을 위해 `routing_mode="single"`, `router_strategy="legacy_keyword"`, `model_override`도 함께 지원합니다.
 
@@ -146,7 +146,7 @@ FastAPI 응답 헤더에는 `"Cache-Control": "no-cache"`와 `"X-Accel-Buffering
 
 Cloud Run은 동시 요청이 몰리면 컨테이너를 2개 이상으로 수평 확장하고 유휴 시 0개로 축소합니다. 프로세스 메모리 `InMemorySaver`를 쓰면 1턴을 처리한 인스턴스 A와 다른 인스턴스 B가 2턴을 받았을 때 직전 추천과 비교 맥락이 완전히 사라집니다.
 
-구오글샵은 [`shop_agent/session_store.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/shop_agent/session_store.py)에서 LangGraph `BaseCheckpointSaver`를 직접 상속한 **`FirestoreCheckpointSaver`**(`langgraph_checkpoints` 컬렉션)를 구현했습니다. `SHOP_BACKEND=firestore` 환경에서는 별도 설정 없이 자동으로 이 영속 체크포인터가 연결됩니다.
+B2C 에이전트는 [`shop_agent/session_store.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/shop_agent/session_store.py)에서 LangGraph `BaseCheckpointSaver`를 직접 상속한 **`FirestoreCheckpointSaver`**(`langgraph_checkpoints` 컬렉션)를 구현했습니다. `SHOP_BACKEND=firestore` 환경에서는 별도 설정 없이 자동으로 이 영속 체크포인터가 연결됩니다.
 
 ### 3.1 실운영 안전장치 5가지 (실운영 경합 장애에서 도출한 `durability="exit"` 포함)
 
@@ -202,7 +202,7 @@ def _drop_oldest_complete_turn(messages: list[Any]) -> list[Any]:
 
 아래 캡처 화면은 성수점 픽업 채널로 전환한 상태에서 "우디 시트러스 핸드크림 성수점 오늘 픽업 가능해?"를 물었을 때, 성수점 품절을 즉시 감지해 한 줄 회색 비활성("현재 채널 품절") 버튼을 표시하고 강남, 판교, 센텀 실시간 픽업 재고가 담긴 `variant_picker` 카드를 선행 렌더링한 실제 스토어프런트 화면입니다.
 
-![구오글샵 실시간 스트리밍 O4O 5채널 매장 픽업 옵션 카드 화면](/assets/image/posts/guogleshop/04b-realtime-streaming-o4o-multiturn.png)
+![구오글스토어 B2C 실시간 스트리밍 O4O 5채널 매장 픽업 옵션 카드 화면](/assets/image/posts/guogleshop/04b-realtime-streaming-o4o-multiturn.png)
 
 ---
 
@@ -223,7 +223,7 @@ def _drop_oldest_complete_turn(messages: list[Any]) -> list[Any]:
 * [LangChain Google GenAI (`ChatGoogleGenerativeAI`, Vertex AI 통합) 공식 문서](https://docs.langchain.com/oss/python/integrations/chat/google_generative_ai)
 * [A2UI 1.0: Agent-to-User Interface 오픈 스펙](https://a2ui.org/)
 * [Google Cloud: Cloud Firestore TTL 정책 관리](https://cloud.google.com/firestore/docs/ttl)
-* [구오글샵 동반 레포지토리: `shop_agent/graph_agent.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/shop_agent/graph_agent.py)
+* [구오글스토어 B2C 동반 레포지토리: `shop_agent/graph_agent.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/shop_agent/graph_agent.py)
 
 ---
 

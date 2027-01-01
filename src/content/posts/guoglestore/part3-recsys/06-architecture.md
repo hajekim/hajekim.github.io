@@ -1,7 +1,7 @@
 ---
 title: '[구오글스토어 추천 6/6] 실시간 서빙 계약, 참조 아키텍처와 TCO'
 pubDatetime: 2026-12-31T08:10:00+0900
-description: 구오글스타일 4-Stage 패션 AI 추천 파이프라인의 FastAPI 실시간 서빙 계약과 JSON 예시, 분산 LinUCB
+description: 구오글스토어 4-Stage 패션 AI 추천 파이프라인의 FastAPI 실시간 서빙 계약과 JSON 예시, 분산 LinUCB
   충분 통계량 병합(Memorystore Redis)과 Firestore 분리 참조 아키텍처, 멀티클라우드 매핑표, 장애 폴백 매트릭스, 그리고
   월 100만-1억 요청 규모별 TCO를 정리합니다.
 categories:
@@ -113,7 +113,7 @@ prop_by_item = {c.item_id: float(exp_u[i] / denom) for i, c in enumerate(cands)}
 
 ## 2. Google Cloud 참조 아키텍처와 분산 Bandit 상태 분리
 
-앞선 1편부터 5편까지의 오프라인 멀티모달 임베딩, 4-Stage 온라인 추천 파이프라인, 그리고 [구오글샵 B2C 쇼핑 에이전트](/guoglestore/part2-b2c/06-architecture/) 연동을 Google Cloud 서비스에 매핑한 참조 아키텍처입니다. 1편(Exp 5)에서 확인한 `gemini-embedding-2`(실험 당시 `-preview`)의 단건 인코딩 지연(`659.3 ms`) 때문에 온라인에서는 이미지를 새로 인코딩하지 않고, 신상품 등록 시 오프라인 1회 인코딩한 벡터를 저장해 인세션 평균(`_in_session_visual_retrieve`)으로 재사용합니다.
+앞선 1편부터 5편까지의 오프라인 멀티모달 임베딩, 4-Stage 온라인 추천 파이프라인, 그리고 [구오글스토어 B2C 쇼핑 에이전트](/guoglestore/part2-b2c/06-architecture/) 연동을 Google Cloud 서비스에 매핑한 참조 아키텍처입니다. 1편(Exp 5)에서 확인한 `gemini-embedding-2`(실험 당시 `-preview`)의 단건 인코딩 지연(`659.3 ms`) 때문에 온라인에서는 이미지를 새로 인코딩하지 않고, 신상품 등록 시 오프라인 1회 인코딩한 벡터를 저장해 인세션 평균(`_in_session_visual_retrieve`)으로 재사용합니다.
 
 ![Google Cloud 패션 AI 추천 및 Decision Model 참조 아키텍처](/assets/image/posts/gouglestyle/06a-gcp-fashion-recsys-reference-arch.svg)
 
@@ -201,4 +201,4 @@ prop_by_item = {c.item_id: float(exp_u[i] / denom) for i, c in enumerate(cands)}
 - **Decision Model (LinUCB/Thompson Sampling + 3-Pass Slate + OPE)**: 보정된 확률 위에 마진, 계절, 브랜드 다양성, 신상품 탐색(`0% → 19.5%`), 주력 사이즈 결품 패널티를 결합하고 Propensity 로깅과 A/B 가드레일로 안전하게 정책을 개선합니다.
 - **LLM (Vertex AI Gemini)**: 온라인 홈 피드 직렬 경로에서 빠져, 1만 SKU당 `$2.18`(Batch API `$1.09`)의 오프라인 신상품 태깅, 고의도 코디 보완재 리랭킹(`Season-Fit@10 0.8506-0.8996`), 비동기 1줄 추천 사유 생성에 집중합니다.
 
-전체 파이프라인 코드와 5개 실험 재현 스크립트, FastAPI 서빙 테스트는 [`blog-labs/guoglestore/part3-recsys`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part3-recsys) 레포지토리에 공개되어 있으며, 로컬 환경에서 과금 없이 바로 테스트해 볼 수 있습니다. 이어지는 [3-Plane 통합 아키텍처 총정리](/guoglestore/part4-unified/unified-architecture/)에서는 이 추천 엔진을 B2E(구오글스토어) 및 B2C(구오글샵) 에이전트와 하나의 3-Plane 신뢰 경계와 CDC 계약으로 통합하는 전체 아키텍처를 정리합니다.
+전체 파이프라인 코드와 5개 실험 재현 스크립트, FastAPI 서빙 테스트는 [`blog-labs/guoglestore/part3-recsys`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part3-recsys) 레포지토리에 공개되어 있으며, 로컬 환경에서 과금 없이 바로 테스트해 볼 수 있습니다. 이어지는 [3-Plane 통합 아키텍처 총정리](/guoglestore/part4-unified/unified-architecture/)에서는 이 추천 엔진을 구오글스토어 B2E 및 B2C 에이전트와 하나의 3-Plane 신뢰 경계와 CDC 계약으로 통합하는 전체 아키텍처를 정리합니다.

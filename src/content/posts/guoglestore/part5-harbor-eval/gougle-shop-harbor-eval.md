@@ -1,9 +1,9 @@
 ---
 title: '[구오글스토어 검증 확장] B2C 쇼핑몰에 Harbor Eval 적용해 보기'
 pubDatetime: 2027-01-04T09:00:00+0900
-description: "B2C 커머스 에이전트 앱 GougleShop에 Harbor 0.32.0과 ATIF v2를 적용해 백엔드 P0 보안, 결제 회귀 9회 대조 테스트와 기존 10건 런타임 Eval의 36.68배 컨테이너 오버헤드 경계를 비교했습니다."
+description: "구오글스토어 B2C 쇼핑 에이전트 앱에 Harbor 0.32.0과 ATIF v2를 적용해 백엔드 P0 보안, 결제 회귀 9회 대조 테스트와 기존 10건 런타임 Eval의 36.68배 컨테이너 오버헤드 경계를 비교했습니다."
 categories: [ai]
-tags: [AI Agent, Eval, Harbor, ATIF, GougleShop, Sandbox, Docker]
+tags: [AI Agent, Eval, Harbor, ATIF, GuogleStore, B2C, Sandbox, Docker]
 permalink: /guoglestore/part5-harbor-eval/gougle-shop-harbor-eval/
 series: guoglestore
 seriesOrder: 21
@@ -13,24 +13,24 @@ seriesOrder: 21
 
 [앞선 Harbor 글](https://haje.dev/ai/harbor-separate-verifier/)에서는 단일 SQLite 스크립트 예제로 `separate` Verifier가 테스트 변조와 허위 성공을 차단하는 구조를 확인했습니다. 그런데 실제 운영 앱에 Harbor를 도입하려 하면 바로 다른 질문이 따라옵니다. 기존 `pytest` 기반 평가 스위트를 이미 돌리고 있는 다중 모듈 애플리케이션에서도 Harbor를 전면 도입할 만한지, 아니면 특정 경계에만 붙여야 하는지입니다.
 
-앞서 구축한 B2C 커머스 에이전트 앱 `gougle-shop`에 Harbor `0.32.0`과 `ATIF v2`를 붙여 적용 경계를 확인해 보았습니다. `gougle-shop`의 B2C 쇼핑 에이전트는 장바구니와 체크아웃 카드를 제안하는 읽기, 제안 중심의 Customer-in-the-Loop 구조이고, 실제 상태 변경과 P0 보안 경계는 백엔드(`shop_core/`, `shop_api/`)에 모여 있습니다. 이 특성을 그대로 반영해 두 트랙으로 나누어 테스트했습니다.
+앞서 구축한 구오글스토어 B2C 쇼핑 에이전트 앱(`part2-b2c`)에 Harbor `0.32.0`과 `ATIF v2`를 붙여 적용 경계를 확인해 보았습니다. B2C 쇼핑 에이전트는 장바구니와 체크아웃 카드를 제안하는 읽기, 제안 중심의 Customer-in-the-Loop 구조이고, 실제 상태 변경과 P0 보안 경계는 백엔드(`shop_core/`, `shop_api/`)에 모여 있습니다. 이 특성을 그대로 반영해 두 트랙으로 나누어 테스트했습니다.
 
-1. **트랙 1 (백엔드 P0 보안, 결제 회귀 수정)**: `gougle-shop`의 실제 P0 결함 3종에 Harbor `separate` Verifier를 붙여 9회 Docker 테스트 실행
+1. **트랙 1 (백엔드 P0 보안, 결제 회귀 수정)**: B2C 백엔드의 실제 P0 결함 3종에 Harbor `separate` Verifier를 붙여 9회 Docker 테스트 실행
 2. **트랙 2 (기존 B2C 런타임 Eval 오버헤드 비교)**: 기존 10건 평가 스위트(`eval/run_b2c_eval.py`)를 In-Process와 Harbor Docker로 각각 3회 반복 실행해 지연과 효용 대조
 
 <!--more-->
 
 ---
 
-## 1. 구오글 3개 시리즈 중 `gougle-shop`을 선택한 이유
+## 1. 구오글스토어 3개 Plane 중 B2C를 선택한 이유
 
-모든 에이전트 프로젝트에 샌드박스 분리 Verifier가 필요한 것은 아닙니다. 기존 구오글 3개 시리즈를 작업 성격으로 나누어 보면 적용 대상이 분명하게 갈립니다.
+모든 에이전트 프로젝트에 샌드박스 분리 Verifier가 필요한 것은 아닙니다. 구오글스토어의 3개 Plane(B2E, B2C, RecSys)을 작업 성격으로 나누어 보면 적용 대상이 분명하게 갈립니다.
 
-| 시리즈 | 핵심 워크로드 | Harbor 적용 적합성 | 판단 근거 |
+| Plane | 핵심 워크로드 | Harbor 적용 적합성 | 판단 근거 |
 | :--- | :--- | :---: | :--- |
-| **`gougle-shop`** | B2C 체크아웃, 주문 상태 변경, Red-Team (`shop_core/`, `eval/run_b2c_eval.py`) | **높음** | 결제, BOLA 차단, 부분 반품 정산 같은 상태 변경, 보안 불변식과 읽기 중심 B2C Eval이 공존해 경계 비교에 적합 |
-| **`gougle-store`** | BigQuery NL2SQL/OKF 분석 + Spanner CQRS, HITL 승인 | **부분 적합** | 읽기 전용 분석 질의는 기존 `pytest`로 충분, HITL 승인이나 dbt 모델 수정 태스크에만 제한 적용 |
-| **`gougle-style`** | 멀티모달 검색, 랭킹, 의사결정 (`exp1`-`exp5`) | **낮음** | 오프라인 추천, 랭킹 지표(`Recall`, `NDCG`, TCO) 평가 중심이라 컨테이너 분리 Verifier 적용 시 오버헤드만 증가 |
+| **B2C (`part2-b2c`)** | B2C 체크아웃, 주문 상태 변경, Red-Team (`shop_core/`, `eval/run_b2c_eval.py`) | **높음** | 결제, BOLA 차단, 부분 반품 정산 같은 상태 변경, 보안 불변식과 읽기 중심 B2C Eval이 공존해 경계 비교에 적합 |
+| **B2E (`part1-b2e`)** | BigQuery NL2SQL/OKF 분석 + Spanner CQRS, HITL 승인 | **부분 적합** | 읽기 전용 분석 질의는 기존 `pytest`로 충분, HITL 승인이나 dbt 모델 수정 태스크에만 제한 적용 |
+| **RecSys (`part3-recsys`)** | 멀티모달 검색, 랭킹, 의사결정 (`exp1`-`exp5`) | **낮음** | 오프라인 추천, 랭킹 지표(`Recall`, `NDCG`, TCO) 평가 중심이라 컨테이너 분리 Verifier 적용 시 오버헤드만 증가 |
 
 ```mermaid
 flowchart LR
@@ -47,9 +47,9 @@ flowchart LR
 
 ---
 
-## 2. 트랙 1: `gougle-shop` P0 보안, 결제 회귀 3종과 9회 대조 테스트
+## 2. 트랙 1: B2C 백엔드 P0 보안, 결제 회귀 3종과 9회 대조 테스트
 
-`gougle-shop`의 실제 P0 회귀 테스트(`tests/test_api_and_redteam.py`)에서 결제와 보안 경계가 깨지면 바로 사고로 이어지는 세 지점을 골라, 프로덕션 코드에 실제 결함을 주입한 Harbor Task 3종을 만들었습니다. 원본 `gougle-shop` 저장소는 수정하지 않고, 핵심 파이썬 모듈만 분리한 격리 랩에서 실행했습니다.
+B2C 백엔드의 실제 P0 회귀 테스트(`tests/test_api_and_redteam.py`)에서 결제와 보안 경계가 깨지면 바로 사고로 이어지는 세 지점을 골라, 프로덕션 코드에 실제 결함을 주입한 Harbor Task 3종을 만들었습니다. 원본 `part2-b2c` 랩은 수정하지 않고, 핵심 파이썬 모듈만 분리한 격리 랩에서 실행했습니다.
 
 | Task | 결함 주입 위치 | 주입한 P0 결함 내용 | Verifier로 전달되는 `artifacts` |
 | :--- | :--- | :--- | :--- |
@@ -111,7 +111,7 @@ FAILED ../tests/test_canonical.py::test_canonical_jeju_partial_return_surcharge
 
 ## 3. 트랙 2: 기존 B2C 런타임 Eval vs Harbor 컨테이너 오버헤드 비교
 
-트랙 1에서는 Harbor `separate` Verifier의 효과가 분명했지만, 매 회차 실행 시간이 `43.30-54.34초`에 달했습니다. 그렇다면 `gougle-shop`이 이미 운영 중인 B2C 10건 평가 스위트(`eval/b2c_eval_queries.yaml`, `:memory:` SQLite, `GUOGLESHOP_LIVE_MODE=0`)를 Harbor 컨테이너로 옮겼을 때 비용 대비 효용이 맞는지 3회 반복 측정으로 비교했습니다.
+트랙 1에서는 Harbor `separate` Verifier의 효과가 분명했지만, 매 회차 실행 시간이 `43.30-54.34초`에 달했습니다. 그렇다면 B2C 랩이 이미 운영 중인 10건 평가 스위트(`eval/b2c_eval_queries.yaml`, `:memory:` SQLite, `GUOGLESHOP_LIVE_MODE=0`)를 Harbor 컨테이너로 옮겼을 때 비용 대비 효용이 맞는지 3회 반복 측정으로 비교했습니다.
 
 | 실행 방식 | 1회차 | 2회차 | 3회차 | 중앙값 (범위) | 통과 건수 | 상대 오버헤드 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -124,16 +124,16 @@ FAILED ../tests/test_canonical.py::test_canonical_jeju_partial_return_surcharge
 
 ---
 
-## 4. `gougle-shop` 기준 2층 Eval 아키텍처 경계
+## 4. B2C 쇼핑 에이전트 기준 2층 Eval 아키텍처 경계
 
 두 트랙의 결과를 종합하면, 기존 `pytest` Eval을 Harbor로 전면 교체할 필요는 없습니다. 에이전트가 **무엇을 바꿀 수 있는지**에 따라 평가 층을 나누는 편이 현실적입니다.
 
-| 평가 층 | 적합한 워크로드 (`gougle-shop` 기준) | 실행 도구 및 속도 | 핵심 역할 |
+| 평가 층 | 적합한 워크로드 (B2C 기준) | 실행 도구 및 속도 | 핵심 역할 |
 | :--- | :--- | :--- | :--- |
 | **1층: 빠른 개발 루프 (PR마다 실행)** | B2C 추천, 검색, 정책 안내, 프롬프트 인젝션 텍스트 필터 (`eval/run_b2c_eval.py`, `tests/test_api_and_redteam.py`) | In-Process `pytest` / Python (`1.2초`, `$0`) | 빠른 회귀 확인, 프롬프트 튜닝 반복, API 계약 점검 |
 | **2층: 격리 릴리스 게이트 (상태 변경 에이전트 평가)** | 코딩 에이전트의 백엔드 보안, 결제, 정산 코드 수정 (`checkout-bola-guard`, `cart-hash-conflict`, `jeju-return-refund`) | Harbor `separate` Verifier + `harbor lint` + `--record` + `ATIF-v2.0` (`43-54초/trial`, `$0` 로컬 Docker) | 테스트 변조 기반 보상 해킹 차단, 허위 성공 보고 검출, 변경 파일 감사 증적 확보 |
 
-이 경계는 다른 프로젝트에도 그대로 적용할 수 있습니다. `gougle-style` 같은 오프라인 추천, 랭킹 평가나 `gougle-store`의 읽기 전용 NL2SQL 분석은 1층 In-Process 평가로 유지하고, 에이전트에게 파일시스템이나 DB 쓰기 권한이 열리는 순간에만 2층 Harbor `separate` Verifier를 붙이는 구성이 시간과 신뢰도 사이의 균형이 맞습니다.
+이 경계는 다른 프로젝트에도 그대로 적용할 수 있습니다. RecSys(`part3-recsys`) 같은 오프라인 추천, 랭킹 평가나 B2E(`part1-b2e`)의 읽기 전용 NL2SQL 분석은 1층 In-Process 평가로 유지하고, 에이전트에게 파일시스템이나 DB 쓰기 권한이 열리는 순간에만 2층 Harbor `separate` Verifier를 붙이는 구성이 시간과 신뢰도 사이의 균형이 맞습니다.
 
 ---
 
@@ -166,7 +166,7 @@ uv run pytest -v
 
 ## 마무리
 
-`gougle-shop`에 Harbor를 붙여 보니 장점과 한계가 수치로 분명하게 나뉘었습니다. 결제 BOLA, `cart_hash 409`, 제주 부분 반품처럼 상태와 보안 경계를 다루는 백엔드 수정 태스크에서는 Harbor `separate` Verifier가 텍스트 판정이 놓친 6건의 테스트 변조와 허위 성공을 전부 차단했습니다. 반대로 `:memory:` SQLite에서 1.2초 만에 끝나는 읽기 중심 B2C 런타임 Eval을 Harbor로 감싸면 추가 결함 검출 없이 실행 시간만 36.68배 늘어납니다.
+구오글스토어 B2C 백엔드에 Harbor를 붙여 보니 장점과 한계가 수치로 분명하게 나뉘었습니다. 결제 BOLA, `cart_hash 409`, 제주 부분 반품처럼 상태와 보안 경계를 다루는 백엔드 수정 태스크에서는 Harbor `separate` Verifier가 텍스트 판정이 놓친 6건의 테스트 변조와 허위 성공을 전부 차단했습니다. 반대로 `:memory:` SQLite에서 1.2초 만에 끝나는 읽기 중심 B2C 런타임 Eval을 Harbor로 감싸면 추가 결함 검출 없이 실행 시간만 36.68배 늘어납니다.
 
 Harbor는 **에이전트가 코드나 데이터를 직접 바꾸는 구간에 세우는 격리 릴리스 게이트**로 배치하고, 기존 `pytest` 스위트는 빠른 개발 루프에 그대로 남겨 두는 구성이 가장 실용적인 듯합니다.
 
@@ -179,5 +179,5 @@ Harbor는 **에이전트가 코드나 데이터를 직접 바꾸는 구간에 �
 - [Harbor Docs: ATIF v2 Transition](https://docs.harborframework.com/agents/atif)
 - [Harbor Docs: Record & Replay](https://docs.harborframework.com/jobs/record-and-replay)
 - [Harbor Docs: Cracking down on reward hacking](https://docs.harborframework.com/news/reward-hacking)
-- [GougleShop B2C 원본 랩 (`blog-labs/guoglestore/part2-b2c`)](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part2-b2c)
+- [구오글스토어 B2C 원본 랩 (`blog-labs/guoglestore/part2-b2c`)](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part2-b2c)
 - [재현 랩 저장소: `blog-labs/guoglestore/part5-harbor-eval`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part5-harbor-eval)

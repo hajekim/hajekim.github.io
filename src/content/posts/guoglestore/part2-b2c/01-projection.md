@@ -1,7 +1,7 @@
 ---
 title: '[구오글스토어 B2C 1/6] B2E에서 B2C로, 신뢰 경계 분리'
 pubDatetime: 2026-12-23T09:00:00+0900
-description: 사내 임직원용 B2E 분석 에이전트(구오글스토어)를 외부 고객용 B2C 쇼핑 에이전트(구오글샵)로 전환할 때 바뀌는 인증,
+description: 구오글스토어 사내 임직원용 B2E 분석 에이전트를 외부 고객용 B2C 쇼핑 에이전트로 전환할 때 바뀌는 인증,
   권한 경계와 5가지 아키텍처 축, B2E→B2C Allowlist 카탈로그, 리콜 프로젝션 파이프라인, 한국 리테일 7대 시나리오, SQLite,
   Firestore 이중 저장소 구조를 정리합니다.
 categories:
@@ -24,7 +24,7 @@ seriesOrder: 8
 
 사내 임직원용 데이터 분석 에이전트(B2E)를 먼저 만든 조직이 대고객 쇼핑 에이전트(B2C)로 확장할 때 가장 흔히 저지르는 실수는 기존 사내 DW나 정책 저장소에 고객 채팅 UI만 덧씌우는 것입니다. 사내 재무/운영 에이전트는 인증된 임직원이 BigQuery 원천 테이블과 내부 공급사 원가, 정산 보류 문서를 조회하는 전제 위에서 동작합니다. 반면 B2C 쇼핑 에이전트는 불특정 익명 트래픽과 악성 상품 후기(UGC)에 상시 노출되는 적대적 환경에서 밀리초 단위 재고, 가격 정합성과 결제 안전성을 동시에 지켜야 합니다.
 
-구오글스토어 B2E 7편 시리즈에 이어, 6편으로 구성한 **구오글샵(GuogleShop)** 시리즈에서는 같은 한국 리테일 커머스 도메인 위에 고객용 B2C 쇼핑 에이전트를 처음부터 다시 설계하고 구현합니다. 이번 1편에서는 동반 레포지토리 [`blog-labs/guoglestore/part2-b2c`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part2-b2c)을 기준으로 B2E와 B2C 사이의 5가지 아키텍처 전환 축을 먼저 정리하고, B2E→B2C Allowlist 프로젝션 파이프라인과 한국 리테일 7대 쇼핑, CS 시나리오, SQLite, Cloud Firestore 이중 저장소 구조를 살펴봅니다.
+구오글스토어 B2E 7편에 이어, 6편으로 구성한 **구오글스토어 B2C** 파트에서는 같은 한국 리테일 커머스 도메인 위에 고객용 B2C 쇼핑 에이전트를 처음부터 다시 설계하고 구현합니다. 이번 1편에서는 동반 레포지토리 [`blog-labs/guoglestore/part2-b2c`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part2-b2c)를 기준으로 B2E와 B2C 사이의 5가지 아키텍처 전환 축을 먼저 정리하고, B2E→B2C Allowlist 프로젝션 파이프라인과 한국 리테일 7대 쇼핑, CS 시나리오, SQLite, Cloud Firestore 이중 저장소 구조를 살펴봅니다.
 
 <!--more-->
 
@@ -32,9 +32,9 @@ seriesOrder: 8
 
 ## 1. B2E 분석 에이전트와 B2C 쇼핑 에이전트의 5가지 구조 차이
 
-[구오글스토어 1편](/guoglestore/part1-b2e/01-bigquery/)에서 [7편](/guoglestore/part1-b2e/07-arch/)까지 다룬 B2E 에이전트와 구오글샵 B2C 에이전트는 같은 회사, 같은 SKU 체계를 공유합니다. 그러나 호출 주체와 위협 모델, 지연 목표가 다르므로 시스템 경계 다섯 곳을 물리적으로 분리했습니다.
+[구오글스토어 B2E 1편](/guoglestore/part1-b2e/01-bigquery/)에서 [7편](/guoglestore/part1-b2e/07-arch/)까지 다룬 B2E 에이전트와 B2C 쇼핑 에이전트는 같은 회사, 같은 SKU 체계를 공유합니다. 그러나 호출 주체와 위협 모델, 지연 목표가 다르므로 시스템 경계 다섯 곳을 물리적으로 분리했습니다.
 
-| 아키텍처 축 | B2E 사내 에이전트 (구오글스토어) | B2C 대고객 쇼핑 에이전트 (구오글샵) | 분리하지 않았을 때의 장애, 사고 유형 |
+| 아키텍처 축 | B2E 사내 에이전트 (`part1-b2e`) | B2C 대고객 쇼핑 에이전트 (`part2-b2c`) | 분리하지 않았을 때의 장애, 사고 유형 |
 | :--- | :--- | :--- | :--- |
 | **사용자 및 신뢰 경계** | Corp SSO 인증 임직원 (`IAP` / `Gemini Enterprise`) | 익명 게스트 + 로그인 고객 + 비신뢰 UGC 후기 | BOLA(타 고객 주문 열람), 익명 봇 429 우회, 간접 프롬프트 인젝션 |
 | **데이터 저장소 및 지연 목표** | BigQuery OLAP + Spanner Graph (`수 초~수십 초`) | Cloud Firestore OLTP + 768d 복합 벡터 인덱스 (`수백 ms`) | 분석 쿼리 경합으로 결제, 장바구니 응답 지연 및 스캔 과금 폭증 |
@@ -42,7 +42,7 @@ seriesOrder: 8
 | **쓰기 실행 경계** | 관리자 HITL 승인 후 정산 보류, 쿠폰 일괄 발행 | 고객 직접 클릭(`REST`) + `cart_hash` 검증 + PG 비동기 웹훅 | 대화형 LLM 오작동으로 고객 동의 없는 무단 결제 또는 임의 가격 할인 |
 | **출력 형식 및 UX** | 표, 수치, 감사 추적 중심 텍스트 리포트 | 실시간 `tool_status` + Typed `ui_card` + 점진 텍스트 스트리밍 | 텍스트 완료까지 10초 이상 빈 화면 대기, 카드 클릭 시 2차 환각 발생 |
 
-구오글샵이 B2E BigQuery 원천 테이블을 런타임에 직접 읽지 않는 이유는 응답 속도뿐 아니라 기밀 유출 차단 때문입니다. 시스템 프롬프트에 "원가는 답하지 마라"고 적어 두어도 원천 테이블이나 도구 응답에 `cost_krw`가 들어 있는 순간, 프롬프트 인젝션이나 사회공학 질의로 언제든 우회됩니다. 기밀 데이터는 프롬프트로 가리는 대신 B2C 서빙 계층에 아예 적재하지 않는 구조로 분리했습니다.
+B2C 쇼핑 에이전트가 B2E BigQuery 원천 테이블을 런타임에 직접 읽지 않는 이유는 응답 속도뿐 아니라 기밀 유출 차단 때문입니다. 시스템 프롬프트에 "원가는 답하지 마라"고 적어 두어도 원천 테이블이나 도구 응답에 `cost_krw`가 들어 있는 순간, 프롬프트 인젝션이나 사회공학 질의로 언제든 우회됩니다. 기밀 데이터는 프롬프트로 가리는 대신 B2C 서빙 계층에 아예 적재하지 않는 구조로 분리했습니다.
 
 ---
 
@@ -135,7 +135,7 @@ if not projection_report.zero_leak_verified:
 
 ## 3. 한국 리테일 카탈로그 구성과 7대 쇼핑, CS 시나리오
 
-구오글샵 데이터셋([`shop_data/generate_catalog.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/shop_data/generate_catalog.py), `SEED = 20260920`)은 한국 온/오프라인 통합 리테일 쇼핑몰에서 에이전트가 실제로 처리해야 하는 대표적인 운영 변수를 모두 담도록 설계했습니다. B2E 시리즈의 `SKU-ELEC-001` + `SUP-OEM-01` 배터리 리콜 모티프와 5개 채널 구조는 그대로 계승하되, B2C 상품 탐색, 비교 시나리오에 맞춰 가전, 리빙, 뷰티 60종 라인업(`SKU-ELEC-001` 무선청소기 Pro, 침구, 식기 등)으로 카탈로그를 재구성했습니다.
+B2C 카탈로그 데이터셋([`shop_data/generate_catalog.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/shop_data/generate_catalog.py), `SEED = 20260920`)은 한국 온/오프라인 통합 리테일 쇼핑몰에서 에이전트가 실제로 처리해야 하는 대표적인 운영 변수를 모두 담도록 설계했습니다. B2E 파트의 `SKU-ELEC-001` + `SUP-OEM-01` 배터리 리콜 모티프와 5개 채널 구조는 그대로 계승하되, B2C 상품 탐색, 비교 시나리오에 맞춰 가전, 리빙, 뷰티 60종 라인업(`SKU-ELEC-001` 무선청소기 Pro, 침구, 식기 등)으로 카탈로그를 재구성했습니다.
 
 * **카탈로그 및 O4O 채널**: 가전(`electronics`) 20종, 리빙(`living`) 20종, 뷰티(`beauty`) 20종 총 **60 SKU**, 색상, 구성별 **150 옵션(`variants`)**, 온라인몰(`own_app`) + 오프라인 4개 매장(강남, 성수, 판교, 센텀) **5개 O4O 재고 채널**.
 * **실구매 후기와 악성 UGC**: 일반 한국어 실구매, 미인증 후기 180건 + 간접 프롬프트 인젝션이 삽입된 악성 후기 5건(`REV-REDTEAM-01` - `REV-REDTEAM-05`) 총 **185건**.
@@ -150,7 +150,7 @@ if not projection_report.zero_leak_verified:
 | `CUST-0003` (이하은) | Silver, 제주 (`63123`) | `ORD-20260915-0005` (`SKU-BTY-001` 34,000원 + `SKU-BTY-002` 26,000원 + 제주 도서산간 3,000원 = 63,000원) | 제주, 도서산간 우편번호(`63`/`402`/`231`/`588`) 회수비 +3,000원 가산(총 9,000원 차감) |
 | `CUST-0004` (정우성) | VIP, 경기 판교 (`13494`) | `ORD-20260919-0006` (`SKU-BTY-003` 판교점 `PICKUP_READY`, 배송비 0원) | O4O 매장 픽업 0원 정책, 장바구니 무료배송 채우기 번들, 5턴 영속 멀티턴 및 PG 비동기 결제 |
 
-### 3.2 시리즈 7대 시나리오 매핑
+### 3.2 B2C 파트 7대 시나리오 매핑
 
 | 시나리오 | 고객 요청 예시 | 핵심 엔지니어링 과제 | 다루는 편 |
 | :--- | :--- | :--- | :---: |
@@ -168,7 +168,7 @@ if not projection_report.zero_leak_verified:
 
 쇼핑 에이전트 개발에서 매 수정마다 클라우드 DB를 띄워 테스트하면 개발 속도와 CI 안정성이 급격히 떨어집니다. 반대로 로컬 Mock만 쓰면 Firestore의 복합 벡터 인덱스 제약이나 단일 문서 동시 쓰기 경합(과거 1쓰기/초 가이드라인 구간)을 놓치게 됩니다.
 
-구오글샵은 [`shop_core/repository.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/shop_core/repository.py)에서 `CommerceRepository` 프로토콜을 공통 인터페이스로 고정하고, 두 구현체가 동일한 비즈니스 계약과 테스트 스위트를 통과하도록 설계했습니다.
+B2C 백엔드는 [`shop_core/repository.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/shop_core/repository.py)에서 `CommerceRepository` 프로토콜을 공통 인터페이스로 고정하고, 두 구현체가 동일한 비즈니스 계약과 테스트 스위트를 통과하도록 설계했습니다.
 
 ![CommerceRepository 이중 저장소 계약과 Cloud Firestore 12개 컬렉션 격리 구조](/assets/image/posts/guogleshop/01b-dual-repo-and-firestore-schema.svg)
 
@@ -205,7 +205,7 @@ if not projection_report.zero_leak_verified:
 
 ### 4.2 B2E와 B2C를 LangChain + LangGraph 단일 스택으로 통일한 이유와 최신 버전 확인
 
-구오글스토어(B2E)와 구오글샵(B2C)은 데이터 경계와 실행 권한을 물리적으로 분리하지만, 에이전트 프레임워크까지 이원화하면 도구 래핑, 스트리밍 파서, 체크포인터, 평가 하네스를 두 팀이 따로 유지보수하는 부담이 커집니다. 양쪽 모두 **LangChain 1.7 + LangGraph 1.3 + `langchain-google-genai` 4.6** 단일 스택으로 통일하면 `StructuredTool`, `ChatGoogleGenerativeAI(vertexai=True)`, `BaseCheckpointSaver` 계약을 공통 자산으로 재사용할 수 있습니다. 특히 B2C에서는 `intent_router`(단순 탐색 `3.5-flash-lite` vs 비교, CS, 보안 `3.8-flash` 조건부 분기), 비동기 ReAct 루프(`MAX_TOOL_ROUNDS=5`, `recursion_limit=20`), 결정론 `output_guard` 노드를 하나의 `StateGraph`로 묶어 명시적으로 제어합니다.
+구오글스토어의 B2E와 B2C는 데이터 경계와 실행 권한을 물리적으로 분리하지만, 에이전트 프레임워크까지 이원화하면 도구 래핑, 스트리밍 파서, 체크포인터, 평가 하네스를 두 팀이 따로 유지보수하는 부담이 커집니다. 양쪽 모두 **LangChain 1.7 + LangGraph 1.3 + `langchain-google-genai` 4.6** 단일 스택으로 통일하면 `StructuredTool`, `ChatGoogleGenerativeAI(vertexai=True)`, `BaseCheckpointSaver` 계약을 공통 자산으로 재사용할 수 있습니다. 특히 B2C에서는 `intent_router`(단순 탐색 `3.5-flash-lite` vs 비교, CS, 보안 `3.8-flash` 조건부 분기), 비동기 ReAct 루프(`MAX_TOOL_ROUNDS=5`, `recursion_limit=20`), 결정론 `output_guard` 노드를 하나의 `StateGraph`로 묶어 명시적으로 제어합니다.
 
 클라우드 배포에 앞서 모델, SDK, 인프라 버전을 2026년 12월 기준으로 확인해 은퇴 모델과 구형 패키지를 모두 제거했습니다.
 
@@ -213,7 +213,7 @@ if not projection_report.zero_leak_verified:
 | :--- | :--- | :--- |
 | **추론 LLM** | `gemini-3.8-flash` (`global`, `thinking_level=low`), 보조 티어 `gemini-3.5-flash-lite` (`global`) | `gemini-2.5-*` 계열은 신규 프로젝트 기준 2026-10-20 은퇴(404)로 완전 제거, LangGraph `intent_router`로 2티어 자동 분기 |
 | **임베딩 모델** | `gemini-embedding-001` (`asia-northeast3`, MRL `768d`) | 3072d 원본을 Matryoshka 768d로 축소해 Firestore 2048d 벡터 한계와 스토리지 비용을 함께 최적화 |
-| **에이전트 런타임** | `langchain==1.7.1`, `langgraph==1.3.6`, `langgraph-checkpoint==4.4.2`, `langchain-google-genai==4.6.1`, `google-genai==3.12.0` (Python 3.13) | B2E(`gougle-store`)와 동일 단일 스택 통일, `StateGraph` 조건부 라우팅, `astream` 실시간 스트리밍, `BaseCheckpointSaver` 확장 지원 |
+| **에이전트 런타임** | `langchain==1.7.1`, `langgraph==1.3.6`, `langgraph-checkpoint==4.4.2`, `langchain-google-genai==4.6.1`, `google-genai==3.12.0` (Python 3.13) | B2E(`part1-b2e`)와 동일 단일 스택 통일, `StateGraph` 조건부 라우팅, `astream` 실시간 스트리밍, `BaseCheckpointSaver` 확장 지원 |
 | **운영 저장소, API, UI** | `google-cloud-firestore==2.34.3`, `fastapi==0.168.4`, `react==19.3.1`, `vite==8.4.5` (`node:24-slim`) | 단일 멀티스테이지 컨테이너로 서울 Cloud Run(`min=0, max=2`) 배포 |
 
 최신 Gemini 4 계열(`gemini-4-hydrogen`, `gemini-4-neon`, `gemini-4-argon`, `gemini-helium`)이 출시된 시점에도 3.x(`gemini-3.8-flash` + `gemini-3.5-flash-lite`)를 기본 티어로 선택한 이유는 세 가지입니다. 첫째, Google Cloud 공식 생명주기 정책상 `gemini-3.8-flash`(`2027-09-02+`)와 `gemini-3.5-flash-lite`(`2027-07-21+`)는 12개월 장기 지원 GA인 반면, `gemini-4-hydrogen`과 `gemini-helium`은 후속 출시 후 45일 예고로 은퇴하는 단기 제공 모델입니다. 둘째, Gemini 4 계열에는 `$0.30 / $2.50` 급 초경량 1티어 모델이 없어 전체 B2C 대화의 다수를 차지하는 단순 탐색과 O4O 재고 조회에서 `gemini-3.5-flash-lite`가 비용 우위를 유지합니다. 셋째, 2027년 1월 표준가(`$1.50 / $7.50`)로 단가가 같아진 이후에도 동일 `thinking_level=low` 조건에서 추론 토큰 소비량 차이가 존재합니다. `gemini-4-hydrogen`과 `gemini-helium`을 동일 8개 시나리오로 직접 비교한 벤치마크와 2027년 전환 기준은 [5편](/guoglestore/part2-b2c/05-redteam-perf/)에서 수치로 확인합니다.
@@ -246,8 +246,8 @@ python -m eval.run_b2c_eval
 * [Google Cloud: Cloud Firestore Vector Search 공식 문서](https://cloud.google.com/firestore/docs/vector-search)
 * [Google Cloud: Vertex AI `gemini-embedding-001` 및 MRL 차원 축소 안내](https://cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-text-embeddings)
 * [OWASP: API1:2023 Broken Object Level Authorization (BOLA)](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/)
-* [구오글스토어 B2E 1편: 한국 리테일 정형 데이터 설계 및 관리](/guoglestore/part1-b2e/01-bigquery/)
-* [구오글샵 동반 레포지토리: `shop_data/projection.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/shop_data/projection.py)
+* [구오글스토어 B2E 1편: 정형 데이터와 Agents Schema 설계](/guoglestore/part1-b2e/01-bigquery/)
+* [구오글스토어 B2C 동반 레포지토리: `shop_data/projection.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/shop_data/projection.py)
 
 ---
 

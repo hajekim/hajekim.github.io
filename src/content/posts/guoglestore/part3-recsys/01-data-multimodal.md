@@ -1,7 +1,7 @@
 ---
 title: '[구오글스토어 추천 1/6] 패션 추천 데이터셋과 멀티모달 임베딩'
 pubDatetime: 2026-12-29T08:00:00+0900
-description: 구오글스토어(B2E)와 구오글샵(B2C)에 이은 패션 AI 추천 시스템 시리즈 1편으로, 실제 의류 12,000 SKU 기반
+description: 구오글스토어 B2E와 B2C에 이은 패션 AI 추천 모델 파트 1편으로, 실제 의류 12,000 SKU 기반
   4-Window 시계열 분할과 3종 누수 차단, 한국 계절 및 사이즈 오버레이 코드, 한국 패션 실무 경계, 그리고 OpenCLIP Late Fusion과
   Vertex AI Gemini Embedding 2 비교 결과를 정리합니다.
 categories:
@@ -21,7 +21,7 @@ seriesOrder: 14
 
 실제 의류 데이터로 추천 파이프라인을 돌려보면 문서 설계 단계에서 놓치기 쉬운 데이터 구조와 평가 방식의 문제가 먼저 드러납니다. Random 8:2 분할로 학습한 추천 모델은 미래 구매 이력과 인기 편향이 학습 셋에 스며들어 오프라인 지표가 과대평가됩니다. 반대로 실제 패션 커머스 현장에서는 매주 수백 개의 Cold-Start 신상품이 입고되고, 계절이 바뀔 때마다 여름 반팔에서 겨울 패딩으로 수요가 이동하며, 인기 상품의 주력 사이즈가 수시로 품절됩니다.
 
-구오글스토어(B2E 7편)와 구오글샵(B2C 6편)에 이어 **구오글스타일(GougleStyle)** 시리즈에서는 같은 리테일 도메인 위에 패션 의류 AI 추천 시스템을 구축하고 테스트합니다. 이번 1편에서는 [`blog-labs/guoglestore/part3-recsys`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part3-recsys) 코드를 기준으로 4-Window 시계열 분할과 한국 패션 도메인 오버레이, OpenCLIP과 Vertex AI Gemini Embedding 2 멀티모달 임베딩 비교 결과를 정리합니다.
+구오글스토어 B2E(7편)와 B2C(6편)에 이어 **구오글스토어 추천(RecSys)** 파트에서는 같은 리테일 도메인 위에 패션 의류 AI 추천 시스템을 구축하고 테스트합니다. 이번 1편에서는 [`blog-labs/guoglestore/part3-recsys`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part3-recsys) 코드를 기준으로 4-Window 시계열 분할과 한국 패션 도메인 오버레이, OpenCLIP과 Vertex AI Gemini Embedding 2 멀티모달 임베딩 비교 결과를 정리합니다.
 
 <!--more-->
 
@@ -38,7 +38,7 @@ seriesOrder: 14
 | **짧은 수명과 Cold-Start 비중** | 매 시즌 신상품은 클릭, 구매 이력이 0건이라 협업 필터링 후보에서 제외 | Visual/Two-Tower 후보 복원 + Stage 3 Bandit 탐색 쿼터 |
 | **브랜드, 마진, 품절 제약** | 클릭률(CTR) 1위 상품만 나열하면 한 브랜드 도배, 저마진 편중, 품절 노출 발생 | Stage 1 품절 Hard Filter + Stage 3 다목적 슬레이트 최적화 |
 
-이 네 가지 문제를 단일 모델 하나로 풀려고 하면 모델이 무거워지거나 목표가 충돌합니다. 구오글스타일 파이프라인은 역할을 네 단계로 분리합니다.
+이 네 가지 문제를 단일 모델 하나로 풀려고 하면 모델이 무거워지거나 목표가 충돌합니다. 구오글스토어 추천 파이프라인은 역할을 네 단계로 분리합니다.
 
 1. **Stage 1 (Multi-Channel Retrieval + Hard Filter)**: 전체 카탈로그에서 로컬 인메모리 기준 수 ms 이내에 후보 200-300개를 추리고 품절 SKU를 즉시 제거합니다.
 2. **Stage 2 (Calibrated LightGBM Ranker)**: 후보 200-300개에 계절 적합도, 브랜드 및 가격 친화도, 사이즈 가용 비율, 시각 유사도 피처를 결합해 보정된 클릭 확률 `P(click)`을 예측합니다.
@@ -57,7 +57,7 @@ Multi-Stage 추천 시스템에서는 세 가지 Data Leakage를 모두 막아�
 
 ![4-Window 시계열 분할과 패션 멀티모달 임베딩 파이프라인](/assets/image/posts/gouglestyle/01a-fashion-recsys-4window-multimodal.svg)
 
-구오글스타일은 Hugging Face 공개 벤치마크인 [McAuley-Lab/Amazon-Reviews-2023](https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023) (`Clothing_Shoes_and_Jewelry`, 5-core timestamp) 원천 데이터를 사용합니다. 여기서 실제 의류 상품 `12,000` SKU(`4,557`개 브랜드)와 `98,376`명 사용자의 인터랙션 `459,908`건을 추출해 아래 네 구간으로 분할했습니다.
+구오글스토어 추천 엔진은 Hugging Face 공개 벤치마크인 [McAuley-Lab/Amazon-Reviews-2023](https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023) (`Clothing_Shoes_and_Jewelry`, 5-core timestamp) 원천 데이터를 사용합니다. 여기서 실제 의류 상품 `12,000` SKU(`4,557`개 브랜드)와 `98,376`명 사용자의 인터랙션 `459,908`건을 추출해 아래 네 구간으로 분할했습니다.
 
 | 시계열 구간 | 기간 | 인터랙션 수 (제거 후) | 고유 사용자 / 상품 수 | 타임스탬프 분위 (제거 전) | 파이프라인 용도 |
 | :--- | :--- | :---: | :---: | :---: | :--- |
@@ -145,7 +145,7 @@ def build_item_business_overlay(item_id: str, title: str, category: str, price_u
 
 공개 벤치마크 위에 오버레이를 얹은 PoC 데이터셋과 실제 한국 패션 커머스 플랫폼의 운영 로그 사이에는 구조적 차이가 있습니다. 이후 실험 수치도 이 전제 안에서 해석하는 편이 맞습니다.
 
-| 실무 영역 | 구오글스타일 PoC 구현 범위 | 한국 패션 커머스 프로덕션 확장 과제 |
+| 실무 영역 | 구오글스토어 추천 PoC 구현 범위 | 한국 패션 커머스 프로덕션 확장 과제 |
 | :--- | :--- | :--- |
 | **타임스탬프 시차** | Amazon 리뷰 작성 시점(실제 구매보다 1-4주 지연) | 주문 결제 및 클릭 실시간 이벤트 로그(계절성 노이즈 제거) |
 | **계절 선행 구매와 일교차** | 서울 월평균 기온(`SEOUL_MONTHLY_TEMP_C`) 단일 매핑 | 환절기 2-4주 선행 구매(8월 말 FW 오픈), 봄/가을 10-15°C 일교차 레이어링 수요 |

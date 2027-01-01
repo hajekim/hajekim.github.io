@@ -21,7 +21,7 @@ seriesOrder: 15
 
 추천 시스템에서 Stage 1(후보 추출)의 역할은 수만 개에서 수백만 개에 달하는 전체 카탈로그 중 사용자와 관련 있을 법한 상위 수백 개(기본 `top_k=200`, 채널당 `per_channel_k=250`)를 수 ms 안에 골라내는 것입니다. Stage 1에서 탈락한 상품은 뒤따르는 정교한 LightGBM 랭커나 Decision Model이 아무리 뛰어나도 사용자 화면에 노출될 수 없습니다.
 
-구오글스타일 Stage 1([`style_models/retrieval.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part3-recsys/style_models/retrieval.py))은 Popularity, Implicit ALS, OpenCLIP Visual, PyTorch Two-Tower 네 채널을 독립 실행하고 품절 Hard Filter와 Weighted RRF로 후보를 합칩니다. 아래에서 각 채널 구현과 [`eval/run_exp1_retrieval.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part3-recsys/eval/run_exp1_retrieval.py)의 Held-Out T4 2,000명 테스트 결과, 오프라인 대비 온라인 비로그인 인세션 검색 구조, 그리고 한국 패션 실전 과제와 ANN 확장 기준을 살펴봅니다.
+구오글스토어 추천 Stage 1([`style_models/retrieval.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part3-recsys/style_models/retrieval.py))은 Popularity, Implicit ALS, OpenCLIP Visual, PyTorch Two-Tower 네 채널을 독립 실행하고 품절 Hard Filter와 Weighted RRF로 후보를 합칩니다. 아래에서 각 채널 구현과 [`eval/run_exp1_retrieval.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part3-recsys/eval/run_exp1_retrieval.py)의 Held-Out T4 2,000명 테스트 결과, 오프라인 대비 온라인 비로그인 인세션 검색 구조, 그리고 한국 패션 실전 과제와 ANN 확장 기준을 살펴봅니다.
 
 <!--more-->
 
@@ -33,7 +33,7 @@ seriesOrder: 15
 
 ![Stage 1 4-Channel 후보 추출 아키텍처 및 Exp 1 벤치마크 결과](/assets/image/posts/gouglestyle/02a-stage1-multichannel-retrieval.svg)
 
-구오글스타일 Stage 1의 네 개 채널은 `T1` 기간(`269,828`건 인터랙션) 데이터로만 학습한 뒤 동결합니다. 추론 시 각 채널에서 재고 필터(`in_stock_mask`)를 통과한 후보(`per_channel_k=250`)를 모으고, Weighted RRF(Reciprocal Rank Fusion, `rrf_k=60`)로 융합합니다. Exp 1에서는 `popularity=1.0`, `implicit_als=0.9`, `visual_multimodal=0.95`, `two_tower=0.7` 가중치를 적용했습니다.
+구오글스토어 추천 Stage 1의 네 개 채널은 `T1` 기간(`269,828`건 인터랙션) 데이터로만 학습한 뒤 동결합니다. 추론 시 각 채널에서 재고 필터(`in_stock_mask`)를 통과한 후보(`per_channel_k=250`)를 모으고, Weighted RRF(Reciprocal Rank Fusion, `rrf_k=60`)로 융합합니다. Exp 1에서는 `popularity=1.0`, `implicit_als=0.9`, `visual_multimodal=0.95`, `two_tower=0.7` 가중치를 적용했습니다.
 
 **Popularity (인기도 기준선)**
 - `T1` 기간 내 누적 구매가 많은 상위 인기 상품을 `log1p(count)` 기준으로 반환합니다.

@@ -224,7 +224,7 @@ seriesOrder: 7
 
 ---
 
-## 5. 요약 및 시리즈 마무리
+## 5. 요약 및 B2E 파트 마무리
 
 7편에 걸쳐 가상 리테일 기업 구오글스토어를 통해 엔터프라이즈 AI 에이전트 아키텍처의 설계, 평가, 배포, 운영 경계를 코드와 배포 테스트로 확인했습니다.
 
@@ -235,7 +235,7 @@ seriesOrder: 7
 
 엔터프라이즈 환경에서 AI 에이전트를 오래 운영하려면 모델 성능보다 **데이터, 지식 SSOT, 권한 격리된 LoB 경계, 코드, IAM 기반 가드레일, 자동화된 회귀 평가 게이트**가 선행 조건이 됩니다. 동반 저장소 [`blog-labs/guoglestore/part1-b2e`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part1-b2e)의 스키마, OKF 번들, A2A 서버, 단위 테스트, CI 워크플로와 [`infra/terraform/`](https://github.com/hajekim/blog-labs/tree/main/guoglestore/part1-b2e/infra/terraform) 하이브리드 구성을 출발점으로 각 조직의 도메인에 맞춰 1단계부터 단계적으로 적용할 수 있습니다.
 
-* **후속 B2C 쇼핑 에이전트 시리즈 (6편 완결)**: 같은 구오글스토어 리테일 시나리오를 외부 고객 대상 온라인몰로 확장한 [[구오글샵 B2C 1/6] B2E에서 B2C로, 신뢰 경계 분리](/guoglestore/part2-b2c/01-projection/)에서 하이브리드 검색, Zero-Trust 결제, 실시간 SSE GenUI, 레드팀 보안 Ablation, B2E+B2C 통합 참조 아키텍처를 이어서 다룹니다.
+* **후속 B2C 쇼핑 에이전트 파트 (6편 완결)**: 같은 구오글스토어 리테일 시나리오를 외부 고객 대상 온라인몰로 확장한 [[구오글스토어 B2C 1/6] B2E에서 B2C로, 신뢰 경계 분리](/guoglestore/part2-b2c/01-projection/)에서 하이브리드 검색, Zero-Trust 결제, 실시간 SSE GenUI, 레드팀 보안 Ablation, B2E+B2C 통합 참조 아키텍처를 이어서 다룹니다.
 
 ---
 

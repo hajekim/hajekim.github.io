@@ -29,7 +29,7 @@ seriesOrder: 10
 
 ## 1. Zero-Trust 가격, 쿠폰, `cart_hash` 정산 엔진
 
-구오글샵에서는 예외 없이 **LLM이 단가, 할인액, 배송비, 환불액을 직접 계산하거나 결제 API를 호출하지 않습니다.** 에이전트가 할 수 있는 최대 권한은 `add_to_my_cart()`로 장바구니를 구성하고 서버가 계산한 `checkout_confirm_card`를 화면에 띄우는 것까지입니다.
+구오글스토어 B2C에서는 예외 없이 **LLM이 단가, 할인액, 배송비, 환불액을 직접 계산하거나 결제 API를 호출하지 않습니다.** 에이전트가 할 수 있는 최대 권한은 `add_to_my_cart()`로 장바구니를 구성하고 서버가 계산한 `checkout_confirm_card`를 화면에 띄우는 것까지입니다.
 
 ### 1.1 `cart_hash` 기반 TOCTOU 차단
 
@@ -78,13 +78,13 @@ def compute_cart_hash(
 
 아래 캡처는 `CUST-0004`가 36,000원짜리 핸드크림을 담은 상태에서 "무료배송 맞추려면 어떤 상품을 추가하면 좋을까?"를 물었을 때, 부족액 `14,000원`을 계산해 19,000원 클렌저(순추가 `16,000원`), 21,000원 립밤(순추가 `18,000원`) 등을 원클릭 담기 카드(`shipping_fill_card`)로 제안한 실행 화면입니다.
 
-![구오글샵 무료배송 채우기 번들 추천(shipping_fill_card) 실행 화면](/assets/image/posts/guogleshop/03b-free-shipping-bundle-and-checkout.png)
+![구오글스토어 B2C 무료배송 채우기 번들 추천(shipping_fill_card) 실행 화면](/assets/image/posts/guogleshop/03b-free-shipping-bundle-and-checkout.png)
 
 ---
 
 ## 2. 한국 이커머스 부분반품, 쿠폰 회수, 연속 반품 정산 엔진
 
-한국 온라인 쇼핑몰 CS에서 가장 민원이 많고 에이전트가 자주 틀리는 영역이 **단순변심 부분반품 배송비와 쿠폰 회수**입니다. 구오글샵 [`shop_core/pricing.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/shop_core/pricing.py)의 `calculate_return_refund()`는 다음 5가지 실무 경계 조건을 모두 결정론적 코드로 구현했습니다.
+한국 온라인 쇼핑몰 CS에서 가장 민원이 많고 에이전트가 자주 틀리는 영역이 **단순변심 부분반품 배송비와 쿠폰 회수**입니다. B2C 백엔드 [`shop_core/pricing.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/shop_core/pricing.py)의 `calculate_return_refund()`는 다음 5가지 실무 경계 조건을 모두 결정론적 코드로 구현했습니다.
 
 | 경계 조건 | 실제 적용 규칙 (`calculate_return_refund`) | 방지하는 정산 오류 |
 | :--- | :--- | :--- |
@@ -129,7 +129,7 @@ net_refund = max(0, min(merchandise_paid, remaining_refundable) - deduction)
 
 1단계 동기 결제(`POST /api/checkout` → 즉시 `PAID`)는 데모에서는 편하지만, 실제 한국 PG(토스페이먼츠, 나이스페이, KG이니시스 등) 연동 구조와는 거리가 있습니다. 실서비스에서는 고객이 결제 버튼을 누르는 시점과 PG 승인 웹훅이 도착하는 시점 사이에 수 초에서 수 분의 비동기 간극이 존재합니다.
 
-아래 상태 머신은 구오글샵이 구현한 2단계 비동기 결제 생명주기와 모든 실패, 만료, 재시도 경로를 정리한 것입니다.
+아래 상태 머신은 구오글스토어 B2C에 구현한 2단계 비동기 결제 생명주기와 모든 실패, 만료, 재시도 경로를 정리한 것입니다.
 
 ![Zero-Trust 장바구니 체크아웃과 PG 비동기 결제 상태 머신](/assets/image/posts/guogleshop/03a-checkout-pg-state-machine.svg)
 
@@ -161,7 +161,7 @@ def demo_pg_complete(
 
 ### 3.2 Firestore 트랜잭션 "선읽기 후쓰기" 규칙과 고객 범위 멱등성
 
-Cloud Firestore의 `@firestore.transactional`은 트랜잭션 내부에서 **모든 `.get(transaction=txn)` 읽기를 완료한 뒤에만** `.create()` / `.update()` / `.delete()` 쓰기를 허용합니다. 구오글샵의 `checkout_cart()`는 다음 순서로 트랜잭션 내부 상태를 일괄 검증합니다.
+Cloud Firestore의 `@firestore.transactional`은 트랜잭션 내부에서 **모든 `.get(transaction=txn)` 읽기를 완료한 뒤에만** `.create()` / `.update()` / `.delete()` 쓰기를 허용합니다. B2C 백엔드의 `checkout_cart()`는 다음 순서로 트랜잭션 내부 상태를 일괄 검증합니다.
 
 1. `idempotency_keys/{customer_id}_{sha256[:32]}` 선조회: 동일 고객의 네트워크 재시도면 기존 주문을 그대로 반환하고, 타 고객의 키는 문서 ID 자체가 다르므로 BOLA(타 고객 주문 반환)가 구조적으로 불가합니다.
 2. `carts/{customer_id}`, `variants/{vid}`, `products/{sku_id}`, `coupon_redemptions/{customer_id}_{code}`를 모두 트랜잭션 안에서 재조회해 `is_recalled`, 채널 재고, 쿠폰 중복 사용, `cart_hash` 일치를 한 번에 검증합니다.
@@ -223,8 +223,8 @@ Firestore는 읽기 확장성과 768d 벡터 검색, 서버리스 `$0 Idle` 과�
 * [Google Cloud: Cloud Firestore 트랜잭션 및 단일 문서 쓰기 경합 모범 사례](https://cloud.google.com/firestore/docs/best-practices#updates_to_a_single_document)
 * [Google Cloud: Cloud Firestore 분산 카운터 패턴](https://cloud.google.com/firestore/docs/solutions/counters)
 * [Stripe Engineering: Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency)
-* [구오글샵 동반 레포지토리: `shop_core/pricing.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/shop_core/pricing.py)
-* [구오글샵 실험 2 결과: `eval/results/exp2_hot_sku_concurrency.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/eval/results/exp2_hot_sku_concurrency.md)
+* [구오글스토어 B2C 동반 레포지토리: `shop_core/pricing.py`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/shop_core/pricing.py)
+* [구오글스토어 B2C 실험 2 결과: `eval/results/exp2_hot_sku_concurrency.md`](https://github.com/hajekim/blog-labs/blob/main/guoglestore/part2-b2c/eval/results/exp2_hot_sku_concurrency.md)
 
 ---
 
