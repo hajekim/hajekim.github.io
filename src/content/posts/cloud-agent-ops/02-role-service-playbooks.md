@@ -158,7 +158,7 @@ allowedDatasets:
   - mart_finance_masked
   - staging_telemetry
 maxQueryResultRows: 50
-maximumBytesBilled: 10737418240 # 쿼리당 10 GiB 스캔 상한 강제
+maximumBytesBilled: 10737418240 # 10 GiB
 ---
 kind: tool
 name: inspect_partition_skew
@@ -183,7 +183,7 @@ tools:
   - inspect_partition_skew
 ```
 
-`agent-ops check-toolbox` CLI는 구형 중첩 스키마(`sources:`/`toolsets:`), Python `bool` 타입 함정(`maximumBytesBilled: true`), 와일드카드 데이터셋(`prod_*`), 주석 삽입 동적 SQL(`EXECUTE/*comment*/IMMEDIATE`)을 CI 단계에서 자동 차단합니다.
+`agent-ops check-toolbox` CLI는 구형 중첩 스키마(`sources:`/`toolsets:`), Python `bool` 타입 오인(`maximumBytesBilled: true`), 와일드카드 데이터셋(`prod_*`), 주석 삽입 동적 SQL(`EXECUTE/*comment*/IMMEDIATE`)을 CI 단계에서 자동 차단합니다.
 
 ```json
 {
@@ -241,7 +241,7 @@ WHERE DATE(event_ts) >= DATE_SUB(CURRENT_DATE("Asia/Seoul"), INTERVAL 30 DAY)
 ```
 
 **BigQuery 외 Google Cloud 데이터 서비스별 가드레일 경계**
-* **Cloud SQL, AlloyDB, Spanner**: `googleapis/mcp-toolbox` 연결 대상을 프로덕션 프라이머리 인스턴스가 아닌 Read Replica으로 분리하고, 커넥션 풀 상한과 스테이트먼트 타임아웃(예: 10초)을 설정해 OLTP 잠금 전파를 막습니다.
+* **Cloud SQL, AlloyDB, Spanner**: `googleapis/mcp-toolbox` 연결 대상을 프로덕션 프라이머리 인스턴스가 아닌 Read Replica로 분리하고, 커넥션 풀 상한과 스테이트먼트 타임아웃(예: 10초)을 설정해 OLTP 잠금 전파를 막습니다.
 * **Dataflow 및 Cloud Composer**: 에이전트가 실행 중인 스트리밍 잡을 중지하거나 DAG를 직접 트리거하지 않도록 `roles/dataflow.viewer`, `roles/composer.user` 미만 읽기 범위로 제한하고, 파이프라인 코드나 DAG 수정은 스테이징 드라이런과 단위 테스트를 거친 Git PR로만 반영합니다.
 
 ---

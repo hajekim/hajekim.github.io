@@ -46,7 +46,7 @@ seriesOrder: 1
 
 ![Google Cloud 4계층 에이전트 운영 아키텍처](/assets/images/cloud-agent-ops/01-gcp-agent-ops-4layer.png)
 
-### 2.1 지식 및 그라운딩 계층 (Knowledge & Grounding Layer)
+### 2.1 지식 및 그라운딩 계층
 
 클라우드 API와 SDK는 분기 단위로 바뀝니다. 에이전트가 기억에 의존해 답하지 못하도록 두 가지 공식 그라운딩 경로를 기본 연결합니다.
 
@@ -110,7 +110,7 @@ Google Cloud MCP 생태계는 Google이 직접 호스팅하는 **Managed Remote 
 }
 ```
 
-**원격 MCP 및 REST 호출 시 `X-Goog-User-Project` 403 함정**
+**원격 MCP 및 REST 호출 시 `X-Goog-User-Project` 403 오류 방지**
 * OAuth 액세스 토큰으로 원격 MCP나 Developer Knowledge REST API를 호출할 때 쿼터 프로젝트 헤더(`X-Goog-User-Project`)나 `gcloud --billing-project=<PROJECT_ID>`를 누락하면 OAuth 클라이언트 프로젝트로 쿼터가 청구되어 HTTP 403(`API has not been used in project ...`) 오류가 발생합니다.
 * 반대로 서비스 계정 키(`GOOGLE_APPLICATION_CREDENTIALS`)나 GCE 메타데이터 서버 인증 환경에서 `--billing-project`를 강제 지정하면 `USER_PROJECT_DENIED` 403이 발생하므로, 인증 방식에 따라 쿼터 프로젝트 전달 경로를 분리합니다.
 
@@ -178,7 +178,7 @@ Google Cloud MCP 생태계는 Google이 직접 호스팅하는 **Managed Remote 
 | **데이터 주권 및 외부 유출 차단** | 보조 (국내 리전 사용 안내) | **1차 차단** (Workspace Skill에 `asia-northeast3` 검증 규칙 포함) | **최종 경계** (Org Policy `gcp.resourceLocations`, VPC Service Controls) |
 | **CLI 및 SDK 환각 방지** | 보조 (공식 문서 확인 지시) | **강제** (`gcloud help <leaf>`, Developer Knowledge MCP 조회 선행) | **최종 경계** (CI `terraform validate`, `tflint`, `pytest`, `agent-ops audit-repo`) |
 
-동반 레포([`hajekim/cloud-agent-ops`](https://github.com/hajekim/cloud-agent-ops))를 클론해 코딩 에이전트로 열면 `AGENTS.md`의 **Level 1 로컬 무과금(`0 KRW`)** 절차로 전체 가드레일과 55개 단위/레드팀 테스트를 바로 검증할 수 있습니다.
+동반 레포([`hajekim/cloud-agent-ops`](https://github.com/hajekim/cloud-agent-ops))를 클론해 코딩 에이전트로 열면 `AGENTS.md`의 **Level 1 로컬 무과금(`0 KRW`)** 절차로 전체 가드레일과 58개 단위/레드팀 테스트를 바로 검증할 수 있습니다.
 
 ```bash
 git clone https://github.com/hajekim/cloud-agent-ops.git && cd cloud-agent-ops

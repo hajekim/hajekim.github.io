@@ -142,7 +142,7 @@ jobs:
 **망분리, 폐쇄망 및 성숙도 트레이드오프**
 * Managed Remote MCP는 외부 Google 엔드포인트 호출이 전제되므로 인터넷이 차단된 폐쇄망에서는 사용할 수 없으며, VPC-SC와 Private Service Connect 지원 범위도 서비스마다 다릅니다.
 * 일부 클라우드 MCP와 Cloud Assist Investigations(`geminicloudassist.googleapis.com/mcp`, `ask_cloud_operator`)는 Preview 단계여서 계정팀을 통한 Allowlist 등록이 필요하거나 도구 스키마가 바뀔 수 있습니다.
-* 규제 및 폐쇄망 환경에서는 사내 GKE/Cloud Run에 자체 호스팅하는 오픈소스 MCP(`googleapis/mcp-toolbox` 등)와 로컬 CLI, 사내 문서 미러로 대체하고, 핵심 자동화의 Source of Truth은 CLI, Terraform, CI 게이트에 둡니다.
+* 규제 및 폐쇄망 환경에서는 사내 GKE/Cloud Run에 자체 호스팅하는 오픈소스 MCP(`googleapis/mcp-toolbox` 등)와 로컬 CLI, 사내 문서 미러로 대체하고, 핵심 자동화의 Source of Truth는 CLI, Terraform, CI 게이트에 둡니다.
 
 **과잉 도입 경계 (CLI vs MCP)**
 * 이미 검증된 `gcloud`, `bq`, `terraform` 래퍼 스크립트가 잘 작동하는 단순 조회까지 모두 MCP로 감쌀 필요는 없습니다.
@@ -240,7 +240,7 @@ jobs:
 | **3단계: 역할별 MCP Toolbox 및 Private Registry 통합 (1-2개월)** | DevOps, Cloud, Data 직군별 표준 번들 배포 | MCP Toolbox for Databases 사내 Cloud Run 배포, HashiCorp Terraform MCP 및 사내 Private Registry 연동 완료 |
 | **4단계: 상시 드리프트 및 Deprecation 감사 자동화 (지속 운영)** | 전사 폴더 및 프로덕션 프로젝트 (읽기 전용 스케줄 + ITSM 티켓 발행) | 주간 CAI 보안 드리프트, EOL 모델 및 SDK 잔존물, FOCUS 멀티클라우드 비용 이상 탐지 및 제로 컨텍스트 PR 감사 정착 |
 
-동반 레포([`hajekim/cloud-agent-ops`](https://github.com/hajekim/cloud-agent-ops))에서는 GitHub Actions 무과금 CI 기준으로 단위/레드팀 테스트(`pytest` 55건 통과)와 4개 결정론적 CLI 게이트(`agent-ops audit-repo`, `check-toolbox`, `check-iam`, `check-focus` 전부 0 결함)를 확인했습니다. 로컬에서 클론한 뒤 `AGENTS.md`의 Level 1 절차부터 실행해 조직 규모에 맞는 가드레일만 선택적으로 적용해 보실 수 있습니다.
+동반 레포([`hajekim/cloud-agent-ops`](https://github.com/hajekim/cloud-agent-ops))에서는 GitHub Actions 무과금 CI 기준으로 단위/레드팀 테스트(`pytest` 58건 통과)와 4개 결정론적 CLI 게이트(`agent-ops audit-repo`, `check-toolbox`, `check-iam`, `check-focus` 전부 0 결함)를 확인했습니다. 로컬에서 클론한 뒤 `AGENTS.md`의 Level 1 절차부터 실행해 조직 규모에 맞는 가드레일만 선택적으로 적용해 볼 수 있습니다.
 
 ---
 
